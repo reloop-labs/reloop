@@ -11,7 +11,8 @@ Every request must include your API key in the `x-api-key` header. API keys are 
 
 ```bash
 curl -X GET "https://reloop.sh/api/domain/v1/list" \
-  -H "x-api-key: rl_prod_YOUR_API_KEY"
+  -H "x-api-key: rl_prod_YOUR_API_KEY" \
+  -H "User-Agent: MyApp/1.0"
 ```
 
 You can create, rotate, and revoke API keys from the [Reloop Dashboard](https://reloop.sh/dashboard/api-keys).
@@ -21,7 +22,10 @@ You can create, rotate, and revoke API keys from the [Reloop Dashboard](https://
 | Header | Value | When |
 |--------|-------|------|
 | `x-api-key` | Your Reloop API key (prefixed `rl_prod_`) | Every request |
+| `User-Agent` | A non-empty name for your client, e.g. `MyApp/1.0` | Every request |
 | `Content-Type` | `application/json` | Requests with a body (`POST`, `PUT`, `PATCH`) |
+
+Requests without a `User-Agent` are rejected with `400`. Most HTTP clients send one by default, but some runtimes, such as Cloudflare Workers, do not, so set it yourself.
 
 ## Response Format
 
