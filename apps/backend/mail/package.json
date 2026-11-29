@@ -46,6 +46,7 @@
 		"nodemailer": "catalog:backend",
 		"pg": "catalog:db",
 		"redis": "catalog:db",
+		"tldts": "^7.4.11",
 		"ua-parser-js": "catalog:backend",
 		"zod": "catalog:ui"
 	},

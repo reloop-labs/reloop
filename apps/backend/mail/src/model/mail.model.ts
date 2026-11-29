@@ -56,7 +56,8 @@ export namespace MailModel {
 		),
 		reply_to: t.Optional(
 			t.Union([t.String(), t.Array(t.String())], {
-				description: "Reply-to email address",
+				description:
+					"Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
 				examples: ["noreply@example.com"],
 			}),
 		),

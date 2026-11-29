@@ -23,6 +23,7 @@ import {
 	isUndeliverableRecipientDomain,
 } from "@reloop/db";
 import { createError } from "evlog";
+import { getDomain } from "tldts";
 
 // ─── 1. Body size cap ────────────────────────────────────────────────────────
 
@@ -399,7 +400,8 @@ export function runOutboundGuard({
 
 /**
  * Reply-To must either:
- *  (a) share the same domain as the From address, OR
+ *  (a) share the same registrable domain as the From address
+ *      (hi@mail.example.com may reply to support@example.com), OR
  *  (b) be omitted entirely.
  *
  * This prevents reply-harvesting attacks where a scammer sends FROM
@@ -423,6 +425,14 @@ function extractDomain(address: string): string {
 		: "";
 }
 
+/**
+ * send.example.com -> example.com. Private PSL suffixes (github.io,
+ * workers.dev, ...) stay separate, so a.github.io never matches b.github.io.
+ */
+function registrableDomain(domain: string): string {
+	return getDomain(domain, { allowPrivateDomains: true }) ?? domain;
+}
+
 export function assertReplyToValid(
 	from: string,
 	replyTo: string | string[] | undefined,
@@ -431,6 +441,7 @@ export function assertReplyToValid(
 
 	const fromDomain = extractDomain(from);
 	if (!fromDomain) return; // can't determine from domain, skip
+	const fromRoot = registrableDomain(fromDomain);
 
 	const replyToList = Array.isArray(replyTo) ? replyTo : [replyTo];
 
@@ -444,12 +455,12 @@ export function assertReplyToValid(
 				fix: "Provide a properly formatted email address in reply_to",
 			});
 		}
-		if (rtDomain !== fromDomain) {
+		if (rtDomain !== fromDomain && registrableDomain(rtDomain) !== fromRoot) {
 			throw createError({
 				status: 400,
 				message: "Reply-To domain mismatch",
-				why: `Reply-To "${rt}" uses domain "${rtDomain}" which differs from the From domain "${fromDomain}"`,
-				fix: `Use a Reply-To address on the same domain as your From address ("${fromDomain}"), or remove reply_to entirely. Contact support if you need cross-domain reply routing.`,
+				why: `Reply-To "${rt}" uses domain "${rtDomain}" which is not under the From domain "${fromRoot}"`,
+				fix: `Use a Reply-To address on "${fromRoot}" or one of its subdomains, or remove reply_to entirely. Contact support if you need cross-domain reply routing.`,
 			});
 		}
 	}
