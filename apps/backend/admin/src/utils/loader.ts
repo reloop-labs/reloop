@@ -1,7 +1,6 @@
 import { adminConfig } from "@reloop/admin/admin.config";
 import { initAbuseSuspectedSubscriber } from "@reloop/admin/subscribers/abuse-suspected.subscriber";
 import { initDomainCreatedSubscriber } from "@reloop/admin/subscribers/domain-created.subscriber";
-import { initEmailFailedSubscriber } from "@reloop/admin/subscribers/email-failed.subscriber";
 import { initSigninSubscriber } from "@reloop/admin/subscribers/signin.subscriber";
 import { initSignupWelcomeSubscriber } from "@reloop/admin/subscribers/signup-welcome.subscriber";
 import { redis } from "@reloop/admin/utils/redis";
@@ -17,7 +16,6 @@ export const loader = async () => {
 		log.info("Postgres", "Connected");
 		await bus.connect(adminConfig.NATS_URL);
 		log.info("NATS", "Connected");
-		await initEmailFailedSubscriber();
 		await initSigninSubscriber();
 		await initDomainCreatedSubscriber();
 		await initAbuseSuspectedSubscriber();

@@ -2,35 +2,14 @@ import { describe, expect, test } from "bun:test";
 import {
 	buildAbuseSlackPayload,
 	buildDomainAddedSlackPayload,
-	buildEmailFailureSlackPayload,
 	buildSigninSlackPayload,
 	buildSupportSlackPayload,
-	isSystemEmail,
-	resetEmailFailureThrottleForTesting,
 	sendSlackDomainAddedNotification,
-	sendSlackEmailFailureNotification,
 	sendSlackSigninNotification,
 	sendSlackSupportNotification,
-	shouldThrottleEmailFailure,
 } from "@reloop/admin/services/slack/slack.service";
 
 describe("Slack Notification Service", () => {
-	describe("isSystemEmail", () => {
-		test("identifies Reloop system domains and auth addresses", () => {
-			expect(isSystemEmail("auth@mail.reloop.sh")).toBe(true);
-			expect(isSystemEmail("security@mail.reloop.sh")).toBe(true);
-			expect(isSystemEmail("onboarding@reloop.email")).toBe(true);
-			expect(isSystemEmail("onboarding@mail.reloop.sh")).toBe(true);
-			expect(isSystemEmail("AUTH@MAIL.RELOOP.SH")).toBe(true);
-		});
-
-		test("identifies non-system customer addresses", () => {
-			expect(isSystemEmail("support@acme.com")).toBe(false);
-			expect(isSystemEmail("hello@customer.org")).toBe(false);
-			expect(isSystemEmail("billing@example.org")).toBe(false);
-		});
-	});
-
 	describe("buildSupportSlackPayload", () => {
 		test("constructs Block Kit payload with user details, message, and console button", () => {
 			const payload = buildSupportSlackPayload(
@@ -95,59 +74,6 @@ describe("Slack Notification Service", () => {
 			};
 			expect(msgBlock.text.text).toContain("&lt;script&gt;");
 			expect(msgBlock.text.text).toContain("&amp;");
-		});
-	});
-
-	describe("buildEmailFailureSlackPayload", () => {
-		test("formats critical system email failure as P0 with danger button", () => {
-			const payload = buildEmailFailureSlackPayload(
-				{
-					emailLogId: "eml_123",
-					fromEmail: "auth@mail.reloop.sh",
-					toEmails: ["user@example.com"],
-					subject: "Your verification code",
-					errorMessage: "SMTP 550 5.1.1 User unknown",
-					orgName: "Platform System",
-				},
-				"https://reloop.sh",
-			);
-
-			expect(payload.text).toContain("P0 - SYSTEM EMAIL FAILURE");
-			const header = payload.blocks[0] as {
-				type: string;
-				text: { text: string };
-			};
-			expect(header.text.text).toContain("P0 - SYSTEM EMAIL FAILURE");
-
-			const actions = payload.blocks[3] as {
-				type: string;
-				elements: Array<{ url: string; style: string }>;
-			};
-			expect(actions.elements[0]?.style).toBe("danger");
-			expect(actions.elements[0]?.url).toContain(
-				"https://reloop.sh/console/emails?q=user%40example.com",
-			);
-		});
-
-		test("formats standard customer email failure with warning header", () => {
-			const payload = buildEmailFailureSlackPayload(
-				{
-					emailLogId: "eml_456",
-					fromEmail: "newsletter@customer.com",
-					toEmails: ["target@domain.com"],
-					subject: "Weekly Deals",
-					errorMessage: "Connection timed out",
-					orgName: "Customer Inc",
-				},
-				"https://reloop.sh",
-			);
-
-			expect(payload.text).toContain("EMAIL DELIVERY FAILURE");
-			const header = payload.blocks[0] as {
-				type: string;
-				text: { text: string };
-			};
-			expect(header.text.text).toBe("⚠️ EMAIL DELIVERY FAILURE");
 		});
 	});
 
@@ -308,36 +234,6 @@ describe("Slack Notification Service", () => {
 		});
 	});
 
-	describe("Throttling logic", () => {
-		test("never throttles system emails even in high volumes", () => {
-			resetEmailFailureThrottleForTesting();
-			const now = Date.now();
-			for (let i = 0; i < 20; i++) {
-				expect(shouldThrottleEmailFailure("auth@mail.reloop.sh", now)).toBe(
-					false,
-				);
-			}
-		});
-
-		test("throttles customer email failure alerts after 5 failures in 60 seconds", () => {
-			resetEmailFailureThrottleForTesting();
-			const now = Date.now();
-			for (let i = 0; i < 5; i++) {
-				expect(shouldThrottleEmailFailure("sales@customer.com", now)).toBe(
-					false,
-				);
-			}
-			expect(shouldThrottleEmailFailure("sales@customer.com", now)).toBe(true);
-			expect(shouldThrottleEmailFailure("sales@customer.com", now + 1000)).toBe(
-				true,
-			);
-
-			expect(
-				shouldThrottleEmailFailure("sales@customer.com", now + 65_000),
-			).toBe(false);
-		});
-	});
-
 	describe("Graceful handling when webhook is unconfigured", () => {
 		test("safely returns false when webhook URL is empty", async () => {
 			const supportResult = await sendSlackSupportNotification(
@@ -350,18 +246,6 @@ describe("Slack Notification Service", () => {
 				{ webhookUrl: "" },
 			);
 			expect(supportResult).toBe(false);
-
-			const emailResult = await sendSlackEmailFailureNotification(
-				{
-					emailLogId: "eml_test",
-					fromEmail: "test@example.com",
-					toEmails: ["dest@example.com"],
-					subject: "Test",
-					errorMessage: "Failed",
-				},
-				{ webhookUrl: "" },
-			);
-			expect(emailResult).toBe(false);
 
 			const signinResult = await sendSlackSigninNotification(
 				{
@@ -412,39 +296,6 @@ describe("Slack Notification Service", () => {
 			expect(result).toBe(true);
 			expect(calledUrl).toBe("https://hooks.slack.com/mock-webhook");
 			expect((calledPayload as { text: string }).text).toContain("Test User");
-		});
-
-		test("sends email failure payload to configured webhook via fetcher", async () => {
-			let calledUrl = "";
-			let calledPayload: unknown = null;
-
-			const mockFetcher = async (url: string, init?: RequestInit) => {
-				calledUrl = url;
-				if (typeof init?.body === "string") {
-					calledPayload = JSON.parse(init.body);
-				}
-				return new Response("ok", { status: 200 });
-			};
-
-			const result = await sendSlackEmailFailureNotification(
-				{
-					emailLogId: "eml_test",
-					fromEmail: "auth@mail.reloop.sh",
-					toEmails: ["test@example.com"],
-					subject: "OTP Verification",
-					errorMessage: "Connection refused",
-				},
-				{
-					webhookUrl: "https://hooks.slack.com/mock-webhook",
-					fetcher: mockFetcher,
-				},
-			);
-
-			expect(result).toBe(true);
-			expect(calledUrl).toBe("https://hooks.slack.com/mock-webhook");
-			expect((calledPayload as { text: string }).text).toContain(
-				"P0 - SYSTEM EMAIL FAILURE",
-			);
 		});
 
 		test("sends sign-in payload to configured webhook via fetcher", async () => {
