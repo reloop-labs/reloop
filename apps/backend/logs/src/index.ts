@@ -15,6 +15,7 @@ import { loader } from "@reloop/logs/utils/loader";
 import { Elysia } from "elysia";
 import { evlog } from "evlog/elysia";
 import { logCleanupCron } from "./cron/cleanup-logs.cron";
+import { clearReputationSuspectsCron } from "./cron/clear-reputation-suspects.cron";
 import { emailRetentionCron } from "./cron/email-retention.cron";
 import { reconcilePendingCron } from "./cron/reconcile-pending.cron";
 import { agentCardRoute } from "./routes/landing/agent-card.route";
@@ -92,6 +93,7 @@ const logsService = new Elysia({
 	.use(logCleanupCron)
 	.use(emailRetentionCron)
 	.use(reconcilePendingCron)
+	.use(clearReputationSuspectsCron)
 	.onStart(async () => {
 		await loader();
 	})
