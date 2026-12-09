@@ -673,6 +673,14 @@ export function SupportContextPanel({
 								{formatRelativeTime(conversation.lastMessageAt)}
 							</span>
 						</div>
+						<div className="flex justify-between gap-2">
+							<span className="text-text-sub-600">Customer last active</span>
+							<span className="font-medium">
+								{conversation.customerLastActiveAt
+									? formatRelativeTime(conversation.customerLastActiveAt)
+									: "—"}
+							</span>
+						</div>
 					</div>
 				</Collapsible>
 			</div>

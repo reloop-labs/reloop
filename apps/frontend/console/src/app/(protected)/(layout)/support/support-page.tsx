@@ -646,11 +646,13 @@ export default function SupportPage() {
 										</div>
 										<p className="mt-0.5 truncate text-[12px] text-text-sub-600">
 											{selected.userEmail}
-											<span className="text-text-soft-400">
-												{" "}
-												· last active{" "}
-												{formatRelativeTime(selected.lastMessageAt)}
-											</span>
+											{selected.customerLastActiveAt ? (
+												<span className="text-text-soft-400">
+													{" "}
+													· last active{" "}
+													{formatRelativeTime(selected.customerLastActiveAt)}
+												</span>
+											) : null}
 										</p>
 									</div>
 								</div>

@@ -736,6 +736,7 @@ export namespace AdminModel {
 		userImage: t.Union([t.String(), t.Null()]),
 		userLastReadAt: t.Union([t.Date(), t.Null()]),
 		adminLastReadAt: t.Union([t.Date(), t.Null()]),
+		customerLastActiveAt: t.Union([t.Date(), t.Null()]),
 		unreadCount: t.Number(),
 	});
 

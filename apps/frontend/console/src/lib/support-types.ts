@@ -12,6 +12,7 @@ export type SupportConversation = {
 	userImage: string | null;
 	userLastReadAt: string | null;
 	adminLastReadAt: string | null;
+	customerLastActiveAt: string | null;
 	unreadCount: number;
 };
 

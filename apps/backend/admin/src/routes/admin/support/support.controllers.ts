@@ -26,6 +26,7 @@ export type SupportConversationDto = {
 	userImage: string | null;
 	userLastReadAt: Date | null;
 	adminLastReadAt: Date | null;
+	customerLastActiveAt: Date | null;
 	unreadCount: number;
 };
 
@@ -55,6 +56,7 @@ type ConversationRow = {
 	userImage: string | null;
 	userLastReadAt: Date | null;
 	adminLastReadAt: Date | null;
+	customerLastActiveAt: Date | null;
 };
 
 function previewFromBody(body: string) {
@@ -77,6 +79,14 @@ const conversationSelect = {
 	userImage: user.image,
 	userLastReadAt: supportConversation.userLastReadAt,
 	adminLastReadAt: supportConversation.adminLastReadAt,
+	// The customer's own activity: their latest message or the last time they
+	// read the thread. lastMessageAt also moves when an admin replies.
+	customerLastActiveAt: sql<Date | null>`greatest(
+		${supportConversation.userLastReadAt},
+		(select max(${supportMessage.createdAt}) from ${supportMessage}
+		 where ${supportMessage.conversationId} = ${supportConversation.id}
+		   and ${supportMessage.senderRole} = 'user')
+	)`.mapWith(supportConversation.userLastReadAt),
 };
 
 async function countUnreadForConversation(
@@ -123,6 +133,7 @@ async function mapConversation(
 		userImage: row.userImage,
 		userLastReadAt: row.userLastReadAt,
 		adminLastReadAt: row.adminLastReadAt,
+		customerLastActiveAt: row.customerLastActiveAt,
 		unreadCount,
 	};
 }

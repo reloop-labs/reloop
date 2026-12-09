@@ -13,7 +13,6 @@ import {
 	and,
 	count,
 	eq,
-	exists,
 	gte,
 	ilike,
 	lte,
@@ -25,18 +24,12 @@ import { useLogger } from "evlog/elysia";
 
 type EmailStatus = (typeof schema.emailStatusEnum.enumValues)[number];
 
-function hasEventType(type: "opened" | "clicked"): SQL {
-	return exists(
-		db
-			.select({ id: schema.emailEvent.id })
-			.from(schema.emailEvent)
-			.where(
-				and(
-					eq(schema.emailEvent.emailLogId, schema.emailLog.id),
-					eq(schema.emailEvent.type, type),
-				),
-			),
-	);
+// db.query.findMany aliases email_log and rewrites every column in the where
+// clause to that alias, so a drizzle subquery would reference the unaliased
+// "email_log" (500) and column refs to email_event would be rewritten too.
+// Only the outer emailLog.id goes in as a column; email_event is named raw.
+export function hasEventType(type: "opened" | "clicked"): SQL {
+	return sql`exists (select 1 from "email_event" "ev" where "ev"."email_log_id" = ${schema.emailLog.id} and "ev"."type" = ${type})`;
 }
 
 export async function listEmailLogsController({
