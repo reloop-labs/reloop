@@ -230,10 +230,11 @@ export const supportRoute = new Elysia({ prefix: "/support" })
 	)
 	.patch(
 		"/conversations/:conversationId",
-		async ({ params, body }) => {
+		async ({ params, body, userId }) => {
 			const result = await updateConversationStatusController({
 				conversationId: params.conversationId,
 				status: body.status,
+				actorUserId: userId,
 			});
 			const payload = {
 				type: "conversation_updated" as const,

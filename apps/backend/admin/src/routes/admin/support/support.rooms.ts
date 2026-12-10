@@ -105,9 +105,24 @@ export function broadcastConversationUpdate(input: {
 		type: "conversation_updated",
 		conversation: input.conversationForAdmin,
 	});
-	broadcastToConversation(input.conversationId, {
-		type: "conversation_updated",
-		conversation: input.conversationForUser,
-		conversationAdmin: input.conversationForAdmin,
-	});
+	// The conversation room holds the customer and any admins viewing the
+	// thread. The admin view (internal fields, admin-side unread counts) goes
+	// only to platform admins; the customer gets the user view alone.
+	const room = conversationRooms.get(input.conversationId);
+	if (!room) return;
+	for (const client of room) {
+		safeSend(
+			client,
+			client.isPlatformAdmin
+				? {
+						type: "conversation_updated",
+						conversation: input.conversationForUser,
+						conversationAdmin: input.conversationForAdmin,
+					}
+				: {
+						type: "conversation_updated",
+						conversation: input.conversationForUser,
+					},
+		);
+	}
 }

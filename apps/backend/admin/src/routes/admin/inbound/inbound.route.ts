@@ -39,7 +39,8 @@ export const inboundRoute = new Elysia()
 	)
 	.get(
 		"/inbound/:emailId",
-		async ({ params: { emailId } }) => getInboundEmailController(emailId),
+		async ({ params: { emailId }, userId }) =>
+			getInboundEmailController(emailId, userId),
 		{
 			authAdmin: true,
 			params: t.Object({

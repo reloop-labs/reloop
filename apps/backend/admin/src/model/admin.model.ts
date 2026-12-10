@@ -535,7 +535,7 @@ export namespace AdminModel {
 
 	export const topupBody = t.Object({
 		organizationId: t.String(),
-		amount: t.Number({ exclusiveMinimum: 0 }),
+		amount: t.Integer({ minimum: 1, maximum: 100_000_000 }),
 		reason: t.Optional(t.String()),
 	});
 

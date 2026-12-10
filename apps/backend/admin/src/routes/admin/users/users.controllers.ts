@@ -363,57 +363,64 @@ export async function updateUserSuspectController({
 
 	const now = new Date();
 
-	await db
-		.update(user)
-		.set({
-			isSuspect,
-			suspectReason: isSuspect ? (reason ?? null) : null,
-			suspectSeverity: isSuspect ? (severity ?? null) : null,
-			suspectCategory: isSuspect ? (category ?? null) : null,
-			suspectUpdatedAt: now,
-		})
-		.where(eq(user.id, userId));
+	// The change and its audit row commit together, or not at all.
+	const affectedOrgCount = await db.transaction(async (tx) => {
+		await tx
+			.update(user)
+			.set({
+				isSuspect,
+				suspectReason: isSuspect ? (reason ?? null) : null,
+				suspectSeverity: isSuspect ? (severity ?? null) : null,
+				suspectCategory: isSuspect ? (category ?? null) : null,
+				suspectUpdatedAt: now,
+			})
+			.where(eq(user.id, userId));
 
-	let affectedOrgCount = 0;
-	if (flagOrganizations) {
-		const memberships = await db
-			.select({ organizationId: member.organizationId })
-			.from(member)
-			.where(eq(member.userId, userId));
+		let affected = 0;
+		if (flagOrganizations) {
+			const memberships = await tx
+				.select({ organizationId: member.organizationId })
+				.from(member)
+				.where(eq(member.userId, userId));
 
-		const orgIds = memberships.map((m) => m.organizationId);
-		if (orgIds.length > 0) {
-			await db
-				.update(organization)
-				.set({
-					isSuspect,
-					suspectReason: isSuspect
-						? (reason ?? `Flagged via suspected member (${found.email})`)
-						: null,
-					suspectSeverity: isSuspect ? (severity ?? null) : null,
-					suspectCategory: isSuspect ? (category ?? null) : null,
-					suspectUpdatedAt: now,
-				})
-				.where(inArray(organization.id, orgIds));
+			const orgIds = memberships.map((m) => m.organizationId);
+			if (orgIds.length > 0) {
+				await tx
+					.update(organization)
+					.set({
+						isSuspect,
+						suspectReason: isSuspect
+							? (reason ?? `Flagged via suspected member (${found.email})`)
+							: null,
+						suspectSeverity: isSuspect ? (severity ?? null) : null,
+						suspectCategory: isSuspect ? (category ?? null) : null,
+						suspectUpdatedAt: now,
+					})
+					.where(inArray(organization.id, orgIds));
 
-			affectedOrgCount = orgIds.length;
+				affected = orgIds.length;
+			}
 		}
-	}
 
-	await writeAdminAudit({
-		actorUserId,
-		action: isSuspect ? "user.suspect.flagged" : "user.suspect.cleared",
-		resourceType: "user",
-		resourceId: userId,
-		organizationId: found.activeOrganizationId ?? null,
-		metadata: {
-			isSuspect,
-			reason,
-			severity,
-			category,
-			flagOrganizations,
-			affectedOrgCount,
-		},
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: isSuspect ? "user.suspect.flagged" : "user.suspect.cleared",
+				resourceType: "user",
+				resourceId: userId,
+				organizationId: found.activeOrganizationId ?? null,
+				metadata: {
+					isSuspect,
+					reason,
+					severity,
+					category,
+					flagOrganizations,
+					affectedOrgCount: affected,
+				},
+			},
+			tx,
+		);
+		return affected;
 	});
 
 	return {

@@ -1,4 +1,5 @@
 import { sendSlackSupportNotification } from "@reloop/admin/services/slack/slack.service";
+import { writeAdminAudit } from "@reloop/admin/utils/audit";
 import { db } from "@reloop/db/client";
 import {
 	organization,
@@ -415,6 +416,7 @@ export async function listMessagesController(input: {
 export async function updateConversationStatusController(input: {
 	conversationId: string;
 	status: "open" | "closed";
+	actorUserId: string;
 }) {
 	const conversation = await getConversationRow(input.conversationId);
 	if (!conversation) {
@@ -449,10 +451,27 @@ export async function updateConversationStatusController(input: {
 	}
 
 	const now = new Date();
-	await db
-		.update(supportConversation)
-		.set({ status: input.status, updatedAt: now })
-		.where(eq(supportConversation.id, input.conversationId));
+	// The status change and its audit row commit together, or not at all.
+	await db.transaction(async (tx) => {
+		await tx
+			.update(supportConversation)
+			.set({ status: input.status, updatedAt: now })
+			.where(eq(supportConversation.id, input.conversationId));
+		await writeAdminAudit(
+			{
+				actorUserId: input.actorUserId,
+				action: `support_conversation.${input.status}`,
+				resourceType: "support_conversation",
+				resourceId: input.conversationId,
+				organizationId: conversation.organizationId ?? null,
+				metadata: {
+					previousStatus: conversation.status,
+					customerUserId: conversation.userId,
+				},
+			},
+			tx,
+		);
+	});
 
 	const updated = await getConversationRow(input.conversationId);
 	if (!updated) {

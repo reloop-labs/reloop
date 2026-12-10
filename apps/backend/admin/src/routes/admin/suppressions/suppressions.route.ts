@@ -58,8 +58,9 @@ export const suppressionsRoute = new Elysia()
 			},
 			detail: {
 				tags: ["Admin"],
-				summary:
-					"Remove an address from the suppression list in every organization",
+				summary: "Remove a suppression for the contact's organization only",
+				description:
+					"Clears the selected contact's suppression, and any other suppressed row for the same address in the same organization. Other organizations' bounces, complaints and unsubscribes are left untouched. The change and its audit entry commit together.",
 			},
 		},
 	);

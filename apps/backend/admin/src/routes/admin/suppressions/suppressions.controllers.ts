@@ -85,10 +85,16 @@ export async function listSuppressionsController({
 }
 
 /**
- * Suppression is enforced platform-wide by email, so removing it for one row
- * is not enough: any other org's suppressed row for the same address would
- * still block the send. Clears every automatic suppression for the address,
- * plus the selected row even if it was a manual block.
+ * Remove a suppression for ONE organization: the selected row, plus any other
+ * suppressed row for the same address in that same organization.
+ *
+ * Other organizations' suppressions are never touched: a bounce, complaint or
+ * unsubscribe recorded for another sender is that sender's compliance record
+ * (CAN-SPAM, GDPR), and re-subscribing it from here would let them mail a
+ * person who asked them to stop. The send-time check
+ * (mail step-2b-check-suppressions) lets this org send again anyway because
+ * we record `unsuppressedAt`, which overrides older foreign suppressions for
+ * this org only.
  */
 export async function removeSuppressionController({
 	contactId,
@@ -117,38 +123,51 @@ export async function removeSuppressionController({
 	}
 
 	const email = existing.email.toLowerCase();
-	const cleared = await db
-		.update(contact)
-		.set({
-			status: "subscribed",
-			suppressionReason: null,
-			suppressedAt: null,
-			updatedAt: new Date(),
-		})
-		.where(
-			or(
-				eq(contact.id, contactId),
+	const now = new Date();
+
+	return db.transaction(async (tx) => {
+		const cleared = await tx
+			.update(contact)
+			.set({
+				// Only a block is lifted to subscribed; an unsubscribe is the
+				// person's own choice and stays.
+				status: sql`case when ${contact.status} = 'blocked' then 'subscribed'::contact_status else ${contact.status} end`,
+				suppressionReason: null,
+				suppressedAt: null,
+				suppressionNote: null,
+				unsuppressedAt: now,
+				updatedAt: now,
+			})
+			.where(
 				and(
-					sql`lower(${contact.email}) = ${email}`,
-					isNotNull(contact.suppressionReason),
+					eq(contact.organizationId, existing.organizationId),
+					or(
+						eq(contact.id, contactId),
+						and(sql`lower(${contact.email}) = ${email}`, isSuppressed),
+					),
 				),
-			),
-		)
-		.returning({ id: contact.id, organizationId: contact.organizationId });
+			)
+			.returning({ id: contact.id });
 
-	await writeAdminAudit({
-		actorUserId,
-		action: "suppression.removed",
-		resourceType: "contact",
-		resourceId: contactId,
-		organizationId: existing.organizationId,
-		metadata: {
-			email,
-			previousStatus: existing.status,
-			previousReason: existing.suppressionReason,
-			clearedContactIds: cleared.map((row) => row.id),
-		},
+		// Same transaction: if the audit row cannot be written, the removal
+		// rolls back.
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: "suppression.removed",
+				resourceType: "contact",
+				resourceId: contactId,
+				organizationId: existing.organizationId,
+				metadata: {
+					email,
+					previousStatus: existing.status,
+					previousReason: existing.suppressionReason,
+					clearedContactIds: cleared.map((row) => row.id),
+				},
+			},
+			tx,
+		);
+
+		return { success: true, cleared: cleared.length };
 	});
-
-	return { success: true, cleared: cleared.length };
 }

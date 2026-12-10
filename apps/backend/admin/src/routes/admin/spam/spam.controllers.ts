@@ -4,6 +4,7 @@ import {
 	scoreOrgRisk,
 } from "@reloop/admin/lib/spam-risk";
 import { writeAdminAudit } from "@reloop/admin/utils/audit";
+import { PLATFORM_ADMIN_ROLE } from "@reloop/auth/roles";
 import { db } from "@reloop/db/client";
 import { type DomainRiskSignal, scoreDomainRisk } from "@reloop/db/domain-risk";
 import {
@@ -16,7 +17,7 @@ import {
 } from "@reloop/db/schema";
 import { checkOutboundSpam, type SpamCheckInput } from "@reloop/db/spam-check";
 import { matchDisposable } from "@reloop/email-validation";
-import { and, desc, eq, gt, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, gte, inArray, isNull, ne, sql } from "drizzle-orm";
 import { createError } from "evlog";
 
 const DAY_MS = 86_400_000;
@@ -291,15 +292,25 @@ export async function blockOrgForSpamController({
 	const severity = risk.level === "low" ? "medium" : risk.level;
 	const now = new Date();
 
+	// Never ban platform admins (an admin who joined the org to investigate
+	// would lock the platform out of its own console) or the acting admin.
 	const userIds = banUsers
 		? (
 				await db
 					.select({ userId: member.userId })
 					.from(member)
-					.where(eq(member.organizationId, organizationId))
+					.innerJoin(user, eq(member.userId, user.id))
+					.where(
+						and(
+							eq(member.organizationId, organizationId),
+							ne(user.role, PLATFORM_ADMIN_ROLE),
+							ne(user.id, actorUserId),
+						),
+					)
 			).map((m) => m.userId)
 		: [];
 
+	// The block and its audit row commit together, or not at all.
 	await db.transaction(async (tx) => {
 		await tx
 			.update(organization)
@@ -327,22 +338,24 @@ export async function blockOrgForSpamController({
 				})
 				.where(inArray(user.id, userIds));
 		}
-	});
-
-	await writeAdminAudit({
-		actorUserId,
-		action: "organization.spam.blocked",
-		resourceType: "organization",
-		resourceId: organizationId,
-		organizationId,
-		metadata: {
-			reason,
-			previousStatus: org.status,
-			riskScore: risk.score,
-			riskLevel: risk.level,
-			signals: risk.signals.map((s) => s.id),
-			bannedUserIds: userIds,
-		},
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: "organization.spam.blocked",
+				resourceType: "organization",
+				resourceId: organizationId,
+				organizationId,
+				metadata: {
+					reason,
+					previousStatus: org.status,
+					riskScore: risk.score,
+					riskLevel: risk.level,
+					signals: risk.signals.map((s) => s.id),
+					bannedUserIds: userIds,
+				},
+			},
+			tx,
+		);
 	});
 
 	return {
@@ -382,6 +395,7 @@ export async function unblockOrgController({
 			).map((m) => m.userId)
 		: [];
 
+	// The unblock and its audit row commit together, or not at all.
 	const released = await db.transaction(async (tx) => {
 		await tx
 			.update(organization)
@@ -420,21 +434,23 @@ export async function unblockOrgController({
 				})
 				.where(inArray(user.id, userIds));
 		}
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: "organization.spam.unblocked",
+				resourceType: "organization",
+				resourceId: organizationId,
+				organizationId,
+				metadata: {
+					reason,
+					previousStatus: org.status,
+					releasedSendingBlocks: rows.length,
+					unbannedUserIds: userIds,
+				},
+			},
+			tx,
+		);
 		return rows.length;
-	});
-
-	await writeAdminAudit({
-		actorUserId,
-		action: "organization.spam.unblocked",
-		resourceType: "organization",
-		resourceId: organizationId,
-		organizationId,
-		metadata: {
-			reason,
-			previousStatus: org.status,
-			releasedSendingBlocks: released,
-			unbannedUserIds: userIds,
-		},
 	});
 
 	return {

@@ -1,3 +1,4 @@
+import { writeAdminAudit } from "@reloop/admin/utils/audit";
 import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import { startupApplication } from "@reloop/db/schema";
@@ -119,19 +120,40 @@ export async function updateStartupApplicationController(
 		status: "pending" | "approved" | "rejected" | "contacted";
 		reviewNote?: string;
 	},
+	actorUserId: string,
 ) {
 	const existing = await getStartupApplicationController(id);
 
-	const [row] = await db
-		.update(startupApplication)
-		.set({
-			status: input.status,
-			reviewNote: input.reviewNote?.trim() || null,
-			reviewedAt: new Date(),
-			updatedAt: new Date(),
-		})
-		.where(eq(startupApplication.id, id))
-		.returning();
+	// The review and its audit row commit together, or not at all. Approval
+	// grants program credits downstream, so it must always be attributable.
+	const row = await db.transaction(async (tx) => {
+		const [updated] = await tx
+			.update(startupApplication)
+			.set({
+				status: input.status,
+				reviewNote: input.reviewNote?.trim() || null,
+				reviewedAt: new Date(),
+				updatedAt: new Date(),
+			})
+			.where(eq(startupApplication.id, id))
+			.returning();
+		if (!updated) return undefined;
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: `startup_application.${input.status}`,
+				resourceType: "startup_application",
+				resourceId: id,
+				metadata: {
+					previousStatus: existing.status,
+					status: updated.status,
+					reviewNote: updated.reviewNote,
+				},
+			},
+			tx,
+		);
+		return updated;
+	});
 
 	if (!row) {
 		throw createError({

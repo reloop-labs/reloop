@@ -203,3 +203,29 @@ export function findMimeAttachment(
 export function sanitizeFilename(filename: string): string {
 	return filename.replace(/[\r\n"]/g, "").trim() || "attachment";
 }
+
+/**
+ * Types a browser may show inline without running script. Anything else
+ * (HTML, SVG, XML, JavaScript, unknown) is served as an opaque download.
+ */
+const SAFE_DOWNLOAD_TYPES = new Set([
+	"application/pdf",
+	"image/gif",
+	"image/jpeg",
+	"image/png",
+	"image/webp",
+	"text/csv",
+	"text/plain",
+]);
+
+/**
+ * Content-Type for an attachment download. The stored type comes from the
+ * customer's (or their correspondent's) MIME, so it is untrusted: keep it only
+ * when it is on the allow-list, and drop any parameters.
+ */
+export function safeDownloadContentType(
+	contentType: string | undefined,
+): string {
+	const base = (contentType ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
+	return SAFE_DOWNLOAD_TYPES.has(base) ? base : "application/octet-stream";
+}

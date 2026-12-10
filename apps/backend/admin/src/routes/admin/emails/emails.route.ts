@@ -42,7 +42,8 @@ export const emailsRoute = new Elysia()
 	)
 	.get(
 		"/emails/:emailId",
-		async ({ params: { emailId } }) => getEmailController(emailId),
+		async ({ params: { emailId }, userId }) =>
+			getEmailController(emailId, userId),
 		{
 			authAdmin: true,
 			params: t.Object({
@@ -60,13 +61,15 @@ export const emailsRoute = new Elysia()
 	)
 	.get(
 		"/emails/:emailId/attachments/:attachmentId/download",
-		async ({ params: { emailId, attachmentId }, set }) => {
+		async ({ params: { emailId, attachmentId }, set, userId }) => {
 			const { bytes, filename, contentType } =
-				await downloadEmailAttachmentController(emailId, attachmentId);
+				await downloadEmailAttachmentController(emailId, attachmentId, userId);
 			set.headers["content-type"] = contentType;
 			set.headers["content-length"] = String(bytes.byteLength);
 			set.headers["content-disposition"] = `attachment; filename="${filename}"`;
-			set.headers["cache-control"] = "private, max-age=60";
+			// Customer content: never keep a copy in a browser or proxy cache.
+			set.headers["cache-control"] = "no-store";
+			set.headers["x-content-type-options"] = "nosniff";
 			return bytes;
 		},
 		{

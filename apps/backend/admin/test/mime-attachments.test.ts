@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	findMimeAttachment,
 	parseMimeAttachments,
+	safeDownloadContentType,
 	sanitizeFilename,
 } from "../src/lib/mime-attachments";
 
@@ -75,5 +76,27 @@ describe("sanitizeFilename", () => {
 		expect(sanitizeFilename("a.pdf\r\nX-Injected: 1")).toBe(
 			"a.pdfX-Injected: 1",
 		);
+	});
+});
+
+describe("safeDownloadContentType", () => {
+	test("keeps allow-listed types, without parameters", () => {
+		expect(safeDownloadContentType("application/PDF; name=x.pdf")).toBe(
+			"application/pdf",
+		);
+		expect(safeDownloadContentType("image/png")).toBe("image/png");
+	});
+
+	test("downgrades anything a browser could render as active content", () => {
+		for (const type of [
+			"text/html",
+			"image/svg+xml",
+			"application/xhtml+xml",
+			"text/javascript",
+			"",
+			undefined,
+		]) {
+			expect(safeDownloadContentType(type)).toBe("application/octet-stream");
+		}
 	});
 });

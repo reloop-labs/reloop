@@ -100,6 +100,12 @@ export async function getCreditsController(organizationId: string) {
 	};
 }
 
+/**
+ * Largest single manual top-up. The credit columns are int4, so an unbounded
+ * amount overflows into a 500; this also caps the blast radius of a typo.
+ */
+export const MAX_TOPUP_CREDITS = 100_000_000;
+
 export async function topupCreditsController({
 	organizationId,
 	amount,
@@ -111,12 +117,16 @@ export async function topupCreditsController({
 	reason?: string;
 	actorUserId: string;
 }) {
-	if (amount <= 0) {
+	if (
+		!Number.isSafeInteger(amount) ||
+		amount <= 0 ||
+		amount > MAX_TOPUP_CREDITS
+	) {
 		throw createError({
 			status: 400,
 			message: "Invalid top-up amount",
-			why: `Amount ${amount} must be greater than zero`,
-			fix: "Provide a positive amount",
+			why: `Amount ${amount} must be a whole number between 1 and ${MAX_TOPUP_CREDITS}`,
+			fix: "Provide a positive whole number of credits",
 		});
 	}
 
@@ -137,20 +147,32 @@ export async function topupCreditsController({
 			organizationId,
 			tx as DatabaseInstance,
 		);
-		await tx
+		// Read the new balance from the UPDATE itself: the row read above can
+		// be stale if a send reserved credits in between, which would write a
+		// wrong balanceAfter into the ledger.
+		const [updated] = await tx
 			.update(organizationCredits)
 			.set({
 				creditsRemaining: sql`${organizationCredits.creditsRemaining} + ${amount}`,
 				updatedAt: new Date(),
 			})
-			.where(eq(organizationCredits.id, activeCredits.id));
+			.where(eq(organizationCredits.id, activeCredits.id))
+			.returning({ creditsRemaining: organizationCredits.creditsRemaining });
+		if (!updated) {
+			throw createError({
+				status: 409,
+				message: "Credits record changed",
+				why: "The organization's active credits row disappeared during the top-up",
+				fix: "Retry the top-up",
+			});
+		}
 
 		await tx.insert(creditLedger).values({
 			organizationId,
 			organizationCreditsId: activeCredits.id,
 			entryType: "manual_adjustment",
 			delta: amount,
-			balanceAfter: activeCredits.creditsRemaining + amount,
+			balanceAfter: updated.creditsRemaining,
 			reason: reason || "Manual top-up",
 		});
 

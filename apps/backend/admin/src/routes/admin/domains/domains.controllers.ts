@@ -3,7 +3,7 @@ import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import { domain, domainDnsRecord, organization } from "@reloop/db/schema";
 import { and, count, desc, eq, ilike, isNull, sql } from "drizzle-orm";
-import { createError } from "evlog";
+import { createError, log } from "evlog";
 
 export async function listDomainsController({
 	limit = 50,
@@ -75,22 +75,28 @@ export async function updateDomainStatusController({
 		});
 	}
 
-	await db
-		.update(domain)
-		.set({ status, updatedAt: new Date() })
-		.where(eq(domain.id, domainId));
+	// The change and its audit row commit together, or not at all.
+	await db.transaction(async (tx) => {
+		await tx
+			.update(domain)
+			.set({ status, updatedAt: new Date() })
+			.where(eq(domain.id, domainId));
 
-	await writeAdminAudit({
-		actorUserId,
-		action: `domain.${status}`,
-		resourceType: "domain",
-		resourceId: domainId,
-		organizationId: existing.organizationId,
-		metadata: {
-			previousStatus: existing.status,
-			domain: existing.domain,
-			reason,
-		},
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: `domain.${status}`,
+				resourceType: "domain",
+				resourceId: domainId,
+				organizationId: existing.organizationId,
+				metadata: {
+					previousStatus: existing.status,
+					domain: existing.domain,
+					reason,
+				},
+			},
+			tx,
+		);
 	});
 
 	return { success: true };
@@ -127,27 +133,33 @@ export async function setDomainSendingBlockController({
 		});
 	}
 
-	await db
-		.update(domain)
-		.set({
-			sendingBlockedAt: trimmed ? new Date() : null,
-			sendingBlockedMessage: trimmed,
-			sendingBlockedSource: trimmed ? "admin" : null,
-			updatedAt: new Date(),
-		})
-		.where(eq(domain.id, domainId));
+	// The change and its audit row commit together, or not at all.
+	await db.transaction(async (tx) => {
+		await tx
+			.update(domain)
+			.set({
+				sendingBlockedAt: trimmed ? new Date() : null,
+				sendingBlockedMessage: trimmed,
+				sendingBlockedSource: trimmed ? "admin" : null,
+				updatedAt: new Date(),
+			})
+			.where(eq(domain.id, domainId));
 
-	await writeAdminAudit({
-		actorUserId,
-		action: trimmed ? "domain.sending_blocked" : "domain.sending_unblocked",
-		resourceType: "domain",
-		resourceId: domainId,
-		organizationId: existing.organizationId,
-		metadata: {
-			domain: existing.domain,
-			message: trimmed,
-			previousMessage: existing.sendingBlockedMessage,
-		},
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action: trimmed ? "domain.sending_blocked" : "domain.sending_unblocked",
+				resourceType: "domain",
+				resourceId: domainId,
+				organizationId: existing.organizationId,
+				metadata: {
+					domain: existing.domain,
+					message: trimmed,
+					previousMessage: existing.sendingBlockedMessage,
+				},
+			},
+			tx,
+		);
 	});
 
 	return { success: true };
@@ -190,28 +202,32 @@ export async function updateDomainCapController({
 		}
 	}
 
-	await db
-		.update(domain)
-		.set({ dailyCapOverride, updatedAt: new Date() })
-		.where(eq(domain.id, domainId));
+	// The change and its audit row commit together, or not at all.
+	await db.transaction(async (tx) => {
+		await tx
+			.update(domain)
+			.set({ dailyCapOverride, updatedAt: new Date() })
+			.where(eq(domain.id, domainId));
 
-	await writeAdminAudit({
-		actorUserId,
-		action:
-			dailyCapOverride === null
-				? "domain.cap_override_cleared"
-				: "domain.cap_override_set",
-		resourceType: "domain",
-		resourceId: domainId,
-		organizationId: existing.organizationId,
-		metadata: {
-			previousOverride:
-				(existing as { dailyCapOverride?: number | null }).dailyCapOverride ??
-				null,
-			dailyCapOverride,
-			domain: existing.domain,
-			reason,
-		},
+		await writeAdminAudit(
+			{
+				actorUserId,
+				action:
+					dailyCapOverride === null
+						? "domain.cap_override_cleared"
+						: "domain.cap_override_set",
+				resourceType: "domain",
+				resourceId: domainId,
+				organizationId: existing.organizationId,
+				metadata: {
+					previousOverride: existing.dailyCapOverride ?? null,
+					dailyCapOverride,
+					domain: existing.domain,
+					reason,
+				},
+			},
+			tx,
+		);
 	});
 
 	return { success: true };
@@ -244,53 +260,65 @@ export async function reverifyDomainController({
 
 	const previousStatus = existing.status;
 
-	await db
-		.update(domain)
-		.set({
-			status: "verifying",
-			userVerifiedDomain: true,
-			updatedAt: new Date(),
-		})
-		.where(eq(domain.id, domainId));
-
-	if (existing.dnsRecords.length > 0) {
-		await db
-			.update(domainDnsRecord)
-			.set({ status: "verifying", verificationError: null })
-			.where(eq(domainDnsRecord.domainId, domainId));
-	}
-
+	// Status change, audit row and the queued re-verification commit together.
+	// The publish runs last inside the transaction, so a NATS failure rolls
+	// the status and the audit row back instead of needing a manual revert.
+	// The worker's own update of this row waits on our row lock, so it cannot
+	// see the domain before "verifying" commits.
 	try {
-		await bus.publish(BusEvent.DOMAIN_DNS_REVERIFICATION_REQUESTED, {
-			domainId,
-			organizationId: existing.organizationId,
-			domain: existing.domain,
-			triggeredAt: new Date().toISOString(),
+		await db.transaction(async (tx) => {
+			await tx
+				.update(domain)
+				.set({
+					status: "verifying",
+					userVerifiedDomain: true,
+					updatedAt: new Date(),
+				})
+				.where(eq(domain.id, domainId));
+
+			if (existing.dnsRecords.length > 0) {
+				await tx
+					.update(domainDnsRecord)
+					.set({ status: "verifying", verificationError: null })
+					.where(eq(domainDnsRecord.domainId, domainId));
+			}
+
+			await writeAdminAudit(
+				{
+					actorUserId,
+					action: "domain.reverify",
+					resourceType: "domain",
+					resourceId: domainId,
+					organizationId: existing.organizationId,
+					metadata: {
+						previousStatus,
+						domain: existing.domain,
+					},
+				},
+				tx,
+			);
+
+			await bus.publish(BusEvent.DOMAIN_DNS_REVERIFICATION_REQUESTED, {
+				domainId,
+				organizationId: existing.organizationId,
+				domain: existing.domain,
+				triggeredAt: new Date().toISOString(),
+			});
 		});
 	} catch (error) {
-		await db
-			.update(domain)
-			.set({ status: previousStatus, updatedAt: new Date() })
-			.where(eq(domain.id, domainId));
+		// Keep the broker's error text in the logs, not in the response.
+		log.error({
+			message: "[admin] domain re-verification not queued",
+			domainId,
+			error: error instanceof Error ? error.message : String(error),
+		});
 		throw createError({
 			status: 503,
 			message: "Failed to enqueue domain verification",
-			why: error instanceof Error ? error.message : String(error),
+			why: "The verification request could not be queued; nothing was changed",
 			fix: "Retry in a moment. If this keeps happening, check the worker/NATS connectivity.",
 		});
 	}
-
-	await writeAdminAudit({
-		actorUserId,
-		action: "domain.reverify",
-		resourceType: "domain",
-		resourceId: domainId,
-		organizationId: existing.organizationId,
-		metadata: {
-			previousStatus,
-			domain: existing.domain,
-		},
-	});
 
 	return { success: true };
 }

@@ -14,6 +14,11 @@ export const adminConfig = {
 	SLACK_ALERTS_WEBHOOK_URL: process.env.SLACK_ALERTS_WEBHOOK_URL || "",
 	CONSOLE_BASE_URL:
 		process.env.CONSOLE_BASE_URL || process.env.BASE_URL || "https://reloop.sh",
+	/**
+	 * Extra browser origins (comma-separated) allowed to call the admin API
+	 * with credentials, on top of BASE_URL and CONSOLE_BASE_URL.
+	 */
+	ADMIN_ALLOWED_ORIGINS: process.env.ADMIN_ALLOWED_ORIGINS || "",
 	SUPPORT_WELCOME_SENDER_EMAIL: (
 		process.env.SUPPORT_WELCOME_SENDER_EMAIL || ""
 	).trim(),

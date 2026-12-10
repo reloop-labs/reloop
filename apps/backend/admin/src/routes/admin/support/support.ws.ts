@@ -1,7 +1,16 @@
 import { createId } from "@paralleldrive/cuid2";
+import { adminConfig } from "@reloop/admin/admin.config";
+import { checkWebSocketOrigin } from "@reloop/admin/lib/request-origin";
 import { authMiddleware } from "@reloop/admin/middleware/auth-middleware";
+import { adminAllowedOrigins } from "@reloop/admin/middleware/origin-guard";
+import {
+	type ResolverDeps,
+	resolveAuthRedis,
+	resolveSupportSession,
+} from "@reloop/auth/middleware";
+import { resolveInternalBaseUrl } from "@reloop/auth/middleware/internal-base-url";
 import { Elysia, t } from "elysia";
-import { log } from "evlog";
+import { createError, log } from "evlog";
 import {
 	assertConversationAccess,
 	createMessageController,
@@ -16,6 +25,12 @@ import {
 	type SupportWsClient,
 	sendToClient,
 } from "./support.rooms";
+import {
+	type SupportSession,
+	SupportSocketRegistry,
+	type TrackedSupportSocket,
+	WS_POLICY_VIOLATION,
+} from "./support.ws-guard";
 
 type ClientMessage =
 	| { type: "join"; conversationId: string }
@@ -24,7 +39,39 @@ type ClientMessage =
 	| { type: "join_lobby" }
 	| { type: "leave_lobby" };
 
+/**
+ * Elysia builds a new ElysiaWS wrapper for every event, so state is keyed by
+ * the underlying Bun socket (`ws.raw`), which is stable for the connection.
+ */
 const clientsByWs = new WeakMap<object, SupportWsClient>();
+const trackedByWs = new WeakMap<object, TrackedSupportSocket>();
+
+let sessionDeps: ResolverDeps | null = null;
+function supportSessionDeps(): ResolverDeps {
+	sessionDeps ??= {
+		baseUrl: resolveInternalBaseUrl(adminConfig.BASE_URL),
+		redis: resolveAuthRedis({
+			baseUrl: adminConfig.BASE_URL,
+			redisUrl: adminConfig.REDIS_URL,
+			ttl: 5,
+		}),
+		ttl: 5,
+	};
+	return sessionDeps;
+}
+
+/** Re-resolves the session behind an open socket's upgrade cookie. */
+async function checkSupportSession(
+	headers: Headers,
+): Promise<SupportSession | null> {
+	const ctx = await resolveSupportSession(headers, supportSessionDeps());
+	if (!ctx?.userId) return null;
+	return { userId: ctx.userId, isPlatformAdmin: ctx.isPlatformAdmin };
+}
+
+export const supportSockets = new SupportSocketRegistry({
+	check: checkSupportSession,
+});
 
 function parseClientMessage(raw: string | unknown): ClientMessage | null {
 	try {
@@ -56,41 +103,75 @@ function parseClientMessage(raw: string | unknown): ClientMessage | null {
 	}
 }
 
-function getOrCreateClient(ws: {
+function getOrCreateClient(raw: {
 	readyState: number;
-	send: (data: string | Buffer | Uint8Array) => unknown;
+	send: (data: string) => unknown;
 }): SupportWsClient {
-	const existing = clientsByWs.get(ws);
+	const existing = clientsByWs.get(raw);
 	if (existing) {
-		existing.readyState = ws.readyState;
+		existing.readyState = raw.readyState;
 		return existing;
 	}
 	const client: SupportWsClient = {
 		id: createId(),
-		readyState: ws.readyState,
+		readyState: raw.readyState,
 		send: (data: string) => {
-			ws.send(data);
+			raw.send(data);
 		},
 		joinedConversations: new Set(),
 		inLobby: false,
 	};
-	clientsByWs.set(ws, client);
+	clientsByWs.set(raw, client);
 	return client;
 }
 
 export const supportWsRoute = new Elysia().use(authMiddleware).ws("/ws", {
 	authSupport: true,
 	body: t.Unknown(),
+	// The socket authenticates with the session cookie, which browsers attach
+	// to a WebSocket handshake from any site (no CORS). Refuse foreign origins
+	// before upgrading (cross-site WebSocket hijacking).
+	beforeHandle({ request }) {
+		const verdict = checkWebSocketOrigin(request.headers, adminAllowedOrigins);
+		if (!verdict.ok) {
+			throw createError({
+				status: 403,
+				message: "WebSocket origin not allowed",
+				why: verdict.why,
+				fix: "Open support chat from the Reloop console or dashboard",
+			});
+		}
+	},
 	async open(ws) {
 		const userId = ws.data.userId as string | undefined;
 		const isPlatformAdmin = Boolean(ws.data.isPlatformAdmin);
-		const client = getOrCreateClient(ws);
+		const client = getOrCreateClient(ws.raw);
 
 		if (!userId) {
 			sendToClient(client, { type: "error", message: "Unauthorized" });
-			ws.close(1008, "Unauthorized");
+			ws.close(WS_POLICY_VIOLATION, "Unauthorized");
 			return;
 		}
+
+		const tracked: TrackedSupportSocket = {
+			userId,
+			isPlatformAdmin,
+			headers: ws.data.request.headers,
+			lastActivityAt: Date.now(),
+			close: (code, reason) => {
+				removeClient(client);
+				ws.close(code, reason);
+			},
+		};
+		if (!supportSockets.add(tracked)) {
+			sendToClient(client, {
+				type: "error",
+				message: "Too many open support connections",
+			});
+			ws.close(WS_POLICY_VIOLATION, "Too many connections");
+			return;
+		}
+		trackedByWs.set(ws.raw, tracked);
 
 		client.userId = userId;
 		client.isPlatformAdmin = isPlatformAdmin;
@@ -113,21 +194,18 @@ export const supportWsRoute = new Elysia().use(authMiddleware).ws("/ws", {
 		});
 	},
 	async message(ws, message) {
-		const client = getOrCreateClient(ws);
-		client.readyState = ws.readyState;
-
-		// Prefer session resolved on upgrade; fall back to ws.data from macro
-		const userId = client.userId ?? (ws.data.userId as string | undefined);
-		const isPlatformAdmin = Boolean(
-			client.isPlatformAdmin ?? ws.data.isPlatformAdmin,
-		);
-		if (userId) client.userId = userId;
-		client.isPlatformAdmin = isPlatformAdmin;
-
-		if (!userId) {
-			sendToClient(client, { type: "error", message: "Unauthorized" });
+		const tracked = trackedByWs.get(ws.raw);
+		const client = clientsByWs.get(ws.raw);
+		// Only sockets accepted in open() (authenticated, under the cap) may
+		// act; identity and role come from the registry, which the periodic
+		// session re-check keeps honest.
+		if (!tracked || !client) {
+			ws.close(WS_POLICY_VIOLATION, "Unauthorized");
 			return;
 		}
+		client.readyState = ws.readyState;
+		supportSockets.touch(tracked);
+		const { userId, isPlatformAdmin } = tracked;
 
 		const parsed = parseClientMessage(message);
 		if (!parsed) {
@@ -213,10 +291,15 @@ export const supportWsRoute = new Elysia().use(authMiddleware).ws("/ws", {
 		}
 	},
 	close(ws) {
-		const client = clientsByWs.get(ws);
+		const client = clientsByWs.get(ws.raw);
 		if (client) {
 			removeClient(client);
-			clientsByWs.delete(ws);
+			clientsByWs.delete(ws.raw);
+		}
+		const tracked = trackedByWs.get(ws.raw);
+		if (tracked) {
+			supportSockets.remove(tracked);
+			trackedByWs.delete(ws.raw);
 		}
 		log.info({
 			message: "[support-ws] Client disconnected",

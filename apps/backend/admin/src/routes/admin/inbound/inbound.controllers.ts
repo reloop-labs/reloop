@@ -1,3 +1,4 @@
+import { writeAdminAudit } from "@reloop/admin/utils/audit";
 import { db } from "@reloop/db/client";
 import {
 	inboundAttachment,
@@ -129,7 +130,10 @@ export async function listInboundEmailsController({
 	};
 }
 
-export async function getInboundEmailController(emailId: string) {
+export async function getInboundEmailController(
+	emailId: string,
+	actorUserId: string,
+) {
 	const email = await db.query.inboundEmail.findFirst({
 		where: eq(inboundEmail.id, emailId),
 		with: {
@@ -160,6 +164,16 @@ export async function getInboundEmailController(emailId: string) {
 			fix: "Check the inbound email id and try again",
 		});
 	}
+
+	// Reading a customer's received mail is audited, and the audit write must
+	// succeed before the content leaves the service.
+	await writeAdminAudit({
+		actorUserId,
+		action: "inbound_email.content_viewed",
+		resourceType: "inbound_email",
+		resourceId: email.id,
+		organizationId: email.organizationId,
+	});
 
 	return {
 		id: email.id,

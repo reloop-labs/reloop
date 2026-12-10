@@ -1,8 +1,10 @@
 import {
 	findMimeAttachment,
 	parseMimeAttachments,
+	safeDownloadContentType,
 	sanitizeFilename,
 } from "@reloop/admin/lib/mime-attachments";
+import { writeAdminAudit } from "@reloop/admin/utils/audit";
 import { db } from "@reloop/db/client";
 import { emailLog } from "@reloop/db/schema";
 import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
@@ -121,7 +123,7 @@ export async function listEmailsController({
 	};
 }
 
-export async function getEmailController(emailId: string) {
+export async function getEmailController(emailId: string, actorUserId: string) {
 	const email = await db.query.emailLog.findFirst({
 		where: eq(emailLog.id, emailId),
 		with: {
@@ -153,6 +155,16 @@ export async function getEmailController(emailId: string) {
 		});
 	}
 
+	// Reading a customer's message (body, raw MIME) is audited, and the audit
+	// write must succeed before the content leaves the service.
+	await writeAdminAudit({
+		actorUserId,
+		action: "email.content_viewed",
+		resourceType: "email_log",
+		resourceId: email.id,
+		organizationId: email.organizationId,
+	});
+
 	return {
 		...email,
 		organizationName: email.organization?.name ?? null,
@@ -173,11 +185,17 @@ export async function getEmailController(emailId: string) {
 export async function downloadEmailAttachmentController(
 	emailId: string,
 	attachmentId: string,
+	actorUserId: string,
 ): Promise<{ bytes: Uint8Array; filename: string; contentType: string }> {
 	const { createError } = await import("evlog");
 	const email = await db.query.emailLog.findFirst({
 		where: eq(emailLog.id, emailId),
-		columns: { id: true, rawMessage: true, attachments: true },
+		columns: {
+			id: true,
+			organizationId: true,
+			rawMessage: true,
+			attachments: true,
+		},
 	});
 	if (!email) {
 		throw createError({
@@ -220,9 +238,21 @@ export async function downloadEmailAttachmentController(
 			fix: "The stored message may be truncated; check the Raw tab",
 		});
 	}
+	const filename = sanitizeFilename(match.filename || meta.filename);
+	// Audited before the bytes are returned; a failed write blocks the download.
+	await writeAdminAudit({
+		actorUserId,
+		action: "email.attachment_downloaded",
+		resourceType: "email_log",
+		resourceId: email.id,
+		organizationId: email.organizationId,
+		metadata: { attachmentId, filename },
+	});
 	return {
 		bytes: match.bytes,
-		filename: sanitizeFilename(match.filename || meta.filename),
-		contentType: match.contentType || meta.contentType,
+		filename,
+		// The type comes from the sender's MIME; never let it pick something
+		// the browser would render (HTML, SVG) on the admin origin.
+		contentType: safeDownloadContentType(match.contentType || meta.contentType),
 	};
 }

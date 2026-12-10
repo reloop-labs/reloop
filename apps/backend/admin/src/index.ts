@@ -4,7 +4,16 @@ import cors from "@elysiajs/cors";
 import { openapi } from "@elysiajs/openapi";
 import { serverTiming } from "@elysiajs/server-timing";
 import { adminConfig } from "@reloop/admin/admin.config";
+import { isTrustedOrigin } from "@reloop/admin/lib/request-origin";
+import {
+	adminAllowedOrigins,
+	originGuard,
+} from "@reloop/admin/middleware/origin-guard";
 import { adminRoutes } from "@reloop/admin/routes/admin/admin.routes";
+import {
+	SUPPORT_WS_MAX_PAYLOAD_BYTES,
+	SUPPORT_WS_TRANSPORT_IDLE_SECONDS,
+} from "@reloop/admin/routes/admin/support/support.ws-guard";
 import { agentCardRoute } from "@reloop/admin/routes/landing/agent-card.route";
 import { healthRoute } from "@reloop/admin/routes/landing/health.route";
 import { landingRoute } from "@reloop/admin/routes/landing/landing.route";
@@ -50,12 +59,34 @@ initLogger({
 
 const port = adminConfig.port;
 
-const app = new Elysia({ prefix: "/api/admin", name: "Admin Service" })
+const app = new Elysia({
+	prefix: "/api/admin",
+	name: "Admin Service",
+	// Bun-level limits for the support socket (the only WebSocket here):
+	// frames above the cap are refused before parsing, and a peer that stops
+	// answering pings is dropped.
+	websocket: {
+		maxPayloadLength: SUPPORT_WS_MAX_PAYLOAD_BYTES,
+		idleTimeout: SUPPORT_WS_TRANSPORT_IDLE_SECONDS,
+	},
+})
 	.use(secureHeadersPlugin({ profile: "api" }))
 	.use(apiRateLimitPlugin({ redisUrl: adminConfig.REDIS_URL }))
 	.use(requireUserAgentPlugin())
 	.use(opentelemetry())
-	.use(cors({ origin: "*", credentials: true }))
+	// Credentialed CORS only for our own front ends; never reflect any origin.
+	.use(
+		cors({
+			origin: (request: Request) =>
+				isTrustedOrigin(
+					request.headers.get("origin"),
+					request.headers.get("host"),
+					adminAllowedOrigins,
+				),
+			credentials: true,
+		}),
+	)
+	.use(originGuard())
 	.use(
 		openapi({
 			documentation: {

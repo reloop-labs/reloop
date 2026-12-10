@@ -4,7 +4,11 @@ import {
 	getOrCreateMyConversationController,
 } from "@reloop/admin/routes/admin/support/support.controllers";
 import { broadcastConversationUpdate } from "@reloop/admin/routes/admin/support/support.rooms";
-import { writeAdminAudit } from "@reloop/admin/utils/audit";
+import {
+	txAsDb,
+	withAdminAudit,
+	writeAdminAudit,
+} from "@reloop/admin/utils/audit";
 import { BusEvent, bus } from "@reloop/bus";
 import {
 	assignDedicatedIp,
@@ -20,6 +24,7 @@ import {
 } from "@reloop/db";
 import { db } from "@reloop/db/client";
 import {
+	adminAuditLog,
 	type ipWarmup,
 	member,
 	type organizationSendingIp,
@@ -173,58 +178,73 @@ export async function createSendingIpController(args: {
 	notes?: string | null;
 	actorUserId: string;
 }) {
-	const result = await createSendingIp({
-		address: args.address,
-		hostname: args.hostname,
-		kind: args.kind,
-		notes: args.notes,
-	});
-	if (!result.ok) {
-		if (result.code === "invalid_address") {
-			throw createError({
-				status: 400,
-				message: "Invalid IP address",
-				why: `${args.address} is not a valid IPv4 or IPv6 address`,
-				fix: "Provide a public sending IPv4 or IPv6 address",
-			});
-		}
-		if (result.code === "invalid_hostname") {
-			throw createError({
-				status: 400,
-				message: "Invalid hostname",
-				why: "Hostname must be a DNS name used for PTR/EHLO",
-				fix: "Use a hostname like mta1.reloop.sh",
-			});
-		}
-		throw createError({
-			status: 409,
-			message: "IP already registered",
-			why: `Address ${args.address} is already in the sending IP inventory`,
-			fix: "Update the existing IP instead of creating a duplicate",
-		});
-	}
-
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: "sending_ip.create",
-		resourceType: "sending_ip",
-		resourceId: result.ip.id,
-		metadata: {
-			address: result.ip.address,
-			hostname: result.ip.hostname,
-			kind: result.ip.kind,
+	// The insert and its audit row commit together, or not at all.
+	const ip = await withAdminAudit(
+		{
+			actorUserId: args.actorUserId,
+			action: "sending_ip.create",
+			resourceType: "sending_ip",
 		},
-	});
+		async (tx) => {
+			const result = await createSendingIp(
+				{
+					address: args.address,
+					hostname: args.hostname,
+					kind: args.kind,
+					notes: args.notes,
+				},
+				txAsDb(tx),
+			);
+			if (!result.ok) throw createSendingIpError(result.code, args.address);
+			return result.ip;
+		},
+		(created) => ({
+			resourceId: created.id,
+			metadata: {
+				address: created.address,
+				hostname: created.hostname,
+				kind: created.kind,
+			},
+		}),
+	);
 
 	return toSendingIpItem(
 		{
-			ip: result.ip,
+			ip,
 			assignment: null,
 			organizationName: null,
 			warmup: null,
 		},
 		new Date(),
 	);
+}
+
+function createSendingIpError(
+	code: "invalid_address" | "invalid_hostname" | "duplicate_address",
+	address: string,
+) {
+	if (code === "invalid_address") {
+		return createError({
+			status: 400,
+			message: "Invalid IP address",
+			why: `${address} is not a valid IPv4 or IPv6 address`,
+			fix: "Provide a public sending IPv4 or IPv6 address",
+		});
+	}
+	if (code === "invalid_hostname") {
+		return createError({
+			status: 400,
+			message: "Invalid hostname",
+			why: "Hostname must be a DNS name used for PTR/EHLO",
+			fix: "Use a hostname like mta1.reloop.sh",
+		});
+	}
+	return createError({
+		status: 409,
+		message: "IP already registered",
+		why: `Address ${address} is already in the sending IP inventory`,
+		fix: "Update the existing IP instead of creating a duplicate",
+	});
 }
 
 export async function updateSendingIpController(args: {
@@ -235,45 +255,52 @@ export async function updateSendingIpController(args: {
 	notes?: string | null;
 	actorUserId: string;
 }) {
-	const result = await updateSendingIp(args.sendingIpId, {
-		hostname: args.hostname,
-		kind: args.kind,
-		status: args.status,
-		notes: args.notes,
-	});
-	if (!result.ok) {
-		if (result.code === "invalid_hostname") {
-			throw createError({
-				status: 400,
-				message: "Invalid hostname",
-				why: "Hostname must be a DNS name used for PTR/EHLO",
-				fix: "Use a hostname like mta1.reloop.sh",
-			});
-		}
-		if (result.code === "assigned") {
-			throw createError({
-				status: 409,
-				message: "IP is assigned",
-				why: "An assigned dedicated IP cannot change kind, or be disabled or retired",
-				fix: "Unassign the IP from its organization first",
-			});
-		}
-		throw assignError(result.code, args.sendingIpId);
-	}
-
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: "sending_ip.update",
-		resourceType: "sending_ip",
-		resourceId: result.ip.id,
-		metadata: {
-			hostname: args.hostname,
-			kind: args.kind,
-			status: args.status,
+	// The update and its audit row commit together, or not at all.
+	await withAdminAudit(
+		{
+			actorUserId: args.actorUserId,
+			action: "sending_ip.update",
+			resourceType: "sending_ip",
+			resourceId: args.sendingIpId,
+			metadata: {
+				hostname: args.hostname,
+				kind: args.kind,
+				status: args.status,
+			},
 		},
-	});
+		async (tx) => {
+			const result = await updateSendingIp(
+				args.sendingIpId,
+				{
+					hostname: args.hostname,
+					kind: args.kind,
+					status: args.status,
+					notes: args.notes,
+				},
+				txAsDb(tx),
+			);
+			if (result.ok) return result.ip;
+			if (result.code === "invalid_hostname") {
+				throw createError({
+					status: 400,
+					message: "Invalid hostname",
+					why: "Hostname must be a DNS name used for PTR/EHLO",
+					fix: "Use a hostname like mta1.reloop.sh",
+				});
+			}
+			if (result.code === "assigned") {
+				throw createError({
+					status: 409,
+					message: "IP is assigned",
+					why: "An assigned dedicated IP cannot change kind, or be disabled or retired",
+					fix: "Unassign the IP from its organization first",
+				});
+			}
+			throw assignError(result.code, args.sendingIpId);
+		},
+	);
 
-	const row = await getSendingIp(result.ip.id);
+	const row = await getSendingIp(args.sendingIpId);
 	if (!row) throw assignError("ip_not_found", args.sendingIpId);
 	return toSendingIpItem(row, new Date());
 }
@@ -286,33 +313,43 @@ export async function assignSendingIpController(args: {
 	startWarmup?: boolean;
 	actorUserId: string;
 }) {
-	const result = await assignDedicatedIp({
-		sendingIpId: args.sendingIpId,
-		organizationId: args.organizationId,
-		assignedByUserId: args.actorUserId,
-		isPrimary: args.isPrimary,
-		overflow: args.overflow,
-		startWarmup: args.startWarmup,
-	});
-	if (!result.ok) {
-		throw assignError(result.code, args.sendingIpId, args.organizationId);
-	}
-
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: "sending_ip.assign",
-		resourceType: "sending_ip",
-		resourceId: result.ip.id,
-		organizationId: args.organizationId,
-		metadata: {
-			assignmentId: result.assignment.id,
-			warmupId: result.warmup.id,
-			isPrimary: result.assignment.isPrimary,
-			overflow: result.warmup.overflow,
+	// The assignment and its audit row commit together, or not at all.
+	await withAdminAudit(
+		{
+			actorUserId: args.actorUserId,
+			action: "sending_ip.assign",
+			resourceType: "sending_ip",
+			resourceId: args.sendingIpId,
+			organizationId: args.organizationId,
 		},
-	});
+		async (tx) => {
+			const result = await assignDedicatedIp(
+				{
+					sendingIpId: args.sendingIpId,
+					organizationId: args.organizationId,
+					assignedByUserId: args.actorUserId,
+					isPrimary: args.isPrimary,
+					overflow: args.overflow,
+					startWarmup: args.startWarmup,
+				},
+				txAsDb(tx),
+			);
+			if (!result.ok) {
+				throw assignError(result.code, args.sendingIpId, args.organizationId);
+			}
+			return result;
+		},
+		(result) => ({
+			metadata: {
+				assignmentId: result.assignment.id,
+				warmupId: result.warmup.id,
+				isPrimary: result.assignment.isPrimary,
+				overflow: result.warmup.overflow,
+			},
+		}),
+	);
 
-	const row = await getSendingIp(result.ip.id);
+	const row = await getSendingIp(args.sendingIpId);
 	if (!row) throw assignError("ip_not_found", args.sendingIpId);
 	return toSendingIpItem(row, new Date());
 }
@@ -322,23 +359,26 @@ export async function unassignSendingIpController(args: {
 	actorUserId: string;
 }) {
 	const current = await getSendingIp(args.sendingIpId);
-	const result = await unassignDedicatedIp(args.sendingIpId);
-	if (!result.ok) {
-		throw assignError(result.code, args.sendingIpId);
-	}
+	const previousOrganizationId = current?.assignment?.organizationId ?? null;
 
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: "sending_ip.unassign",
-		resourceType: "sending_ip",
-		resourceId: result.ip.id,
-		organizationId: current?.assignment?.organizationId ?? null,
-		metadata: {
-			previousOrganizationId: current?.assignment?.organizationId ?? null,
+	// The unassignment and its audit row commit together, or not at all.
+	await withAdminAudit(
+		{
+			actorUserId: args.actorUserId,
+			action: "sending_ip.unassign",
+			resourceType: "sending_ip",
+			resourceId: args.sendingIpId,
+			organizationId: previousOrganizationId,
+			metadata: { previousOrganizationId },
 		},
-	});
+		async (tx) => {
+			const result = await unassignDedicatedIp(args.sendingIpId, txAsDb(tx));
+			if (!result.ok) throw assignError(result.code, args.sendingIpId);
+			return result;
+		},
+	);
 
-	const row = await getSendingIp(result.ip.id);
+	const row = await getSendingIp(args.sendingIpId);
 	if (!row) throw assignError("ip_not_found", args.sendingIpId);
 	return toSendingIpItem(row, new Date());
 }
@@ -348,21 +388,32 @@ export async function warmupSendingIpController(args: {
 	action: WarmupAction;
 	actorUserId: string;
 }) {
-	const result = await setWarmupAction(args.sendingIpId, args.action);
-	if (!result.ok) {
-		throw assignError(result.code, args.sendingIpId);
-	}
+	const before = await getSendingIp(args.sendingIpId);
+
+	// The warm-up change and its audit row commit together, or not at all.
+	await withAdminAudit(
+		{
+			actorUserId: args.actorUserId,
+			action: `sending_ip.warmup.${args.action}`,
+			resourceType: "sending_ip",
+			resourceId: args.sendingIpId,
+			organizationId: before?.assignment?.organizationId ?? null,
+		},
+		async (tx) => {
+			const result = await setWarmupAction(
+				args.sendingIpId,
+				args.action,
+				txAsDb(tx),
+			);
+			if (!result.ok) throw assignError(result.code, args.sendingIpId);
+			return result;
+		},
+		(result) => ({
+			metadata: { warmupId: result.warmup.id, status: result.warmup.status },
+		}),
+	);
 
 	const row = await getSendingIp(args.sendingIpId);
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: `sending_ip.warmup.${args.action}`,
-		resourceType: "sending_ip",
-		resourceId: args.sendingIpId,
-		organizationId: row?.assignment?.organizationId ?? null,
-		metadata: { warmupId: result.warmup.id, status: result.warmup.status },
-	});
-
 	if (!row) throw assignError("ip_not_found", args.sendingIpId);
 	return toSendingIpItem(row, new Date());
 }
@@ -468,69 +519,89 @@ export async function notifyDedicatedIpOwnerController(args: {
 				: null,
 	};
 
-	// Support message first: it's synchronous, so a failure here aborts
-	// before any email is queued.
-	let conversationId: string;
-	try {
-		const created = await getOrCreateMyConversationController({
-			userId: owner.id,
-			organizationId: assignment.organizationId,
-		});
-		conversationId = created.conversation.id;
-	} catch (error) {
-		// Lost a race creating the thread; use the one that won.
-		const fallback = await getMyConversationController({ userId: owner.id });
-		if (!fallback.conversation) throw error;
-		conversationId = fallback.conversation.id;
-	}
+	// The audit row is written first, in a transaction that stays open while
+	// the owner is notified: if it cannot be written nothing is sent, and if
+	// the support message fails the row rolls back. The outcome (thread id,
+	// whether the email was queued) is filled in before commit.
+	const { conversationId, emailQueued } = await db.transaction(async (tx) => {
+		const auditId = await writeAdminAudit(
+			{
+				actorUserId: args.actorUserId,
+				action: "sending_ip.notify_owner",
+				resourceType: "sending_ip",
+				resourceId: row.ip.id,
+				organizationId: assignment.organizationId,
+				metadata: { ownerUserId: owner.id },
+			},
+			tx,
+		);
 
-	const result = await createMessageController({
-		conversationId,
-		senderUserId: args.actorUserId,
-		senderRole: "admin",
-		body: dedicatedIpSupportMessage(notice),
-		isPlatformAdmin: true,
-	});
-	broadcastConversationUpdate({
-		conversationId,
-		conversationForAdmin: result.conversationForAdmin,
-		conversationForUser: result.conversationForUser,
-		message: result.message,
-	});
+		// Support message first: it's synchronous, so a failure here aborts
+		// before any email is queued.
+		let threadId: string;
+		try {
+			const created = await getOrCreateMyConversationController({
+				userId: owner.id,
+				organizationId: assignment.organizationId,
+			});
+			threadId = created.conversation.id;
+		} catch (error) {
+			// Lost a race creating the thread; use the one that won.
+			const fallback = await getMyConversationController({
+				userId: owner.id,
+			});
+			if (!fallback.conversation) throw error;
+			threadId = fallback.conversation.id;
+		}
 
-	let emailQueued = true;
-	try {
-		await bus.publish(BusEvent.DEDICATED_IP_OWNER_NOTIFIED, {
-			assignmentId: assignment.id,
-			organizationId: assignment.organizationId,
-			organizationName: notice.organizationName,
-			ownerEmail: owner.email,
-			ownerName: owner.name,
-			address: notice.address,
-			hostname: notice.hostname,
-			warmup: notice.warmup,
+		const result = await createMessageController({
+			conversationId: threadId,
+			senderUserId: args.actorUserId,
+			senderRole: "admin",
+			body: dedicatedIpSupportMessage(notice),
+			isPlatformAdmin: true,
 		});
-	} catch (error) {
-		emailQueued = false;
-		log.error({
-			error: error instanceof Error ? error.message : String(error),
-			sendingIpId: args.sendingIpId,
-			message:
-				"Failed to publish DEDICATED_IP_OWNER_NOTIFIED; support message sent but email not queued",
+		broadcastConversationUpdate({
+			conversationId: threadId,
+			conversationForAdmin: result.conversationForAdmin,
+			conversationForUser: result.conversationForUser,
+			message: result.message,
 		});
-	}
 
-	await writeAdminAudit({
-		actorUserId: args.actorUserId,
-		action: "sending_ip.notify_owner",
-		resourceType: "sending_ip",
-		resourceId: row.ip.id,
-		organizationId: assignment.organizationId,
-		metadata: {
-			ownerUserId: owner.id,
-			conversationId,
-			emailQueued,
-		},
+		let queued = true;
+		try {
+			await bus.publish(BusEvent.DEDICATED_IP_OWNER_NOTIFIED, {
+				assignmentId: assignment.id,
+				organizationId: assignment.organizationId,
+				organizationName: notice.organizationName,
+				ownerEmail: owner.email,
+				ownerName: owner.name,
+				address: notice.address,
+				hostname: notice.hostname,
+				warmup: notice.warmup,
+			});
+		} catch (error) {
+			queued = false;
+			log.error({
+				error: error instanceof Error ? error.message : String(error),
+				sendingIpId: args.sendingIpId,
+				message:
+					"Failed to publish DEDICATED_IP_OWNER_NOTIFIED; support message sent but email not queued",
+			});
+		}
+
+		await tx
+			.update(adminAuditLog)
+			.set({
+				metadata: {
+					ownerUserId: owner.id,
+					conversationId: threadId,
+					emailQueued: queued,
+				},
+			})
+			.where(eq(adminAuditLog.id, auditId));
+
+		return { conversationId: threadId, emailQueued: queued };
 	});
 
 	return {

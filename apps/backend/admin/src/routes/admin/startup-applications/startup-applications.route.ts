@@ -57,11 +57,15 @@ export const startupApplicationsAdminRoute = new Elysia({
 	)
 	.patch(
 		"/:id",
-		async ({ params, body }) =>
-			updateStartupApplicationController(params.id, {
-				status: body.status,
-				reviewNote: body.reviewNote,
-			}),
+		async ({ params, body, userId }) =>
+			updateStartupApplicationController(
+				params.id,
+				{
+					status: body.status,
+					reviewNote: body.reviewNote,
+				},
+				userId,
+			),
 		{
 			authAdmin: true,
 			params: t.Object({ id: t.String() }),
