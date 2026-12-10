@@ -551,7 +551,7 @@
     },
     "apps/backend/upload": {
       "name": "be-upload",
-      "version": "2.0.1",
+      "version": "2.0.2",
     },
     "apps/backend/webhook": {
       "name": "be-webhook",
