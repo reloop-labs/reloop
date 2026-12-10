@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { apiKeyCredentialCacheKey } from "@reloop/auth/apikey/credential-cache";
+import { hashApiKey } from "@reloop/auth/apikey/helpers";
 import {
 	type ApiRateLimitOptions,
 	type ApiRateLimitRedis,
@@ -247,6 +249,15 @@ describe("failed-auth throttle", () => {
 				return super.get<T>(key);
 			}
 		}
+		// The key is rejected from the credential cache (an expired entry, which
+		// the lookup then evicts), so the test needs no Postgres: CI runs these
+		// tests without a database. Re-seeded before every attempt.
+		const authRedis = new CountingRedis();
+		const seedExpiredKey = () =>
+			authRedis.set(
+				apiKeyCredentialCacheKey(hashApiKey("rl_invented_key_for_test")),
+				{ userId: "u", organizationId: "o", apiKeyId: "k", expiresAtMs: 1 },
+			);
 		const service = new Elysia({ prefix: "/api/test" })
 			.use(apiErrorsPlugin())
 			.use(
@@ -260,13 +271,14 @@ describe("failed-auth throttle", () => {
 			.use(
 				createAuthPlugin({
 					baseUrl: "http://127.0.0.1:1",
-					redis: new CountingRedis(),
+					redis: authRedis,
 				}),
 			)
 			.get("/ok", () => "ok")
 			.get("/auth", () => "secret", { auth: true });
 		const invented = { "x-api-key": "rl_invented_key_for_test" };
 		for (let n = 0; n < 2; n++) {
+			await seedExpiredKey();
 			expect((await service.handle(req("/auth", invented))).status).toBe(401);
 			await settle();
 		}
@@ -341,5 +353,61 @@ describe("failed-auth throttle", () => {
 		await service.handle(req("/private"));
 		await settle();
 		expect((await service.handle(req("/ok"))).status).toBe(200);
+	});
+});
+
+describe("per-IP exempt paths (relayed logins)", () => {
+	test("wrong passwords relayed from one IP never lock out other customers", async () => {
+		const redis = memoryRedis();
+		const service = new Elysia({ prefix: "/api/domain" })
+			.use(apiErrorsPlugin())
+			.use(
+				apiRateLimitPlugin({
+					redis,
+					max: 100,
+					ipMax: 5,
+					authFailMax: 2,
+					perIpExemptPaths: ["/api/domain/v1/smtp-auth"],
+				}),
+			)
+			.post("/v1/smtp-auth", ({ request, status }) =>
+				request.headers.get("x-api-key") === "rl_prod_good_key_000000000000"
+					? "ok"
+					: status(401, { message: "Unauthorized" }),
+			)
+			.get("/v1/other", ({ status }) =>
+				status(401, { message: "Unauthorized" }),
+			);
+		const relay = (key: string) =>
+			new Request("http://localhost/api/domain/v1/smtp-auth", {
+				method: "POST",
+				headers: {
+					"x-api-key": key,
+					"user-agent": "ReloopSmtp/1.0",
+					"x-forwarded-for": "10.0.0.9",
+				},
+			});
+		// Far more wrong passwords than authFailMax and ipMax, all from KumoMTA's IP.
+		for (let n = 0; n < 40; n++) {
+			expect(
+				(await service.handle(relay(`rl_prod_wrong_${n}_000000000000`))).status,
+			).toBe(401);
+			await settle();
+		}
+		expect(
+			(await service.handle(relay("rl_prod_good_key_000000000000"))).status,
+		).toBe(200);
+		expect(redis.get("rl:api:authfail:ip:10.0.0.9")).toBeUndefined();
+
+		// Other paths from the same IP are still throttled.
+		const other = () =>
+			new Request("http://localhost/api/domain/v1/other", {
+				headers: { "user-agent": "t", "x-forwarded-for": "10.0.0.9" },
+			});
+		for (let n = 0; n < 2; n++) {
+			expect((await service.handle(other())).status).toBe(401);
+			await settle();
+		}
+		expect((await service.handle(other())).status).toBe(429);
 	});
 });

@@ -54,7 +54,17 @@ const domainService = new Elysia({
 	name: "Domain Service",
 })
 	.use(secureHeadersPlugin({ profile: "api" }))
-	.use(apiRateLimitPlugin({ redisUrl: domainConfig.REDIS_URL }))
+	.use(
+		apiRateLimitPlugin({
+			redisUrl: domainConfig.REDIS_URL,
+			// Login checks relayed by KumoMTA (SMTP) and Dovecot (IMAP) all come
+			// from one IP; per-IP limits there would lock out every customer.
+			perIpExemptPaths: [
+				"/api/domain/v1/smtp-auth",
+				"/api/domain/v1/imap-auth",
+			],
+		}),
+	)
 	.use(idempotencyPlugin({ redisUrl: domainConfig.REDIS_URL }))
 	.use(
 		requireUserAgentPlugin({

@@ -54,6 +54,15 @@ export type ApiRateLimitOptions = {
 	internalSecret?: string;
 	/** Defaults to TRUSTED_PROXY_HOPS / TRUST_CLOUDFLARE_HEADERS. */
 	clientIpPolicy?: ClientIpPolicy;
+	/**
+	 * Exact request paths whose traffic is relayed by one trusted machine on
+	 * behalf of many customers (KumoMTA's SMTP AUTH and Dovecot's IMAP login
+	 * checks), so every request arrives from the same IP. Per-IP limits (the
+	 * failed-auth throttle and the IP ceiling) would let one customer's wrong
+	 * passwords lock out everyone, so these paths only get the per-credential
+	 * bucket.
+	 */
+	perIpExemptPaths?: readonly string[];
 };
 
 const REDIS_DEADLINE_MS = 250;
@@ -253,6 +262,7 @@ export function apiRateLimitPlugin(opts: ApiRateLimitOptions = {}) {
 		sanitizeInternalSecret(process.env.RELOOP_INTERNAL_SECRET);
 	const ipPolicy = opts.clientIpPolicy ?? clientIpPolicyFromEnv();
 	const redis = opts.redis ?? defaultRedis(windowSeconds, opts.redisUrl);
+	const perIpExempt = new Set(opts.perIpExemptPaths ?? []);
 	/** Failed-auth key of each limited request, read once it is answered. */
 	const failKeys = new WeakMap<Request, string>();
 
@@ -302,17 +312,17 @@ export function apiRateLimitPlugin(opts: ApiRateLimitOptions = {}) {
 					server?.requestIP(request)?.address,
 					ipPolicy,
 				) ?? "unknown";
+			const relayed = perIpExempt.has(new URL(request.url).pathname);
 			const failKey = `${AUTH_FAIL_PREFIX}:${ip}`;
-			failKeys.set(request, failKey);
+			if (!relayed) failKeys.set(request, failKey);
 			const headers = set.headers as Record<string, string>;
 
 			// Checked first, so a blocked client costs no credential lookup.
 			let retryAfter: number | undefined;
 			try {
-				retryAfter = await withDeadline(
-					authFailBlocked(failKey),
-					REDIS_DEADLINE_MS,
-				);
+				retryAfter = relayed
+					? undefined
+					: await withDeadline(authFailBlocked(failKey), REDIS_DEADLINE_MS);
 			} catch {
 				retryAfter = undefined;
 			}
@@ -342,7 +352,15 @@ export function apiRateLimitPlugin(opts: ApiRateLimitOptions = {}) {
 						max,
 						scope: "client",
 					},
-					{ key: `${IP_TOTAL_PREFIX}:${ip}`, max: ipMax, scope: "ip" },
+					...(relayed
+						? []
+						: [
+								{
+									key: `${IP_TOTAL_PREFIX}:${ip}`,
+									max: ipMax,
+									scope: "ip" as const,
+								},
+							]),
 				]),
 			);
 			if (!hit) return;
