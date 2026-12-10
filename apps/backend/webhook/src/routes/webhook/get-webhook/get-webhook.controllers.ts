@@ -1,7 +1,7 @@
-import { decryptSecret } from "@reloop/db";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { WebhookErrors } from "@reloop/webhook/error/webhook.error-response";
+import { MASKED_WEBHOOK_SECRET } from "@reloop/webhook/utils/webhook-secret";
 import type { WebhookEventName } from "@reloop/webhook-events";
 import { and, eq, isNull } from "drizzle-orm";
 import { log } from "evlog";
@@ -39,7 +39,9 @@ export async function getWebhookController({
 			id: webhook.id,
 			name: webhook.name,
 			url: webhook.url,
-			secret: decryptSecret(webhook.secret),
+			// Never the plaintext: any member or restricted key can call this.
+			// Owners/admins use GET /v1/:id/secret to reveal it.
+			secret: MASKED_WEBHOOK_SECRET,
 			status: webhook.status,
 			customHeaders: webhook.customHeaders,
 			rateLimitEnabled: webhook.rateLimitEnabled,

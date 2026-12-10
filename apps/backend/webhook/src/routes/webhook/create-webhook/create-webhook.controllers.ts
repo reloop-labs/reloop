@@ -1,8 +1,8 @@
-import { createId } from "@paralleldrive/cuid2";
-import { decryptSecret, encryptSecret } from "@reloop/db";
+import { encryptSecret } from "@reloop/db";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { WebhookErrors } from "@reloop/webhook/error/webhook.error-response";
+import { generateWebhookSecret } from "@reloop/webhook/utils/webhook-secret";
 import type { WebhookEventName } from "@reloop/webhook-events";
 import { eq } from "drizzle-orm";
 import { log } from "evlog";
@@ -23,7 +23,7 @@ export async function createWebhookController({
 }): Promise<WebhookTypes.WebhookResponse> {
 	log.info({ ...{ url, events, description }, message: "Creating webhook" });
 	try {
-		const rawSecret = `whsec_${createId()}`;
+		const rawSecret = generateWebhookSecret();
 		const encryptedSecret = encryptSecret(rawSecret);
 
 		const [newWebhook] = await db
@@ -75,7 +75,9 @@ export async function createWebhookController({
 			id: newWebhook.id,
 			name: newWebhook.name,
 			url: newWebhook.url,
-			secret: decryptSecret(newWebhook.secret),
+			// The only time the plaintext secret is returned without an explicit
+			// reveal; get/list/update return it masked.
+			secret: rawSecret,
 			status: newWebhook.status,
 			customHeaders: newWebhook.customHeaders,
 			rateLimitEnabled: newWebhook.rateLimitEnabled,

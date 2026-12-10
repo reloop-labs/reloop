@@ -1,7 +1,8 @@
-import { decryptSecret, encryptSecret } from "@reloop/db";
+import { encryptSecret } from "@reloop/db";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { WebhookErrors } from "@reloop/webhook/error/webhook.error-response";
+import { MASKED_WEBHOOK_SECRET } from "@reloop/webhook/utils/webhook-secret";
 import type { WebhookEventName } from "@reloop/webhook-events";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { log } from "evlog";
@@ -16,8 +17,9 @@ export async function updateWebhookController({
 	organizationId: string;
 	body: WebhookTypes.UpdateWebhookRequest;
 }): Promise<WebhookTypes.WebhookResponse> {
+	// Never log the body: it can carry the secret and custom auth headers.
 	log.info({
-		...{ webhookId, organizationId, body },
+		...{ webhookId, organizationId, fields: Object.keys(body) },
 		message: "Updating webhook",
 	});
 
@@ -136,7 +138,8 @@ export async function updateWebhookController({
 			id: updatedWebhookWithSubs.id,
 			name: updatedWebhookWithSubs.name,
 			url: updatedWebhookWithSubs.url,
-			secret: decryptSecret(updatedWebhookWithSubs.secret),
+			// The caller chose any new secret themselves; never echo the stored one.
+			secret: MASKED_WEBHOOK_SECRET,
 			status: updatedWebhookWithSubs.status,
 			customHeaders: updatedWebhookWithSubs.customHeaders,
 			rateLimitEnabled: updatedWebhookWithSubs.rateLimitEnabled,
@@ -165,7 +168,7 @@ export async function updateWebhookController({
 		};
 	} catch (error) {
 		log.error({
-			...{ webhookId, organizationId, body, error },
+			...{ webhookId, organizationId, error },
 			message: "Error updating webhook",
 		});
 		throw error;

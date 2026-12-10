@@ -8,6 +8,7 @@ import {
 	requireUserAgentPlugin,
 	secureHeadersPlugin,
 } from "@reloop/auth/middleware";
+import { assertSecretEncryptionConfigured } from "@reloop/db";
 import { agentCardRoute } from "@reloop/webhook/routes/landing/agent-card.route";
 import { healthRoute } from "@reloop/webhook/routes/landing/health.route";
 import { landingRoute } from "@reloop/webhook/routes/landing/landing.route";
@@ -19,6 +20,10 @@ import { initLogger, log } from "evlog";
 import { evlog } from "evlog/elysia";
 import { createOTLPDrain } from "evlog/otlp";
 import { webhookConfig } from "./webhook.config";
+
+// Fail the deploy, not the first webhook write, when secrets can't be
+// encrypted (missing or malformed WEBHOOK_ENCRYPTION_KEY).
+assertSecretEncryptionConfigured();
 
 const parseOtlpHeaders = (
 	headersStr?: string,
@@ -58,8 +63,8 @@ const webhookService = new Elysia({
 	.use(
 		idempotencyPlugin({
 			redisUrl: webhookConfig.REDIS_URL,
-			// create returns the signing secret; never cache it
-			excludePathSuffixes: ["/webhook/v1"],
+			// create and rotate return the signing secret; never cache it in Redis
+			excludePathSuffixes: ["/webhook/v1", "/rotate-secret"],
 		}),
 	)
 	.use(requireUserAgentPlugin())

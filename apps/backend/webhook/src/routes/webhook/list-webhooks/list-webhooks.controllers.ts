@@ -6,6 +6,7 @@ import {
 	toCursorPage,
 } from "@reloop/db/pagination";
 import * as schema from "@reloop/db/schema";
+import { MASKED_WEBHOOK_SECRET } from "@reloop/webhook/utils/webhook-secret";
 import type { WebhookEventName } from "@reloop/webhook-events";
 import { and, count, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { log } from "evlog";
@@ -193,7 +194,7 @@ export async function listWebhooksController({
 					id: webhook.id,
 					name: webhook.name,
 					url: webhook.url,
-					secret: "whsec_••••••••",
+					secret: MASKED_WEBHOOK_SECRET,
 					status: webhook.status,
 					customHeaders: webhook.customHeaders,
 					rateLimitEnabled: webhook.rateLimitEnabled,

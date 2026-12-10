@@ -8,6 +8,7 @@ import { sendTestEventRoute } from "@reloop/webhook/routes/webhook/send-test-eve
 import { signTestEventRoute } from "@reloop/webhook/routes/webhook/sign-test-event/sign-test-event.route";
 import { triggerWebhookRoute } from "@reloop/webhook/routes/webhook/trigger-webhook/trigger-webhook.route";
 import { updateWebhookRoute } from "@reloop/webhook/routes/webhook/update-webhook/update-webhook.route";
+import { webhookSecretRoute } from "@reloop/webhook/routes/webhook/webhook-secret/webhook-secret.route";
 import { Elysia } from "elysia";
 
 export const webhookRoutes = new Elysia({
@@ -23,4 +24,5 @@ export const webhookRoutes = new Elysia({
 	.use(signTestEventRoute)
 	.use(sendTestEventRoute)
 	.use(listenRoute)
-	.use(listWebhookDeliveriesRoute);
+	.use(listWebhookDeliveriesRoute)
+	.use(webhookSecretRoute);

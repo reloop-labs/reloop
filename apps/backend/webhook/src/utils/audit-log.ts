@@ -6,6 +6,43 @@ type PeerServer = {
 	requestIP(request: Request): { address: string } | null;
 };
 
+const REDACTED = "[redacted]";
+/** Values that must never leave this service in an audit event. */
+const SECRET_KEYS = new Set(["secret", "rawBody", "signature"]);
+/** Header maps: keep the names (useful in the log), drop the values (auth tokens). */
+const HEADER_MAP_KEYS = new Set(["customHeaders", "headers", "requestHeaders"]);
+
+/**
+ * Copy of an audit payload with signing secrets and header values removed.
+ * Audit events go over NATS to the logs service and are shown to every org
+ * member, so they must not carry the webhook secret or customers' custom
+ * auth headers (e.g. `X-Shopify-Access-Token`).
+ */
+export function redactAuditPayload(value: unknown, depth = 0): unknown {
+	if (depth > 6 || value === null || typeof value !== "object") return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => redactAuditPayload(item, depth + 1));
+	}
+	const out: Record<string, unknown> = {};
+	for (const [key, item] of Object.entries(value)) {
+		if (SECRET_KEYS.has(key)) {
+			out[key] = REDACTED;
+		} else if (
+			HEADER_MAP_KEYS.has(key) &&
+			item !== null &&
+			typeof item === "object" &&
+			!Array.isArray(item)
+		) {
+			out[key] = Object.fromEntries(
+				Object.keys(item).map((name) => [name, REDACTED]),
+			);
+		} else {
+			out[key] = redactAuditPayload(item, depth + 1);
+		}
+	}
+	return out;
+}
+
 interface AuditLogHookOptions {
 	resourceType: "webhook";
 	action: string;
@@ -56,7 +93,7 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 		let requestBody: Record<string, unknown> | null = null;
 		try {
 			if (body && typeof body === "object") {
-				requestBody = body as Record<string, unknown>;
+				requestBody = redactAuditPayload(body) as Record<string, unknown>;
 			}
 		} catch {
 			// Silently ignore body capture failures
@@ -78,9 +115,7 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 				if ("id" in result) {
 					resourceId = result.id;
 				}
-				metadata = {
-					...result,
-				};
+				metadata = redactAuditPayload(result) as Record<string, unknown>;
 			} else {
 				metadata = {
 					status,

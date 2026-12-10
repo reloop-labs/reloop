@@ -182,7 +182,8 @@ export namespace WebhookModel {
 			name: t.String({ description: "Webhook name" }),
 			url: t.String({ description: "Webhook URL" }),
 			secret: t.String({
-				description: "Masked webhook secret",
+				description:
+					"Signing secret. Plaintext only in the create response; masked everywhere else (use the reveal endpoint).",
 			}),
 			status: t.Union(
 				[
@@ -287,6 +288,11 @@ export namespace WebhookModel {
 			],
 		},
 	);
+
+	export const webhookSecretResponse = t.Object({
+		id: t.String({ description: "Webhook identifier" }),
+		secret: t.String({ description: "Plaintext signing secret" }),
+	});
 
 	export type WebhookResponse = Omit<
 		typeof webhookResponse.static,
@@ -444,9 +450,14 @@ export namespace WebhookModel {
 		url: t.String({ description: "Where the request was delivered" }),
 		ok: t.Boolean(),
 		responseStatus: t.Union([t.Number(), t.Null()]),
-		responseBody: t.Union([t.String(), t.Null()]),
+		responseBody: t.Union([t.String(), t.Null()], {
+			description:
+				"Always null for endpoint sends (the response body is not returned). For listener sends, the truncated body your local endpoint returned.",
+		}),
 		durationMs: t.Union([t.Number(), t.Null()]),
-		error: t.Union([t.String(), t.Null()]),
+		error: t.Union([t.String(), t.Null()], {
+			description: "Short, generic reason when the send failed",
+		}),
 		headers: t.Record(t.String(), t.String(), {
 			description: "Signed headers that were sent",
 		}),

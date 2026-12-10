@@ -11,7 +11,7 @@ import {
 } from "@reloop/webhook/routes/webhook/listen/listen.store";
 import { signTestEventController } from "@reloop/webhook/routes/webhook/sign-test-event/sign-test-event.controllers";
 import {
-	postWebhook,
+	requestPinned,
 	WEBHOOK_RESPONSE_BODY_MAX_CHARS,
 	type WebhookHttpError,
 } from "@reloop/webhook-delivery";
@@ -83,30 +83,55 @@ export async function sendTestEventController({
 	};
 }
 
-async function deliverToEndpoint(signed: {
-	url: string;
-	headers: Record<string, string>;
-	rawBody: string;
-}): Promise<Delivery> {
-	const isDevelopment = webhookConfig.NODE_ENV === "development";
+/**
+ * Cap on how much of the endpoint's response is read. The body is never
+ * returned, so this only bounds memory and time spent on a hostile endpoint.
+ */
+export const TEST_EVENT_RESPONSE_MAX_BYTES = 64 * 1024;
+
+type Transport = typeof requestPinned;
+
+/**
+ * Delivers to the customer URL from Reloop's servers. The URL is user
+ * controlled, so the result must not become a read primitive for whatever it
+ * points at: only the status code, timing and a generic reason come back,
+ * never the response body or raw socket/TLS error text (which would let a
+ * caller fingerprint hosts and ports).
+ */
+export async function deliverToEndpoint(
+	signed: {
+		url: string;
+		headers: Record<string, string>;
+		rawBody: string;
+	},
+	options: { nodeEnv?: string; transport?: Transport } = {},
+): Promise<Delivery> {
+	// Private targets and plain http only when development is set explicitly;
+	// webhookConfig.NODE_ENV defaults to production when unset.
+	const isDevelopment =
+		(options.nodeEnv ?? webhookConfig.NODE_ENV) === "development";
+	const transport = options.transport ?? requestPinned;
 	try {
-		const response = await postWebhook({
+		const response = await transport({
 			url: signed.url,
+			method: "POST",
 			headers: signed.headers,
 			body: signed.rawBody,
 			allowHttp: isDevelopment,
 			allowPrivate: isDevelopment,
+			maxBytes: TEST_EVENT_RESPONSE_MAX_BYTES,
 		});
 		const ok = response.status >= 200 && response.status < 300;
 		return {
 			ok,
 			responseStatus: response.status,
-			responseBody: truncate(response.body),
+			responseBody: null,
 			durationMs: response.durationMs,
 			error: ok ? null : `Endpoint returned HTTP ${response.status}`,
 		};
 	} catch (err) {
 		const e = err as Error & Partial<WebhookHttpError>;
+		// Full detail stays in our logs for support; the caller gets a summary.
 		log.warn({
 			message: "Test webhook delivery failed",
 			kind: e.kind,
@@ -117,11 +142,21 @@ async function deliverToEndpoint(signed: {
 			responseStatus: null,
 			responseBody: null,
 			durationMs: e.durationMs ?? null,
-			error:
-				e.kind === "ssrf"
-					? `${e.message}. To test a local endpoint, use \`reloop webhooks listen\`.`
-					: e.message,
+			error: summarizeDeliveryError(e.kind),
 		};
+	}
+}
+
+export function summarizeDeliveryError(
+	kind: WebhookHttpError["kind"] | undefined,
+): string {
+	switch (kind) {
+		case "ssrf":
+			return "The webhook URL is not allowed: it must be a public HTTPS address. To test a local endpoint, use `reloop webhooks listen`.";
+		case "timeout":
+			return "The endpoint did not respond in time.";
+		default:
+			return "Could not deliver the request to the endpoint.";
 	}
 }
 

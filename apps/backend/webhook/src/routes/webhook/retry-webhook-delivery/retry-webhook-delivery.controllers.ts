@@ -36,7 +36,12 @@ export async function retryWebhookDeliveryController({
 		},
 	});
 
-	if (!delivery || delivery.webhook.organizationId !== organizationId) {
+	// A soft-deleted webhook must not keep receiving replays.
+	if (
+		!delivery ||
+		delivery.webhook.organizationId !== organizationId ||
+		delivery.webhook.deletedAt !== null
+	) {
 		throw createError({
 			status: 404,
 			message: "Webhook delivery not found",

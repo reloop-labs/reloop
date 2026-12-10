@@ -60,6 +60,13 @@ export const WebhookErrors = {
 			why: `An unexpected error occurred while deleting the webhook "${webhookId}".`,
 			fix: "Please try again later or contact support if the issue persists.",
 		}),
+	forbidden: (action: string) =>
+		createError({
+			status: 403,
+			message: "Not allowed",
+			why: `Only organization owners and admins, or API keys without address restrictions, can ${action}. It exposes the signing secret or produces events your endpoint would accept as genuine.`,
+			fix: "Ask an owner or admin, or use an unrestricted API key.",
+		}),
 	listenerOffline: (sessionId: string) =>
 		createError({
 			status: 404,
