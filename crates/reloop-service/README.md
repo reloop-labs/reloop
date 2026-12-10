@@ -10,16 +10,19 @@ How to build a service with it: [apps/backend/RUST.md](../../apps/backend/RUST.m
 | --- | --- | --- |
 | `server` | `build()` nests routes under `/api/<service>` and installs the middleware below; `serve()` listens with graceful shutdown | each service's `index.ts` |
 | `auth` | `Authenticator` and the guard extractors (`Auth`, `AuthNoOrg`, `AuthKey`, `AuthSession`, `AuthInternal`, `AuthKeyInternal`, `AuthAdmin`) | `createAuthPlugin` and its macros |
-| `auth::apikey` | API key validation with the shared Redis credential cache | `apikey/validate.ts`, `credential-cache.ts` |
+| `auth::apikey` | API key validation with the shared Redis credential cache; key generation (`generate_api_key`, `key_start`, `hash_api_key`) and fail-closed eviction (`revoke` for every revoke, with follow-up evictions at 3 s and 30 s; `invalidate`, `invalidate_by_api_key_id`) | `apikey/validate.ts`, `apikey/helpers.ts`, `credential-cache.ts` |
 | `auth::session` | Session cookies via the auth service's `get-session`, cached in Redis | `middleware/session/*` |
 | `auth::oauth` | OAuth access-token (JWT) verification against the auth service's JWKS | `resolve-oauth-auth.ts` |
 | `error` | `ApiError`, the `{code, message, why, fix, link}` response | `api-errors.ts` |
 | `middleware::rate_limit` | Per-client limit with `ratelimit-*` headers | `api-rate-limit.ts` |
+| `middleware::route_limit` | Stricter fixed-window limit a handler applies to a group of routes (raw keys such as `rate-limit:mgmt:<namespace>:<org>:<actor>`) | api-key's `middleware/rate-limit.ts` |
 | `middleware::secure_headers` | CSP, HSTS, frame and referrer headers | `secure-headers.ts` |
 | `middleware::user_agent` | 400 when `User-Agent` is missing | `require-user-agent.ts` |
 | `middleware::request_log` | One log line per request | evlog's Elysia plugin |
 | `cache` | `Redis` (one lazy, reconnecting connection) and `RedisCache` (prefixed JSON values) | `@reloop/cache/redis-client` |
 | `db` | Lazily connected Postgres pool | `@reloop/db/client` |
+| `pagination` | Cursor encode/decode for `(created_at, id)` keyset pagination | `@reloop/db/pagination` |
+| `bus` | `Bus`, a lazy NATS publisher (core NATS, JSON body, optional `Nats-Msg-Id`), and event names | `@reloop/bus` |
 | `openapi` | `/openapi/json` and the Scalar UI at `/openapi` | `@elysiajs/openapi` |
 | `telemetry` | `tracing` to stdout, and to OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is set | evlog with the OTLP drain |
 | `config` | Env helpers and `sanitize_internal_secret` | `internal-secret.ts` |

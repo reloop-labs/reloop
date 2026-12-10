@@ -53,6 +53,10 @@ pub struct ApiErrorBody {
 	/// Per-field problems, on validation errors only.
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub errors: Option<Vec<ApiFieldError>>,
+	/// Seconds until a retry may succeed, on per-route rate limits only (the
+	/// TypeScript services return it in the body as well as `retry-after`).
+	#[serde(rename = "retryAfter", skip_serializing_if = "Option::is_none")]
+	pub retry_after: Option<i64>,
 }
 
 #[derive(Debug, Clone, thiserror::Error)]
@@ -76,6 +80,7 @@ impl ApiError {
 				fix: None,
 				link: API_ERRORS_DOCS_URL.to_string(),
 				errors: None,
+				retry_after: None,
 			}),
 		}
 	}
@@ -97,6 +102,11 @@ impl ApiError {
 
 	pub fn errors(mut self, errors: Vec<ApiFieldError>) -> Self {
 		self.body.errors = Some(errors);
+		self
+	}
+
+	pub fn retry_after(mut self, seconds: i64) -> Self {
+		self.body.retry_after = Some(seconds);
 		self
 	}
 

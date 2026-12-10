@@ -6,14 +6,14 @@ use std::{net::SocketAddr, sync::Arc};
 
 use axum::{
 	Router, ServiceExt,
-	extract::Request,
+	extract::{OriginalUri, Request},
 	http::Method,
 	middleware::{from_fn, from_fn_with_state},
 	response::IntoResponse,
 };
 use tokio::net::TcpListener;
-use tower::Layer;
-use tower_http::normalize_path::NormalizePathLayer;
+use tower::{Layer, util::MapRequest};
+use tower_http::normalize_path::{NormalizePath, NormalizePathLayer};
 
 use crate::{
 	error::ApiError,
@@ -67,16 +67,58 @@ async fn shutdown_signal() {
 	}
 }
 
+/// Records the URI as the client sent it, before trailing slashes are
+/// trimmed, so handlers that report the request URL (`OriginalUri`, which
+/// axum only sets when absent) match what the Bun services reported.
+fn keep_original_uri(mut request: Request) -> Request {
+	let uri = request.uri().clone();
+	request.extensions_mut().insert(OriginalUri(uri));
+	request
+}
+
+/// `app` with trailing slashes trimmed, as in Elysia, and the URI as sent
+/// kept in `OriginalUri`.
+fn normalized(app: Router) -> MapRequest<NormalizePath<Router>, fn(Request) -> Request> {
+	tower::ServiceExt::map_request(
+		NormalizePathLayer::trim_trailing_slash().layer(app),
+		keep_original_uri as fn(Request) -> Request,
+	)
+}
+
 /// Serves on all interfaces until SIGINT / SIGTERM. Trailing slashes are
-/// ignored, as in Elysia.
+/// ignored.
 pub async fn serve(app: Router, port: u16) -> anyhow::Result<()> {
 	let listener = TcpListener::bind(("0.0.0.0", port)).await?;
-	let app = NormalizePathLayer::trim_trailing_slash().layer(app);
 	axum::serve(
 		listener,
-		ServiceExt::<Request>::into_make_service_with_connect_info::<SocketAddr>(app),
+		ServiceExt::<Request>::into_make_service_with_connect_info::<SocketAddr>(normalized(app)),
 	)
 	.with_graceful_shutdown(shutdown_signal())
 	.await?;
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+	use axum::{body::Body, routing::post};
+	use tower::ServiceExt as _;
+
+	use super::*;
+
+	#[tokio::test]
+	async fn nested_handlers_see_the_uri_as_sent() {
+		let routes = Router::new().route(
+			"/v1",
+			post(|OriginalUri(uri): OriginalUri| async move { uri.to_string() }),
+		);
+		let app = normalized(Router::new().nest("/api/service", routes));
+		for sent in ["/api/service/v1", "/api/service/v1/?a=1"] {
+			let request = Request::post(sent).body(Body::empty()).unwrap();
+			let response = app.clone().oneshot(request).await.unwrap();
+			let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+				.await
+				.unwrap();
+			assert_eq!(body, sent);
+		}
+	}
 }

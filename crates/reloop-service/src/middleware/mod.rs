@@ -2,6 +2,7 @@
 
 pub mod rate_limit;
 pub mod request_log;
+pub mod route_limit;
 pub mod secure_headers;
 pub mod user_agent;
 

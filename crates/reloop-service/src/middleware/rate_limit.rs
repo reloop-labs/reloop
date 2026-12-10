@@ -80,7 +80,11 @@ impl RateLimit {
 }
 
 /// Counts one hit in a fixed window and returns `(count, seconds_left)`.
-async fn consume(redis: &Redis, key: &str, window_seconds: i64) -> anyhow::Result<(i64, i64)> {
+pub(crate) async fn consume(
+	redis: &Redis,
+	key: &str,
+	window_seconds: i64,
+) -> anyhow::Result<(i64, i64)> {
 	let count = redis.incr(key).await?;
 	if count == 1 {
 		redis.expire(key, window_seconds).await?;

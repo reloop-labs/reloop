@@ -7,11 +7,14 @@ description = "Shared runtime for Reloop's Rust backend services: auth, errors, 
 
 [dependencies]
 anyhow.workspace = true
+async-nats.workspace = true
 axum.workspace = true
+base64.workspace = true
 chrono.workspace = true
 hex.workspace = true
 jsonwebtoken.workspace = true
 percent-encoding.workspace = true
+rand.workspace = true
 redis.workspace = true
 regex.workspace = true
 reqwest.workspace = true
@@ -27,3 +30,6 @@ tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 utoipa.workspace = true
+
+[dev-dependencies]
+futures-util.workspace = true
