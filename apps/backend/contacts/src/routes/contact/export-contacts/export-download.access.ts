@@ -17,13 +17,26 @@ export async function decideExportDownloadAccess(params: {
 	ctx: AuthContext | null;
 	organizationId: string;
 	isMember: (userId: string, organizationId: string) => Promise<boolean>;
+	/** True for an API key restricted to domains/addresses (api_key_scope). */
+	isRestrictedKey?: (apiKeyId: string) => Promise<boolean>;
 }): Promise<ExportDownloadAccess> {
-	const { ctx, organizationId, isMember } = params;
+	const { ctx, organizationId, isMember, isRestrictedKey } = params;
 	if (!ctx) return "login";
 	if (ctx.authType === "session") {
 		return (await isMember(ctx.userId, organizationId)) ? "allow" : "forbidden";
 	}
-	return ctx.organizationId === organizationId ? "allow" : "forbidden";
+	if (ctx.organizationId !== organizationId) return "forbidden";
+	// A key restricted to some sending domains must not download the
+	// organization's whole audience.
+	if (
+		ctx.authType === "apikey" &&
+		ctx.apiKeyId &&
+		isRestrictedKey &&
+		(await isRestrictedKey(ctx.apiKeyId))
+	) {
+		return "forbidden";
+	}
+	return "allow";
 }
 
 /** Browsers are sent to sign in; API clients get a JSON 401. */

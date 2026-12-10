@@ -13,8 +13,19 @@ export const EXPORT_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const EXPORT_CSV_HEADER =
 	"Email,First Name,Last Name,Status,Created At,Updated At\n";
 
+/**
+ * Cells starting with these are run as formulas by Excel, Sheets and
+ * LibreOffice (CSV/formula injection). Names and emails are API-controlled,
+ * so a contact named `=HYPERLINK(...)` could run in the exporting user's
+ * spreadsheet. OWASP: prefix such cells with a single quote.
+ */
+const FORMULA_TRIGGER = /^[=+\-@\t\r]/;
+
 export function csvEscape(value: unknown): string {
-	const str = value === null || value === undefined ? "" : String(value);
+	let str = value === null || value === undefined ? "" : String(value);
+	if (FORMULA_TRIGGER.test(str)) {
+		str = `'${str}`;
+	}
 	if (/[",\n\r]/.test(str)) {
 		return `"${str.replace(/"/g, '""')}"`;
 	}

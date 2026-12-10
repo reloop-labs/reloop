@@ -8,6 +8,7 @@ import {
 	attachAuditChanges,
 	computeContactFieldChanges,
 } from "@be/contacts/utils/contact-field-changes";
+import { normalizeEmail } from "@be/contacts/utils/email";
 import { getSuppressionSource } from "@be/contacts/utils/suppression";
 import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
@@ -15,11 +16,12 @@ import * as schema from "@reloop/db/schema";
 import { CONTACT_UPDATE_WEBHOOK_EVENT } from "@reloop/webhook-events";
 import { and, eq, isNull } from "drizzle-orm";
 import { useLogger } from "evlog/elysia";
+import { buildContactUpdate } from "./update-contact.data";
 
 export async function updateContactController({
 	contactId,
 	organizationId,
-	email,
+	email: rawEmail,
 	firstName,
 	lastName,
 	status: contactStatus,
@@ -30,6 +32,7 @@ export async function updateContactController({
 } & ContactTypes.UpdateContactRequest): Promise<ContactTypes.ContactResponse> {
 	const log = useLogger();
 	log.info("Updating contact", { contactId, organizationId });
+	const email = rawEmail === undefined ? undefined : normalizeEmail(rawEmail);
 
 	try {
 		const { finalContact, previousStatus } = await db.transaction(
@@ -97,37 +100,12 @@ export async function updateContactController({
 					},
 				);
 
-				const updateData: Partial<typeof schema.contact.$inferInsert> = {
-					updatedAt: new Date(),
-				};
-
-				if (email !== undefined) {
-					updateData.email = email;
-				}
-				if (firstName !== undefined) {
-					updateData.firstName = firstName;
-				}
-				if (lastName !== undefined) {
-					updateData.lastName = lastName;
-				}
-				if (contactStatus !== undefined) {
-					updateData.status = contactStatus;
-					// Manual resubscribe clears stale auto-suppression so the
-					// contact is not treated as suppressed anymore.
-					if (contactStatus === "subscribed") {
-						updateData.suppressionReason = null;
-						updateData.suppressedAt = null;
-						updateData.suppressionNote = null;
-						// Org-level override of other orgs' suppression for this address
-						// (see step-2b-check-suppressions in the mail service).
-						if (
-							existingContact.status === "blocked" ||
-							existingContact.suppressionReason
-						) {
-							updateData.unsuppressedAt = new Date();
-						}
-					}
-				}
+				const updateData = buildContactUpdate(existingContact, {
+					email,
+					firstName,
+					lastName,
+					status: contactStatus,
+				});
 
 				const [updatedContact] = await tx
 					.update(schema.contact)

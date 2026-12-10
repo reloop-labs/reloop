@@ -1,3 +1,4 @@
+import { assertExportAllowed } from "@be/contacts/lib/restricted-key";
 import { authMiddleware } from "@be/contacts/middleware/auth";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { ContactModel } from "@be/contacts/model/contact.model";
@@ -15,7 +16,8 @@ export const exportContactsRoute = new Elysia()
 	)
 	.get(
 		"/export",
-		async ({ query, organizationId }) => {
+		async ({ query, organizationId, authType, apiKeyId }) => {
+			await assertExportAllowed({ authType, apiKeyId });
 			return await exportContactsController({
 				organizationId: organizationId as string,
 				query,
@@ -29,7 +31,7 @@ export const exportContactsRoute = new Elysia()
 				tags: ["Contact"],
 				summary: "Export Contacts CSV",
 				description:
-					"Streams matching contacts as CSV with the active filters (search, status, channelId, groupId). Rate-limited to 5 exports per 10 minutes per organization with single-flight guard — use this instead of paging /list for exports.",
+					"Streams matching contacts as CSV with the active filters (search, status, channelId, groupId). Rate-limited to 5 exports per 10 minutes per organization with single-flight guard — use this instead of paging /list for exports. API keys restricted to specific domains get 403.",
 			},
 		},
 	);

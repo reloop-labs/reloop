@@ -1,3 +1,4 @@
+import { normalizeEmail } from "@be/contacts/utils/email";
 import { type DatabaseInstance, db as defaultDb } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
@@ -19,7 +20,7 @@ export async function getExistingContact({
 		.from(schema.contact)
 		.where(
 			and(
-				eq(schema.contact.email, email),
+				eq(schema.contact.email, normalizeEmail(email)),
 				eq(schema.contact.organizationId, organizationId),
 				isNull(schema.contact.deletedAt),
 			),

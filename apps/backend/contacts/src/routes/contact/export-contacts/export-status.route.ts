@@ -1,3 +1,4 @@
+import { assertExportAllowed } from "@be/contacts/lib/restricted-key";
 import { authMiddleware } from "@be/contacts/middleware/auth";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import type { ContactTypes } from "@be/contacts/types/contact.type";
@@ -10,7 +11,14 @@ import {
 
 export const exportStatusRoute = new Elysia().use(authMiddleware).get(
 	"/exports/:export_id",
-	async ({ params: { export_id }, organizationId, set }) => {
+	async ({
+		params: { export_id },
+		organizationId,
+		authType,
+		apiKeyId,
+		set,
+	}) => {
+		await assertExportAllowed({ authType, apiKeyId });
 		const record = await readExportRecord(export_id);
 		// Another organization's job is reported as missing, not forbidden.
 		if (!record || record.organizationId !== organizationId) {

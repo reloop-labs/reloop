@@ -2,6 +2,11 @@ import { cursorPageFields, cursorQuery } from "@reloop/auth/middleware";
 import { t } from "elysia";
 
 export namespace ContactModel {
+	/** Input bounds: unbounded bodies let one request bloat the org's data. */
+	const MAX_PROPERTIES_PER_CONTACT = 100;
+	const MAX_PROPERTY_VALUE_LENGTH = 4096;
+	const MAX_IDS_PER_REQUEST = 100;
+
 	// Email validation pattern
 	const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -17,10 +22,15 @@ export namespace ContactModel {
 		{
 			email: t.String({
 				pattern: emailPattern.source,
+				maxLength: 255,
 				description: "Contact email address",
 			}),
-			firstName: t.Optional(t.String({ description: "Contact first name" })),
-			lastName: t.Optional(t.String({ description: "Contact last name" })),
+			firstName: t.Optional(
+				t.String({ maxLength: 255, description: "Contact first name" }),
+			),
+			lastName: t.Optional(
+				t.String({ maxLength: 255, description: "Contact last name" }),
+			),
 			status: t.Optional(
 				t.Union(
 					[
@@ -37,14 +47,21 @@ export namespace ContactModel {
 			properties: t.Optional(
 				t.Record(
 					t.String({ pattern: "^[a-z0-9_]+$" }),
-					t.Union([t.String(), t.Number()]),
+					t.Union([
+						t.String({ maxLength: MAX_PROPERTY_VALUE_LENGTH }),
+						t.Number(),
+					]),
 					{
+						// Unknown keys create org-wide property definitions, so the
+						// number per request is capped.
+						maxProperties: MAX_PROPERTIES_PER_CONTACT,
 						description: "Contact properties as key-value pairs",
 					},
 				),
 			),
 			groupIds: t.Optional(
 				t.Array(t.String(), {
+					maxItems: MAX_IDS_PER_REQUEST,
 					description: "Array of group IDs to add the contact to",
 				}),
 			),
@@ -57,6 +74,7 @@ export namespace ContactModel {
 						}),
 					}),
 					{
+						maxItems: MAX_IDS_PER_REQUEST,
 						description: "Array of channels to enroll the contact in",
 					},
 				),
@@ -101,11 +119,16 @@ export namespace ContactModel {
 			email: t.Optional(
 				t.String({
 					pattern: emailPattern.source,
+					maxLength: 255,
 					description: "Contact email address",
 				}),
 			),
-			firstName: t.Optional(t.String({ description: "Contact first name" })),
-			lastName: t.Optional(t.String({ description: "Contact last name" })),
+			firstName: t.Optional(
+				t.String({ maxLength: 255, description: "Contact first name" }),
+			),
+			lastName: t.Optional(
+				t.String({ maxLength: 255, description: "Contact last name" }),
+			),
 			status: t.Optional(
 				t.Union(
 					[
@@ -121,8 +144,14 @@ export namespace ContactModel {
 			properties: t.Optional(
 				t.Record(
 					t.String({ pattern: "^[a-z_]+$" }),
-					t.Union([t.String(), t.Number()]),
+					t.Union([
+						t.String({ maxLength: MAX_PROPERTY_VALUE_LENGTH }),
+						t.Number(),
+					]),
 					{
+						// Unknown keys create org-wide property definitions, so the
+						// number per request is capped.
+						maxProperties: MAX_PROPERTIES_PER_CONTACT,
 						description: "Contact properties as key-value pairs to update",
 					},
 				),

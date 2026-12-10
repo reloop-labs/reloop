@@ -1,5 +1,5 @@
 import { BusEvent, bus } from "@reloop/bus";
-import { db } from "@reloop/db/client";
+import { type DatabaseInstance, db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { and, eq, isNull } from "drizzle-orm";
 import { useLogger } from "evlog/elysia";
@@ -12,14 +12,17 @@ export type UnsubscribeMainResult =
  * Set the contact's top-level list status to unsubscribed.
  * Does not touch channel enrollments.
  */
-export async function unsubscribeMainList(params: {
-	contactId: string;
-	organizationId: string;
-}): Promise<UnsubscribeMainResult> {
+export async function unsubscribeMainList(
+	params: {
+		contactId: string;
+		organizationId: string;
+	},
+	database: Pick<DatabaseInstance, "query" | "update"> = db,
+): Promise<UnsubscribeMainResult> {
 	const log = useLogger();
 	const { contactId, organizationId } = params;
 
-	const contact = await db.query.contact.findFirst({
+	const contact = await database.query.contact.findFirst({
 		where: and(
 			eq(schema.contact.id, contactId),
 			eq(schema.contact.organizationId, organizationId),
@@ -29,11 +32,14 @@ export async function unsubscribeMainList(params: {
 
 	if (!contact) return { found: false };
 
-	if (contact.status === "unsubscribed") {
+	// Only subscribed -> unsubscribed. A blocked contact is already more
+	// restrictive; downgrading it to "unsubscribed" would lift the block
+	// (mail's send-time check only refuses blocked or system-suppressed rows).
+	if (contact.status !== "subscribed") {
 		return { found: true, changed: false };
 	}
 
-	await db
+	await database
 		.update(schema.contact)
 		.set({ status: "unsubscribed", updatedAt: new Date() })
 		.where(
@@ -41,6 +47,8 @@ export async function unsubscribeMainList(params: {
 				eq(schema.contact.id, contactId),
 				eq(schema.contact.organizationId, organizationId),
 				isNull(schema.contact.deletedAt),
+				// Re-checked here so a concurrent block is never downgraded.
+				eq(schema.contact.status, "subscribed"),
 			),
 		);
 

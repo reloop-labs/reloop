@@ -3,6 +3,7 @@ import {
 	isAppError,
 } from "@be/contacts/error/contacts.error-response";
 import type { ContactTypes } from "@be/contacts/types/contact.type";
+import { normalizeEmail } from "@be/contacts/utils/email";
 import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import { useLogger } from "evlog/elysia";
@@ -18,7 +19,7 @@ import {
 export async function createContactController({
 	organizationId,
 	userId,
-	email,
+	email: rawEmail,
 	firstName,
 	lastName,
 	status: contactStatus,
@@ -30,6 +31,8 @@ export async function createContactController({
 	userId: string;
 } & ContactTypes.CreateContactRequest): Promise<ContactTypes.ContactResponse> {
 	const log = useLogger();
+	// Stored lowercased so mail's suppression lookup and dedup both match.
+	const email = normalizeEmail(rawEmail);
 	try {
 		const result = await db.transaction(async (tx) => {
 			const { softDeletedContact } = await checkExistingContact_step1({

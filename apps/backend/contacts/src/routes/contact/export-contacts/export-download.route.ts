@@ -34,7 +34,7 @@ export const exportDownloadRoute = new Elysia()
 				tags: ["Contact"],
 				summary: "Download Emailed Export",
 				description:
-					"Downloads a previously emailed contacts CSV via its signed 7-day token. The caller must be signed in as a member of the organization that created the export (session cookie, or an API key of that organization). Browsers without a session are redirected to the dashboard login and returned to the download.",
+					"Downloads a previously emailed contacts CSV via its signed 7-day token. The caller must be signed in as a member of the organization that created the export (session cookie, or an unrestricted API key of that organization). Browsers without a session are redirected to the dashboard login and returned to the download.",
 			},
 		},
 	);

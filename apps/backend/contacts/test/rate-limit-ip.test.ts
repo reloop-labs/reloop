@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, mock, test } from "bun:test";
 
 const counts = new Map<string, number>();
+let ttlSeconds = 60;
 
 mock.module("@be/contacts/utils/loader", () => ({
 	redis: {
@@ -10,7 +11,7 @@ mock.module("@be/contacts/utils/loader", () => ({
 			return next;
 		},
 		expire: async () => true,
-		ttl: async () => 60,
+		ttl: async () => ttlSeconds,
 	},
 }));
 
@@ -25,7 +26,10 @@ function probe(headers: Record<string, string>): Promise<Response> {
 	return app.handle(new Request("http://localhost/probe", { headers }));
 }
 
-beforeEach(() => counts.clear());
+beforeEach(() => {
+	counts.clear();
+	ttlSeconds = 60;
+});
 
 describe("contacts rate limit identity", () => {
 	test("keys on the proxy's X-Forwarded-For entry", async () => {
@@ -45,5 +49,12 @@ describe("contacts rate limit identity", () => {
 			});
 			expect(response.status).toBe(429);
 		}
+	});
+
+	test("a counter whose EXPIRE was lost is re-armed, not limited forever", async () => {
+		counts.set("rate-limit:mgmt:test:203.0.113.9", 999);
+		ttlSeconds = -1;
+		const response = await probe({ "x-forwarded-for": "203.0.113.9" });
+		expect(response.status).toBe(200);
 	});
 });

@@ -5,10 +5,9 @@ import {
 import type { ContactModel } from "@be/contacts/model/contact.model";
 import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
-import * as schema from "@reloop/db/schema";
 import { CONTACT_DELETE_WEBHOOK_EVENT } from "@reloop/webhook-events";
-import { and, eq } from "drizzle-orm";
 import { useLogger } from "evlog/elysia";
+import { deleteOrTombstoneContact } from "./delete-contact.data";
 
 export async function deleteContactController({
 	contactId,
@@ -21,21 +20,9 @@ export async function deleteContactController({
 	log.info("Deleting contact", { contactId });
 
 	try {
-		const [deleted] = await db
-			.delete(schema.contact)
-			.where(
-				and(
-					eq(schema.contact.id, contactId),
-					eq(schema.contact.organizationId, organizationId),
-				),
-			)
-			.returning({
-				id: schema.contact.id,
-				email: schema.contact.email,
-				firstName: schema.contact.firstName,
-				lastName: schema.contact.lastName,
-				status: schema.contact.status,
-			});
+		const deleted = await db.transaction((tx) =>
+			deleteOrTombstoneContact(tx, { contactId, organizationId }),
+		);
 
 		if (!deleted) {
 			log.warn("Contact not found", { contactId, organizationId });

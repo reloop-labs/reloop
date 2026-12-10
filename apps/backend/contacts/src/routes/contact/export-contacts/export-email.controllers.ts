@@ -4,9 +4,10 @@ import {
 	isAppError,
 } from "@be/contacts/error/contacts.error-response";
 import {
+	CsvExportUpload,
 	exportFileKey,
-	uploadExportCsv,
 } from "@be/contacts/lib/export-storage";
+import { acquireExportLock } from "@be/contacts/routes/contact/export-contacts/export-lock";
 import {
 	buildExportConditions,
 	countExportRows,
@@ -65,10 +66,13 @@ async function processExportEmail(args: {
 	const { exportId, organizationId, recipient, query, total } = args;
 	const lockKey = emailLockKey(organizationId);
 
+	// Rows go to S3 in ~5 MB parts as they are read, so memory stays bounded
+	// whatever the export size (the row count is capped at MAX_EXPORT_ROWS).
+	const upload = new CsvExportUpload(exportFileKey(organizationId, exportId));
 	try {
 		await updateExportRecord(exportId, { status: "processing" });
 		const baseConditions = buildExportConditions(organizationId, query);
-		const parts: string[] = [EXPORT_CSV_HEADER];
+		await upload.write(EXPORT_CSV_HEADER);
 
 		let lastId: string | undefined;
 		let exported = 0;
@@ -91,20 +95,23 @@ async function processExportEmail(args: {
 				.from(schema.contact)
 				.where(where)
 				.orderBy(asc(schema.contact.id))
-				.limit(EXPORT_BATCH_SIZE);
+				// Never past the counted total, even if contacts were added
+				// since: the cap was checked against that count.
+				.limit(Math.min(EXPORT_BATCH_SIZE, total - exported));
 
 			if (batch.length === 0) break;
 
+			let chunk = "";
 			for (const row of batch) {
-				parts.push(`${toCsvLine(row)}\n`);
+				chunk += `${toCsvLine(row)}\n`;
 			}
+			await upload.write(chunk);
 			exported += batch.length;
 			lastId = batch[batch.length - 1]?.id;
 			if (batch.length < EXPORT_BATCH_SIZE) break;
 		}
 
-		const key = exportFileKey(organizationId, exportId);
-		await uploadExportCsv(key, parts.join(""));
+		await upload.complete();
 
 		const { token, expiresAt } = await signExportDownloadToken({
 			exportId,
@@ -136,6 +143,7 @@ async function processExportEmail(args: {
 			totalRows: exported,
 		});
 	} catch (error) {
+		await upload.abort();
 		log.error({
 			message: "Contact export email job failed",
 			error: error instanceof Error ? error.message : String(error),
@@ -194,12 +202,13 @@ export async function requestExportEmailController({
 		}
 
 		// Single-flight per org: one emailed export generating at a time.
-		const lockKey = emailLockKey(organizationId);
-		const existingLock = await redis.get<number>(lockKey);
-		if (
-			existingLock !== undefined &&
-			contactsConfig.NODE_ENV !== "development"
-		) {
+		// SET NX EX is atomic, so two parallel requests cannot both pass a
+		// separate read-then-write check.
+		const acquired = await acquireExportLock(
+			emailLockKey(organizationId),
+			EMAIL_EXPORT_LOCK_TTL_SECONDS,
+		);
+		if (!acquired) {
 			throw createError({
 				status: 429,
 				message: "Export email already in progress",
@@ -207,7 +216,6 @@ export async function requestExportEmailController({
 				fix: "Wait for its email to arrive before requesting another.",
 			});
 		}
-		await redis.set(lockKey, Date.now(), EMAIL_EXPORT_LOCK_TTL_SECONDS);
 
 		const exportId = `exp_${createId()}`;
 		await writeExportRecord(exportId, {

@@ -1,4 +1,5 @@
 import { ContactErrors } from "@be/contacts/error/contacts.error-response";
+import { normalizeEmail } from "@be/contacts/utils/email";
 import type { DatabaseInstance } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { and, eq } from "drizzle-orm";
@@ -20,7 +21,7 @@ export async function checkExistingContact_step1({
 		.from(schema.contact)
 		.where(
 			and(
-				eq(schema.contact.email, email),
+				eq(schema.contact.email, normalizeEmail(email)),
 				eq(schema.contact.organizationId, organizationId),
 			),
 		)

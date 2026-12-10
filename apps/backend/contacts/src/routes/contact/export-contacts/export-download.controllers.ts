@@ -4,9 +4,10 @@ import {
 	isAppError,
 } from "@be/contacts/error/contacts.error-response";
 import {
-	downloadExportCsv,
 	exportFileKey,
+	openExportCsvStream,
 } from "@be/contacts/lib/export-storage";
+import { isRestrictedApiKey } from "@be/contacts/lib/restricted-key";
 import {
 	decideExportDownloadAccess,
 	loginRedirectLocation,
@@ -73,6 +74,8 @@ export async function exportDownloadController({
 			ctx,
 			organizationId: payload.organizationId,
 			isMember,
+			isRestrictedKey: (apiKeyId) =>
+				isRestrictedApiKey({ authType: "apikey", apiKeyId }),
 		});
 		if (access === "login") {
 			if (wantsHtml(request.headers.get("accept"))) {
@@ -96,15 +99,16 @@ export async function exportDownloadController({
 			throw createError({
 				status: 403,
 				message: "Not allowed to download this export",
-				why: "This export belongs to an organization you are not a member of.",
-				fix: "Sign in with an account in that organization, or ask one of its members to export the contacts.",
+				why: "This export belongs to an organization you are not a member of, or the API key is restricted to specific domains.",
+				fix: "Sign in with an account in that organization, use an unrestricted API key, or ask one of its members to export the contacts.",
 			});
 		}
 
 		const key = exportFileKey(payload.organizationId, payload.exportId);
-		let bytes: Uint8Array;
+		// Streamed from S3 rather than buffered: an export can be tens of MB.
+		let body: ReadableStream<Uint8Array>;
 		try {
-			bytes = await downloadExportCsv(key);
+			body = await openExportCsvStream(key);
 		} catch {
 			throw createError({
 				status: 410,
@@ -115,7 +119,7 @@ export async function exportDownloadController({
 		}
 
 		const date = new Date().toISOString().split("T")[0];
-		return new Response(bytes as BodyInit, {
+		return new Response(body, {
 			headers: {
 				"Content-Type": "text/csv; charset=utf-8",
 				"Content-Disposition": `attachment; filename="contacts_${date}.csv"`,

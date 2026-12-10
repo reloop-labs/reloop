@@ -96,7 +96,11 @@ export async function enrollChannels_step5({
 				schema.channelSubscription.channelId,
 			],
 			set: {
-				status: sql`excluded.status`,
+				// A conflict means the contact existed before (restored tombstone).
+				// Never flip a recorded opt-out back to enrolled on re-create,
+				// whether from a channel default or the request body; re-enrolling
+				// is an explicit call to the channel subscription endpoint.
+				status: sql`CASE WHEN ${schema.channelSubscription.status} = 'unenrolled' THEN 'unenrolled'::enrollment_status ELSE excluded.status END`,
 				deletedAt: null,
 				updatedAt: new Date(),
 			},

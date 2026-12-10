@@ -59,8 +59,19 @@ export async function signToken(
 	return `${encodedPayload}.${encodedSig}`;
 }
 
+export type VerifyTokenOptions = {
+	/**
+	 * Accept a correctly signed token past its expiry. Only for unsubscribing:
+	 * the List-Unsubscribe link in an old email must keep working (RFC 8058,
+	 * Gmail/Yahoo sender rules), and the signature still proves we issued it
+	 * for this contact. Never for reading or changing preferences.
+	 */
+	allowExpired?: boolean;
+};
+
 export async function verifyToken(
 	token: string,
+	options: VerifyTokenOptions = {},
 ): Promise<PreferencesTokenPayload | null> {
 	try {
 		const parts = token.split(".");
@@ -84,11 +95,27 @@ export async function verifyToken(
 
 		const payloadBytes = base64UrlDecode(encodedPayload);
 		const payloadStr = new TextDecoder().decode(payloadBytes);
-		const data = JSON.parse(payloadStr) as PreferencesTokenPayload;
+		const data = JSON.parse(payloadStr) as Partial<PreferencesTokenPayload>;
 
-		if (Date.now() > data.expiresAt) return null;
+		// Export download tokens can share this secret (EXPORT_DOWNLOAD_SECRET
+		// falls back to PREFERENCES_SECRET) and have the same shape; require
+		// the preference fields so one can never be used as the other.
+		if (
+			typeof data.contactId !== "string" ||
+			typeof data.organizationId !== "string" ||
+			typeof data.expiresAt !== "number" ||
+			!data.contactId ||
+			!data.organizationId
+		) {
+			return null;
+		}
+		if (!options.allowExpired && Date.now() > data.expiresAt) return null;
 
-		return data;
+		return {
+			contactId: data.contactId,
+			organizationId: data.organizationId,
+			expiresAt: data.expiresAt,
+		};
 	} catch {
 		return null;
 	}

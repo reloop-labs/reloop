@@ -21,6 +21,7 @@
  *  • Runs in a separate NATS queue group from the logs service so both receive every event
  */
 
+import { normalizeEmailList } from "@be/contacts/utils/email";
 import { BusEvent, bus, type KumomtaLogRecordPayload } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
@@ -392,11 +393,15 @@ export async function initKumomtaContactSubscriber() {
 				// exact address for this delivery attempt. Fall back to toEmails from
 				// the log if the recipient field is unexpectedly empty.
 				const { toEmails } = emailLog;
-				const recipientEmails: string[] = event.recipient
-					? [event.recipient]
-					: Array.isArray(toEmails)
-						? (toEmails as string[])
-						: [];
+				// Lowercased: a bounce stored as `Bob@X.com` would never match
+				// mail's lowercased suppression lookup for `bob@x.com`.
+				const recipientEmails = normalizeEmailList(
+					event.recipient
+						? [event.recipient]
+						: Array.isArray(toEmails)
+							? toEmails
+							: [],
+				);
 
 				if (recipientEmails.length === 0) {
 					log.warn({

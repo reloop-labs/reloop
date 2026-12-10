@@ -2,6 +2,7 @@ import {
 	ContactErrors,
 	isAppError,
 } from "@be/contacts/error/contacts.error-response";
+import { acquireExportLock } from "@be/contacts/routes/contact/export-contacts/export-lock";
 import {
 	buildExportConditions,
 	countExportRows,
@@ -61,8 +62,8 @@ export async function exportContactsController({
 
 		// Single-flight per org: prevents double-clicks / hammering from
 		// spawning parallel full-table scans.
-		const existingLock = await redis.get<number>(lockKey);
-		if (existingLock !== undefined) {
+		// SET NX EX: atomic, so parallel requests cannot both start.
+		if (!(await acquireExportLock(lockKey, EXPORT_LOCK_TTL_SECONDS))) {
 			throw createError({
 				status: 429,
 				message: "Export already in progress",
@@ -70,7 +71,6 @@ export async function exportContactsController({
 				fix: "Wait for it to finish before starting a new export.",
 			});
 		}
-		await redis.set(lockKey, Date.now(), EXPORT_LOCK_TTL_SECONDS);
 
 		const encoder = new TextEncoder();
 		let released = false;

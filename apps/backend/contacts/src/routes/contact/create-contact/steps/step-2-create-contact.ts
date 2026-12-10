@@ -1,4 +1,6 @@
 import { ContactErrors } from "@be/contacts/error/contacts.error-response";
+import { restoredContactStatus } from "@be/contacts/utils/consent";
+import { normalizeEmail } from "@be/contacts/utils/email";
 import type { DatabaseInstance } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { eq } from "drizzle-orm";
@@ -33,10 +35,10 @@ export async function createContact_step2({
 				deletedAt: null,
 				firstName: firstName || null,
 				lastName: lastName || null,
-				status: (status || "subscribed") as
-					| "subscribed"
-					| "unsubscribed"
-					| "blocked",
+				// Keep the tombstone's unsubscribe/block: re-creating a deleted
+				// contact must not opt them back in. suppressionReason and
+				// suppressedAt are left untouched for the same reason.
+				status: restoredContactStatus(softDeletedContact, status),
 				updatedAt: new Date(),
 			})
 			.where(eq(schema.contact.id, softDeletedContact.id))
@@ -54,7 +56,8 @@ export async function createContact_step2({
 	const [newContact] = await db
 		.insert(schema.contact)
 		.values({
-			email: email,
+			// Normalized here too so no caller can store a mixed-case address.
+			email: normalizeEmail(email),
 			firstName: firstName || null,
 			lastName: lastName || null,
 			status: (status || "subscribed") as

@@ -25,6 +25,16 @@ async function checkRateLimit(
 
 		if (count === 1) {
 			await redis.expire(key, opts.windowSeconds);
+		} else if ((await redis.ttl(key)) === -1) {
+			// INCR and EXPIRE are separate calls: if EXPIRE failed, the key
+			// would never expire and the caller would be limited forever.
+			// Re-arm the window and count this request as its first.
+			await redis.expire(key, opts.windowSeconds);
+			return {
+				limited: false,
+				remaining: opts.max - 1,
+				retryAfter: opts.windowSeconds,
+			};
 		}
 
 		const remaining = Math.max(0, opts.max - count);

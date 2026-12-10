@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { contactsConfig } from "@be/contacts/contacts.config";
+import { exportCleanupCron } from "@be/contacts/cron/export-cleanup.cron";
 import { channelRoutes } from "@be/contacts/routes/channel/channel.routes";
 import {
 	contactRoutes,
@@ -111,6 +112,7 @@ const contactsService = new Elysia({
 	.use(channelRoutes)
 	.use(groupRoutes)
 	.use(preferencesRoutes)
+	.use(exportCleanupCron)
 	.onStart(async () => {
 		await loader();
 	})
