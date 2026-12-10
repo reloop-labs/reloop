@@ -41,6 +41,7 @@ export async function initInboundSubscriber() {
 
 				await publishUsageAfterCharge({
 					organizationId: payload.organizationId,
+					chargeId: `inbound:${payload.inboundEmailId}`,
 					charged: 1 - result.fromPrepaid,
 					snapshot: {
 						creditsUsed: result.creditsUsed,

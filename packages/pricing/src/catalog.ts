@@ -224,14 +224,21 @@ export function closePeriodSnapshot(args: {
 	};
 }
 
+/**
+ * Polar subscription status -> the status we store. `incomplete` (first
+ * payment not taken yet) is deliberately absent: it is not a paid state and
+ * our enum has no slot for it, so callers treat it like an unknown status
+ * and change nothing. `incomplete_expired` means that first payment never
+ * happened, so the subscription is over.
+ */
 export const polarStatusMap = {
-	incomplete: "trialing",
 	trialing: "trialing",
 	active: "active",
 	past_due: "past_due",
 	canceled: "cancelled",
 	cancelled: "cancelled",
 	unpaid: "past_due",
+	incomplete_expired: "cancelled",
 	revoked: "cancelled",
 	paused: "paused",
 } as const;
@@ -239,10 +246,27 @@ export const polarStatusMap = {
 export type ReloopSubscriptionStatus =
 	(typeof polarStatusMap)[keyof typeof polarStatusMap];
 
+/** Null for statuses we do not know (or must not act on, like `incomplete`). */
 export function mapPolarSubscriptionStatus(
 	status: string,
-): ReloopSubscriptionStatus {
-	const mapped =
-		polarStatusMap[status as keyof typeof polarStatusMap] ?? "active";
-	return mapped;
+): ReloopSubscriptionStatus | null {
+	return Object.hasOwn(polarStatusMap, status)
+		? polarStatusMap[status as keyof typeof polarStatusMap]
+		: null;
+}
+
+/**
+ * Polar statuses that prove the subscription is paid for, and so may move an
+ * org onto a paid plan or refill its monthly credits. Only `active`:
+ * - `trialing` is unpaid by definition and no Reloop product has a trial; add
+ *   it here only together with a trial configured on the Polar product.
+ * - `past_due`/`unpaid` keep the plan the org already has (the send path
+ *   blocks sends once the grace period ends) but never refill or upgrade:
+ *   the renewal they belong to was not paid.
+ * - `incomplete`/`incomplete_expired` never took a payment at all.
+ */
+export const polarPaidSubscriptionStatuses: readonly string[] = ["active"];
+
+export function polarStatusGrantsPaidPlan(status: string): boolean {
+	return polarPaidSubscriptionStatuses.includes(status);
 }

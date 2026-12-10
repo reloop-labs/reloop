@@ -31,16 +31,16 @@ describe("credit pack pricing", () => {
 describe("creditPackEmailsForOrder", () => {
 	test("grants the pack when the full price was charged", () => {
 		expect(
-			creditPackEmailsForOrder({ requestedEmails: 10_000, subtotalCents: 500 }),
+			creditPackEmailsForOrder({ requestedEmails: 10_000, netCents: 500 }),
 		).toBe(10_000);
 	});
 
 	test("never grants more than was paid for", () => {
 		expect(
-			creditPackEmailsForOrder({ requestedEmails: 10_000, subtotalCents: 150 }),
+			creditPackEmailsForOrder({ requestedEmails: 10_000, netCents: 150 }),
 		).toBe(3_000);
 		expect(
-			creditPackEmailsForOrder({ requestedEmails: 10_000, subtotalCents: 0 }),
+			creditPackEmailsForOrder({ requestedEmails: 10_000, netCents: 0 }),
 		).toBe(0);
 	});
 
@@ -48,16 +48,16 @@ describe("creditPackEmailsForOrder", () => {
 		expect(
 			creditPackEmailsForOrder({
 				requestedEmails: undefined,
-				subtotalCents: 500,
+				netCents: 500,
 			}),
 		).toBe(0);
 		expect(
-			creditPackEmailsForOrder({ requestedEmails: 999, subtotalCents: 500 }),
+			creditPackEmailsForOrder({ requestedEmails: 999, netCents: 500 }),
 		).toBe(0);
 		expect(
 			creditPackEmailsForOrder({
 				requestedEmails: 10_000,
-				subtotalCents: undefined,
+				netCents: undefined,
 			}),
 		).toBe(0);
 	});
@@ -70,7 +70,12 @@ describe("createCreditsCheckoutController", () => {
 
 	test("rejects pack sizes we do not sell", async () => {
 		await expect(
-			createCreditsCheckoutController({ organizationId: "org_1", emails: 7 }),
+			createCreditsCheckoutController({
+				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
+				emails: 7,
+			}),
 		).rejects.toMatchObject({ status: 400 });
 	});
 
@@ -78,6 +83,8 @@ describe("createCreditsCheckoutController", () => {
 		await expect(
 			createCreditsCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				emails: 10_000,
 				polar: {
 					enabled: false,
@@ -97,6 +104,8 @@ describe("createCreditsCheckoutController", () => {
 		await expect(
 			createCreditsCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				emails: 10_000,
 				polar: {
 					enabled: true,

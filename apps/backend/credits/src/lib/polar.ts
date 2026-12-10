@@ -54,6 +54,7 @@ export type PolarBillingPort = {
 		returnUrl?: string;
 		metadata: Record<string, string>;
 		priceCents?: number;
+		allowDiscountCodes?: boolean;
 	}): Promise<PolarCheckout>;
 	createCustomerPortal(input: { customerId: string }): Promise<PolarPortal>;
 	updateSubscription(input: {
@@ -63,6 +64,8 @@ export type PolarBillingPort = {
 	ingestEmailEvents(input: {
 		externalCustomerId: string;
 		count: number;
+		/** Stable id of the charge (email log / inbound email), for dedupe. */
+		idempotencyKey: string;
 	}): Promise<void>;
 };
 
@@ -108,28 +111,33 @@ function polarSignatureMatches(
 	}
 }
 
-export function describeSecretEnv(raw: string | undefined) {
+/**
+ * Whether a secret env var is set, safe to log. Never include any part of the
+ * value (not even a prefix or suffix: token prefixes identify the account and
+ * shorten brute force), and not its length either.
+ */
+export function describeSecretEnv(raw: string | undefined): {
+	set: boolean;
+	hadWhitespace: boolean;
+	looksLikeStandardWebhooks: boolean;
+} {
 	const value = raw ?? "";
 	const trimmed = value.trim();
 	return {
 		set: trimmed.length > 0,
-		rawLength: value.length,
-		trimmedLength: trimmed.length,
 		hadWhitespace: value !== trimmed,
-		prefix: trimmed.slice(0, 6),
-		suffix: trimmed.length > 8 ? trimmed.slice(-4) : "",
 		looksLikeStandardWebhooks: trimmed.startsWith("whsec_"),
 	};
 }
 
-export function polarEnvSnapshot() {
+/** Billing config for the boot log. Secrets are reduced to set / not set. */
+export function polarEnvSnapshot(): Record<string, unknown> {
 	return {
 		BILLING_ENABLED: creditsConfig.BILLING_ENABLED,
 		POLAR_SERVER: creditsConfig.POLAR_SERVER,
 		BASE_URL: creditsConfig.BASE_URL,
 		POLAR_ACCESS_TOKEN: describeSecretEnv(process.env.POLAR_ACCESS_TOKEN),
 		POLAR_WEBHOOK_SECRET: describeSecretEnv(process.env.POLAR_WEBHOOK_SECRET),
-		configWebhookSecret: describeSecretEnv(creditsConfig.POLAR_WEBHOOK_SECRET),
 	};
 }
 
@@ -159,12 +167,6 @@ export function verifyPolarWebhook(args: {
 		log.warn({
 			message: "Polar webhook signature rejected",
 			reason: "POLAR_WEBHOOK_SECRET is not set",
-			polarEnv: polarEnvSnapshot(),
-			webhookHeaders: {
-				hasWebhookId: Boolean(headers["webhook-id"]),
-				hasTimestamp: Boolean(headers["webhook-timestamp"]),
-				hasSignature: Boolean(headers["webhook-signature"]),
-			},
 		});
 		throw new WebhookVerificationError("POLAR_WEBHOOK_SECRET is not set");
 	}
@@ -178,29 +180,15 @@ export function verifyPolarWebhook(args: {
 		!matchedAsIs && polarSignatureMatches(args.body, headers, polarHmacSecret);
 	const verified = matchedAsIs || matchedPolarHmac;
 
-	log.info({
-		message: "Polar webhook env check",
-		polarEnv: polarEnvSnapshot(),
-		bodyBytes: args.body.length,
-		webhookHeaders: {
-			hasWebhookId: Boolean(headers["webhook-id"]),
-			hasTimestamp: Boolean(headers["webhook-timestamp"]),
-			hasSignature: Boolean(headers["webhook-signature"]),
-			signaturePrefix: (headers["webhook-signature"] ?? "").slice(0, 8),
-		},
-		verified,
-		verifiedWith: matchedAsIs
-			? "standard-webhooks-secret"
-			: matchedPolarHmac
-				? "polar-hmac-utf8-base64"
-				: "none",
-	});
-
 	if (!verified) {
 		log.warn({
 			message: "Polar webhook signature rejected",
 			reason: "No matching signature found",
-			polarEnv: polarEnvSnapshot(),
+			webhookHeaders: {
+				hasWebhookId: Boolean(headers["webhook-id"]),
+				hasTimestamp: Boolean(headers["webhook-timestamp"]),
+				hasSignature: Boolean(headers["webhook-signature"]),
+			},
 		});
 		throw new WebhookVerificationError("No matching signature found");
 	}

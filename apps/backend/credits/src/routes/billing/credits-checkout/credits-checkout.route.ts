@@ -5,9 +5,10 @@ import { createCreditsCheckoutController } from "./credits-checkout.controllers"
 
 export const creditsCheckoutRoute = new Elysia().use(authMiddleware).post(
 	"/credits/checkout",
-	async ({ organizationId, body }) => {
+	async ({ organizationId, userId, body }) => {
 		return await createCreditsCheckoutController({
 			organizationId,
+			userId,
 			emails: body.emails,
 		});
 	},

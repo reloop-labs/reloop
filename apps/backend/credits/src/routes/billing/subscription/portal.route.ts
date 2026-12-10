@@ -5,8 +5,8 @@ import { createPortalController } from "./portal.controllers";
 
 export const portalRoute = new Elysia().use(authMiddleware).post(
 	"/portal",
-	async ({ organizationId }) => {
-		return await createPortalController({ organizationId });
+	async ({ organizationId, userId }) => {
+		return await createPortalController({ organizationId, userId });
 	},
 	{
 		authSession: true,

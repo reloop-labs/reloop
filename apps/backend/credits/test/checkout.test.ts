@@ -10,6 +10,8 @@ describe("createCheckoutController", () => {
 		await expect(
 			createCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				planId: "free",
 			}),
 		).rejects.toMatchObject({ status: 400 });
@@ -17,6 +19,8 @@ describe("createCheckoutController", () => {
 		await expect(
 			createCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				planId: "enterprise",
 			}),
 		).rejects.toMatchObject({ status: 400 });
@@ -26,6 +30,8 @@ describe("createCheckoutController", () => {
 		await expect(
 			createCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				planId: "individual",
 				polar: {
 					enabled: false,
@@ -54,6 +60,8 @@ describe("createCheckoutController", () => {
 		await expect(
 			createCheckoutController({
 				organizationId: "org_1",
+				userId: "user_owner",
+				memberRoleOf: async () => "owner",
 				planId: "individual",
 				polar: {
 					enabled: true,

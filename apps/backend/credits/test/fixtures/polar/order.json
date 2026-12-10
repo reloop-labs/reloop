@@ -1,0 +1,53 @@
+{
+	"type": "order.paid",
+	"timestamp": "2026-12-01T10:00:05.000000Z",
+	"data": {
+		"id": "__ORDER_ID__",
+		"created_at": "2026-12-01T10:00:00.000000Z",
+		"modified_at": "2026-12-01T10:00:05.000000Z",
+		"status": "paid",
+		"paid": true,
+		"subtotal_amount": 500,
+		"discount_amount": 0,
+		"net_amount": 500,
+		"tax_amount": 0,
+		"total_amount": 500,
+		"refunded_amount": 0,
+		"refunded_tax_amount": 0,
+		"currency": "usd",
+		"billing_reason": "purchase",
+		"customer_id": "__CUSTOMER_ID__",
+		"product_id": "prod_credits",
+		"discount_id": null,
+		"subscription_id": null,
+		"checkout_id": "chk_fixture",
+		"metadata": {
+			"organization_id": "__ORG_ID__",
+			"kind": "credits",
+			"emails": "10000"
+		},
+		"customer": {
+			"id": "__CUSTOMER_ID__",
+			"external_id": "__ORG_ID__",
+			"email": "billing@example.test",
+			"name": "Fixture Org",
+			"metadata": {}
+		},
+		"product": {
+			"id": "prod_credits",
+			"name": "Email credits",
+			"is_recurring": false,
+			"metadata": { "reloop_kind": "credits" }
+		},
+		"discount": null,
+		"subscription": null,
+		"items": [
+			{
+				"label": "Email credits",
+				"amount": 500,
+				"tax_amount": 0,
+				"proration": false
+			}
+		]
+	}
+}

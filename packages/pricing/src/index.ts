@@ -19,6 +19,8 @@ export {
 	isValidCreditPackSize,
 	mapPolarSubscriptionStatus,
 	planLimits,
+	polarPaidSubscriptionStatuses,
+	polarStatusGrantsPaidPlan,
 	polarStatusMap,
 } from "./catalog";
 

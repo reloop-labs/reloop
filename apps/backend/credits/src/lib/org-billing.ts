@@ -22,7 +22,7 @@ import {
 	user,
 } from "@reloop/db/schema";
 import { creditPack, getPlanLimits } from "@reloop/pricing";
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq, like, lte } from "drizzle-orm";
 import { log } from "evlog";
 import type { PolarBillingPort } from "./polar";
 
@@ -300,42 +300,250 @@ export async function getOrProvisionOrgBilling(
 	}
 
 	if (now >= credits.currentPeriodEnd) {
+		({ credits, subscription } = await rollOverPeriod({
+			client: tx,
+			orgId,
+			plan,
+			creditsId: credits.id,
+			subscription,
+			now,
+		}));
+	}
+
+	return { plan, subscription, credits };
+}
+
+/**
+ * Close the ended period and refill credits. Runs with organization_credits
+ * locked (SELECT … FOR UPDATE, the lock the send path takes) and re-checks
+ * the period under the lock: otherwise a read here could reset
+ * `credits_used` to 0 over a reservation a concurrent send just made, or a
+ * second reader could close and refill the same period again.
+ */
+async function rollOverPeriod(args: {
+	client: DatabaseInstance | undefined;
+	orgId: string;
+	plan: typeof organizationPlan.$inferSelect;
+	creditsId: string;
+	subscription: typeof organizationSubscription.$inferSelect;
+	now: Date;
+}): Promise<{
+	credits: typeof organizationCredits.$inferSelect;
+	subscription: typeof organizationSubscription.$inferSelect;
+}> {
+	const { orgId, plan, now } = args;
+	const run = async (tx: DatabaseInstance) => {
+		const [locked] = await tx
+			.select()
+			.from(organizationCredits)
+			.where(eq(organizationCredits.id, args.creditsId))
+			.for("update");
+		if (!locked) throw new Error("Failed to lock organization credits");
+
+		if (now < locked.currentPeriodEnd) {
+			// Someone else rolled this period over while we waited.
+			const current = await tx.query.organizationSubscription.findFirst({
+				where: eq(organizationSubscription.organizationId, orgId),
+			});
+			return {
+				credits: locked,
+				subscription: current ?? args.subscription,
+			};
+		}
+
 		await closeBillingPeriod({
 			organizationId: orgId,
-			periodStart: credits.currentPeriodStart,
-			periodEnd: credits.currentPeriodEnd,
+			periodStart: locked.currentPeriodStart,
+			periodEnd: locked.currentPeriodEnd,
 			planId: plan.planId,
-			includedEmails: credits.monthlyCredits,
-			emailsUsed: credits.creditsUsed,
-			tx: client,
+			includedEmails: locked.monthlyCredits,
+			emailsUsed: locked.creditsUsed,
+			tx,
 		});
 		// Advance from the period's anchor (same rule as the send path).
 		const { periodStart, periodEnd } = advancePeriod({
-			periodStart: credits.currentPeriodStart,
-			periodEnd: credits.currentPeriodEnd,
+			periodStart: locked.currentPeriodStart,
+			periodEnd: locked.currentPeriodEnd,
 			now,
 		});
-		credits = await refillCreditsFromPlan({
-			creditsId: credits.id,
+		const credits = await refillCreditsFromPlan({
+			creditsId: locked.id,
 			organizationId: orgId,
 			monthlyEmails: plan.monthlyEmails,
 			periodStart,
 			periodEnd,
-			tx: client,
+			tx,
 		});
-		const [updatedSub] = await client
+		const [updatedSub] = await tx
 			.update(organizationSubscription)
 			.set({
 				currentPeriodStart: periodStart,
 				currentPeriodEnd: periodEnd,
 				updatedAt: now,
 			})
-			.where(eq(organizationSubscription.id, subscription.id))
+			.where(eq(organizationSubscription.id, args.subscription.id))
 			.returning();
-		if (updatedSub) subscription = updatedSub;
+		return { credits, subscription: updatedSub ?? args.subscription };
+	};
+	return args.client ? run(args.client) : db.transaction(run);
+}
+
+/**
+ * Billing rows for an org with its organization_credits row locked for the
+ * rest of `tx`. Every webhook write goes through this so it works from
+ * current values and serializes with the send path and other deliveries.
+ */
+export async function lockOrgBilling(
+	orgId: string,
+	tx: DatabaseInstance,
+): Promise<OrgBillingRow> {
+	// Lock first when the row exists, so everything read below is current.
+	const [preLocked] = await tx
+		.select({ id: organizationCredits.id })
+		.from(organizationCredits)
+		.where(
+			and(
+				eq(organizationCredits.organizationId, orgId),
+				eq(organizationCredits.status, "active"),
+			),
+		)
+		.for("update");
+	const billing = await getOrProvisionOrgBilling(orgId, tx);
+	if (preLocked) return billing;
+
+	// Freshly provisioned in this transaction: lock it now.
+	const [credits] = await tx
+		.select()
+		.from(organizationCredits)
+		.where(eq(organizationCredits.id, billing.credits.id))
+		.for("update");
+	if (!credits) throw new Error("Failed to lock organization credits");
+	return { ...billing, credits };
+}
+
+/** Ledger reference for a refund step: order id plus cumulative cents. */
+function refundReferencePrefix(orderId: string): string {
+	return `polar_refund:${orderId}:`;
+}
+
+function escapeLike(value: string): string {
+	return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+/**
+ * Take back the prepaid credits of a refunded credit pack. Polar reports the
+ * refunded amount as a running total per order, so each distinct total is
+ * one ledger step (`refund`, reference `polar_refund:<order>:<cents>`) and a
+ * redelivery or an older total is a no-op. Only unspent prepaid credits can
+ * be taken: the balance never goes below zero, and credits already spent
+ * are recorded as the shortfall in the ledger reason.
+ */
+export async function revokeRefundedCredits(args: {
+	organizationId: string;
+	orderId: string;
+	refundedCents: number;
+	/** Running total of credits to revoke for a cumulative refund amount. */
+	emailsToRevoke: (grantedEmails: number, refundedCents: number) => number;
+	tx: DatabaseInstance;
+	now?: Date;
+}): Promise<{
+	revoked: number;
+	shortfall: number;
+	balance: number;
+	skipped?: "not_granted" | "already_processed";
+}> {
+	const { tx, organizationId, orderId } = args;
+	const now = args.now ?? new Date();
+	const billing = await lockOrgBilling(organizationId, tx);
+	const locked = billing.credits;
+
+	const grant = await tx.query.creditLedger.findFirst({
+		where: and(
+			eq(creditLedger.organizationId, organizationId),
+			eq(creditLedger.entryType, "credit_purchased"),
+			eq(creditLedger.referenceId, orderId),
+		),
+		columns: { delta: true },
+	});
+	if (!grant) {
+		return {
+			revoked: 0,
+			shortfall: 0,
+			balance: locked.prepaidCredits,
+			skipped: "not_granted",
+		};
 	}
 
-	return { plan, subscription, credits };
+	const previousSteps = await tx.query.creditLedger.findMany({
+		where: and(
+			eq(creditLedger.organizationId, organizationId),
+			eq(creditLedger.entryType, "refund"),
+			like(
+				creditLedger.referenceId,
+				`${escapeLike(refundReferencePrefix(orderId))}%`,
+			),
+		),
+		columns: { referenceId: true },
+	});
+	const previousCents = previousSteps.reduce((max, row) => {
+		const cents = Number(row.referenceId?.split(":").pop());
+		return Number.isFinite(cents) && cents > max ? cents : max;
+	}, 0);
+	if (args.refundedCents <= previousCents) {
+		return {
+			revoked: 0,
+			shortfall: 0,
+			balance: locked.prepaidCredits,
+			skipped: "already_processed",
+		};
+	}
+
+	// Revoke only the increase since the last recorded step: the running
+	// total owed now minus the total earlier steps accounted for (taken or
+	// short), so a shortfall is never collected later from newer packs.
+	const owed = Math.max(
+		0,
+		args.emailsToRevoke(grant.delta, args.refundedCents) -
+			args.emailsToRevoke(grant.delta, previousCents),
+	);
+	const available = usablePrepaidCredits(locked, now);
+	const revoked = Math.min(owed, available);
+	const shortfall = owed - revoked;
+	const balance = available - revoked;
+
+	await tx
+		.update(organizationCredits)
+		.set({ prepaidCredits: balance, updatedAt: now })
+		.where(eq(organizationCredits.id, locked.id));
+
+	await tx.insert(creditLedger).values({
+		organizationId,
+		organizationCreditsId: locked.id,
+		entryType: "refund",
+		delta: -revoked,
+		balanceAfter: balance,
+		reason:
+			shortfall > 0
+				? `Credit pack refunded: revoked ${revoked.toLocaleString("en-US")} credits (${shortfall.toLocaleString("en-US")} already used)`
+				: `Credit pack refunded: revoked ${revoked.toLocaleString("en-US")} credits`,
+		referenceId: `${refundReferencePrefix(orderId)}${args.refundedCents}`,
+	});
+
+	// Nothing prepaid left: a Pay as you go org goes back to Free, the same
+	// as when its credits expire.
+	if (balance === 0 && billing.plan.planId === "payg") {
+		await tx
+			.update(organizationCredits)
+			.set({ prepaidExpiresAt: null, updatedAt: now })
+			.where(eq(organizationCredits.id, locked.id));
+		await changeOrgPlan({ organizationId, nextPlanId: "free", tx });
+		await tx
+			.update(organizationSubscription)
+			.set({ planId: "free", updatedAt: now })
+			.where(eq(organizationSubscription.organizationId, organizationId));
+	}
+
+	return { revoked, shortfall, balance };
 }
 
 export function shouldClaimOrganizationExternalCustomerId(

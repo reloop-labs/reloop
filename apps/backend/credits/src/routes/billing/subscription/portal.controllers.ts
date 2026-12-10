@@ -1,4 +1,8 @@
 import { CreditErrors } from "@reloop/credits/error/credits.error-response";
+import {
+	assertCanManageBilling,
+	type MemberRoleLookup,
+} from "@reloop/credits/lib/billing-access";
 import { ensurePolarCustomerForOrg } from "@reloop/credits/lib/org-billing";
 import {
 	isPolarMissingCustomerError,
@@ -9,11 +13,20 @@ import {
 export async function createPortalController(args: {
 	organizationId: string;
 	polar?: PolarBillingPort;
+	/** Signed-in user; must be an owner or admin of the org. */
+	userId: string;
+	memberRoleOf?: MemberRoleLookup;
 }) {
 	const polar = args.polar ?? livePolarBilling;
 	if (!polar.enabled) {
 		throw CreditErrors.billingDisabled();
 	}
+
+	await assertCanManageBilling({
+		organizationId: args.organizationId,
+		userId: args.userId,
+		memberRoleOf: args.memberRoleOf,
+	});
 
 	const customerId = await ensurePolarCustomerForOrg({
 		organizationId: args.organizationId,

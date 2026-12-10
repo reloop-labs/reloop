@@ -1,0 +1,38 @@
+{
+	"type": "subscription.updated",
+	"timestamp": "2026-12-01T10:00:05.000000Z",
+	"data": {
+		"id": "__SUBSCRIPTION_ID__",
+		"created_at": "2026-12-01T10:00:00.000000Z",
+		"modified_at": "2026-12-01T10:00:05.000000Z",
+		"amount": 2000,
+		"currency": "usd",
+		"recurring_interval": "month",
+		"status": "__STATUS__",
+		"current_period_start": "__PERIOD_START__",
+		"current_period_end": "__PERIOD_END__",
+		"cancel_at_period_end": false,
+		"canceled_at": null,
+		"started_at": "__PERIOD_START__",
+		"ends_at": null,
+		"ended_at": null,
+		"customer_id": "__CUSTOMER_ID__",
+		"product_id": "prod___PLAN__",
+		"discount_id": null,
+		"checkout_id": "chk_fixture",
+		"metadata": { "organization_id": "__ORG_ID__", "plan_id": "__PLAN__" },
+		"customer": {
+			"id": "__CUSTOMER_ID__",
+			"external_id": "__ORG_ID__",
+			"email": "billing@example.test",
+			"name": "Fixture Org",
+			"metadata": {}
+		},
+		"product": {
+			"id": "prod___PLAN__",
+			"name": "__PLAN__",
+			"is_recurring": true,
+			"metadata": { "plan_id": "__PLAN__" }
+		}
+	}
+}

@@ -284,7 +284,7 @@ export async function createOrGetPolarCustomer(input: {
 	return createPolarCustomer(input);
 }
 
-export async function createPolarCheckout(input: {
+type PolarCheckoutInput = {
 	productId: string;
 	externalCustomerId: string;
 	customerId?: string;
@@ -294,12 +294,19 @@ export async function createPolarCheckout(input: {
 	metadata: Record<string, string>;
 	/** Fixed ad-hoc price in US cents, replacing the product's catalog price. */
 	priceCents?: number;
-}): Promise<PolarCheckout> {
+	/** False hides the discount code field (credit packs are never discounted). */
+	allowDiscountCodes?: boolean;
+};
+
+export function polarCheckoutBody(
+	input: PolarCheckoutInput,
+): Record<string, unknown> {
 	const body: Record<string, unknown> = {
 		products: [input.productId],
 		success_url: input.successUrl,
 		metadata: input.metadata,
 	};
+	if (input.allowDiscountCodes === false) body.allow_discount_codes = false;
 	if (input.priceCents != null) {
 		body.prices = {
 			[input.productId]: [
@@ -317,10 +324,15 @@ export async function createPolarCheckout(input: {
 	} else {
 		body.external_customer_id = input.externalCustomerId;
 	}
+	return body;
+}
 
+export async function createPolarCheckout(
+	input: PolarCheckoutInput,
+): Promise<PolarCheckout> {
 	const payload = await polarJson("/v1/checkouts/", {
 		method: "POST",
-		body: JSON.stringify(body),
+		body: JSON.stringify(polarCheckoutBody(input)),
 	});
 	return parsePolarCheckout(payload);
 }
@@ -381,17 +393,35 @@ export async function createPolarCustomerPortal(input: {
 	return parsePolarPortal(payload);
 }
 
+/**
+ * Polar meter events for `count` charged emails. Each event carries a stable
+ * `external_id` (`<idempotencyKey>:<n>`) so Polar drops duplicates when the
+ * same charge is metered twice (a redelivered bus event or a retried call).
+ */
+export function polarEmailEventsBody(input: {
+	externalCustomerId: string;
+	count: number;
+	idempotencyKey: string;
+}): {
+	events: { name: string; external_customer_id: string; external_id: string }[];
+} {
+	return {
+		events: Array.from({ length: Math.max(0, input.count) }, (_, n) => ({
+			name: "email_sent",
+			external_customer_id: input.externalCustomerId,
+			external_id: `${input.idempotencyKey}:${n}`,
+		})),
+	};
+}
+
 export async function ingestPolarEmailEvents(input: {
 	externalCustomerId: string;
 	count: number;
+	idempotencyKey: string;
 }): Promise<void> {
 	if (input.count <= 0) return;
-	const events = Array.from({ length: input.count }, () => ({
-		name: "email_sent",
-		external_customer_id: input.externalCustomerId,
-	}));
 	await polarJson("/v1/events/ingest", {
 		method: "POST",
-		body: JSON.stringify({ events }),
+		body: JSON.stringify(polarEmailEventsBody(input)),
 	});
 }

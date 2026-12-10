@@ -123,6 +123,27 @@ export const CreditErrors = {
 			why: "No one-time Polar product is set up for email credits.",
 			fix: "In Polar, create a one-time product with metadata reloop_kind=credits, or set POLAR_CREDITS_PRODUCT_ID.",
 		}),
+	billingForbidden: () =>
+		createError({
+			status: 403,
+			message: "Only owners and admins can manage billing",
+			why: "Changing the plan, buying credits and opening the billing portal can charge or cancel the organization's subscription.",
+			fix: "Ask an owner or admin of this organization to make the change.",
+		}),
+	subscriptionNeedsAttention: (status: string) =>
+		createError({
+			status: 409,
+			message: "Your subscription needs attention first",
+			why: `The organization already has a Polar subscription with status "${status}". Starting another checkout would bill a second subscription.`,
+			fix: "Open the billing portal to update the payment method, then change the plan.",
+		}),
+	webhookInProgress: () =>
+		createError({
+			status: 409,
+			message: "This Polar webhook is already being processed",
+			why: "Another attempt with the same webhook-id is still running.",
+			fix: "Polar retries automatically; no action is needed.",
+		}),
 	webhookInvalid: () =>
 		createError({
 			status: 403,

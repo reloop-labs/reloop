@@ -22,6 +22,9 @@ export type UsageSnapshot = {
  */
 export async function publishUsageAfterCharge(args: {
 	organizationId: string;
+	/** Stable id of what was charged (`email:<logId>`, `inbound:<id>`): the
+	 * Polar meter dedupes on it, so a repeated charge is never billed twice. */
+	chargeId: string;
 	/** Credits just charged from the plan, metered to Polar on overage plans.
 	 * Prepaid credits are already paid for, so callers leave them out. */
 	charged: number;
@@ -56,6 +59,7 @@ export async function publishUsageAfterCharge(args: {
 			await livePolarBilling.ingestEmailEvents({
 				externalCustomerId: organizationId,
 				count: charged,
+				idempotencyKey: args.chargeId,
 			});
 		} catch (error) {
 			log.error({
