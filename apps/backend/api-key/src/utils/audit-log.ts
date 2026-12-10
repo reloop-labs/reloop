@@ -64,7 +64,10 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 				if ("id" in result) {
 					resourceId = result.id;
 				}
-				metadata = { ...result };
+				// Create and rotate responses carry the plaintext secret (`key`).
+				// It must never reach the audit log, which org members can read.
+				const { key: _secret, ...safe } = result as Record<string, unknown>;
+				metadata = safe;
 			} else {
 				metadata = {
 					status,

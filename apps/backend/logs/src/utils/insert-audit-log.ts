@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { logsConfig } from "@reloop/logs/logs.config";
+import { redactSecrets } from "@reloop/logs/utils/redact-secrets";
 import { log } from "evlog";
 
 /** Generate a lowercase prefixed request ID */
@@ -53,10 +54,11 @@ export async function insertAuditLog(entry: AuditLogEntry): Promise<void> {
 			traceId: entry.trace_id ?? null,
 			userId: entry.user_id ?? null,
 			organizationId: entry.organization_id ?? null,
-			metadata: entry.metadata ?? {},
-			requestDetails: entry.request_details ?? {},
-			requestBody:
+			metadata: redactSecrets(entry.metadata ?? {}),
+			requestDetails: redactSecrets(entry.request_details ?? {}),
+			requestBody: redactSecrets(
 				entry.request_body ?? entry.request_details?.requestBody ?? {},
+			),
 			statusCode: entry.status_code ?? null,
 			createdAt: new Date(),
 			actorType: entry.actor_type,
