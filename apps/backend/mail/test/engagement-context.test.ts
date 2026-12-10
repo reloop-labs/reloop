@@ -110,12 +110,22 @@ describe("classifyClick", () => {
 });
 
 describe("clientIpFrom", () => {
-	test("prefers the proxy's X-Forwarded-For entry", () => {
+	test("takes the entry our proxy wrote, not the client's", () => {
 		const headers = new Headers({
-			"x-forwarded-for": "203.0.113.9, 10.0.0.2",
+			"x-forwarded-for": "6.6.6.6, 203.0.113.9",
 			"cf-connecting-ip": "198.51.100.1",
+			"x-real-ip": "198.51.100.2",
 		});
 		expect(clientIpFrom(headers, "10.0.0.2")).toBe("203.0.113.9");
+	});
+
+	test("ignores forged x-real-ip and cf-connecting-ip", () => {
+		const headers = new Headers({
+			"cf-connecting-ip": "198.51.100.1",
+			"x-real-ip": "198.51.100.2",
+		});
+		expect(clientIpFrom(headers, "192.0.2.4")).toBe("192.0.2.4");
+		expect(clientIpFrom(headers, null)).toBeNull();
 	});
 
 	test("ignores garbage and falls back to the socket", () => {

@@ -12,7 +12,15 @@ export {
 	type ApiRateLimitOptions,
 	type ApiRateLimitRedis,
 	apiRateLimitPlugin,
+	isHealthProbe,
 } from "./api-rate-limit";
+export {
+	type ClientIpPolicy,
+	clientIp,
+	clientIpPolicyFromEnv,
+	DEFAULT_CLIENT_IP_POLICY,
+	parseIp,
+} from "./client-ip";
 export {
 	buildDeprecationHeaders,
 	DEPRECATION_POLICY_URL,

@@ -1,4 +1,5 @@
 import { toolsConfig } from "@be/tools/tools.config";
+import { requestClientIp } from "@be/tools/utils/client-ip";
 import { withDeadline } from "@be/tools/utils/deadline";
 import { redis } from "@be/tools/utils/loader";
 import {
@@ -11,17 +12,6 @@ import { log } from "evlog";
 const { rateLimitMax, rateLimitWindowSeconds } = toolsConfig.constants;
 
 const REDIS_DEADLINE_MS = 250;
-
-// Caddy appends the direct peer, so the left-most entry is the client. It is
-// spoofable — an abuse speed bump on a free public tool, not an auth boundary.
-function clientIp(headers: Headers, fallback: string | undefined): string {
-	const forwarded = headers.get("x-forwarded-for");
-	if (forwarded) {
-		const first = forwarded.split(",")[0]?.trim();
-		if (first) return first;
-	}
-	return headers.get("x-real-ip")?.trim() || fallback || "unknown";
-}
 
 async function consumeBudget(
 	key: string,
@@ -85,7 +75,7 @@ export const rateLimitPlugin = new Elysia({
 }).macro({
 	rateLimit: {
 		async resolve({ status, set, request, server }) {
-			const ip = clientIp(request.headers, server?.requestIP(request)?.address);
+			const ip = requestClientIp(request, server, "unknown");
 			const result = await checkRateLimit(ip);
 
 			applyResponseHeaders(

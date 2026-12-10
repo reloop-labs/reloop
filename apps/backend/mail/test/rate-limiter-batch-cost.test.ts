@@ -40,7 +40,7 @@ const orgId = "org_batch_cost";
 
 function sendBatch(cost: number) {
 	return checkRateLimit({
-		headers: new Headers({ "cf-connecting-ip": "203.0.113.9" }),
+		headers: new Headers({ "x-forwarded-for": "203.0.113.9" }),
 		activeOrganizationId: orgId,
 		userId: "user_1",
 		authType: "apikey",
@@ -65,5 +65,35 @@ describe("batch rate-limit cost", () => {
 		await expect(
 			sendBatch(mailConfig.RATE_LIMIT_ORG_MAX + 1),
 		).rejects.toMatchObject({ status: 429 });
+	});
+
+	test("keys the IP layer on the proxy's entry, ignoring forged headers", async () => {
+		await checkRateLimit({
+			headers: new Headers({
+				"cf-connecting-ip": "6.6.6.6",
+				"x-real-ip": "7.7.7.7",
+				"x-forwarded-for": "8.8.8.8, 203.0.113.9",
+			}),
+			peerIp: "10.0.0.9",
+			activeOrganizationId: orgId,
+			authType: "apikey",
+			log,
+		});
+		const ipKeys = [...counters.keys()].filter((k) =>
+			k.startsWith("rl:send:ip:"),
+		);
+		expect(ipKeys).toEqual(["rl:send:ip:203.0.113.9"]);
+	});
+
+	test("falls back to the socket peer without a proxy header", async () => {
+		await checkRateLimit({
+			headers: new Headers({ "cf-connecting-ip": "6.6.6.6" }),
+			peerIp: "10.0.0.9",
+			activeOrganizationId: orgId,
+			authType: "apikey",
+			log,
+		});
+		expect(counters.get("rl:send:ip:10.0.0.9")).toBe(1);
+		expect(counters.get("rl:send:ip:6.6.6.6")).toBeUndefined();
 	});
 });

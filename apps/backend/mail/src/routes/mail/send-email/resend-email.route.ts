@@ -20,6 +20,7 @@ export const resendEmailRoute = new Elysia()
 			authType,
 			apiKeyId,
 			request,
+			server,
 			set,
 			log,
 		}) => {
@@ -27,6 +28,7 @@ export const resendEmailRoute = new Elysia()
 			try {
 				const rateLimitHeaders = await checkRateLimit({
 					headers: request.headers,
+					peerIp: server?.requestIP(request)?.address,
 					activeOrganizationId: organizationId,
 					userId,
 					authType,

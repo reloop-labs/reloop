@@ -59,6 +59,7 @@ import {
 	deviceOrgBinding,
 	deviceOrgClaimsExtension,
 } from "./device-org-binding";
+import { authIpAddressOptions } from "./ip-address";
 import { redis } from "./redis";
 import { sessionCacheRedis } from "./session-cache-redis";
 
@@ -835,9 +836,8 @@ export const auth = betterAuth({
 	],
 	advanced: {
 		cookiePrefix: "reloop",
-		ipAddress: {
-			ipAddressHeaders: ["x-client-ip", "x-forwarded-for"],
-		},
+		// Only headers our proxy sets; see ip-address.ts.
+		ipAddress: authIpAddressOptions(),
 	},
 });
 

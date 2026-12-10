@@ -22,6 +22,7 @@ export const sendBatchRoute = new Elysia()
 			authType,
 			apiKeyId,
 			request,
+			server,
 			set,
 			log,
 		}) => {
@@ -29,6 +30,7 @@ export const sendBatchRoute = new Elysia()
 			try {
 				const rateLimitHeaders = await checkRateLimit({
 					headers: request.headers,
+					peerIp: server?.requestIP(request)?.address,
 					activeOrganizationId: organizationId,
 					userId,
 					authType,

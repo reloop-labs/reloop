@@ -1,4 +1,4 @@
-import { isIP } from "node:net";
+import { clientIp } from "@reloop/auth/middleware/client-ip";
 import maxmind, { type CityResponse, type Reader } from "maxmind";
 import { UAParser } from "ua-parser-js";
 
@@ -121,19 +121,16 @@ export function classifyClick(userAgent: string | null): Classified {
 }
 
 /**
- * Client address behind Caddy. Caddy replaces X-Forwarded-For with the
- * connecting address unless the hop is a trusted proxy, so its first entry
- * is reliable; the socket address is the fallback without a proxy.
+ * The client address under the shared policy (`@reloop/auth`): the
+ * X-Forwarded-For entry our proxy wrote, counted from the right, then the
+ * socket address. Client-written entries, x-real-ip and cf-connecting-ip are
+ * ignored, so a recipient cannot plant an address in engagement data.
  */
 export function clientIpFrom(
 	headers: Headers,
 	socketIp: string | null,
 ): string | null {
-	const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-	if (forwarded && isIP(forwarded)) return forwarded;
-	const realIp = headers.get("x-real-ip")?.trim();
-	if (realIp && isIP(realIp)) return realIp;
-	return socketIp && isIP(socketIp) ? socketIp : null;
+	return clientIp(headers, socketIp) ?? null;
 }
 
 /** Never persisted: a tracking request has no business carrying these. */

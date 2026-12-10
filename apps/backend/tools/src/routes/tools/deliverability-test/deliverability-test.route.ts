@@ -1,3 +1,4 @@
+import { requestClientIp } from "@be/tools/utils/client-ip";
 import { Elysia, t } from "elysia";
 import {
 	createDeliverabilityTestSession,
@@ -8,19 +9,8 @@ import {
 export const deliverabilityTestRoute = new Elysia()
 	.post(
 		"/deliverability-test",
-		async ({ headers, server, request }) => {
-			const forwardedFor = headers["x-forwarded-for"];
-			const realIp = headers["x-real-ip"];
-			let clientIp = "127.0.0.1";
-			if (typeof forwardedFor === "string") {
-				const parts = forwardedFor.split(",");
-				if (parts[0]) clientIp = parts[0].trim();
-			} else if (typeof realIp === "string") {
-				clientIp = realIp;
-			} else if (server?.requestIP(request)?.address) {
-				clientIp = server.requestIP(request)!.address;
-			}
-
+		async ({ server, request }) => {
+			const clientIp = requestClientIp(request, server, "127.0.0.1");
 			return await createDeliverabilityTestSession(clientIp);
 		},
 		{

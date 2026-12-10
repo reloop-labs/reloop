@@ -1,5 +1,6 @@
 import { rateLimitPlugin } from "@be/tools/middleware/rate-limit";
 import { ToolsModel } from "@be/tools/model/tools.model";
+import { requestClientIp } from "@be/tools/utils/client-ip";
 import { Elysia, t } from "elysia";
 import { log } from "evlog";
 import { evlog, useLogger } from "evlog/elysia";
@@ -8,27 +9,6 @@ import {
 	pollBatchHealthCheckController,
 	singleEmailHealthCheckController,
 } from "./email-health-check.controllers";
-
-function extractClientIp(
-	headers: Record<string, string | undefined>,
-	server?: { requestIP?: (req: Request) => { address: string } | null },
-	request?: Request,
-): string {
-	const forwardedFor = headers["x-forwarded-for"];
-	const realIp = headers["x-real-ip"];
-	if (typeof forwardedFor === "string") {
-		const parts = forwardedFor.split(",");
-		if (parts[0]) return parts[0].trim();
-	}
-	if (typeof realIp === "string") {
-		return realIp.trim();
-	}
-	if (server && request) {
-		const ip = server.requestIP?.(request)?.address;
-		if (ip) return ip;
-	}
-	return "127.0.0.1";
-}
 
 const singleDetail = {
 	tags: ["Tools"],
@@ -102,14 +82,8 @@ export const emailHealthCheckRoute = new Elysia()
 	)
 	.post(
 		"/email-health-check/batch",
-		async ({ body, headers, server, request }) => {
-			const clientIp = extractClientIp(
-				headers as Record<string, string | undefined>,
-				server as unknown as {
-					requestIP?: (req: Request) => { address: string } | null;
-				},
-				request,
-			);
+		async ({ body, server, request }) => {
+			const clientIp = requestClientIp(request, server, "127.0.0.1");
 			return await createBatchHealthCheckController({
 				body: body as { emails?: string[]; file?: unknown },
 				clientIp,

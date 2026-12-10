@@ -3,6 +3,7 @@ import { redis } from "@be/contacts/utils/loader";
 import {
 	applyResponseHeaders,
 	buildRateLimitHeaders,
+	clientIp,
 } from "@reloop/auth/middleware";
 import { Elysia } from "elysia";
 import { log } from "evlog";
@@ -61,23 +62,20 @@ async function checkRateLimit(
  *
  * Priority:
  *  1. organizationId (authenticated requests — correct tenant scoping)
- *  2. IP address from X-Forwarded-For / CF-Connecting-IP (unauthenticated
- *     requests like the public preferences endpoints)
+ *  2. The client IP under the shared policy (unauthenticated requests like
+ *     the public preferences endpoints): the X-Forwarded-For entry our proxy
+ *     wrote, then the socket peer. cf-connecting-ip and x-real-ip are
+ *     client-controlled and ignored.
  */
 function getRateLimitIdentifier(
 	context: Record<string, unknown>,
 	request: Request,
+	peerIp: string | undefined,
 ): string | undefined {
 	const organizationId = context.organizationId as string | undefined;
 	if (organizationId) return organizationId;
 
-	const headers = request.headers;
-	const ip =
-		headers.get("cf-connecting-ip") ??
-		headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-		headers.get("x-real-ip");
-
-	return ip ?? undefined;
+	return clientIp(request.headers, peerIp);
 }
 
 export function rateLimitPlugin(opts: RateLimitOptions) {
@@ -91,6 +89,7 @@ export function rateLimitPlugin(opts: RateLimitOptions) {
 				const identifier = getRateLimitIdentifier(
 					context as Record<string, unknown>,
 					context.request,
+					context.server?.requestIP(context.request)?.address,
 				);
 
 				if (!identifier) return;

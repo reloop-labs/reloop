@@ -267,6 +267,7 @@ describe("idempotencyPlugin with strict route schemas", () => {
 						},
 						expire: async () => 1,
 						ttl: async () => 30,
+						count: async (k) => counts.get(k) ?? 0,
 					},
 					max: 100,
 				}),

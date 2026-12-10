@@ -34,7 +34,7 @@ const orgId = "org_daily_cap";
 
 function send() {
 	return checkRateLimit({
-		headers: new Headers({ "cf-connecting-ip": "203.0.113.7" }),
+		headers: new Headers({ "x-forwarded-for": "203.0.113.7" }),
 		activeOrganizationId: orgId,
 		authType: "internal",
 		log,

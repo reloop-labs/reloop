@@ -1,4 +1,10 @@
+import { clientIp } from "@reloop/auth/middleware/client-ip";
 import { BusEvent, bus } from "@reloop/bus";
+
+/** The part of Elysia's `server` that knows the socket peer. */
+type PeerServer = {
+	requestIP(request: Request): { address: string } | null;
+};
 
 interface AuditLogHookOptions {
 	action: string;
@@ -17,6 +23,7 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 		response,
 		set,
 		request,
+		server,
 		organizationId,
 		userId,
 		traceId,
@@ -27,6 +34,8 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 		response: unknown;
 		set: { status?: number | string };
 		request: Request;
+		/** Elysia's server, for the socket peer when no proxy header is set. */
+		server?: PeerServer | null;
 		organizationId?: string;
 		userId?: string;
 		traceId?: string;
@@ -36,10 +45,10 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 	}) => {
 		const status = set.status ?? 200;
 		const userAgent = request.headers.get("user-agent") ?? undefined;
-		const ipAddress =
-			request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-			request.headers.get("x-real-ip") ||
-			undefined;
+		const ipAddress = clientIp(
+			request.headers,
+			server?.requestIP(request)?.address,
+		);
 
 		// Capture request body
 		let requestBody: Record<string, unknown> | null = null;

@@ -6,21 +6,21 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:3001 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /console* {
         reverse_proxy host.docker.internal:3002 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /docs* {
         reverse_proxy host.docker.internal:3003 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     # API routes
@@ -28,42 +28,42 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:8000 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/api-key* {
         reverse_proxy host.docker.internal:8012 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/domain* {
         reverse_proxy host.docker.internal:8011 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/webhook* {
         reverse_proxy host.docker.internal:8013 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/contacts* {
         reverse_proxy host.docker.internal:8014 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/mail* {
         reverse_proxy host.docker.internal:8015 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
 
@@ -71,77 +71,77 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:8016 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/workflow* {
         reverse_proxy host.docker.internal:8017 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/upload* {
         reverse_proxy host.docker.internal:8018 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/template* {
         reverse_proxy host.docker.internal:8019 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/campaigns* {
         reverse_proxy host.docker.internal:8027 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/email* {
         reverse_proxy host.docker.internal:8022 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/credits* {
         reverse_proxy host.docker.internal:8023 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/admin* {
         reverse_proxy host.docker.internal:8024 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/tools* {
         reverse_proxy host.docker.internal:8026 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/tool* {
         reverse_proxy host.docker.internal:8026 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/inbox* {
         reverse_proxy host.docker.internal:8028 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     # MCP server (streamable HTTP) + its OAuth protected-resource metadata
@@ -149,14 +149,14 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:8029 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /.well-known/oauth-protected-resource* {
         reverse_proxy host.docker.internal:8029 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     # OAuth authorization server discovery (root + RFC 8414 path-inserted); auth serves these itself
@@ -164,14 +164,14 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:8000 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /.well-known/openid-configuration* {
         reverse_proxy host.docker.internal:8000 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     # Preferences and Redirect service
@@ -179,14 +179,14 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:3005 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /redirect* {
         reverse_proxy host.docker.internal:3005 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
 
@@ -195,7 +195,7 @@ local.reloop.sh, *.local.reloop.sh {
         reverse_proxy host.docker.internal:3000 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
 }
@@ -210,126 +210,126 @@ setup.local.reloop.sh {
         reverse_proxy host.docker.internal:3001 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/auth* {
         reverse_proxy host.docker.internal:8000 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/api-key* {
         reverse_proxy host.docker.internal:8012 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/domain* {
         reverse_proxy host.docker.internal:8011 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/webhook* {
         reverse_proxy host.docker.internal:8013 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/contacts* {
         reverse_proxy host.docker.internal:8014 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/mail* {
         reverse_proxy host.docker.internal:8015 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/logs* {
         reverse_proxy host.docker.internal:8016 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/workflow* {
         reverse_proxy host.docker.internal:8017 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/upload* {
         reverse_proxy host.docker.internal:8018 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/template* {
         reverse_proxy host.docker.internal:8019 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/campaigns* {
         reverse_proxy host.docker.internal:8027 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/email* {
         reverse_proxy host.docker.internal:8022 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/credits* {
         reverse_proxy host.docker.internal:8023 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/admin* {
         reverse_proxy host.docker.internal:8024 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/tools* {
         reverse_proxy host.docker.internal:8026 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/tool* {
         reverse_proxy host.docker.internal:8026 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle /api/inbox* {
         reverse_proxy host.docker.internal:8028 {
             header_up Host {host}
             header_up X-Forwarded-Proto {scheme}
-            header_up X-Forwarded-For {remote}
+            header_up X-Forwarded-For {remote_host}
         }
     }
     handle {

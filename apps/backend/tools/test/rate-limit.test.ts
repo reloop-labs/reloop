@@ -158,10 +158,25 @@ describe("per-IP rate limiting", () => {
 		expect((await probe("203.0.113.4")).status).toBe(200);
 	});
 
-	test("takes the left-most X-Forwarded-For entry", async () => {
-		const forwarded = "203.0.113.5, 10.0.0.1";
-		for (let i = 0; i < rateLimitMax; i++) await probe(forwarded);
+	test("takes the entry our proxy wrote, not the forged left-most one", async () => {
+		const forged = "6.6.6.6, 203.0.113.5";
+		for (let i = 0; i < rateLimitMax; i++) await probe(forged);
 		expect((await probe("203.0.113.5")).status).toBe(429);
+		expect((await probe("6.6.6.6")).status).toBe(200);
+	});
+
+	test("forged x-real-ip and cf-connecting-ip do not open a fresh bucket", async () => {
+		for (let i = 0; i < rateLimitMax; i++) await probe("203.0.113.12");
+		const response = await app.handle(
+			new Request("http://localhost/probe", {
+				headers: {
+					"x-forwarded-for": "203.0.113.12",
+					"x-real-ip": "198.51.100.1",
+					"cf-connecting-ip": "198.51.100.2",
+				},
+			}),
+		);
+		expect(response.status).toBe(429);
 	});
 
 	test("advertises limit and remaining on a successful response", async () => {

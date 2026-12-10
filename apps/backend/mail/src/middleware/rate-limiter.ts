@@ -1,6 +1,7 @@
 import {
 	buildRateLimitHeaders,
 	buildReloopQuotaHeaders,
+	clientIp,
 } from "@reloop/auth/middleware";
 import { RateLimitErrors } from "@reloop/be-mail/lib/errors";
 import { mailConfig } from "@reloop/be-mail/mail.config";
@@ -27,26 +28,6 @@ interface RateLimitLayer {
 }
 
 // ── Helpers ────────────────────────────────────────────────────────
-
-/**
- * Extract the client IP address from the request headers.
- * Prefer Cloudflare, then trusted proxy headers.
- */
-function getClientIp(headers: Headers): string {
-	const cfIp = headers.get("cf-connecting-ip");
-	if (cfIp) return cfIp.trim();
-
-	const forwarded = headers.get("x-forwarded-for");
-	if (forwarded) {
-		const first = forwarded.split(",")[0]?.trim();
-		if (first) return first;
-	}
-
-	const realIp = headers.get("x-real-ip");
-	if (realIp) return realIp.trim();
-
-	return "unknown";
-}
 
 /**
  * Check a single rate limit layer using Redis INCR + EXPIRE.
@@ -113,6 +94,7 @@ async function loadHasDailyCap(organizationId: string): Promise<boolean> {
  */
 export async function checkRateLimit({
 	headers,
+	peerIp,
 	activeOrganizationId,
 	userId,
 	authType,
@@ -120,6 +102,8 @@ export async function checkRateLimit({
 	log,
 }: {
 	headers: Headers;
+	/** The socket peer (`server?.requestIP(request)?.address`). */
+	peerIp?: string | null;
 	activeOrganizationId: string;
 	userId?: string;
 	/** Internal service-to-service sends share a datacenter IP; skip the IP layer. */
@@ -138,7 +122,9 @@ export async function checkRateLimit({
 	const hasDailyCapPromise = loadHasDailyCap(activeOrganizationId);
 
 	try {
-		const ip = getClientIp(headers);
+		// The shared policy: the proxy's X-Forwarded-For entry, then the socket
+		// peer. Client-written headers (cf-connecting-ip, x-real-ip) are ignored.
+		const ip = clientIp(headers, peerIp) ?? "unknown";
 
 		const layers: RateLimitLayer[] = [];
 
