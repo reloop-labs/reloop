@@ -1,13 +1,15 @@
 import { ErrorResponseSchema } from "@reloop/domain/error/domain.error-response";
+import { assertInternalSecret } from "@reloop/domain/lib/internal-secret";
 import { Elysia, t } from "elysia";
-import {
-	assertInternalSecret,
-	getSmtpRelayController,
-} from "./smtp-relay.controllers";
+import { getSmtpRelayController } from "./smtp-relay.controllers";
 
 export const smtpRelayRoute = new Elysia().post(
 	"/smtp-relay",
 	async ({ body, headers }) => {
+		// KumoMTA's queue/egress hooks only know the provider id (no org
+		// context), so this endpoint trusts the internal secret alone.
+		// Ownership was checked when the id was attached to the message
+		// (the org-scoped dkim-key lookup).
 		assertInternalSecret(headers["x-internal-secret"]);
 		return getSmtpRelayController(body.providerId);
 	},

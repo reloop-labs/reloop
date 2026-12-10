@@ -11,7 +11,10 @@ export async function updateStatusToVerifying_step2({
 }: {
 	domainId: string;
 	domain: typeof schema.domain.$inferSelect & {
-		dnsRecords: (typeof schema.domainDnsRecord.$inferSelect)[];
+		dnsRecords: Omit<
+			typeof schema.domainDnsRecord.$inferSelect,
+			"privateKey"
+		>[];
 	};
 }) {
 	const log = useLogger();

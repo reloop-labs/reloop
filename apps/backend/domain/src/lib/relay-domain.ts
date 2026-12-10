@@ -4,7 +4,7 @@ import { domainDnsRecord, domain as domainTable } from "@reloop/db/schema";
 import { applySpamhausDblCheck } from "@reloop/db/spamhaus-dbl";
 import { domainConfig } from "@reloop/domain/domain.config";
 import { DomainErrors } from "@reloop/domain/error/domain.error-response";
-import { ensureOwnershipRecord } from "@reloop/domain/lib/domain-ownership";
+import { addOwnershipRecord } from "@reloop/domain/lib/domain-ownership";
 import { isReservedDomain } from "@reloop/domain/lib/reserved-domains";
 import { and, eq, isNull, sql } from "drizzle-orm";
 
@@ -25,8 +25,14 @@ export function normalizeRelayDomain(input: string): string {
 	return name;
 }
 
-/** A relay domain held by another org must prove ownership before it goes live. */
-const CONTESTED_RELAY = {
+/**
+ * A relay domain must prove DNS control (the ownership TXT) before it goes
+ * live. Relay mail leaves from the customer's own server, so Reloop needs no
+ * sending DNS, but without any proof any org could claim any unclaimed name
+ * and send "as" it through Reloop. The live send check (and /verify) flips
+ * the row to active once the TXT resolves.
+ */
+const UNVERIFIED_RELAY = {
 	status: "pending" as const,
 	systemVerified: false,
 	userVerifiedDomain: false,
@@ -39,11 +45,11 @@ const CONTESTED_RELAY = {
 };
 
 /**
- * Settings to apply when an existing domain switches to a relay. Sending is
- * usable at once; receiving and tracking stay on only if their DNS record is
- * already verified — otherwise the live send check would fail the domain.
- * If another org holds the domain and this row isn't verified yet, it stays
- * pending until the ownership TXT verifies.
+ * Settings to apply when an existing domain switches to a relay. A domain
+ * that already proved DNS control stays live; receiving and tracking stay on
+ * only if their DNS record is already verified — otherwise the live send
+ * check would fail the domain. An unverified domain gets an ownership TXT and
+ * stays pending until it verifies.
  */
 export async function relayActivation(tx: DatabaseInstance, domainId: string) {
 	const row = await tx.query.domain.findFirst({
@@ -58,7 +64,7 @@ export async function relayActivation(tx: DatabaseInstance, domainId: string) {
 	});
 	const alreadyVerified = row?.status === "active" && row.systemVerified;
 	if (row && !alreadyVerified) {
-		const contested = await ensureOwnershipRecord(
+		await addOwnershipRecord(
 			{
 				domainId,
 				organizationId: row.organizationId,
@@ -67,7 +73,7 @@ export async function relayActivation(tx: DatabaseInstance, domainId: string) {
 			},
 			tx,
 		);
-		if (contested) return CONTESTED_RELAY;
+		return UNVERIFIED_RELAY;
 	}
 
 	const records = await tx
@@ -111,11 +117,10 @@ export type RelayDomainResult = {
 };
 
 /**
- * Make `domainName` send through the given relay with zero setup: reuse the
- * org's domain if it exists, revive a soft-deleted one, or create it. Relay
- * domains need no Reloop DNS, so they are active immediately — unless another
- * org already holds the name, in which case the domain stays pending until
- * its ownership TXT verifies. Runs inside the caller's transaction; call
+ * Make `domainName` send through the given relay: reuse the org's domain if
+ * it exists, revive a soft-deleted one, or create it. Relay domains need no
+ * Reloop sending DNS, only the ownership TXT: a new or revived domain stays
+ * pending until it verifies. Runs inside the caller's transaction; call
  * `publishRelayDomainEvent` after commit.
  */
 export async function attachRelayDomain(
@@ -149,17 +154,9 @@ export async function attachRelayDomain(
 	}
 
 	const relayDefaults = {
+		...UNVERIFIED_RELAY,
 		smtpProviderId: args.smtpProviderId,
-		status: "active" as const,
-		systemVerified: true,
-		userVerifiedDomain: true,
-		verificationFailedReason: null,
-		isSendingEmailEnabled: true,
-		isReceivingEmailEnabled: false,
-		isClickTrackingEnabled: false,
-		isOpenTrackingEnabled: false,
-		isTrackingDomain: false,
-		lastVerifiedAt: new Date(),
+		lastVerifiedAt: null,
 	};
 
 	const deleted = await tx.query.domain.findFirst({
@@ -171,7 +168,7 @@ export async function attachRelayDomain(
 			.update(domainTable)
 			.set({ ...relayDefaults, deletedAt: null })
 			.where(eq(domainTable.id, deleted.id));
-		await holdIfContested(tx, deleted.id, args);
+		await addRelayOwnershipRecord(tx, deleted.id, args);
 		return { domainId: deleted.id, domain: deleted.domain, event: "undeleted" };
 	}
 
@@ -187,17 +184,16 @@ export async function attachRelayDomain(
 		})
 		.returning({ id: domainTable.id, domain: domainTable.domain });
 	if (!created) throw DomainErrors.databaseError("Failed to create domain");
-	await holdIfContested(tx, created.id, args);
+	await addRelayOwnershipRecord(tx, created.id, args);
 	return { domainId: created.id, domain: created.domain, event: "created" };
 }
 
-/** Another org holds this name: add the ownership TXT and keep it pending. */
-async function holdIfContested(
+function addRelayOwnershipRecord(
 	tx: DatabaseInstance,
 	domainId: string,
 	args: { organizationId: string; userId: string; domainName: string },
 ): Promise<void> {
-	const contested = await ensureOwnershipRecord(
+	return addOwnershipRecord(
 		{
 			domainId,
 			organizationId: args.organizationId,
@@ -206,18 +202,13 @@ async function holdIfContested(
 		},
 		tx,
 	);
-	if (!contested) return;
-	await tx
-		.update(domainTable)
-		.set({ ...CONTESTED_RELAY, lastVerifiedAt: null })
-		.where(eq(domainTable.id, domainId));
 }
 
 export async function publishRelayDomainEvent(
 	organizationId: string,
 	result: RelayDomainResult,
 ): Promise<void> {
-	// Relay domains are live without verification, so check them here.
+	// Relay domains skip the usual DNS setup, so check the blocklist here.
 	await applySpamhausDblCheck({
 		domainId: result.domainId,
 		domainName: result.domain,

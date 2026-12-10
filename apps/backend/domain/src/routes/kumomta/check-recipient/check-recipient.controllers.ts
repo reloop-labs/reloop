@@ -33,12 +33,16 @@ async function isActiveMailAccount(email: string): Promise<boolean> {
 	return !!account;
 }
 
+/** `***@example.com`: logs keep the domain for debugging, not the mailbox. */
+function maskAddress(email: string): string {
+	const at = email.lastIndexOf("@");
+	return at === -1 ? "***" : `***${email.slice(at)}`;
+}
+
 export async function checkRecipientController(
 	email: string,
 ): Promise<{ allowed: boolean }> {
 	const log = getLogger();
-	log.info(`[CHECK-RECIPIENT] Checking recipient: ${email}`);
-
 	try {
 		const normalizedEmail = email.toLowerCase().trim();
 
@@ -68,13 +72,11 @@ export async function checkRecipientController(
 
 		const allowed =
 			!!mailboxRecord || (await isActiveMailAccount(normalizedEmail));
-		log.info(
-			`[CHECK-RECIPIENT] Recipient check result: ${email} -> allowed=${allowed}`,
-		);
+		log.info(`[CHECK-RECIPIENT] ${maskAddress(email)} -> allowed=${allowed}`);
 		return { allowed };
 	} catch (e) {
 		log.error(
-			`[CHECK-RECIPIENT] Error checking recipient ${email}: ${e instanceof Error ? e.message : String(e)}`,
+			`[CHECK-RECIPIENT] Error checking recipient ${maskAddress(email)}: ${e instanceof Error ? e.message : String(e)}`,
 		);
 		throw createError({
 			status: 500,

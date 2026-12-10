@@ -29,7 +29,7 @@ export const createSmtpProviderRoute = new Elysia()
 				tags: ["SMTP Providers"],
 				summary: "Create SMTP provider",
 				description:
-					"Stores a bring-your-own SMTP relay and sets up `domain` to send through it in one step: the domain is created (or reused) automatically, needs no Reloop DNS records, and the connection is tested immediately.",
+					"Stores a bring-your-own SMTP relay and sets up `domain` to send through it in one step: the domain is created (or reused) automatically and the connection is tested immediately. The domain needs no Reloop sending DNS records, only the ownership TXT record (returned in its DNS records) to prove you control it; it stays `pending` until that record verifies.",
 			},
 		},
 	);

@@ -1,3 +1,9 @@
+/** A typo in an env var must not silently disable a limit (NaN compares false). */
+function positiveIntOr(raw: string | undefined, fallback: number): number {
+	const n = Number(raw);
+	return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
 export const domainConfig = {
 	port: Number(process.env.PORT || "8011"),
 	PG_URL:
@@ -16,6 +22,17 @@ export const domainConfig = {
 	NATS_URL: process.env.NATS_URL || "nats://localhost:4222",
 	RELOOP_INTERNAL_SECRET:
 		process.env.RELOOP_INTERNAL_SECRET || "reloop_internal_secret_default_123",
+	/**
+	 * Refuse /check-recipient callers without the internal secret. Turn on
+	 * once the inbound KumoMTA sends `x-internal-secret`; until then anonymous
+	 * callers get a per-IP miss budget (CHECK_RECIPIENT_MAX_MISSES / minute).
+	 */
+	CHECK_RECIPIENT_REQUIRE_SECRET:
+		(process.env.CHECK_RECIPIENT_REQUIRE_SECRET ?? "").toLowerCase() === "true",
+	CHECK_RECIPIENT_MAX_MISSES: positiveIntOr(
+		process.env.CHECK_RECIPIENT_MAX_MISSES,
+		300,
+	),
 	OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "",
 	OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS || "",
 

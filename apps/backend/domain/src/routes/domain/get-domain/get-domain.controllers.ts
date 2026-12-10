@@ -33,6 +33,8 @@ export async function getDomainController({
 			),
 			with: {
 				dnsRecords: {
+					// Never load the DKIM private key into API/audit paths.
+					columns: { privateKey: false },
 					where: isNull(schema.domainDnsRecord.deletedAt),
 				},
 			},
@@ -61,6 +63,8 @@ export async function getDomainController({
 				),
 				with: {
 					dnsRecords: {
+						// Never load the DKIM private key into API/audit paths.
+						columns: { privateKey: false },
 						where: isNull(schema.domainDnsRecord.deletedAt),
 					},
 				},

@@ -21,29 +21,39 @@ export async function isDomainHeldElsewhere(
 	return others.length > 0;
 }
 
+type OwnershipRecordTarget = {
+	domainId: string;
+	organizationId: string;
+	userId: string;
+	domain: string;
+};
+
 /**
  * If another org holds this domain, make sure this row carries an ownership
  * TXT record the user must publish before the domain can verify. Returns
  * whether the domain is contested.
  */
 export async function ensureOwnershipRecord(
-	{
-		domainId,
-		organizationId,
-		userId,
-		domain,
-	}: {
-		domainId: string;
-		organizationId: string;
-		userId: string;
-		domain: string;
-	},
+	target: OwnershipRecordTarget,
 	tx: DatabaseInstance = db,
 ): Promise<boolean> {
-	if (!(await isDomainHeldElsewhere(domain, organizationId, tx))) {
+	if (
+		!(await isDomainHeldElsewhere(target.domain, target.organizationId, tx))
+	) {
 		return false;
 	}
+	await addOwnershipRecord(target, tx);
+	return true;
+}
 
+/**
+ * Give this row an ownership TXT (a per-row token) unless it has one. The
+ * domain verifies, and can go live, only once that TXT resolves.
+ */
+export async function addOwnershipRecord(
+	{ domainId, organizationId, userId, domain }: OwnershipRecordTarget,
+	tx: DatabaseInstance = db,
+): Promise<void> {
 	const existing = await tx
 		.select({ value: domainDnsRecord.value })
 		.from(domainDnsRecord)
@@ -55,7 +65,7 @@ export async function ensureOwnershipRecord(
 			),
 		);
 	if (existing.some((record) => isOwnershipRecordValue(record.value))) {
-		return true;
+		return;
 	}
 
 	const sub = getDomainSubString(domain);
@@ -72,7 +82,6 @@ export async function ensureOwnershipRecord(
 		fqdn: `${OWNERSHIP_RECORD_LABEL}.${domain}`,
 		value: generateOwnershipValue(),
 	});
-	return true;
 }
 
 /** Tell each previous holder their domain moved to another organization. */

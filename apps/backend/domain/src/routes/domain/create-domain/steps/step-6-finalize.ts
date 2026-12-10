@@ -28,6 +28,8 @@ export async function finalizeDomainCreation_step6({
 		),
 		with: {
 			dnsRecords: {
+				// Never load the DKIM private key into API/audit paths.
+				columns: { privateKey: false },
 				where: isNull(schema.domainDnsRecord.deletedAt),
 			},
 		},

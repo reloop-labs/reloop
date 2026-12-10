@@ -6,6 +6,53 @@ type PeerServer = {
 	requestIP(request: Request): { address: string } | null;
 };
 
+export const REDACTED = "[redacted]";
+
+/**
+ * Field names whose values never go into an audit log, compared without
+ * case, `-` or `_`. Audit logs are readable by every org member; the hook
+ * gets the handler's raw return value (before the response schema strips
+ * fields), which for domain routes includes `dnsRecords[].privateKey`, the
+ * DKIM signing key. SMTP provider bodies carry relay passwords.
+ */
+const SECRET_FIELDS = new Set([
+	"privatekey",
+	"password",
+	"passwordenc",
+	"secret",
+	"apikey",
+	"xapikey",
+	"token",
+	"authorization",
+	"cookie",
+]);
+
+function isSecretField(name: string): boolean {
+	return SECRET_FIELDS.has(name.replace(/[-_]/g, "").toLowerCase());
+}
+
+/**
+ * A copy of `value` with secret-named fields replaced at any depth. Dates
+ * and other non-plain objects pass through unchanged.
+ */
+export function redactSecrets<T>(value: T, depth = 0): T {
+	// Bounded so a cyclic or absurdly deep value cannot hang the hook.
+	if (depth > 20 || value === null || typeof value !== "object") return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => redactSecrets(item, depth + 1)) as T;
+	}
+	const proto = Object.getPrototypeOf(value);
+	if (proto !== Object.prototype && proto !== null) return value;
+	const out: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		out[key] =
+			isSecretField(key) && inner != null
+				? REDACTED
+				: redactSecrets(inner, depth + 1);
+	}
+	return out as T;
+}
+
 interface AuditLogHookOptions {
 	action: string;
 	successStatus?: number;
@@ -54,7 +101,7 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 		let requestBody: Record<string, unknown> | null = null;
 		try {
 			if (body && typeof body === "object") {
-				requestBody = body as Record<string, unknown>;
+				requestBody = redactSecrets(body as Record<string, unknown>);
 			}
 		} catch {
 			// Silently ignore body capture failures
@@ -80,9 +127,7 @@ export function auditLogHook(opts: AuditLogHookOptions) {
 				} else if (result.domain && "id" in result.domain) {
 					resourceId = result.domain.id;
 				}
-				metadata = {
-					...result,
-				};
+				metadata = redactSecrets({ ...result } as Record<string, unknown>);
 				if (resourceId && resourceType === "email") {
 					metadata.email_log_id = resourceId;
 				}

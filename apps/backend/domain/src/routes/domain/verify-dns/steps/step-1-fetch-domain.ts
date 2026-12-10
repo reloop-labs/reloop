@@ -22,6 +22,8 @@ export async function fetchDomain_step1({
 		),
 		with: {
 			dnsRecords: {
+				// Never load the DKIM private key into API/audit paths.
+				columns: { privateKey: false },
 				where: isNull(schema.domainDnsRecord.deletedAt),
 			},
 		},

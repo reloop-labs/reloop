@@ -50,7 +50,8 @@ export async function listDomainsController({
 			limit: limit + 1,
 			offset: offset,
 			with: {
-				dnsRecords: true,
+				// Never load the DKIM private key into API paths.
+				dnsRecords: { columns: { privateKey: false } },
 			},
 		});
 		const { items: domains, hasMore, nextCursor } = toCursorPage(rows, limit);

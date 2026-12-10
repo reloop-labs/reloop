@@ -397,7 +397,11 @@ local function apply_reloop_logic(msg, api_key, source)
         :header("x-organization-id", org_id)
         :header("x-user-id", "system")
     else
-      req = req:header("x-api-key", api_key)
+      -- /dkim-key returns private keys, so it always needs the internal
+      -- secret; the API key only picks the organization.
+      req = req
+        :header("x-internal-secret", constants.internal_secret)
+        :header("x-api-key", api_key)
     end
     return req
       :body(kumo.serde.json_encode({ domainName = domain, recipients = to_emails }))

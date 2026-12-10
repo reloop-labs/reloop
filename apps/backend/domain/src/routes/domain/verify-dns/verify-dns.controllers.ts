@@ -185,7 +185,10 @@ async function tryFastVerify({
 	domainId: string;
 	organizationId: string;
 	domain: typeof schema.domain.$inferSelect & {
-		dnsRecords: (typeof schema.domainDnsRecord.$inferSelect)[];
+		dnsRecords: Omit<
+			typeof schema.domainDnsRecord.$inferSelect,
+			"privateKey"
+		>[];
 		systemVerified?: boolean;
 	};
 }): Promise<{ verified: true } | null> {

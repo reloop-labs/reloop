@@ -107,7 +107,8 @@ export async function updateDomainController({
 		if (body.smtp_provider_id !== undefined) {
 			if (body.smtp_provider_id !== null) {
 				await findOrgSmtpProvider(organizationId, body.smtp_provider_id);
-				// Relay domains need no Reloop sending DNS — usable right away.
+				// Relay domains need no Reloop sending DNS, only proof of DNS control
+				// (the ownership TXT) unless the domain already verified.
 				Object.assign(updateData, await relayActivation(db, domainId));
 			} else if (existingDomain.smtpProviderId) {
 				leavingRelay = true;
@@ -228,6 +229,8 @@ export async function updateDomainController({
 			),
 			with: {
 				dnsRecords: {
+					// Never load the DKIM private key into API/audit paths.
+					columns: { privateKey: false },
 					where: isNull(schema.domainDnsRecord.deletedAt),
 				},
 			},
