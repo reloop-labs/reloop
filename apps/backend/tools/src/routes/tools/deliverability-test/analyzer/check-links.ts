@@ -28,17 +28,65 @@ interface ExtractedLink {
 	source: "html" | "text";
 }
 
+// Everything here runs on attacker-supplied mail, so extraction is bounded:
+// at most this much of each part is scanned and this many links are kept.
+const MAX_SCAN_CHARS = 512 * 1024;
+const MAX_LINKS = 200;
+const MAX_TAG_CHARS = 2048;
+const MAX_ANCHOR_TEXT_CHARS = 2048;
+
+/**
+ * `<a ... href="...">text</a>` without a backtracking regex: the old
+ * `<a\s+(?:[^>]*?\s+)?href=...(.*?)<\/a>` was polynomial on crafted HTML.
+ * Each step below is bounded by a fixed window, so the scan is linear.
+ */
+function extractHtmlAnchors(
+	html: string,
+): Array<{ href: string; text: string }> {
+	const source = html.slice(0, MAX_SCAN_CHARS);
+	const lower = source.toLowerCase();
+	const anchors: Array<{ href: string; text: string }> = [];
+	let from = 0;
+	// Next ">" and "</a>" at or after the cursor. Both only move forward, so
+	// a page of unterminated "<a <a <a" can't make each step rescan the rest.
+	let nextGt = -1;
+	let nextClose = -2; // -2: not searched yet, -1: none left
+
+	while (anchors.length < MAX_LINKS) {
+		const start = lower.indexOf("<a", from);
+		if (start === -1) break;
+		from = start + 2;
+		if (!/\s/.test(lower[start + 2] ?? "")) continue;
+
+		if (nextGt < start) nextGt = lower.indexOf(">", start);
+		if (nextGt === -1) break;
+		const tagEnd = nextGt;
+		if (tagEnd - start > MAX_TAG_CHARS) continue;
+		const tag = source.slice(start, tagEnd);
+		const href = /\shref\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1]?.trim();
+		from = tagEnd + 1;
+		if (!href) continue;
+
+		if (nextClose !== -1 && nextClose < tagEnd) {
+			nextClose = lower.indexOf("</a>", tagEnd);
+		}
+		const inner =
+			nextClose !== -1 && nextClose - tagEnd <= MAX_ANCHOR_TEXT_CHARS
+				? source.slice(tagEnd + 1, nextClose)
+				: "";
+		// [^<>] stops at the next "<", so stray "<" can't cause rescans.
+		anchors.push({ href, text: inner.replace(/<[^<>]*>/g, "").trim() });
+	}
+
+	return anchors;
+}
+
 function extractLinks(email: ParsedEmailData): ExtractedLink[] {
 	const links: ExtractedLink[] = [];
 	const seenUrls = new Set<string>();
 
-	// Extract from HTML <a href="...">text</a>
 	if (email.html) {
-		const anchorRegex =
-			/<a\s+(?:[^>]*?\s+)?href=["']([^"']+)["'][^>]*>(.*?)<\/a>/gi;
-		for (const match of email.html.matchAll(anchorRegex)) {
-			const href = (match[1] || "").trim();
-			const text = (match[2] || "").replace(/<[^>]+>/g, "").trim();
+		for (const { href, text } of extractHtmlAnchors(email.html)) {
 			if (href.startsWith("http://") || href.startsWith("https://")) {
 				if (!seenUrls.has(href)) {
 					seenUrls.add(href);
@@ -48,12 +96,15 @@ function extractLinks(email: ParsedEmailData): ExtractedLink[] {
 		}
 	}
 
-	// Extract from plain text
-	const textContent = `${email.text}\n${email.subject}`;
-	const rawUrlRegex = /https?:\/\/[^\s"'<>]+/gi;
-	const textMatches = textContent.match(rawUrlRegex) || [];
-	for (const rawUrl of textMatches) {
-		const clean = rawUrl.replace(/[.,;:)]+$/, "");
+	// Extract from plain text (a single character class: linear time).
+	const textContent = `${email.text}\n${email.subject}`.slice(
+		0,
+		MAX_SCAN_CHARS,
+	);
+	const rawUrlRegex = /https?:\/\/[^\s"'<>]{1,2048}/gi;
+	for (const match of textContent.matchAll(rawUrlRegex)) {
+		if (links.length >= MAX_LINKS) break;
+		const clean = match[0].replace(/[.,;:)]+$/, "");
 		if (!seenUrls.has(clean)) {
 			seenUrls.add(clean);
 			links.push({ url: clean, source: "text" });
@@ -63,26 +114,54 @@ function extractLinks(email: ParsedEmailData): ExtractedLink[] {
 	return links;
 }
 
+export type ProbeResult = {
+	status: number | null;
+	ok: boolean;
+	skipped?: boolean;
+	error?: string;
+};
+
+/**
+ * HEAD one link from the message, through the shared SSRF guard.
+ *
+ * Only `https://` on the default port is probed. The links come from
+ * anonymous mail and the result is readable by the sender, so allowing
+ * `http:` or any port turned this into a public port scanner. Other links
+ * are skipped (not reported as broken); the insecure-link rule still flags
+ * `http:`.
+ */
 export async function probeUrl(
 	url: string,
 	transport: PinnedTransport = requestPinned,
-): Promise<{ status: number | null; ok: boolean; error?: string }> {
-	let hostname: string;
+): Promise<ProbeResult> {
+	let parsed: URL;
 	try {
-		hostname = new URL(url).hostname.replace(/^\[|\]$/g, "");
+		parsed = new URL(url);
 	} catch {
 		return { status: null, ok: false, error: "Invalid URL" };
 	}
+
+	if (
+		parsed.protocol !== "https:" ||
+		(parsed.port !== "" && parsed.port !== "443") ||
+		parsed.username ||
+		parsed.password
+	) {
+		return { status: null, ok: true, skipped: true };
+	}
+
+	const hostname = parsed.hostname.replace(/^\[|\]$/g, "");
 	if (isBlockedHostname(hostname)) {
 		return { status: null, ok: false, error: "Blocked destination" };
 	}
 
 	try {
 		const resp = await transport({
-			url,
+			url: parsed.toString(),
 			method: "HEAD",
-			allowHttp: true,
+			allowHttp: false,
 			timeoutMs: 1500,
+			maxBytes: 64 * 1024,
 			headers: {
 				"User-Agent":
 					"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -202,8 +281,10 @@ export async function checkLinks(
 		});
 	}
 
-	// 4. Reachability probe (up to 5 links)
-	const sampleToProbe = extracted.slice(0, 5);
+	// 4. Reachability probe (up to 5 HTTPS links; see probeUrl for why only HTTPS)
+	const sampleToProbe = extracted
+		.filter((l) => l.url.toLowerCase().startsWith("https://"))
+		.slice(0, 5);
 	const probeResults = await Promise.all(
 		sampleToProbe.map(async (l) => {
 			const res = await probeUrl(l.url, transport);

@@ -3,12 +3,17 @@ import {
 	classifyNameserverKind,
 	classifyRdapHttp,
 	evaluateColdDomain,
+	fetchRdapUrl,
 	parseIanaRdapBootstrap,
 	parseRdapResponse,
 	rdapEndpointsForDomain,
 	rdapTldCandidates,
 	toRegistrableDomain,
 } from "@be/tools/routes/tools/domain-age/domain-age.service";
+import type {
+	PinnedRequestInput,
+	PinnedTransport,
+} from "@reloop/webhook-delivery";
 
 describe("Domain Age & Warmup Checker Service", () => {
 	const frozenNow = new Date("2026-08-31T12:00:00.000Z");
@@ -465,5 +470,84 @@ describe("Domain Age & Warmup Checker Service", () => {
 			expect(parsed.lookupStatus).toBe("not_found");
 			expect(parsed.found).toBe(false);
 		});
+	});
+});
+
+describe("RDAP fetch goes through the SSRF-guarded client", () => {
+	const response = (status: number, body: string, headers = {}) => ({
+		status,
+		headers,
+		body,
+		bodyBuffer: Buffer.from(body),
+		durationMs: 1,
+		resolved: {
+			hostname: "rdap.example",
+			pinnedIp: "93.184.216.34",
+			allIps: ["93.184.216.34"],
+			family: 4 as const,
+		},
+	});
+
+	it("caps the body and re-validates each redirect hop", async () => {
+		const seen: PinnedRequestInput[] = [];
+		const transport: PinnedTransport = async (input) => {
+			seen.push(input);
+			return response(302, "", { location: "http://10.0.0.5:8080/steal" });
+		};
+		const result = await fetchRdapUrl(
+			"https://rdap.org/domain/x.com",
+			transport,
+		);
+		expect(result.lookupStatus).toBe("error");
+		// The http:// private redirect is refused without a second request.
+		expect(seen.map((s) => s.url)).toEqual(["https://rdap.org/domain/x.com"]);
+		expect(seen[0]?.maxBytes).toBeGreaterThan(0);
+		expect(seen[0]?.allowHttp).toBeUndefined();
+	});
+
+	it("follows a public https redirect at most twice", async () => {
+		let calls = 0;
+		const transport: PinnedTransport = async () => {
+			calls++;
+			return response(302, "", { location: `https://r${calls}.example/next` });
+		};
+		const result = await fetchRdapUrl(
+			"https://rdap.org/domain/x.com",
+			transport,
+		);
+		expect(result.lookupStatus).toBe("error");
+		expect(calls).toBe(3);
+	});
+
+	it("refuses non-https and non-443 RDAP URLs outright", async () => {
+		let calls = 0;
+		const transport: PinnedTransport = async () => {
+			calls++;
+			return response(200, "{}");
+		};
+		await fetchRdapUrl("http://rdap.example/domain/x.com", transport);
+		await fetchRdapUrl("https://rdap.example:8443/domain/x.com", transport);
+		await fetchRdapUrl("https://rdap.internal/domain/x.com", transport);
+		expect(calls).toBe(0);
+	});
+
+	it("parses a found answer", async () => {
+		const transport: PinnedTransport = async () =>
+			response(
+				200,
+				JSON.stringify({
+					objectClassName: "domain",
+					ldhName: "x.com",
+					events: [
+						{ eventAction: "registration", eventDate: "2000-01-01T00:00:00Z" },
+					],
+				}),
+			);
+		const result = await fetchRdapUrl(
+			"https://rdap.example/domain/x.com",
+			transport,
+		);
+		expect(result.lookupStatus).toBe("found");
+		expect(result.createdAt).toContain("2000-01-01");
 	});
 });

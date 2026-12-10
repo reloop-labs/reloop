@@ -5,7 +5,7 @@ export async function domainAgeController({
 	set,
 }: {
 	body: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	const rawDomain = (body.domain || "").trim();
 
@@ -37,7 +37,7 @@ export async function domainAgeGetController({
 	set,
 }: {
 	query: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	return domainAgeController({
 		body: { domain: query.domain },

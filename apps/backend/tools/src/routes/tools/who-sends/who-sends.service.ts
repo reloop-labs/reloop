@@ -1,5 +1,6 @@
-import dns from "node:dns/promises";
+import type dns from "node:dns/promises";
 import net from "node:net";
+import { publicResolver } from "@be/tools/lib/public-dns";
 import {
 	type AuthSpfResult,
 	checkDomainAuth,
@@ -709,7 +710,8 @@ export function identifySenders(input: IdentifySendersInput): WhoSendsReport {
 
 export async function checkWhoSends(
 	rawInput: string,
-	resolver: dns.Resolver = new dns.Resolver(),
+	// Public DNS only: the system resolver also answers for internal names.
+	resolver: dns.Resolver = publicResolver,
 ): Promise<WhoSendsReport> {
 	let input = (rawInput || "").trim();
 	if (!input) {

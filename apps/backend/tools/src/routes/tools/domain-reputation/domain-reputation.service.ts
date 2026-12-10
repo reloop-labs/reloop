@@ -1,5 +1,6 @@
-import * as dns from "node:dns/promises";
 import * as tls from "node:tls";
+import { publicResolver, resolvePublicIpv4 } from "@be/tools/lib/public-dns";
+import { isBlockedHostname, isPrivateOrBlockedIP } from "@be/tools/lib/ssrf";
 import {
 	checkDomainAuth,
 	cleanDomainInput,
@@ -117,22 +118,43 @@ export function isValidDomain(domain: string): boolean {
 		if (!part || part.length > 63) return false;
 		if (!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(part)) return false;
 	}
-	return true;
+	// An all-numeric TLD is an IP literal in disguise (0x7f.1, 127.1).
+	if (/^[0-9]+$/.test(parts[parts.length - 1] ?? "")) return false;
+	// Internal-only names (`*.internal`, `*.local`, ...) have no public reputation.
+	return !isBlockedHostname(domain);
 }
 
+export type SslInfo = {
+	valid: boolean;
+	daysRemaining?: number;
+	issuer?: string;
+};
+
+export type TlsConnect = (
+	options: tls.ConnectionOptions,
+	onSecure: () => void,
+) => tls.TLSSocket;
+
 /**
- * TLS / SSL handshake check on port 443
+ * TLS handshake on port 443 of `ip`, validating the certificate for `domain`.
+ *
+ * Callers pass an address that came from public DNS. It is checked again here
+ * because this opens a raw connection: a private or internal address would
+ * let an anonymous caller probe our network and read back internal cert
+ * issuers.
  */
-async function checkSsl(domain: string) {
+export async function checkSsl(
+	domain: string,
+	ip: string | undefined,
+	connect: TlsConnect = tls.connect,
+): Promise<SslInfo> {
+	if (!ip || isPrivateOrBlockedIP(ip)) return { valid: false };
+
 	try {
-		return await new Promise<{
-			valid: boolean;
-			daysRemaining?: number;
-			issuer?: string;
-		}>((resolve) => {
-			const socket = tls.connect(
+		return await new Promise<SslInfo>((resolve) => {
+			const socket = connect(
 				{
-					host: domain,
+					host: ip,
 					port: 443,
 					servername: domain,
 					timeout: 3500,
@@ -178,6 +200,48 @@ async function checkSsl(domain: string) {
 	}
 }
 
+export type DnsHealthDeps = {
+	resolver?: {
+		resolve4(hostname: string): Promise<string[]>;
+		resolveNs(hostname: string): Promise<string[]>;
+		reverse(ip: string): Promise<string[]>;
+	};
+	connect?: TlsConnect;
+};
+
+/**
+ * A/NS/PTR and TLS facts from public DNS only. Private or reserved A records
+ * are dropped, so they are neither connected to nor echoed back.
+ */
+export async function inspectDnsHealth(
+	domain: string,
+	deps: DnsHealthDeps = {},
+): Promise<{
+	aRecords: string[];
+	nsRecords: string[];
+	hasPtr: boolean;
+	sslInfo: SslInfo;
+}> {
+	const resolver = deps.resolver ?? publicResolver;
+	const [aRecords, nsRecords] = await Promise.all([
+		resolvePublicIpv4(domain, resolver),
+		resolver.resolveNs(domain).catch(() => [] as string[]),
+	]);
+
+	const firstARecord = aRecords[0];
+	const [sslInfo, hasPtr] = await Promise.all([
+		checkSsl(domain, firstARecord, deps.connect),
+		firstARecord
+			? resolver
+					.reverse(firstARecord)
+					.then((ptrs) => ptrs.length > 0)
+					.catch(() => false)
+			: Promise.resolve(false),
+	]);
+
+	return { aRecords, nsRecords, hasPtr, sslInfo };
+}
+
 /**
  * Query domain-specific DNSBL providers directly using dnsbl-query logic
  */
@@ -221,8 +285,8 @@ export async function checkDomainReputation(
 	}
 
 	// Concurrently run existing domain services + TLS & DNS checks
-	const [authReport, ageReport, blocklistReport, sslInfo, aRecords, nsRecords] =
-		await Promise.all([
+	const [authReport, ageReport, blocklistReport, dnsHealth] = await Promise.all(
+		[
 			checkDomainAuth(domain).catch(() => null as DomainAuthReport | null),
 			checkDomainAge(domain).catch(() => null as DomainAgeReport | null),
 			queryDomainDnsbl(domain).catch(() => ({
@@ -233,10 +297,10 @@ export async function checkDomainReputation(
 				inconclusive: true,
 				results: [] as Awaited<ReturnType<typeof querySingleDnsbl>>[],
 			})),
-			checkSsl(domain),
-			dns.resolve4(domain).catch(() => [] as string[]),
-			dns.resolveNs(domain).catch(() => [] as string[]),
-		]);
+			inspectDnsHealth(domain),
+		],
+	);
+	const { aRecords, nsRecords, hasPtr, sslInfo } = dnsHealth;
 
 	// 1. Process Authentication (35% weight)
 	const authScore = authReport ? authReport.score : 0;
@@ -365,17 +429,6 @@ export async function checkDomainReputation(
 	const resolvedNameservers = ageReport?.nameservers.hosts.length
 		? ageReport.nameservers.hosts
 		: nsRecords;
-
-	let hasPtr = false;
-	const firstARecord = aRecords[0];
-	if (firstARecord) {
-		try {
-			const ptrs = await dns.reverse(firstARecord);
-			hasPtr = ptrs.length > 0;
-		} catch {
-			hasPtr = false;
-		}
-	}
 
 	let dnsScore = 0;
 	if (mxRecords.length > 0) dnsScore += 5;

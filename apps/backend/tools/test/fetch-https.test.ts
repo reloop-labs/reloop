@@ -45,7 +45,7 @@ describe("fetchHttpsText", () => {
 		let connectedHost: string | undefined;
 		let tlsName: string | undefined;
 		const result = await fetchHttpsText("https://logo.example/bimi.svg", 2, {
-			lookup: async () => [{ address: "203.0.113.10", family: 4 }],
+			lookup: async () => [{ address: "93.184.216.34", family: 4 }],
 			request: mockRequest((opts) => {
 				connectedHost = opts.hostname;
 				tlsName = opts.servername;
@@ -53,13 +53,13 @@ describe("fetchHttpsText", () => {
 			}),
 		});
 		expect(result.ok).toBe(true);
-		expect(connectedHost).toBe("203.0.113.10");
+		expect(connectedHost).toBe("93.184.216.34");
 		expect(tlsName).toBe("logo.example");
 	});
 
 	test("cancels the body stream once MAX_BYTES is exceeded", async () => {
 		const result = await fetchHttpsText("https://cdn.example/huge.svg", 2, {
-			lookup: async () => [{ address: "203.0.113.10", family: 4 }],
+			lookup: async () => [{ address: "93.184.216.34", family: 4 }],
 			request: mockRequest(() =>
 				incomingFrom([
 					Buffer.alloc(200 * 1024, 97),
@@ -88,5 +88,38 @@ describe("fetchHttpsText", () => {
 		expect(result.ok).toBe(false);
 		expect(requested).toBe(false);
 		expect(result.error).toContain("private");
+	});
+
+	test("refuses a non-443 port from the target's DNS without connecting", async () => {
+		let requested = false;
+		const result = await fetchHttpsText("https://logo.example:6379/x.svg", 2, {
+			lookup: async () => [{ address: "93.184.216.34", family: 4 }],
+			request: mockRequest(() => {
+				requested = true;
+				return incomingFrom([Buffer.from("<svg />")]);
+			}),
+		});
+		expect(result.ok).toBe(false);
+		expect(requested).toBe(false);
+		expect(result.error).toContain("443");
+	});
+
+	test("refuses NAT64 and 6to4 addresses that tunnel to private IPv4", async () => {
+		for (const address of [
+			"64:ff9b::a00:5",
+			"2002:a00:5::1",
+			"::ffff:7f00:1",
+		]) {
+			let requested = false;
+			const result = await fetchHttpsText("https://logo.example/x.svg", 2, {
+				lookup: async () => [{ address, family: 6 }],
+				request: mockRequest(() => {
+					requested = true;
+					return incomingFrom([Buffer.from("<svg />")]);
+				}),
+			});
+			expect(result.ok).toBe(false);
+			expect(requested).toBe(false);
+		}
 	});
 });

@@ -5,7 +5,7 @@ export async function spoofCheckerController({
 	set,
 }: {
 	body: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	const rawDomain = (body.domain || "").trim();
 
@@ -38,7 +38,7 @@ export async function spoofCheckerGetController({
 	set,
 }: {
 	query: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	return spoofCheckerController({
 		body: { domain: query.domain },

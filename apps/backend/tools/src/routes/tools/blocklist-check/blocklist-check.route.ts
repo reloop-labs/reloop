@@ -1,3 +1,4 @@
+import { cachedFanout, DNS_COST } from "@be/tools/lib/fanout";
 import { rateLimitPlugin } from "@be/tools/middleware/rate-limit";
 import { ToolsModel } from "@be/tools/model/tools.model";
 import { Elysia } from "elysia";
@@ -11,7 +12,17 @@ import {
 } from "./dnsbl-providers";
 
 async function runCheck(target: string) {
-	const result = await checkBlocklistController(target);
+	// ~450 DNSBL queries per miss: cached, de-duplicated and charged globally.
+	// Empty input is rejected by the controller before any DNS: don't charge it.
+	const result = !target.trim()
+		? await checkBlocklistController(target)
+		: await cachedFanout({
+				tool: "blocklist-check",
+				input: target,
+				ttlSeconds: 300,
+				dnsCost: DNS_COST.blocklist,
+				run: () => checkBlocklistController(target),
+			});
 	useLogger().set({
 		target: result.target,
 		ip: result.resolvedIp,
@@ -38,7 +49,7 @@ export const blocklistCheckRoute = new Elysia()
 			400: ToolsModel.errorResponse,
 			429: ToolsModel.errorResponse,
 		},
-		rateLimit: true,
+		heavyRateLimit: true,
 		detail,
 	})
 	.get("/blocklist-check", async ({ query }) => runCheck(query.target), {
@@ -48,6 +59,6 @@ export const blocklistCheckRoute = new Elysia()
 			400: ToolsModel.errorResponse,
 			429: ToolsModel.errorResponse,
 		},
-		rateLimit: true,
+		heavyRateLimit: true,
 		detail: { ...detail, hide: true },
 	});

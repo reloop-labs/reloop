@@ -5,7 +5,7 @@ export async function authCheckerController({
 	set,
 }: {
 	body: { domain?: string; selector?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	const rawDomain = (body.domain || "").trim();
 
@@ -39,7 +39,7 @@ export async function authCheckerGetController({
 	set,
 }: {
 	query: { domain?: string; selector?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	return authCheckerController({
 		body: {

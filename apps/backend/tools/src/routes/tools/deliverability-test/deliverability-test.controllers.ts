@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { consumeWindow } from "@be/tools/middleware/rate-limit";
 import { toolsConfig } from "@be/tools/tools.config";
 import { redis } from "@be/tools/utils/loader";
 import { createError, log } from "evlog";
@@ -15,8 +16,30 @@ type IngestResult = {
 	error?: string;
 };
 
+/**
+ * 128 bits. The token is the only secret behind a session: anyone who can
+ * guess it can read the report or, by mailing the tester address, overwrite
+ * it. 32 bits (the old size) fell to a single request scanning candidates.
+ */
+const TOKEN_BYTES = 16;
+const TOKEN_HEX = /^[a-f0-9]{32}$/;
+/** Pre-128-bit sessions (8 hex) stay pollable until they expire. */
+const POLLABLE_TOKEN_HEX = /^(?:[a-f0-9]{8}|[a-f0-9]{32})$/;
+
+/** At most this many tokens are looked up per inbound message. */
+const MAX_TOKEN_CANDIDATES = 3;
+/** Only the start of the message is scanned for headers. */
+const MAX_HEADER_SCAN_CHARS = 64 * 1024;
+
 function generateToken(): string {
-	return crypto.randomBytes(4).toString("hex");
+	return crypto.randomBytes(TOKEN_BYTES).toString("hex");
+}
+
+/** Constant-time string equality, so the comparison leaks nothing about `expected`. */
+export function tokensMatch(actual: string, expected: string): boolean {
+	const a = Buffer.from(actual);
+	const b = Buffer.from(expected);
+	return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function buildTesterAddress(token: string): string {
@@ -29,7 +52,7 @@ function buildTesterAddress(token: string): string {
 }
 
 function normalizeToken(raw: string): string {
-	let cleaned = raw.trim().toLowerCase();
+	let cleaned = raw.trim().toLowerCase().slice(0, 320);
 	if (cleaned.includes("@")) {
 		cleaned = cleaned.split("@")[0] || cleaned;
 	}
@@ -44,10 +67,10 @@ export async function createDeliverabilityTestSession(
 ): Promise<CreateSessionResponse> {
 	const rateLimitKey = `rate-limit:deliverability-session:${clientIp}`;
 	try {
-		const current = await redis.increment(rateLimitKey);
-		if (current === 1) {
-			await redis.expire(rateLimitKey, 3600);
-		} else if (current > toolsConfig.constants.maxSessionPerIpPerHour) {
+		// consumeWindow re-arms a counter that lost its TTL; a bare INCR +
+		// EXPIRE-on-first-hit would lock this IP out forever if EXPIRE failed.
+		const { count } = await consumeWindow(rateLimitKey, 3600);
+		if (count > toolsConfig.constants.maxSessionPerIpPerHour) {
 			throw createError({
 				status: 429,
 				message: "Rate limit exceeded",
@@ -87,10 +110,7 @@ export async function createDeliverabilityTestSession(
 		toolsConfig.constants.testSessionTtlSeconds,
 	);
 
-	log.info(
-		"DeliverabilityTest",
-		`Created session token=${token} address=${address} for ip=${clientIp}`,
-	);
+	log.info("DeliverabilityTest", "Created deliverability test session");
 
 	return {
 		token,
@@ -104,13 +124,14 @@ export async function getDeliverabilityTestSession(
 	tokenParam: string,
 ): Promise<GetSessionResponse> {
 	const rawToken = normalizeToken(tokenParam);
-	const sessionKey = `deliverability-test:${rawToken}`;
-	const session = await redis.get<DeliverabilitySession>(sessionKey);
+	const session = POLLABLE_TOKEN_HEX.test(rawToken)
+		? await redis.get<DeliverabilitySession>(`deliverability-test:${rawToken}`)
+		: null;
 
-	if (!session) {
+	if (!session || !tokensMatch(session.token, `test-${rawToken}`)) {
 		return {
-			token: tokenParam,
-			address: buildTesterAddress(`test-${rawToken}`),
+			token: tokenParam.slice(0, 80),
+			address: "",
 			status: "expired",
 			createdAt: new Date().toISOString(),
 			expiresAt: new Date().toISOString(),
@@ -130,91 +151,73 @@ export async function getDeliverabilityTestSession(
 	};
 }
 
-function extractRecipientAddress(rawMime: string): string | null {
-	const headerBlock = rawMime.split(/\r?\n\r?\n/)[0] || rawMime;
-	const recipientHeaderMatch = headerBlock.match(
-		/(?:^|\n)(?:X-Original-To|X-Forwarded-To|Envelope-To|Delivered-To|To):\s*([^\r\n]+)/i,
-	);
-	const recipientHeaderValue = recipientHeaderMatch?.[1];
-	if (recipientHeaderValue) {
-		const emailMatch = recipientHeaderValue.match(
-			/<([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})>|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/,
-		);
-		if (emailMatch) {
-			return (emailMatch[1] || emailMatch[2] || "").toLowerCase().trim();
+/**
+ * The header block, unfolded, capped at MAX_HEADER_SCAN_CHARS. Everything
+ * below runs on attacker-supplied MIME, so it only uses linear-time scans.
+ */
+function headerLines(rawMime: string): string[] {
+	const head = rawMime.slice(0, MAX_HEADER_SCAN_CHARS);
+	const blank = head.search(/\r?\n\r?\n/);
+	const block = blank === -1 ? head : head.slice(0, blank);
+	const lines: string[] = [];
+	for (const line of block.split(/\r?\n/)) {
+		const last = lines.length - 1;
+		if ((line.startsWith(" ") || line.startsWith("\t")) && last >= 0) {
+			lines[last] += ` ${line.trim()}`;
+		} else {
+			lines.push(line);
 		}
 	}
-
-	const fallbackMatch = headerBlock.match(
-		/\b([a-zA-Z0-9._-]+(?:\+[a-zA-Z0-9._-]+)?@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/i,
-	);
-	const fallbackAddress = fallbackMatch?.[1];
-	if (fallbackAddress) {
-		return fallbackAddress.toLowerCase().trim();
-	}
-
-	return null;
+	return lines;
 }
 
-function collectTesterTokenCandidates(
-	rawMime: string,
-	recipient: string | null,
-): string[] {
+// Where the tester address can appear: the recipient headers, plus Received
+// ("for <addr>") because some hops rewrite To: to the base mailbox.
+const RECIPIENT_HEADERS = new Set([
+	"x-original-to",
+	"x-forwarded-to",
+	"envelope-to",
+	"delivered-to",
+	"to",
+	"received",
+]);
+
+/**
+ * Up to MAX_TOKEN_CANDIDATES 128-bit tokens (`test-<32 hex>`) from the
+ * recipient headers, in header order. Bounded so one message can't make us
+ * probe Redis for thousands of guessed tokens.
+ */
+export function collectTesterTokenCandidates(rawMime: string): string[] {
 	const candidates: string[] = [];
-	const seen = new Set<string>();
-
-	const add = (value: string | undefined) => {
-		if (!value) return;
-		const token = normalizeToken(value);
-		if (!token || seen.has(token)) return;
-		seen.add(token);
-		candidates.push(token);
-	};
-
-	if (recipient) {
-		add(recipient.split("@")[0] || recipient);
+	for (const line of headerLines(rawMime)) {
+		const colon = line.indexOf(":");
+		if (colon <= 0) continue;
+		if (!RECIPIENT_HEADERS.has(line.slice(0, colon).trim().toLowerCase())) {
+			continue;
+		}
+		// Fixed-length token: linear scan, no backtracking.
+		for (const match of line.matchAll(/test-([a-f0-9]{32})(?![a-f0-9])/gi)) {
+			const token = (match[1] ?? "").toLowerCase();
+			if (!TOKEN_HEX.test(token) || candidates.includes(token)) continue;
+			candidates.push(token);
+			if (candidates.length >= MAX_TOKEN_CANDIDATES) return candidates;
+		}
 	}
-
-	const headerBlock = rawMime.split(/\r?\n\r?\n/)[0] || rawMime;
-	for (const match of headerBlock.matchAll(/\+test-([a-f0-9]+)/gi)) {
-		add(match[1]);
-	}
-	for (const match of headerBlock.matchAll(/(?:^|[\s<])test-([a-f0-9]+)@/gim)) {
-		add(match[1]);
-	}
-
 	return candidates;
 }
 
 async function findSessionForInboundMime(
 	rawMime: string,
-	recipient: string | null,
 ): Promise<{ session: DeliverabilitySession; rawToken: string } | null> {
-	for (const rawToken of collectTesterTokenCandidates(rawMime, recipient)) {
+	for (const rawToken of collectTesterTokenCandidates(rawMime)) {
 		const session = await redis.get<DeliverabilitySession>(
 			`deliverability-test:${rawToken}`,
 		);
-		if (session) {
+		if (session && tokensMatch(session.token, `test-${rawToken}`)) {
 			return { session, rawToken };
 		}
 	}
 	return null;
-}
-
-async function recipientFromParsedMime(
-	rawMime: string,
-): Promise<string | null> {
-	try {
-		const { parseMime } = await import("./analyzer/parse-mime");
-		const parsed = await parseMime(rawMime);
-		return parsed.to.address || null;
-	} catch (parseError) {
-		log.warn(
-			"DeliverabilityTest",
-			`MIME parse fallback failed: ${parseError instanceof Error ? parseError.message : String(parseError)}`,
-		);
-		return null;
-	}
 }
 
 async function persistSession(
@@ -252,7 +255,7 @@ async function completeTesterAnalysis(
 		});
 		log.info(
 			"DeliverabilityTest",
-			`Completed test for token=${session.token} score=${report.score}/10 verdict=${report.verdict}`,
+			`Completed test score=${report.score}/10 verdict=${report.verdict}`,
 		);
 		return { success: true, token: session.token };
 	} catch (analyzeError) {
@@ -276,29 +279,22 @@ export async function processInboundTesterEmail(
 	rawMime: string,
 ): Promise<IngestResult> {
 	try {
-		const recipient =
-			extractRecipientAddress(rawMime) ??
-			(await recipientFromParsedMime(rawMime));
+		if (rawMime.length > toolsConfig.constants.maxInternalInjectBytes) {
+			return { success: false, error: "Message too large to analyze" };
+		}
 
-		const found = await findSessionForInboundMime(rawMime, recipient);
+		const found = await findSessionForInboundMime(rawMime);
 		if (!found) {
-			log.warn(
-				"DeliverabilityTest",
-				`No active test session found for recipient ${recipient ?? "(none)"}`,
-			);
+			// Recipient addresses are personal data: debug only, and never echoed.
+			log.debug("DeliverabilityTest", "No active test session for message");
 			return {
 				success: false,
-				error: recipient
-					? `Session not found for recipient ${recipient}`
-					: "Recipient header missing in MIME",
+				error: "No active test session for this message",
 			};
 		}
 
 		const { session, rawToken } = found;
-		log.info(
-			"DeliverabilityTest",
-			`Running analyzer suite for token=${session.token} address=${recipient ?? session.address}`,
-		);
+		log.info("DeliverabilityTest", "Running analyzer suite for a test session");
 		return await completeTesterAnalysis(session, rawToken, rawMime);
 	} catch (error) {
 		log.error({
@@ -307,7 +303,7 @@ export async function processInboundTesterEmail(
 		});
 		return {
 			success: false,
-			error: error instanceof Error ? error.message : String(error),
+			error: "Could not process the message",
 		};
 	}
 }

@@ -358,9 +358,20 @@ export namespace ToolsModel {
 		}),
 	]);
 
+	// Bounded before parsing: dedupe and the 1,000-address cap run later, so
+	// without these an unbounded array or string would be fully parsed first.
 	export const batchCreateBody = t.Object({
-		emails: t.Optional(t.Array(t.String())),
-		file: t.Optional(t.Any()),
+		emails: t.Optional(
+			t.Array(t.String({ maxLength: 320 }), {
+				maxItems: toolsConfig.constants.maxBatchAddresses,
+			}),
+		),
+		file: t.Optional(
+			t.Union([
+				t.File({ maxSize: toolsConfig.constants.maxBatchCsvBytes }),
+				t.String({ maxLength: toolsConfig.constants.maxBatchCsvBytes }),
+			]),
+		),
 	});
 
 	export const batchCreateResponse = t.Object({

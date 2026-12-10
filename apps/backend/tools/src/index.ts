@@ -52,6 +52,10 @@ const port = toolsConfig.port;
 const toolsService = new Elysia({
 	prefix: "/api/tools",
 	name: "Tools Service",
+	// Bun buffers up to 128 MB per request by default, before any route-level
+	// check runs. Every route here is anonymous; the largest legitimate body
+	// is internal tester mail (10 MB).
+	serve: { maxRequestBodySize: toolsConfig.constants.maxRequestBodyBytes },
 })
 	.use(secureHeadersPlugin({ profile: "api" }))
 	.use(apiRateLimitPlugin({ redisUrl: toolsConfig.REDIS_URL }))

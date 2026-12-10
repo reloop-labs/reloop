@@ -60,17 +60,33 @@ or DNS does not answer.
 ## How it differs from the other services
 
 - **Public.** No API key, no session, no `auth: true` macro — the checker takes
-  no account. Abuse is handled by a per-IP limiter (60 requests/minute,
-  failing open if Redis is down).
+  no account. Abuse is handled by per-IP limiters (Redis, failing open if Redis
+  is down): 60/minute for single lookups, 10/minute for the fan-out tools
+  (lookalike-watch, blocklist-check, domain-reputation), 120/minute for status
+  polls. On top of that, a global per-minute DNS query budget
+  (`TOOLS_DNS_QUERIES_PER_MINUTE`) and a global daily cap on AI rewrites
+  (`TOOLS_GEMINI_DAILY_LIMIT`, failing closed) bound what anonymous callers
+  can make us do in total.
 - **Open CORS.** Safe here specifically because the endpoint accepts no
   credentials and returns nothing user-specific.
 - **No User-Agent requirement on `/v1/check`.** Server-side fetch clients send
   no UA by default and this endpoint is meant to be called from other people's
   applications.
-- **Stateless.** No Postgres, no NATS. Redis backs rate limiting only.
-- **Nothing is stored.** Addresses are never written to a database. Application
-  logs record the domain or IP and the verdict — never an email local-part.
-  The public pages must not claim that queries are unlogged.
+- **No Postgres.** Redis holds rate-limit counters, short-lived result caches
+  and the two flows below. NATS delivers inbound tester mail.
+- **What is stored, and for how long.** Single-address checks are not stored.
+  Results of the domain tools are cached in Redis for 1 minute to 1 hour, keyed
+  by a hash of the input. **Batch email health checks keep the uploaded
+  addresses and their results in Redis for 1 hour** so the job can be polled,
+  behind a 128-bit token. **Deliverability tests keep the analysed report for
+  24 hours**, behind a 128-bit token. Nothing is written to a database.
+  Application logs record the domain or IP and the verdict — never an email
+  local-part. The public pages must not claim that queries are unlogged.
+- **Outbound connections** to hosts taken from user input (BIMI logos, RDAP,
+  the TLS check, link probes) go through the SSRF guard (`src/lib/ssrf.ts`,
+  built on `@reloop/webhook-delivery`): public addresses only, HTTPS on 443
+  only, connection pinned to the checked address. DNS questions about
+  user-supplied names go to public resolvers, never the container resolver.
 
 ## Dev
 

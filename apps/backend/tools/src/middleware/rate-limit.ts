@@ -13,38 +13,89 @@ const { rateLimitMax, rateLimitWindowSeconds } = toolsConfig.constants;
 
 const REDIS_DEADLINE_MS = 250;
 
-async function consumeBudget(
+/**
+ * Count one hit in a fixed window and return the new count and the seconds
+ * left in the window.
+ *
+ * A negative TTL means the key carries no expiry (the EXPIRE after the first
+ * INCR failed, or the process died between the two), so the count would climb
+ * forever and lock the caller out for good. Re-arm the window instead. Every
+ * fixed-window counter in this service goes through here for that reason.
+ */
+export async function consumeWindow(
 	key: string,
+	windowSeconds: number,
 ): Promise<{ count: number; ttl: number }> {
 	const count = await redis.increment(key);
-	if (count === 1) await redis.expire(key, rateLimitWindowSeconds);
+	if (count === 1) await redis.expire(key, windowSeconds);
 
-	// A negative TTL means the key carries no expiry, so the count would climb
-	// forever and lock the IP out for good. Re-arm the window instead.
 	let ttl = await redis.ttl(key);
 	if (ttl < 0) {
-		await redis.expire(key, rateLimitWindowSeconds);
-		ttl = rateLimitWindowSeconds;
+		await redis.expire(key, windowSeconds);
+		ttl = windowSeconds;
 	}
 
 	return { count, ttl };
 }
 
-async function checkRateLimit(ip: string): Promise<{
+/** A per-IP budget. `bucket` is part of the Redis key, so tiers never share counts. */
+export type RateLimitTier = {
+	bucket: string;
+	max: number;
+	windowSeconds: number;
+};
+
+export const RATE_LIMIT_TIERS = {
+	/** Single cheap lookups (one address, one record type). Key kept from v1. */
+	standard: {
+		bucket: "check",
+		max: rateLimitMax,
+		windowSeconds: rateLimitWindowSeconds,
+	},
+	/**
+	 * Tools that fan out to hundreds of DNS/DNSBL queries per request
+	 * (lookalike-watch, blocklist-check, domain-reputation). Low, because each
+	 * request costs third parties far more than it costs us.
+	 */
+	heavy: {
+		bucket: "heavy",
+		max: toolsConfig.constants.heavyRateLimitMax,
+		windowSeconds: rateLimitWindowSeconds,
+	},
+	/** Status polls: Redis reads only, but still anonymous. */
+	poll: {
+		bucket: "poll",
+		max: toolsConfig.constants.pollRateLimitMax,
+		windowSeconds: rateLimitWindowSeconds,
+	},
+	/** Anonymous raw-MIME ingestion for the deliverability tester. */
+	inject: {
+		bucket: "inject",
+		max: toolsConfig.constants.injectRateLimitMax,
+		windowSeconds: rateLimitWindowSeconds,
+	},
+} as const satisfies Record<string, RateLimitTier>;
+
+type LimitOutcome = {
 	limited: boolean;
 	remaining: number;
 	retryAfter: number;
-}> {
-	const key = `rate-limit:check:${ip}`;
+};
+
+export async function checkRateLimit(
+	ip: string,
+	tier: RateLimitTier = RATE_LIMIT_TIERS.standard,
+): Promise<LimitOutcome> {
+	const key = `rate-limit:${tier.bucket}:${ip}`;
 
 	try {
 		const { count, ttl } = await withDeadline(
-			consumeBudget(key),
+			consumeWindow(key, tier.windowSeconds),
 			REDIS_DEADLINE_MS,
 			"Rate limiter Redis",
 		);
 
-		if (count > rateLimitMax) {
+		if (count > tier.max) {
 			return {
 				limited: true,
 				remaining: 0,
@@ -54,8 +105,8 @@ async function checkRateLimit(ip: string): Promise<{
 
 		return {
 			limited: false,
-			remaining: Math.max(0, rateLimitMax - count),
-			retryAfter: ttl > 0 ? ttl : rateLimitWindowSeconds,
+			remaining: Math.max(0, tier.max - count),
+			retryAfter: ttl > 0 ? ttl : tier.windowSeconds,
 		};
 	} catch (err) {
 		log.error({
@@ -64,37 +115,84 @@ async function checkRateLimit(ip: string): Promise<{
 		});
 		return {
 			limited: false,
-			remaining: rateLimitMax,
-			retryAfter: rateLimitWindowSeconds,
+			remaining: tier.max,
+			retryAfter: tier.windowSeconds,
 		};
 	}
 }
 
+type LimitedBody = { message: string; why: string; fix: string };
+
+/**
+ * Consume one hit for the caller's IP in `tier`, write the RateLimit headers
+ * and return the 429 body when the caller is over budget (null otherwise).
+ */
+async function limit(
+	request: Request,
+	server: Parameters<typeof requestClientIp>[1],
+	headers: Record<string, string | number>,
+	tier: RateLimitTier,
+): Promise<LimitedBody | null> {
+	const ip = requestClientIp(request, server, "unknown");
+	const result = await checkRateLimit(ip, tier);
+
+	applyResponseHeaders(
+		headers as Record<string, string>,
+		buildRateLimitHeaders({
+			limit: tier.max,
+			remaining: result.remaining,
+			resetSeconds: result.retryAfter || tier.windowSeconds,
+			retryAfter: result.limited ? result.retryAfter : undefined,
+		}),
+	);
+
+	if (!result.limited) return null;
+	return {
+		message: "Too many requests",
+		why: `This endpoint allows ${tier.max} checks per ${tier.windowSeconds}s from one IP address.`,
+		fix: `Wait ${result.retryAfter} second(s) before retrying.`,
+	};
+}
+
+/**
+ * Per-IP limits for the anonymous tools. Every public route must opt into
+ * one of these macros; the platform-wide `apiRateLimitPlugin` (600/min)
+ * alone is far too loose for endpoints that fan out to DNS.
+ */
 export const rateLimitPlugin = new Elysia({
 	name: "rate-limit-tools",
 }).macro({
 	rateLimit: {
 		async resolve({ status, set, request, server }) {
-			const ip = requestClientIp(request, server, "unknown");
-			const result = await checkRateLimit(ip);
-
-			applyResponseHeaders(
-				set.headers as Record<string, string>,
-				buildRateLimitHeaders({
-					limit: rateLimitMax,
-					remaining: result.remaining,
-					resetSeconds: result.retryAfter || rateLimitWindowSeconds,
-					retryAfter: result.limited ? result.retryAfter : undefined,
-				}),
+			const denied = await limit(
+				request,
+				server,
+				set.headers,
+				RATE_LIMIT_TIERS.standard,
 			);
-
-			if (result.limited) {
-				return status(429, {
-					message: "Too many requests",
-					why: `This endpoint allows ${rateLimitMax} checks per ${rateLimitWindowSeconds}s from one IP address.`,
-					fix: `Wait ${result.retryAfter} second(s) before retrying.`,
-				});
-			}
+			if (denied) return status(429, denied);
+		},
+	},
+	heavyRateLimit: {
+		async resolve({ status, set, request, server }) {
+			const denied = await limit(
+				request,
+				server,
+				set.headers,
+				RATE_LIMIT_TIERS.heavy,
+			);
+			if (denied) return status(429, denied);
+		},
+	},
+	pollRateLimit: {
+		async resolve({ status, set, request, server }) {
+			const denied = await limit(
+				request,
+				server,
+				set.headers,
+				RATE_LIMIT_TIERS.poll,
+			);
+			if (denied) return status(429, denied);
 		},
 	},
 });

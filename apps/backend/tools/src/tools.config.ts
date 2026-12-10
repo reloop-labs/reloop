@@ -13,11 +13,35 @@ export const toolsConfig = {
 	SPAMHAUS_DQS_KEY: process.env.SPAMHAUS_DQS_KEY || "",
 	/** Comma-separated DNS servers for DNSBL lookups; empty uses the system resolver. */
 	DNSBL_RESOLVERS: process.env.DNSBL_RESOLVERS || "",
+	/**
+	 * Shared secret other Reloop services send as `x-internal-secret`. Lets the
+	 * inbox service push tester mail to `/deliverability-test/inject` without
+	 * the anonymous per-IP limit and size cap.
+	 */
+	RELOOP_INTERNAL_SECRET: process.env.RELOOP_INTERNAL_SECRET || "",
+	/** Global cap on Gemini rewrite calls per UTC day (the spend ceiling). */
+	TOOLS_GEMINI_DAILY_LIMIT: Number(
+		process.env.TOOLS_GEMINI_DAILY_LIMIT || "500",
+	),
+	/** Global cap on outbound DNS queries the anonymous tools may trigger per minute. */
+	TOOLS_DNS_QUERIES_PER_MINUTE: Number(
+		process.env.TOOLS_DNS_QUERIES_PER_MINUTE || "20000",
+	),
 
 	constants: {
 		maxInputLength: 400,
 		rateLimitMax: 60,
 		rateLimitWindowSeconds: 60,
+		heavyRateLimitMax: 10,
+		pollRateLimitMax: 120,
+		injectRateLimitMax: 20,
+		/** Anonymous inject body cap; trusted internal callers get the larger one. */
+		maxInjectBytes: 1024 * 1024, // 1 MB
+		maxInternalInjectBytes: 10 * 1024 * 1024, // 10 MB
+		/** Bun's default is 128 MB; nothing in this service needs more than this. */
+		maxRequestBodyBytes: 11 * 1024 * 1024,
+		/** Batch jobs running at once in this process, across all callers. */
+		maxConcurrentBatchJobs: 3,
 		testSessionTtlSeconds: 86400, // 24 hours
 		maxSessionPerIpPerHour: 30,
 		maxBatchAddresses: 1000,

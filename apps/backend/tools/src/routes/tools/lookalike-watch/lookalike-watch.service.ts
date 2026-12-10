@@ -1,5 +1,6 @@
-import dns from "node:dns/promises";
+import type dns from "node:dns/promises";
 import net from "node:net";
+import { publicResolver } from "@be/tools/lib/public-dns";
 import { cleanDomainInput } from "@be/tools/routes/tools/auth-checker/auth-checker.service";
 import { toRegistrableDomain } from "@be/tools/routes/tools/domain-age/domain-age.service";
 import { withDeadline } from "@be/tools/utils/deadline";
@@ -164,7 +165,8 @@ async function probeSingleCandidate(
 
 export async function runLookalikeWatch(
 	rawInput: string,
-	resolver: dns.Resolver = new dns.Resolver(),
+	// Public DNS only: the system resolver also answers for internal names.
+	resolver: dns.Resolver = publicResolver,
 	concurrency = 8,
 ): Promise<LookalikeWatchReport> {
 	const start = Date.now();

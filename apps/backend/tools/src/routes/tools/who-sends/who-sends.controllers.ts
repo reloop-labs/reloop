@@ -5,7 +5,7 @@ export async function whoSendsController({
 	set,
 }: {
 	body: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	const rawDomain = (body.domain || "").trim();
 
@@ -38,7 +38,7 @@ export async function whoSendsGetController({
 	set,
 }: {
 	query: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	return whoSendsController({
 		body: { domain: query.domain },

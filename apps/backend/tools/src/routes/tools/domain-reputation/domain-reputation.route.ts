@@ -1,3 +1,4 @@
+import { cachedFanout, DNS_COST } from "@be/tools/lib/fanout";
 import { rateLimitPlugin } from "@be/tools/middleware/rate-limit";
 import { ToolsModel } from "@be/tools/model/tools.model";
 import { Elysia } from "elysia";
@@ -6,7 +7,17 @@ import { evlog, useLogger } from "evlog/elysia";
 import { checkDomainReputationController } from "./domain-reputation.controllers";
 
 async function runCheck(domain?: string) {
-	const result = await checkDomainReputationController(domain);
+	// Fans out to auth-checker, RDAP, domain DNSBLs and a TLS handshake:
+	// cached, de-duplicated and charged to the global DNS budget.
+	const result = !domain?.trim()
+		? await checkDomainReputationController(domain)
+		: await cachedFanout({
+				tool: "domain-reputation",
+				input: domain,
+				ttlSeconds: 300,
+				dnsCost: DNS_COST.domainReputation,
+				run: () => checkDomainReputationController(domain),
+			});
 	useLogger().set({
 		domain: result.domain,
 		score: result.score,
@@ -35,7 +46,7 @@ export const domainReputationRoute = new Elysia()
 			429: ToolsModel.errorResponse,
 			500: ToolsModel.errorResponse,
 		},
-		rateLimit: true,
+		heavyRateLimit: true,
 		detail,
 	})
 	.get("/domain-reputation", async ({ query }) => runCheck(query.domain), {
@@ -46,6 +57,6 @@ export const domainReputationRoute = new Elysia()
 			429: ToolsModel.errorResponse,
 			500: ToolsModel.errorResponse,
 		},
-		rateLimit: true,
+		heavyRateLimit: true,
 		detail: { ...detail, hide: true },
 	});

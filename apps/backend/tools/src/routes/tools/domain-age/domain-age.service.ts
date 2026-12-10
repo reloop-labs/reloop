@@ -1,11 +1,14 @@
-import dns from "node:dns/promises";
+import type dns from "node:dns/promises";
 import net from "node:net";
+import { publicResolver } from "@be/tools/lib/public-dns";
+import { isBlockedHostname } from "@be/tools/lib/ssrf";
 import {
 	checkDomainAuth,
 	cleanDomainInput,
 	type DomainAuthReport,
 } from "@be/tools/routes/tools/auth-checker/auth-checker.service";
 import { detectDnsProvider } from "@be/tools/routes/tools/dns-lookup/dns-providers";
+import { type PinnedTransport, requestPinned } from "@reloop/webhook-delivery";
 import { getDomain, getPublicSuffix } from "tldts";
 import { rdapEndpointsForDomain } from "./rdap-registry-catalog";
 
@@ -631,31 +634,60 @@ export function evaluateColdDomain(
 	};
 }
 
-async function fetchRdapUrl(rdapUrl: string): Promise<ParsedRdapResult> {
-	const controller = new AbortController();
-	const timeoutId = setTimeout(() => controller.abort(), 4000);
+const RDAP_TIMEOUT_MS = 4000;
+const RDAP_MAX_BYTES = 512 * 1024;
+const RDAP_MAX_REDIRECTS = 2;
 
+/**
+ * GET one RDAP URL through the shared SSRF-guarded client: HTTPS only, the
+ * connection pinned to a public address, the body capped, and every redirect
+ * hop (rdap.org redirects to the registry) re-validated rather than followed
+ * blindly by `fetch`.
+ */
+export async function fetchRdapUrl(
+	rdapUrl: string,
+	transport: PinnedTransport = requestPinned,
+): Promise<ParsedRdapResult> {
+	let url = rdapUrl;
 	try {
-		const response = await fetch(rdapUrl, {
-			headers: {
-				Accept: "application/rdap+json, application/json",
-				"User-Agent": "Reloop-Domain-Age-Checker/1.0",
-			},
-			signal: controller.signal,
-		});
+		for (let hop = 0; hop <= RDAP_MAX_REDIRECTS; hop++) {
+			const parsed = new URL(url);
+			if (
+				parsed.protocol !== "https:" ||
+				(parsed.port !== "" && parsed.port !== "443") ||
+				isBlockedHostname(parsed.hostname)
+			) {
+				return emptyRdap("error");
+			}
 
-		let body: unknown = null;
-		try {
-			body = await response.json();
-		} catch {
-			body = null;
+			const response = await transport({
+				url,
+				method: "GET",
+				timeoutMs: RDAP_TIMEOUT_MS,
+				maxBytes: RDAP_MAX_BYTES,
+				headers: {
+					Accept: "application/rdap+json, application/json",
+					"User-Agent": "Reloop-Domain-Age-Checker/1.0",
+				},
+			});
+
+			const location = response.headers.location;
+			if ([301, 302, 303, 307, 308].includes(response.status) && location) {
+				url = new URL(location, parsed).toString();
+				continue;
+			}
+
+			let body: unknown = null;
+			try {
+				body = JSON.parse(response.body);
+			} catch {
+				body = null;
+			}
+			return classifyRdapHttp(response.status, body);
 		}
-
-		return classifyRdapHttp(response.status, body);
+		return emptyRdap("error");
 	} catch {
 		return emptyRdap("error");
-	} finally {
-		clearTimeout(timeoutId);
 	}
 }
 
@@ -743,7 +775,8 @@ export async function fetchRdapForDomain(
 
 export async function checkDomainAge(
 	rawInput: string,
-	resolver: dns.Resolver = new dns.Resolver(),
+	// Public DNS only: the system resolver also answers for internal names.
+	resolver: dns.Resolver = publicResolver,
 ): Promise<DomainAgeReport> {
 	const start = Date.now();
 	const { registrableDomain } = toRegistrableDomain(rawInput);

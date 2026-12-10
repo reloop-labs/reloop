@@ -1,4 +1,6 @@
+import { chargeGlobalBudget } from "@be/tools/lib/fanout";
 import { toolsConfig } from "@be/tools/tools.config";
+import { createError, log } from "evlog";
 
 export type TriggerCategory =
 	| "urgency"
@@ -460,7 +462,7 @@ export function checkSpamController(
 	};
 }
 
-import { createError } from "evlog";
+const DAY_SECONDS = 24 * 60 * 60;
 
 export async function rewriteSpamCopyController(
 	subjectInput: string,
@@ -473,10 +475,21 @@ export async function rewriteSpamCopyController(
 		throw createError({
 			status: 503,
 			message: "AI rewrite service is currently unavailable",
-			why: "No TOOLS_GEMINI_API_KEY environment variable is configured.",
-			fix: "Please configure TOOLS_GEMINI_API_KEY in apps/backend/tools/.env.",
+			why: "AI rewriting is not configured on this server.",
+			fix: "Use the spam check results to edit your copy by hand.",
 		});
 	}
+
+	// Every call costs money and the endpoint is anonymous, so per-IP limits
+	// alone don't bound spend (IPs rotate). A global daily budget does; it
+	// fails closed when Redis can't confirm there is budget left.
+	await chargeGlobalBudget(
+		"gemini-rewrite",
+		1,
+		toolsConfig.TOOLS_GEMINI_DAILY_LIMIT,
+		DAY_SECONDS,
+		{ failClosed: true },
+	);
 
 	try {
 		const prompt = `You are an expert email deliverability engineer. Rewrite the following email subject and body to eliminate spam triggers, maximize inbox placement on Gmail and Outlook, and preserve the sender's original message.
@@ -546,14 +559,16 @@ Respond ONLY with valid JSON with the exact keys "subject" and "body". Do not in
 			provider: "gemini-1.5-flash",
 		};
 	} catch (err: unknown) {
+		// The upstream error can carry provider and quota details: log it, don't echo it.
+		log.warn({
+			message: "Gemini rewrite failed",
+			error: err instanceof Error ? err.message : String(err),
+		});
 		throw createError({
 			status: 502,
 			message: "AI rewrite request failed",
-			why:
-				err instanceof Error
-					? err.message
-					: "Failed to connect to AI rewrite service.",
-			fix: "Please check your network connection and try again.",
+			why: "The AI rewrite service did not return a usable answer.",
+			fix: "Try again in a minute, or edit your copy using the spam check results.",
 		});
 	}
 }

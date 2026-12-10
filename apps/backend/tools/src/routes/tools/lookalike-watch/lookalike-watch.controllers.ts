@@ -5,7 +5,7 @@ export async function lookalikeWatchController({
 	set,
 }: {
 	body: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	const rawDomain = (body.domain || "").trim();
 
@@ -37,7 +37,7 @@ export async function lookalikeWatchGetController({
 	set,
 }: {
 	query: { domain?: string };
-	set: { status?: number };
+	set: { status?: number | string };
 }) {
 	return lookalikeWatchController({
 		body: { domain: query.domain },

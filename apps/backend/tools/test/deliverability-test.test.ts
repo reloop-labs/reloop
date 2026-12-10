@@ -390,11 +390,13 @@ describe("probeUrl", () => {
 			return okResult(200);
 		};
 		for (const url of [
-			"http://169.254.169.254/latest/meta-data/",
-			"http://10.0.0.5:6379/",
-			"http://127.0.0.1:8017/api/workflow/jobs",
-			"http://localhost/",
-			"http://[fd00::1]/",
+			"https://169.254.169.254/latest/meta-data/",
+			"https://10.0.0.5/",
+			"https://127.0.0.1/api/workflow/jobs",
+			"https://localhost/",
+			"https://[fd00::1]/",
+			"https://redis/",
+			"https://api.svc.cluster.local/",
 		]) {
 			expect(await probeUrl(url, transport)).toEqual({
 				status: null,
@@ -405,8 +407,41 @@ describe("probeUrl", () => {
 		expect(calls).toEqual([]);
 	});
 
+	it("never probes http: or a non-443 port, so it can't be used as a port scanner", async () => {
+		const calls: string[] = [];
+		const transport: PinnedTransport = async (input) => {
+			calls.push(input.url);
+			return okResult(200);
+		};
+		for (const url of [
+			"http://93.184.216.34/",
+			"http://example.com:6379/",
+			"https://example.com:8443/",
+			"https://example.com:22/",
+			"https://user:pass@example.com/",
+		]) {
+			const result = await probeUrl(url, transport);
+			expect(result.skipped).toBe(true);
+			expect(result.status).toBeNull();
+		}
+		expect(calls).toEqual([]);
+	});
+
+	it("probes https on 443 through the pinned client without allowing http", async () => {
+		const inputs: Array<{ url: string; allowHttp?: boolean }> = [];
+		const transport: PinnedTransport = async (input) => {
+			inputs.push(input);
+			return okResult(204);
+		};
+		expect(await probeUrl("https://example.com:443/a", transport)).toEqual({
+			status: 204,
+			ok: true,
+		});
+		expect(inputs[0]?.allowHttp).toBe(false);
+	});
+
 	it("uses the pinned client, which blocks a hostname resolving to a private address", async () => {
-		expect(await probeUrl("http://10.0.0.5:6379/")).toEqual({
+		expect(await probeUrl("https://10.0.0.5/")).toEqual({
 			status: null,
 			ok: false,
 			error: "Blocked destination",
@@ -415,7 +450,7 @@ describe("probeUrl", () => {
 
 	it("does not follow redirects and never echoes raw errors", async () => {
 		const redirecting: PinnedTransport = async () => okResult(302);
-		expect(await probeUrl("http://1.1.1.1/a", redirecting)).toEqual({
+		expect(await probeUrl("https://example.com/a", redirecting)).toEqual({
 			status: 302,
 			ok: true,
 		});
@@ -424,10 +459,122 @@ describe("probeUrl", () => {
 				kind: "network",
 			});
 		};
-		expect(await probeUrl("http://1.1.1.1/b", failing)).toEqual({
+		expect(await probeUrl("https://example.com/b", failing)).toEqual({
 			status: null,
 			ok: false,
 			error: "Connection failed",
 		});
+	});
+});
+
+describe("link extraction on hostile HTML", () => {
+	const email = (html: string, text = "") => ({
+		...({} as Awaited<ReturnType<typeof parseMime>>),
+		subject: "",
+		text,
+		html,
+	});
+
+	it("stays linear on unterminated anchors (old regex was polynomial)", async () => {
+		const hostile = [
+			"<a ".repeat(150_000),
+			'<a href="https://x.example/">'.repeat(20_000),
+			`<a href="https://y.example/">${"<".repeat(100_000)}`,
+		];
+		const transport: PinnedTransport = async () => okResult(200);
+		for (const html of hostile) {
+			const started = performance.now();
+			const result = await checkLinks(email(html), transport);
+			expect(performance.now() - started).toBeLessThan(1_000);
+			expect(result.totalLinks).toBeLessThanOrEqual(200);
+		}
+	});
+
+	it("still reads href and anchor text from normal markup", async () => {
+		const transport: PinnedTransport = async () => okResult(200);
+		const result = await checkLinks(
+			email(
+				'<p><A class="btn" HREF="https://evil.example/login"><b>https://paypal.com/</b></A></p>',
+			),
+			transport,
+		);
+		expect(result.totalLinks).toBe(1);
+		expect(result.category.items.some((i) => i.id === "links-deceptive")).toBe(
+			true,
+		);
+	});
+
+	it("probes at most five links and only https ones", async () => {
+		const urls: string[] = [];
+		const transport: PinnedTransport = async (input) => {
+			urls.push(input.url);
+			return okResult(200);
+		};
+		const html = Array.from(
+			{ length: 12 },
+			(_, i) =>
+				`<a href="${i % 2 ? "http" : "https"}://h${i}.example:${i % 3 ? 443 : 8080}/">x</a>`,
+		).join("");
+		await checkLinks(email(html), transport);
+		expect(urls.length).toBeLessThanOrEqual(5);
+		for (const url of urls) {
+			expect(url.startsWith("https://")).toBe(true);
+			expect(url).not.toContain(":8080");
+		}
+	});
+});
+
+describe("deliverability session tokens", () => {
+	it("issues 128-bit tokens", async () => {
+		const { createDeliverabilityTestSession } = await import(
+			"../src/routes/tools/deliverability-test/deliverability-test.controllers"
+		);
+		const session = await createDeliverabilityTestSession("192.0.2.200");
+		expect(session.token).toMatch(/^test-[a-f0-9]{32}$/);
+	});
+
+	it("looks up at most three candidate tokens per message, from recipient headers only", async () => {
+		const { collectTesterTokenCandidates } = await import(
+			"../src/routes/tools/deliverability-test/deliverability-test.controllers"
+		);
+		const guesses = Array.from(
+			{ length: 5_000 },
+			(_, i) => `x+test-${i.toString(16).padStart(32, "0")}@t.example`,
+		).join(", ");
+		const mime = `To: ${guesses}\nSubject: test-${"a".repeat(32)}\n\nbody`;
+		const candidates = collectTesterTokenCandidates(mime);
+		expect(candidates.length).toBe(3);
+		expect(candidates).not.toContain("a".repeat(32));
+	});
+
+	it("ignores short (pre-128-bit or guessed) tokens", async () => {
+		const { collectTesterTokenCandidates } = await import(
+			"../src/routes/tools/deliverability-test/deliverability-test.controllers"
+		);
+		expect(
+			collectTesterTokenCandidates("To: pluto+test-a1b2c3d4@x.example\n\n"),
+		).toEqual([]);
+	});
+
+	it("compares tokens in constant time and exactly", async () => {
+		const { tokensMatch } = await import(
+			"../src/routes/tools/deliverability-test/deliverability-test.controllers"
+		);
+		expect(tokensMatch("test-abc", "test-abc")).toBe(true);
+		expect(tokensMatch("test-abc", "test-abd")).toBe(false);
+		expect(tokensMatch("test-ab", "test-abc")).toBe(false);
+	});
+
+	it("cannot complete a session through a different token", async () => {
+		const { createDeliverabilityTestSession, processInboundTesterEmail } =
+			await import(
+				"../src/routes/tools/deliverability-test/deliverability-test.controllers"
+			);
+		await createDeliverabilityTestSession("192.0.2.201");
+		const result = await processInboundTesterEmail(
+			`To: test-${"0".repeat(32)}@mail-test.reloop.email\nSubject: x\n\nhello`,
+		);
+		expect(result.success).toBe(false);
+		expect(result.error).not.toContain("@");
 	});
 });

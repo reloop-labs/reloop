@@ -21,7 +21,7 @@ const batchDetail = {
 	tags: ["Tools"],
 	summary: "Batch health check",
 	description:
-		"Accepts an array of email strings or a multipart CSV file (max 1,000 unique addresses). Returns an async job token to poll.",
+		"Accepts an array of email strings or a multipart CSV file (max 1,000 addresses, 512 KB). Returns an async job token to poll. Results, including the submitted addresses, are kept in Redis for 1 hour so they can be polled, then deleted.",
 };
 
 const pollDetail = {
@@ -108,13 +108,16 @@ export const emailHealthCheckRoute = new Elysia()
 			params: t.Object({
 				token: t.String({
 					description: "The unique batch job token returned from /batch.",
+					maxLength: 64,
 				}),
 			}),
 			response: {
 				200: ToolsModel.batchPollResponse,
 				400: ToolsModel.errorResponse,
 				404: ToolsModel.errorResponse,
+				429: ToolsModel.errorResponse,
 			},
+			pollRateLimit: true,
 			detail: pollDetail,
 		},
 	);

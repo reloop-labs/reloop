@@ -1,10 +1,14 @@
 import { describe, expect, it, spyOn } from "bun:test";
 import dns from "node:dns/promises";
+import type tls from "node:tls";
 import { checkDomainReputationController } from "@be/tools/routes/tools/domain-reputation/domain-reputation.controllers";
 import {
 	checkDomainReputation,
+	checkSsl,
+	inspectDnsHealth,
 	isValidDomain,
 	normalizeDomain,
+	type TlsConnect,
 } from "@be/tools/routes/tools/domain-reputation/domain-reputation.service";
 
 describe("Domain Reputation Service", () => {
@@ -114,5 +118,72 @@ describe("Domain Reputation Service", () => {
 			expect(checkDomainReputationController("")).rejects.toThrow();
 			expect(checkDomainReputationController("not_valid")).rejects.toThrow();
 		});
+	});
+});
+
+describe("domain-reputation never touches or reveals internal addresses", () => {
+	const recordingConnect = (hosts: string[]): TlsConnect =>
+		((options: tls.ConnectionOptions) => {
+			hosts.push(String(options.host));
+			// No handshake: the fake socket times out straight away.
+			const socket = {
+				on: (event: string, handler: () => void) => {
+					if (event === "timeout") queueMicrotask(handler);
+					return socket;
+				},
+				destroy: () => {},
+			};
+			return socket as unknown as tls.TLSSocket;
+		}) as TlsConnect;
+
+	const resolverWith = (a: string[]) => ({
+		resolve4: async () => a,
+		resolveNs: async () => ["ns1.example.net", "ns2.example.net"],
+		reverse: async () => ["ptr.example.net"],
+	});
+
+	it("drops private, loopback and metadata A records and skips TLS", async () => {
+		const hosts: string[] = [];
+		const result = await inspectDnsHealth("corp.example", {
+			resolver: resolverWith(["10.0.0.5", "127.0.0.1", "169.254.169.254"]),
+			connect: recordingConnect(hosts),
+		});
+		expect(result.aRecords).toEqual([]);
+		expect(result.sslInfo.valid).toBe(false);
+		expect(result.hasPtr).toBe(false);
+		expect(hosts).toEqual([]);
+	});
+
+	it("keeps public A records and connects to the checked IP, not the name", async () => {
+		const hosts: string[] = [];
+		const result = await inspectDnsHealth("public.example", {
+			resolver: resolverWith(["10.0.0.5", "93.184.216.34"]),
+			connect: recordingConnect(hosts),
+		});
+		expect(hosts).toEqual(["93.184.216.34"]);
+		expect(result.aRecords).toEqual(["93.184.216.34"]);
+		expect(result.hasPtr).toBe(true);
+	});
+
+	it("refuses a TLS connection to a private address even if asked directly", async () => {
+		const hosts: string[] = [];
+		expect(
+			await checkSsl("x.example", "172.17.0.2", recordingConnect(hosts)),
+		).toEqual({
+			valid: false,
+		});
+		expect(
+			await checkSsl("x.example", "64:ff9b::a00:5", recordingConnect(hosts)),
+		).toEqual({
+			valid: false,
+		});
+		expect(hosts).toEqual([]);
+	});
+
+	it("rejects internal-only and numeric names before any lookup", () => {
+		expect(isValidDomain("redis.svc.cluster.local")).toBe(false);
+		expect(isValidDomain("metadata.google.internal")).toBe(false);
+		expect(isValidDomain("0x7f.1")).toBe(false);
+		expect(isValidDomain("127.1")).toBe(false);
 	});
 });

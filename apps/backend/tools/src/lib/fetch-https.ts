@@ -113,7 +113,7 @@ function requestPinned(
 			{
 				hostname: ip,
 				family,
-				port: parsed.port || 443,
+				port: 443,
 				path: `${parsed.pathname}${parsed.search}`,
 				method: "GET",
 				servername: parsed.hostname,
@@ -175,6 +175,16 @@ export async function fetchHttpsText(
 		parsed = new URL(rawUrl);
 	} catch {
 		return fail(rawUrl, "URL is not valid.");
+	}
+
+	// The URL comes from the target's DNS. Honouring its port would let anyone
+	// point us at host:port pairs and read back status and content type.
+	if (parsed.port !== "" && parsed.port !== "443") {
+		return fail(rawUrl, "Only the default HTTPS port (443) is allowed.");
+	}
+
+	if (parsed.username || parsed.password) {
+		return fail(rawUrl, "URLs with credentials are not allowed.");
 	}
 
 	if (isBlockedHostname(parsed.hostname)) {
