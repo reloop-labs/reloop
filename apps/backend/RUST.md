@@ -79,6 +79,8 @@ Then register it in `app.rs`: once in `router()` and once in `ApiDoc`'s `paths(.
 - **Outbound HTTP.** Build clients with `reloop_service::http`. It sets the User-Agent other services require and only skips TLS checks when `NODE_ENV=development` is set explicitly.
 - **Secrets in logs.** Never log cookies, tokens, API keys or Redis keys that contain them; `RedisCache` already redacts its keys.
 - **Logging.** Use `tracing::info!/warn!/error!` with structured fields. `reloop_service::telemetry` ships logs to the same OTLP collector evlog uses.
+- **Validation.** Deserialize JSON bodies into typed structs with `serde_path_to_error`, then check what types cannot express (lengths, counts). Return 422 through `ApiError::validation` with JSON-pointer paths (`/name`, `/scope/0/email`). Exact TypeBox wording is not part of the contract. See `api-key/src/validate.rs`.
+- **Testable side effects.** Put a cache or bus that a change depends on behind a small trait, as `CredentialCache` and `EventBus` in `api-key/src/credential.rs`, so tests can make it fail and check fail-closed behavior. Tests that use the local stack create their own rows and clean them up even on panic (`api-key/src/tests/support.rs`).
 
 ## Porting a service
 

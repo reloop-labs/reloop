@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/backend/upload"]
+members = ["crates/*", "apps/backend/upload", "apps/backend/api-key"]
 
 [workspace.package]
 edition = "2024"
@@ -9,20 +9,25 @@ publish = false
 [workspace.dependencies]
 reloop-service = { path = "crates/reloop-service" }
 anyhow = "1"
+async-nats = "0.53"
+base64 = "0.23"
 axum = { version = "0.8", features = ["multipart", "macros"] }
 aws-sdk-s3 = { version = "1", features = ["behavior-version-latest"] }
 bytes = "1"
 chrono = { version = "0.4", features = ["serde"] }
 cuid2 = "0.1"
 dotenvy = "0.15"
+futures-util = "0.3"
 hex = "0.4"
 jsonwebtoken = "9"
 percent-encoding = "2"
+rand = "0.10"
 redis = { version = "0.32", features = ["tokio-comp", "connection-manager"] }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+serde_path_to_error = "0.1"
 sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "macros"] }
 subtle = "2"

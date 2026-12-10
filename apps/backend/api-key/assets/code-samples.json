@@ -1,0 +1,498 @@
+{
+	"postApiApi-keyV1": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.create({\n  name: \"Production Key\",\n});\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.key);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/api-key/v1/ \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Production Key\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.create({\n  \"name\": \"Production Key\",\n})\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"key\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->create([\n    'name' => 'Production Key',\n]);\necho $apiKey['id'] . ' ' . $apiKey['key'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateApiKeyParams params = new CreateApiKeyParams();\nparams.name = \"Production Key\";\nvar apiKey = reloop.apiKey.create(params);\nSystem.out.println(apiKey.id + \" \" + apiKey.key);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = await reloop.ApiKeys.CreateAsync(new CreateApiKeyParams(Name: \"Production Key\"));"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\napiKey, _ := client.ApiKeys.Create(reloop.CreateApiKeyParams{\n    Name: \"Production Key\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().create(CreateApiKeyParams {\n        name: \"Production Key\".to_string(),\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\napi_key = reloop.api_keys.create(name: \"Production Key\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, api_key} = Reloop.Services.ApiKey.create(client, %{name: \"Production Key\"})"
+		}
+	],
+	"deleteApiApi-keyV1ByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.delete(\"key_123456789\");\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.message);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/api-key/v1/key_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.delete(\"key_123456789\")\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"message\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->delete('key_123456789');\necho $apiKey['id'] . ' ' . $apiKey['message'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = reloop.apiKey.delete(\"key_123456789\");\nSystem.out.println(apiKey.id + \" \" + apiKey.message);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.ApiKeys.DeleteAsync(\"key_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.ApiKeys.Delete(\"key_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().delete(\"key_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.api_keys.delete(\"key_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ApiKey.delete(client, \"key_123456789\")"
+		}
+	],
+	"postApiApi-keyV1DisableByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.disable(\"key_123456789\");\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.enabled);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/api-key/v1/disable/key_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.disable(\"key_123456789\")\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"enabled\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->disable('key_123456789');\necho $apiKey['id'] . ' ' . $apiKey['enabled'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = reloop.apiKey.disable(\"key_123456789\");\nSystem.out.println(apiKey.id + \" \" + apiKey.enabled);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.ApiKeys.DisableAsync(\"key_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.ApiKeys.Disable(\"key_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().disable(\"key_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.api_keys.disable(\"key_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ApiKey.disable(client, \"key_123456789\")"
+		}
+	],
+	"postApiApi-keyV1EnableByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.enable(\"key_123456789\");\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.enabled);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/api-key/v1/enable/key_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.enable(\"key_123456789\")\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"enabled\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->enable('key_123456789');\necho $apiKey['id'] . ' ' . $apiKey['enabled'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = reloop.apiKey.enable(\"key_123456789\");\nSystem.out.println(apiKey.id + \" \" + apiKey.enabled);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.ApiKeys.EnableAsync(\"key_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.ApiKeys.Enable(\"key_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().enable(\"key_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.api_keys.enable(\"key_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ApiKey.enable(client, \"key_123456789\")"
+		}
+	],
+	"getApiApi-keyV1ByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.get(\"key_123456789\");\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.name, apiKey.enabled);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/api-key/v1/key_123456789\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.get(\"key_123456789\")\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"name\"], result.api_key[\"enabled\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->get('key_123456789');\necho $apiKey['id'] . ' ' . $apiKey['name'] . ' ' . $apiKey['enabled'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = reloop.apiKey.get(\"key_123456789\");\nSystem.out.println(apiKey.id + \" \" + apiKey.name + \" \" + apiKey.enabled);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.ApiKeys.GetAsync(\"key_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.ApiKeys.Get(\"key_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().get(\"key_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.api_keys.get(\"key_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ApiKey.get(client, \"key_123456789\")"
+		}
+	],
+	"getApiApi-keyV1": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKeys, apiKeyError } = await reloop.apiKey.list({\n  page: 1,\n  limit: 10,\n  enabled: true,\n});\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKeys.total, apiKeys.apiKeys);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/api-key/v1/?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.list({\n  \"page\": 1,\n  \"limit\": 10,\n  \"enabled\": True,\n})\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_keys[\"total\"], result.api_keys[\"apiKeys\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKeys = $reloop->apiKey->list([\n    'page' => 1,\n    'limit' => 10,\n    'enabled' => true,\n]);\necho $apiKeys['total'] . ' ' . $apiKeys['apiKeys'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nApiKeyListParams params = new ApiKeyListParams();\nparams.page = 1;\nparams.limit = 10;\nparams.enabled = true;\nvar apiKeys = reloop.apiKey.list(params);\nSystem.out.println(apiKeys.total + \" \" + apiKeys.apiKeys);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKeys = await reloop.ApiKeys.ListAsync(new ApiKeyListParams\n{\n    Page = 1,\n    Limit = 10,\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\napiKeys, _ := client.ApiKeys.List(&reloop.ApiKeyListParams{\n    Page: reloop.Int(1),\n    Limit: reloop.Int(10),\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().list(Some(ApiKeyListParams {\n        page: Some(1),\n        limit: Some(10),\n        ..Default::default()\n    })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\napi_keys = reloop.api_keys.list(page: 1, limit: 10)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, api_keys} = Reloop.Services.ApiKey.list(client, %{page: 1, limit: 10})"
+		}
+	],
+	"postApiApi-keyV1RotateByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.rotate(\"key_123456789\");\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.key);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/api-key/v1/rotate/key_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.rotate(\"key_123456789\")\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"key\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->rotate('key_123456789');\necho $apiKey['id'] . ' ' . $apiKey['key'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = reloop.apiKey.rotate(\"key_123456789\");\nSystem.out.println(apiKey.id + \" \" + apiKey.key);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.ApiKeys.RotateAsync(\"key_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.ApiKeys.Rotate(\"key_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().rotate(\"key_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.api_keys.rotate(\"key_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ApiKey.rotate(client, \"key_123456789\")"
+		}
+	],
+	"patchApiApi-keyV1ByApi_key_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { apiKey, apiKeyError } = await reloop.apiKey.update(\"key_123456789\", {\n  name: \"Updated Key Name\",\n});\n\nif (apiKeyError) throw apiKeyError;\n\nconsole.log(apiKey.id, apiKey.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/api-key/v1/key_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Updated Key Name\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.api_key.update(\"key_123456789\", {\n  \"name\": \"Updated Key Name\",\n})\n\nif result.api_key_error:\n    raise result.api_key_error\n\nprint(result.api_key[\"id\"], result.api_key[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$apiKey = $reloop->apiKey->update('key_123456789', [\n    'name' => 'Updated Key Name',\n]);\necho $apiKey['id'] . ' ' . $apiKey['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateApiKeyParams params = new UpdateApiKeyParams();\nparams.name = \"Updated Key Name\";\nvar apiKey = reloop.apiKey.update(\"key_123456789\", params);\nSystem.out.println(apiKey.id + \" \" + apiKey.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar apiKey = await reloop.ApiKeys.UpdateAsync(\"key_123456789\", new UpdateApiKeyParams(Name: \"Updated Key Name\"));"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\napiKey, _ := client.ApiKeys.Update(\"key_123456789\", reloop.UpdateApiKeyParams{\n    Name: \"Updated Key Name\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.api_keys().update(\"key_123456789\", UpdateApiKeyParams {\n        name: \"Updated Key Name\".to_string(),\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\napi_key = reloop.api_keys.update(\"key_123456789\", name: \"Updated Key Name\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, api_key} = Reloop.Services.ApiKey.update(client, \"key_123456789\", %{name: \"Updated Key Name\"})"
+		}
+	]
+}

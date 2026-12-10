@@ -1,40 +1,43 @@
-FROM oven/bun:1.4.4-alpine AS base
+# Build context is the repository root (see .github/workflows/be-api-key.yml).
+#
+# The builder runs on the build machine's own architecture and cross-compiles
+# for the target platform, so multi-arch builds never compile Rust under QEMU.
 
-# Stage 1: Install dependencies
-FROM base AS deps
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+
+# Stage 1: build the release binary
+FROM --platform=$BUILDPLATFORM rust:1-bookworm AS builder
+COPY --from=xx / /
+RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake \
+	&& rm -rf /var/lib/apt/lists/*
+
+ARG TARGETPLATFORM
+RUN xx-apt-get install -y --no-install-recommends gcc libc6-dev
+
 WORKDIR /app
+COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
+COPY crates ./crates
+# Includes apps/backend/api-key/assets (landing page, agent card, code
+# samples), which the binary embeds at compile time.
+COPY apps/backend ./apps/backend
 
-# Install Python and build dependencies for native modules
-RUN apk add --no-cache python3 make g++
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+	--mount=type=cache,target=/app/target,id=cargo-target-$TARGETPLATFORM \
+	xx-cargo build --release --locked -p be-api-key \
+	&& cp target/$(xx-cargo --print-target-triple)/release/be-api-key /usr/local/bin/be-api-key \
+	&& xx-verify /usr/local/bin/be-api-key
 
-COPY . .
-RUN bun --filter=be-api-key install
+# Stage 2: minimal runtime
+FROM debian:bookworm-slim AS runner
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --system --uid 10001 reloop
 
-# Stage 2: Build the application
-FROM base AS builder
-WORKDIR /app
-# Use ARG for build-time variables that can be overridden
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN bun run --filter=be-api-key build
-
-# Stage 3: Production server
-FROM base AS runner
-WORKDIR /app
+COPY --from=builder /usr/local/bin/be-api-key /usr/local/bin/be-api-key
 
 ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOSTNAME=0.0.0.0
-
-# Copy standalone build
-COPY --from=builder /app/apps/backend/api-key/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages ./packages
-COPY --from=builder /app/package.json ./package.json
-
+USER reloop
 EXPOSE 8012
 
-CMD ["bun", "run", "dist/index.js"]
-
+CMD ["be-api-key"]

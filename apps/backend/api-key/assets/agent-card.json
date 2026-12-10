@@ -1,0 +1,322 @@
+{
+	"name": "API Key Service",
+	"version": "1.0.0",
+	"description": "Service for managing and validating API keys for the Reloop platform.",
+	"url": "https://reloop.sh",
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
+	"supportsStreaming": false,
+	"skills": [
+		{
+			"id": "health_check",
+			"name": "Health Check",
+			"description": "Check the health of the API key service.",
+			"method": "GET",
+			"path": "/api/api-key/health",
+			"tags": ["monitoring"],
+			"inputSchema": {},
+			"outputSchema": {
+				"status": {
+					"type": "string"
+				},
+				"success": {
+					"type": "boolean"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "create_api_key",
+			"name": "Create API Key",
+			"description": "Create an API key for the authenticated organization.",
+			"method": "POST",
+			"path": "/api/api-key/v1",
+			"tags": ["management"],
+			"inputSchema": {
+				"name": {
+					"type": "string",
+					"required": true,
+					"description": "Key name (1-255 characters)"
+				},
+				"scope": {
+					"type": "array",
+					"required": false,
+					"description": "Restrict the key to domains or addresses: [{domainId, email?}]. Omit for full access."
+				}
+			},
+			"outputSchema": {
+				"key": {
+					"type": "string",
+					"description": "The plaintext API key (only shown once)"
+				},
+				"id": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "list_api_keys",
+			"name": "List API Keys",
+			"description": "List the authenticated organization's API keys.",
+			"method": "GET",
+			"path": "/api/api-key/v1",
+			"tags": ["management"],
+			"inputSchema": {
+				"page": {
+					"type": "integer",
+					"required": false,
+					"in": "query"
+				},
+				"limit": {
+					"type": "integer",
+					"required": false,
+					"in": "query",
+					"description": "1-100, default 10"
+				},
+				"cursor": {
+					"type": "string",
+					"required": false,
+					"in": "query"
+				},
+				"enabled": {
+					"type": "boolean",
+					"required": false,
+					"in": "query"
+				},
+				"q": {
+					"type": "string",
+					"required": false,
+					"in": "query"
+				},
+				"sort": {
+					"type": "string",
+					"required": false,
+					"in": "query"
+				}
+			},
+			"outputSchema": {
+				"apiKeys": {
+					"type": "array"
+				},
+				"total": {
+					"type": "integer"
+				},
+				"hasMore": {
+					"type": "boolean"
+				},
+				"nextCursor": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "get_api_key",
+			"name": "Get API Key",
+			"description": "Get one API key (without its secret).",
+			"method": "GET",
+			"path": "/api/api-key/v1/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				}
+			},
+			"outputSchema": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"enabled": {
+					"type": "boolean"
+				},
+				"scope": {
+					"type": "array",
+					"description": "Access restrictions; empty means full access"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "update_api_key",
+			"name": "Update API Key",
+			"description": "Rename an API key and/or replace its access restrictions.",
+			"method": "PATCH",
+			"path": "/api/api-key/v1/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				},
+				"name": {
+					"type": "string",
+					"required": false
+				},
+				"scope": {
+					"type": "array",
+					"required": false,
+					"description": "Replaces the restrictions; [] gives full access."
+				}
+			},
+			"outputSchema": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"enabled": {
+					"type": "boolean"
+				},
+				"scope": {
+					"type": "array",
+					"description": "Access restrictions; empty means full access"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "delete_api_key",
+			"name": "Delete API Key",
+			"description": "Delete an API key. It stops working immediately; this cannot be undone.",
+			"method": "DELETE",
+			"path": "/api/api-key/v1/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				}
+			},
+			"outputSchema": {
+				"id": {
+					"type": "string"
+				},
+				"message": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "rotate_api_key",
+			"name": "Rotate API Key",
+			"description": "Replace an API key's secret, keeping its ID and settings. The old secret stops working immediately.",
+			"method": "POST",
+			"path": "/api/api-key/v1/rotate/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				}
+			},
+			"outputSchema": {
+				"key": {
+					"type": "string",
+					"description": "The plaintext API key (only shown once)"
+				},
+				"id": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "enable_api_key",
+			"name": "Enable API Key",
+			"description": "Re-enable a disabled API key.",
+			"method": "POST",
+			"path": "/api/api-key/v1/enable/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				}
+			},
+			"outputSchema": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"enabled": {
+					"type": "boolean"
+				},
+				"scope": {
+					"type": "array",
+					"description": "Access restrictions; empty means full access"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "disable_api_key",
+			"name": "Disable API Key",
+			"description": "Disable an API key without deleting it. It stops working immediately and can be re-enabled.",
+			"method": "POST",
+			"path": "/api/api-key/v1/disable/{api_key_id}",
+			"tags": ["management"],
+			"inputSchema": {
+				"api_key_id": {
+					"type": "string",
+					"required": true,
+					"in": "path",
+					"description": "API key ID"
+				}
+			},
+			"outputSchema": {
+				"id": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"enabled": {
+					"type": "boolean"
+				},
+				"scope": {
+					"type": "array",
+					"description": "Access restrictions; empty means full access"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		}
+	],
+	"usage_guidelines": "1. API keys are sensitive; never share them or commit them to version control.\n2. Keys start with 'rl_prod_'. The full key is returned only by create and rotate.\n3. Disabling, rotating or deleting a key revokes it immediately; only deletion is permanent.\n4. API keys with access restrictions cannot manage API keys.",
+	"authentication": {
+		"schemes": ["apiKey", "bearer", "cookie"],
+		"headerName": "x-api-key",
+		"notes": "Send an API key as `x-api-key` or `Authorization: Bearer`, an OAuth token, or a dashboard session. The caller must have an active organization."
+	},
+	"provider": {
+		"organization": "Reloop labs",
+		"contact": "https://reloop.sh/support"
+	}
+}
