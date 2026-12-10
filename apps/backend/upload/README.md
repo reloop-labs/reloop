@@ -40,6 +40,8 @@ src/
         └── delete_file.rs       DELETE /v1/files/{fileId}
 ```
 
+The service version lives in `Cargo.toml` and is the Docker image tag (`reloopsh/be-upload:2.0.1`); bump it in every change that ships. See [Versions and Docker tags](../RUST.md#versions-and-docker-tags).
+
 Auth, rate limiting, security headers, error responses and logging come from the shared [`reloop-service`](../../../crates/reloop-service) crate.
 
 ---

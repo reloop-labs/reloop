@@ -86,9 +86,26 @@ Then register it in `app.rs`: once in `router()` and once in `ApiDoc`'s `paths(.
 4. Port pure logic with unit tests, and turn the TS tests into Rust tests.
 5. If the shared crate is missing something the service needs (a new auth variant, NATS, ...), add it to `reloop-service` rather than to the service, so the next port gets it.
 6. Run it against the local stack on a spare port next to the TS version and compare responses (see "Running").
-7. Replace the Dockerfile, point `package.json` scripts at cargo, add `crates/**`, `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` to the service's workflow path filters, and remove the TS sources.
+7. Replace the Dockerfile (cross-compiling as `upload`'s does; never compile Rust under QEMU) and copy `upload`'s workflow steps for versioned tags. Point `package.json` scripts at cargo, add `crates/**`, `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` to the workflow's path filters, give the service a version above its last TS release, and remove the TS sources.
 
 Not every service is a good candidate. `auth` is a wrapper around better-auth and `mcp` around the MCP SDK; both stay in TypeScript. Services built on BullMQ (`webhook`, `campaigns`, `workflow`), the AI SDK or Yjs (`template`, `inbox`), or nodemailer/mailparser (`email`, `domain`, `tools`) need a Rust replacement for that dependency first.
+
+## Versions and Docker tags
+
+Each Rust service has its own version, in its `Cargo.toml` (`version = "2.0.1"`). It is compiled into the binary and reported by `/health`, `/agent-card.json`, the OpenAPI document and the landing banner, so you can always tell which build is running.
+
+**Bump it in every change that ships a new image**, following semver: patch for fixes, minor for new endpoints or fields, major for breaking API changes. Keep `package.json`'s `version` and the service's entry in `bun.lock` equal to it.
+
+CI publishes these Docker tags:
+
+| Tag | Example | Moves? |
+| --- | --- | --- |
+| Service version | `reloopsh/be-upload:2.0.1` | Never. CI fails if the version was already published from another commit |
+| Commit | `reloopsh/be-upload:sha-7581a54` | Never |
+| `latest` | `reloopsh/be-upload:latest` | Yes, on every build from `main`. Production (Coolify) deploys it |
+| Release | `reloopsh/be-upload:0.11.0` | Never. Added when a repo-wide `v0.11.0` tag is pushed; self-host installs pin all services with `RELOOP_VERSION` |
+
+To roll back, deploy an earlier version tag (e.g. `2.0.0`) in Coolify.
 
 ## Running
 

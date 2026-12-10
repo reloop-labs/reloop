@@ -34,7 +34,7 @@ pub struct AppState {
 
 #[derive(OpenApi)]
 #[openapi(
-	info(title = "Upload Service", version = "1.0.0"),
+	info(title = "Upload Service"),
 	paths(
 		routes::upload::upload_file::upload_file,
 		routes::upload::get_file_content::get_file_content,
@@ -48,6 +48,7 @@ struct ApiDoc;
 /// The OpenAPI document, with paths under [`PREFIX`].
 fn openapi() -> utoipa::openapi::OpenApi {
 	let mut spec = ApiDoc::openapi();
+	spec.info.version = routes::landing::VERSION.to_string();
 	spec.paths.paths = std::mem::take(&mut spec.paths.paths)
 		.into_iter()
 		.map(|(path, item)| (format!("{PREFIX}{path}"), item))

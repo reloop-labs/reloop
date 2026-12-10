@@ -49,15 +49,57 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # The image version is the service's own version in Cargo.toml. Bump it
+      # in every change that ships a new image; a version is built once and
+      # its tag never points at another commit.
+      - name: Read service version
+        id: version
+        run: |
+          version=$(grep -m1 '^version = ' apps/backend/upload/Cargo.toml | cut -d'"' -f2)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=apps/backend/upload/Cargo.toml::version \"$version\" is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "be-upload $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the version tag is unused
+        if: github.ref_type != 'tag'
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! existing=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Image}}' 2>/dev/null); then
+            echo "$VERSION is a new version"
+            exit 0
+          fi
+          revision=$(echo "$existing" | python3 -c '
+          import json, sys
+          image = json.load(sys.stdin)
+          if "config" not in image:  # multi-platform: one entry per platform
+              image = next(iter(image.values()))
+          print((image.get("config") or {}).get("Labels", {}).get("org.opencontainers.image.revision", ""))')
+          if [ "$revision" != "$GITHUB_SHA" ]; then
+            echo "::error file=apps/backend/upload/Cargo.toml::be-upload $VERSION was already published from commit ${revision:-unknown}. Bump version in apps/backend/upload/Cargo.toml."
+            exit 1
+          fi
+          echo "$VERSION was built from this commit; re-running"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           flavor: latest=false
+          # main:          2.0.1, sha-<commit>, latest
+          # release v0.x:  0.x (the self-host RELOOP_VERSION), sha-<commit>
           tags: |
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ github.ref_type != 'tag' }}
+            type=sha,format=short
             type=semver,pattern={{version}}
             type=raw,value=latest,enable={{is_default_branch}}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Build and push Docker image
         id: build
@@ -73,7 +115,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
 
       - name: Image digest
-        run: echo ${{ steps.build.outputs.digest }}
+        run: |
+          echo ${{ steps.build.outputs.digest }}
+          echo '${{ steps.meta.outputs.tags }}' >> "$GITHUB_STEP_SUMMARY"
       - name: Trigger Coolify Deploy
         if: github.event_name != 'pull_request' && github.ref_type != 'tag'
         run: |
