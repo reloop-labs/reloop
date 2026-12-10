@@ -188,10 +188,7 @@ async fn drain(
 	shutdown: Arc<Notify>,
 ) {
 	let url = format!("{}/v1/logs", endpoint.trim_end_matches('/'));
-	let http = reqwest::Client::builder()
-		.timeout(Duration::from_secs(10))
-		.build()
-		.unwrap_or_default();
+	let http = crate::http::builder().build().unwrap_or_default();
 	let send = |batch: Vec<Record>| {
 		let mut request = http.post(&url).json(&payload(service, &batch));
 		for (key, value) in &headers {

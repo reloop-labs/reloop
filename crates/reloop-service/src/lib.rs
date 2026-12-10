@@ -9,6 +9,7 @@ pub mod cache;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod http;
 pub mod middleware;
 pub mod openapi;
 pub mod server;

@@ -9,7 +9,7 @@ pub mod oauth;
 pub mod session;
 pub mod user;
 
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use axum::{
 	extract::{FromRef, FromRequestParts},
@@ -25,7 +25,7 @@ use self::keys::{
 };
 use crate::{
 	cache::{Redis, RedisCache},
-	config::{env_opt, is_production, sanitize_internal_secret},
+	config::{env_opt, sanitize_internal_secret},
 	error::ApiError,
 };
 
@@ -100,11 +100,7 @@ impl Authenticator {
 	pub fn new(config: AuthConfig, redis: &Redis, db: PgPool) -> anyhow::Result<Self> {
 		// Internal calls to the auth service may bypass the public edge.
 		let base_url = env_opt("AUTH_INTERNAL_BASE_URL").unwrap_or(config.base_url);
-		let http = reqwest::Client::builder()
-			.timeout(Duration::from_secs(10))
-			// Local stacks use mkcert certificates.
-			.danger_accept_invalid_certs(!is_production())
-			.build()?;
+		let http = crate::http::client()?;
 		Ok(Self {
 			base_url,
 			ttl: config.ttl,
