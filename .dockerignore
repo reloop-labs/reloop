@@ -29,3 +29,6 @@ apps/frontend/web/.env.dev
 **/credentials.json
 **/*.keystore
 local/certs
+
+# Rust build output
+target

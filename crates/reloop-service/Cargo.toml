@@ -1,0 +1,29 @@
+[package]
+name = "reloop-service"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Shared runtime for Reloop's Rust backend services: auth, errors, rate limiting, headers, Redis, Postgres and telemetry."
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+chrono.workspace = true
+hex.workspace = true
+jsonwebtoken.workspace = true
+percent-encoding.workspace = true
+redis.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+utoipa.workspace = true

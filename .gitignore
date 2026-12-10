@@ -103,3 +103,6 @@ dist-ssr
 
 # Scratch
 scratch/
+
+# rust
+/target

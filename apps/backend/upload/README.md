@@ -12,6 +12,36 @@
 
 For detailed setup and development instructions, please refer to the [Setup Guide](https://reloop.sh/docs/setup/backend/upload).
 
+This service is written in Rust. Conventions and the porting guide: [RUST.md](../RUST.md).
+
+```bash
+bun docker:up              # Postgres, Redis, MinIO
+cargo run -p be-upload     # serves http://localhost:8018/api/upload
+cargo test -p be-upload
+```
+
+## 🗂️ Code layout
+
+```
+src/
+├── main.rs          boot: env → telemetry → state → startup checks → serve
+├── app.rs           AppState, route table, OpenAPI document
+├── config.rs        env vars, size limit, allowed MIME types
+├── errors.rs        this service's ApiErrors
+├── models.rs        response bodies and the `upload` row
+├── db.rs            SQL on the `upload` table
+├── storage.rs       S3 client (upload, download, delete, bucket setup)
+├── upload_key.rs    storage key parsing and filename sanitizing
+└── routes/
+    ├── landing.rs               GET /, /agent-card.json, /health
+    └── upload/
+        ├── upload_file.rs       POST   /v1/upload
+        ├── get_file_content.rs  GET    /v1/files/content?path=
+        └── delete_file.rs       DELETE /v1/files/{fileId}
+```
+
+Auth, rate limiting, security headers, error responses and logging come from the shared [`reloop-service`](../../../crates/reloop-service) crate.
+
 ---
 
 ## 🔗 Resources & Community

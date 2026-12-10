@@ -10,6 +10,7 @@ Instructions for AI coding agents working in the Reloop monorepo. Reloop is open
 - `apps/frontend/docs`: documentation site (Next.js, served under `/docs`) and the docs MCP server at `/docs/mcp`.
 - `apps/frontend/dashboard`: the logged-in app.
 - `packages/*`: shared code (`auth`, `db`, `bus`, `ui`, `pricing`, `email-templates`, ...).
+- `crates/*`: shared Rust code. Backend services are being ported from Bun to Rust one at a time; `upload` is done. Read [apps/backend/RUST.md](apps/backend/RUST.md) before touching a Rust service or porting one.
 
 ## Setup
 
@@ -25,6 +26,7 @@ Full guide: https://reloop.sh/docs/setup
 - Bun workspaces; use `bun`, not npm, pnpm or yarn.
 - TypeScript strict. No `any`. Explicit types on exported functions.
 - Format and lint with Biome: `bun run check` before committing (a Husky hook also runs it).
+- Rust: `cargo fmt --all` and `cargo clippy --workspace --all-targets -- -D warnings`. Rust and Bun services share Redis keys and the error shape; keep them in sync (contract in `apps/backend/RUST.md`).
 - Do not import one backend service from another. Share code through `packages/*` or the event bus (NATS).
 - New backend endpoints need OpenAPI annotations (`detail` with `summary` and `description`) on the Elysia route; the public API reference and `/openapi.json` are generated from them.
 - Errors returned by services are JSON (`message`, `why`, `fix`, `link`).

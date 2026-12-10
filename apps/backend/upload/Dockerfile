@@ -1,39 +1,29 @@
-FROM oven/bun:1.4.4-alpine AS base
+# Build context is the repository root (see .github/workflows/be-upload.yml).
 
-# Stage 1: Install dependencies
-FROM base AS deps
+# Stage 1: build the release binary
+FROM rust:1-bookworm AS builder
 WORKDIR /app
 
-# Install Python and build dependencies for native modules
-RUN apk add --no-cache python3 make g++
+COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
+COPY crates ./crates
+COPY apps/backend ./apps/backend
 
-COPY . .
-RUN bun --filter=be-upload install
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+	--mount=type=cache,target=/app/target \
+	cargo build --release --locked -p be-upload \
+	&& cp target/release/be-upload /usr/local/bin/be-upload
 
-# Stage 2: Build the application
-FROM base AS builder
-WORKDIR /app
-# Use ARG for build-time variables that can be overridden
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN bun run --filter=be-upload build
+# Stage 2: minimal runtime
+FROM debian:bookworm-slim AS runner
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --system --uid 10001 reloop
 
-# Stage 3: Production server
-FROM base AS runner
-WORKDIR /app
+COPY --from=builder /usr/local/bin/be-upload /usr/local/bin/be-upload
 
 ENV NODE_ENV=production
-ENV HOSTNAME=0.0.0.0
-
-# Copy standalone build
-COPY --from=builder /app/apps/backend/upload/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages ./packages
-COPY --from=builder /app/package.json ./package.json
-
+USER reloop
 EXPOSE 8018
 
-CMD ["bun", "run", "dist/index.js"]
-
+CMD ["be-upload"]
