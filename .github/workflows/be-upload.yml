@@ -33,7 +33,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
 
     steps:
       - name: Checkout repository
@@ -115,12 +114,17 @@ jobs:
           platforms: linux/amd64,linux/arm64
 
       - name: Image digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
         run: |
-          echo ${{ steps.build.outputs.digest }}
-          echo '${{ steps.meta.outputs.tags }}' >> "$GITHUB_STEP_SUMMARY"
+          echo "$DIGEST"
+          echo "$TAGS" >> "$GITHUB_STEP_SUMMARY"
       - name: Trigger Coolify Deploy
         if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
-          curl --fail -i -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=hvz7b5sw46hutdk2fkb2g6g1&force=false" \
-            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+          curl --fail -sS -o /dev/null -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=hvz7b5sw46hutdk2fkb2g6g1&force=false" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN"
 

@@ -4,16 +4,16 @@
 
 use std::time::Duration;
 
-use crate::config::is_production;
+use crate::config::is_explicit_development;
 
 pub const USER_AGENT: &str = concat!("reloop-service/", env!("CARGO_PKG_VERSION"));
 
 /// Client for calls to other Reloop services (e.g. the auth service).
-/// Local stacks use mkcert certificates, so TLS is only verified in
-/// production.
+/// Local stacks use mkcert certificates, so certificate checks are skipped
+/// only when `NODE_ENV=development` is set explicitly.
 pub fn client() -> reqwest::Result<reqwest::Client> {
 	builder()
-		.danger_accept_invalid_certs(!is_production())
+		.danger_accept_invalid_certs(is_explicit_development())
 		.build()
 }
 

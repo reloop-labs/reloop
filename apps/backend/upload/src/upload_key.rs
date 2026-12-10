@@ -33,10 +33,16 @@ pub fn sanitize_filename(filename: &str) -> String {
 	sanitized
 }
 
-/// Lowercased extension after the last dot, or `bin`.
+/// Lowercased extension after the last dot, or `bin`. Only 1-16 ASCII
+/// letters/digits are kept, so a crafted filename (`a.png/../x`) can never
+/// put `/` or `..` into a storage key.
 pub fn extension(filename: &str) -> String {
 	match filename.rsplit_once('.') {
-		Some((_, ext)) if !ext.is_empty() => ext.to_lowercase(),
+		Some((_, ext))
+			if (1..=16).contains(&ext.len()) && ext.bytes().all(|b| b.is_ascii_alphanumeric()) =>
+		{
+			ext.to_ascii_lowercase()
+		}
 		_ => "bin".to_string(),
 	}
 }
@@ -77,5 +83,8 @@ mod tests {
 		assert_eq!(extension("noext"), "bin");
 		assert_eq!(extension("trailing."), "bin");
 		assert_eq!(extension(".png"), "png");
+		assert_eq!(extension("a.png/../../x"), "bin");
+		assert_eq!(extension("a.p%2fng"), "bin");
+		assert_eq!(extension(&format!("a.{}", "x".repeat(17))), "bin");
 	}
 }

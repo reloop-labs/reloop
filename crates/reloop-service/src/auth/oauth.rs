@@ -25,6 +25,7 @@ const OAUTH_TOKEN_MAX_LENGTH: usize = 8192;
 const OAUTH_CACHE_TTL_SECONDS: i64 = 300;
 const JWKS_MAX_AGE: Duration = Duration::from_secs(600);
 const JWKS_COOLDOWN: Duration = Duration::from_secs(30);
+const JWKS_STALE_LIMIT: Duration = Duration::from_secs(3600);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -36,12 +37,21 @@ struct OAuthTokenCacheEntry {
 	issued_at_seconds: i64,
 }
 
-/// Remote JWKS with the same refresh posture as `jose`'s
-/// `createRemoteJWKSet`: cached for 10 minutes, refetched on an unknown `kid`
-/// at most every 30 seconds.
+/// Remote JWKS, cached for 10 minutes and refetched on an unknown `kid`, like
+/// `jose`'s `createRemoteJWKSet`. At most one fetch per URL runs at a time and
+/// attempts (failed ones too) are at least 30 seconds apart, so a slow or
+/// down auth service never queues requests behind it. While a refresh is
+/// pending or failing, keys from the last good fetch (up to an hour old)
+/// keep working.
 #[derive(Default)]
 pub struct JwksCache {
-	sets: Mutex<HashMap<String, (JwkSet, Instant)>>,
+	entries: Mutex<HashMap<String, JwksEntry>>,
+}
+
+#[derive(Default)]
+struct JwksEntry {
+	set: Option<(JwkSet, Instant)>,
+	attempted_at: Option<Instant>,
 }
 
 impl JwksCache {
@@ -63,19 +73,38 @@ impl JwksCache {
 			None if set.keys.len() == 1 => set.keys.first().cloned(),
 			None => None,
 		};
-		let mut sets = self.sets.lock().await;
-		if let Some((set, fetched_at)) = sets.get(url) {
-			let fresh = fetched_at.elapsed() < JWKS_MAX_AGE;
-			if fresh && let Some(jwk) = find(set) {
+
+		let stale = {
+			let mut entries = self.entries.lock().await;
+			let entry = entries.entry(url.to_string()).or_default();
+			if let Some((set, fetched_at)) = &entry.set
+				&& fetched_at.elapsed() < JWKS_MAX_AGE
+				&& let Some(jwk) = find(set)
+			{
 				return Some(jwk);
 			}
-			if fresh && fetched_at.elapsed() < JWKS_COOLDOWN {
-				return None;
+			let stale = entry
+				.set
+				.as_ref()
+				.filter(|(_, fetched_at)| fetched_at.elapsed() < JWKS_STALE_LIMIT)
+				.and_then(|(set, _)| find(set));
+			if entry
+				.attempted_at
+				.is_some_and(|at| at.elapsed() < JWKS_COOLDOWN)
+			{
+				return stale;
 			}
-		}
-		let set = Self::fetch(http, url).await?;
+			entry.attempted_at = Some(Instant::now());
+			stale
+		};
+
+		// The lock is released while fetching.
+		let Some(set) = Self::fetch(http, url).await else {
+			return stale;
+		};
 		let jwk = find(&set);
-		sets.insert(url.to_string(), (set, Instant::now()));
+		let mut entries = self.entries.lock().await;
+		entries.entry(url.to_string()).or_default().set = Some((set, Instant::now()));
 		jwk
 	}
 }
@@ -123,36 +152,46 @@ fn claim_str<'a>(claims: &'a Map<String, Value>, name: &str) -> Option<&'a str> 
 	claims.get(name)?.as_str().filter(|s| !s.is_empty())
 }
 
-impl Authenticator {
-	async fn verify_jwt(
-		&self,
-		token: &str,
-		issuer: &str,
-		audience: &str,
-	) -> Option<Map<String, Value>> {
-		let header = decode_header(token).ok()?;
-		if matches!(
-			header.alg,
-			Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512
-		) {
-			return None;
-		}
-		let jwk = self
-			.jwks
-			.key(&self.http, &format!("{issuer}/jwks"), header.kid.as_deref())
-			.await?;
-		let key = DecodingKey::from_jwk(&jwk).ok()?;
-		let mut validation = Validation::new(header.alg);
-		validation.set_issuer(&[issuer]);
-		validation.set_audience(&[audience]);
-		validation.set_required_spec_claims::<&str>(&[]);
-		validation.leeway = 0;
-		validation.validate_nbf = true;
-		decode::<Map<String, Value>>(token, &key, &validation)
-			.ok()
-			.map(|data| data.claims)
+/// Verifies an access token's signature (against the issuer's JWKS), issuer,
+/// audience and lifetime, returning its claims.
+async fn verify_jwt(
+	http: &reqwest::Client,
+	jwks: &JwksCache,
+	token: &str,
+	issuer: &str,
+	audience: &str,
+) -> Option<Map<String, Value>> {
+	let header = decode_header(token).ok()?;
+	if matches!(
+		header.alg,
+		Algorithm::HS256 | Algorithm::HS384 | Algorithm::HS512
+	) {
+		return None;
 	}
+	let jwk = jwks
+		.key(http, &format!("{issuer}/jwks"), header.kid.as_deref())
+		.await?;
+	// A key that declares its algorithm may only verify that algorithm.
+	if let Some(key_alg) = jwk.common.key_algorithm
+		&& serde_json::to_value(key_alg).ok() != serde_json::to_value(header.alg).ok()
+	{
+		return None;
+	}
+	let key = DecodingKey::from_jwk(&jwk).ok()?;
+	let mut validation = Validation::new(header.alg);
+	validation.set_issuer(&[issuer]);
+	validation.set_audience(&[audience]);
+	// Stricter than `jose`'s defaults: a token without an expiry would
+	// never stop working.
+	validation.set_required_spec_claims(&["exp", "iss", "aud", "sub"]);
+	validation.leeway = 0;
+	validation.validate_nbf = true;
+	decode::<Map<String, Value>>(token, &key, &validation)
+		.ok()
+		.map(|data| data.claims)
+}
 
+impl Authenticator {
 	/// True when the grant was disconnected after the token was issued.
 	async fn is_grant_revoked(
 		&self,
@@ -239,7 +278,7 @@ impl Authenticator {
 
 		let issuer = oauth_issuer(&self.base_url);
 		let audience = oauth_resource(&self.base_url, self.oauth_resource.as_deref());
-		let claims = self.verify_jwt(&token, &issuer, &audience).await?;
+		let claims = verify_jwt(&self.http, &self.jwks, &token, &issuer, &audience).await?;
 
 		let user_id = claim_str(&claims, "sub")?.to_string();
 		let organization_id = claim_str(&claims, OAUTH_ORG_CLAIM)?.to_string();
@@ -317,5 +356,213 @@ mod tests {
 		headers.insert("x-organization-id", "org_b".parse().unwrap());
 		assert!(conflicts_with_binding(&headers, "org_a"));
 		assert!(!conflicts_with_binding(&headers, "org_b"));
+	}
+
+	mod verify {
+		use jsonwebtoken::{EncodingKey, Header, encode};
+		use serde_json::json;
+
+		use super::super::*;
+
+		const PRIVATE_KEY: &str = "-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgyEaqDaz0xP6ffUAN
+1x+i5Jpo0xHO4sgpe4Rp0QlMzU+hRANCAAQVSnudLt5/mNdkX8MPYzOsxhX7PYKC
+trGyBWUqfVfe3fqGgxhTtwPVRQQwAOPBqcaVmYUEqNbsdg+cvonBBoE6
+-----END PRIVATE KEY-----
+";
+		const AUD: &str = "https://reloop.test/mcp";
+
+		/// Serves `jwks` at `/api/auth/v1/jwks` and returns the issuer URL.
+		async fn issuer_serving(jwks: Value) -> String {
+			let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+			let addr = listener.local_addr().unwrap();
+			let app = axum::Router::new().route(
+				"/api/auth/v1/jwks",
+				axum::routing::get(move || {
+					let jwks = jwks.clone();
+					async move { axum::Json(jwks) }
+				}),
+			);
+			tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+			format!("http://{addr}/api/auth/v1")
+		}
+
+		fn jwk(alg: &str) -> Value {
+			json!({ "keys": [{
+				"kty": "EC", "crv": "P-256", "kid": "k1", "alg": alg, "use": "sig",
+				"x": "FUp7nS7ef5jXZF_DD2MzrMYV-z2CgraxsgVlKn1X3t0",
+				"y": "-oaDGFO3A9VFBDAA48GpxpWZhQSo1ux2D5y-icEGgTo",
+			}]})
+		}
+
+		fn sign(claims: Value) -> String {
+			let mut header = Header::new(Algorithm::ES256);
+			header.kid = Some("k1".into());
+			let key = EncodingKey::from_ec_pem(PRIVATE_KEY.as_bytes()).unwrap();
+			encode(&header, &claims, &key).unwrap()
+		}
+
+		fn claims(issuer: &str) -> Value {
+			let now = chrono::Utc::now().timestamp();
+			json!({ "sub": "u1", "iss": issuer, "aud": AUD, "iat": now, "exp": now + 600, "org_id": "org1", "azp": "c1" })
+		}
+
+		async fn verify(issuer: &str, token: &str) -> Option<Map<String, Value>> {
+			verify_jwt(
+				&reqwest::Client::new(),
+				&JwksCache::default(),
+				token,
+				issuer,
+				AUD,
+			)
+			.await
+		}
+
+		#[tokio::test]
+		async fn a_failing_jwks_endpoint_is_not_hammered() {
+			use std::sync::{
+				Arc,
+				atomic::{AtomicUsize, Ordering},
+			};
+			let hits = Arc::new(AtomicUsize::new(0));
+			let counter = hits.clone();
+			let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+			let addr = listener.local_addr().unwrap();
+			let app = axum::Router::new().route(
+				"/api/auth/v1/jwks",
+				axum::routing::get(move || {
+					counter.fetch_add(1, Ordering::SeqCst);
+					async { axum::http::StatusCode::INTERNAL_SERVER_ERROR }
+				}),
+			);
+			tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+			let issuer = format!("http://{addr}/api/auth/v1");
+
+			let (http, jwks) = (reqwest::Client::new(), JwksCache::default());
+			let token = sign(claims(&issuer));
+			for _ in 0..5 {
+				assert!(
+					verify_jwt(&http, &jwks, &token, &issuer, AUD)
+						.await
+						.is_none()
+				);
+			}
+			assert_eq!(
+				hits.load(Ordering::SeqCst),
+				1,
+				"failed fetches must respect the cooldown"
+			);
+		}
+
+		#[tokio::test]
+		async fn accepts_a_valid_token() {
+			let issuer = issuer_serving(jwk("ES256")).await;
+			let token = sign(claims(&issuer));
+			let verified = verify(&issuer, &token).await.expect("valid token");
+			assert_eq!(verified["sub"], "u1");
+		}
+
+		#[tokio::test]
+		async fn rejects_bad_claims() {
+			let issuer = issuer_serving(jwk("ES256")).await;
+			let now = chrono::Utc::now().timestamp();
+			let cases = [
+				("no exp", {
+					let mut c = claims(&issuer);
+					c.as_object_mut().unwrap().remove("exp");
+					c
+				}),
+				("expired", {
+					let mut c = claims(&issuer);
+					c["exp"] = json!(now - 10);
+					c
+				}),
+				("wrong audience", {
+					let mut c = claims(&issuer);
+					c["aud"] = json!("https://evil.test/mcp");
+					c
+				}),
+				("wrong issuer", {
+					let mut c = claims(&issuer);
+					c["iss"] = json!("https://evil.test/api/auth/v1");
+					c
+				}),
+				("no sub", {
+					let mut c = claims(&issuer);
+					c.as_object_mut().unwrap().remove("sub");
+					c
+				}),
+				("not yet valid", {
+					let mut c = claims(&issuer);
+					c["nbf"] = json!(now + 600);
+					c
+				}),
+			];
+			for (name, claims) in cases {
+				assert!(
+					verify(&issuer, &sign(claims)).await.is_none(),
+					"{name} was accepted"
+				);
+			}
+		}
+
+		#[tokio::test]
+		async fn rejects_forged_and_mismatched_tokens() {
+			let issuer = issuer_serving(jwk("ES256")).await;
+			let token = sign(claims(&issuer));
+
+			// Tampered payload, original signature.
+			let parts: Vec<&str> = token.split('.').collect();
+			let mut forged_claims = claims(&issuer);
+			forged_claims["sub"] = json!("admin");
+			let forged_payload = jsonwebtoken::encode(
+				&Header::new(Algorithm::HS256),
+				&forged_claims,
+				&EncodingKey::from_secret(b"x"),
+			)
+			.unwrap();
+			let forged = format!(
+				"{}.{}.{}",
+				parts[0],
+				forged_payload.split('.').nth(1).unwrap(),
+				parts[2]
+			);
+			assert!(
+				verify(&issuer, &forged).await.is_none(),
+				"tampered payload accepted"
+			);
+
+			// HMAC token (algorithm confusion) is refused outright.
+			let hmac = encode(
+				&Header::new(Algorithm::HS256),
+				&claims(&issuer),
+				&EncodingKey::from_secret(b"x"),
+			)
+			.unwrap();
+			assert!(verify(&issuer, &hmac).await.is_none(), "HS256 accepted");
+
+			// The key declares another algorithm.
+			let mismatched = issuer_serving(jwk("ES384")).await;
+			assert!(
+				verify(&mismatched, &sign(claims(&mismatched)))
+					.await
+					.is_none(),
+				"alg mismatch accepted"
+			);
+
+			// Unknown key id.
+			let mut header = Header::new(Algorithm::ES256);
+			header.kid = Some("other".into());
+			let other_kid = encode(
+				&header,
+				&claims(&issuer),
+				&EncodingKey::from_ec_pem(PRIVATE_KEY.as_bytes()).unwrap(),
+			)
+			.unwrap();
+			assert!(
+				verify(&issuer, &other_kid).await.is_none(),
+				"unknown kid accepted"
+			);
+		}
 	}
 }

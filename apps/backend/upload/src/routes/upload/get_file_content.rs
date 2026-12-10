@@ -13,7 +13,9 @@ use reloop_service::{
 	error::ApiFieldError,
 };
 
-use crate::{app::AppState, db, errors, upload_key::parse_upload_object_key};
+use crate::{
+	app::AppState, db, errors, storage::is_download_only, upload_key::parse_upload_object_key,
+};
 
 /// Get uploaded file content
 ///
@@ -59,14 +61,23 @@ pub async fn get_file_content(
 		.download(&path)
 		.await
 		.map_err(ApiError::internal)?;
-	Ok((
+	let download_only = is_download_only(&mime_type);
+	let mut response = (
 		[
 			(header::CONTENT_TYPE, mime_type),
 			(header::CACHE_CONTROL, "private, max-age=60".to_string()),
 		],
 		bytes,
 	)
-		.into_response())
+		.into_response();
+	// Never render a user's HTML/SVG as a page on the API origin.
+	if download_only {
+		response.headers_mut().insert(
+			header::CONTENT_DISPOSITION,
+			header::HeaderValue::from_static("attachment"),
+		);
+	}
+	Ok(response)
 }
 
 fn missing_path() -> ApiError {

@@ -54,7 +54,8 @@ async fn main() -> anyhow::Result<()> {
 		redis: redis.clone(),
 	};
 
-	startup_checks(&state).await;
+	// In the background, so the server comes up even when a dependency is down.
+	tokio::spawn(startup_checks(state.clone()));
 
 	let app =
 		reloop_service::server::build(PREFIX, app::router(), RateLimit::from_env(redis), state);
@@ -68,9 +69,8 @@ async fn main() -> anyhow::Result<()> {
 }
 
 /// Connects to Redis and Postgres and prepares the bucket. Failures are
-/// logged, not fatal, so the service still starts and `/health` reports
-/// what is down.
-async fn startup_checks(state: &AppState) {
+/// logged, not fatal; `/health` reports what is down.
+async fn startup_checks(state: AppState) {
 	let result = async {
 		state.redis.ping().await?;
 		tracing::info!("Redis connected");

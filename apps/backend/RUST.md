@@ -76,6 +76,8 @@ Then register it in `app.rs`: once in `router()` and once in `ApiDoc`'s `paths(.
 - **JSON field names.** Use `#[serde(rename_all = "camelCase")]` so responses match the TypeScript service byte for byte.
 - **Timestamps.** Columns are `timestamp` (no time zone) holding UTC. Read them as `NaiveDateTime`, write millisecond precision, and format with `to_rfc3339_opts(SecondsFormat::Millis, true)`, like `Date.toISOString()`.
 - **IDs.** Generate them in the app as drizzle's `$defaultFn` did, e.g. `format!("up_{}", cuid2::create_id())`.
+- **Outbound HTTP.** Build clients with `reloop_service::http`. It sets the User-Agent other services require and only skips TLS checks when `NODE_ENV=development` is set explicitly.
+- **Secrets in logs.** Never log cookies, tokens, API keys or Redis keys that contain them; `RedisCache` already redacts its keys.
 - **Logging.** Use `tracing::info!/warn!/error!` with structured fields. `reloop_service::telemetry` ships logs to the same OTLP collector evlog uses.
 
 ## Porting a service
@@ -132,3 +134,4 @@ Rust and Bun services run side by side and share state, so these must not drift 
 | Rate limit | `rl:api:{key,session,ip}:<id>` counters, 600 requests / 60 s by default |
 | Errors | `{code, message, why?, fix?, link, errors?}` |
 | Internal calls | `x-internal-secret`, `x-user-id`, `x-organization-id` |
+| S3 public access | `upload` sets the bucket policy at startup: public read on `uploads/*` and `templates/*` only (`PUBLIC_PREFIXES` in `upload/src/storage.rs`). Everything else, such as contact exports under `exports/`, is private. Add a prefix there before serving a new one by public URL |

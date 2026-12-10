@@ -5,10 +5,15 @@
 
 use std::sync::Arc;
 
-use redis::{AsyncCommands, aio::ConnectionManager};
+use redis::{
+	AsyncCommands,
+	aio::{ConnectionManager, ConnectionManagerConfig},
+};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use tokio::sync::OnceCell;
+
+const REDIS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// One lazily opened, auto-reconnecting connection shared by every cache in a
 /// service. The service boots even when Redis is down.
@@ -26,9 +31,24 @@ impl Redis {
 		})
 	}
 
+	/// Connects on first use. Connecting and every command are time-limited so
+	/// a Redis outage fails requests fast instead of hanging them.
 	pub async fn conn(&self) -> redis::RedisResult<ConnectionManager> {
 		self.conn
-			.get_or_try_init(|| ConnectionManager::new(self.client.clone()))
+			.get_or_try_init(|| async {
+				let config = ConnectionManagerConfig::new()
+					.set_connection_timeout(REDIS_TIMEOUT)
+					.set_response_timeout(REDIS_TIMEOUT)
+					.set_number_of_retries(1);
+				tokio::time::timeout(
+					REDIS_TIMEOUT * 2,
+					ConnectionManager::new_with_config(self.client.clone(), config),
+				)
+				.await
+				.map_err(|_| {
+					redis::RedisError::from((redis::ErrorKind::IoError, "Redis connect timed out"))
+				})?
+			})
 			.await
 			.cloned()
 	}
@@ -90,6 +110,14 @@ fn decode<T: DeserializeOwned>(raw: String) -> Option<T> {
 	}
 }
 
+/// Keys can hold secrets (`session:token:<token>`), so logs carry the key's
+/// first segment and a short hash instead.
+fn redacted(key: &str) -> String {
+	let kind = key.split(':').next().unwrap_or_default();
+	let hash = crate::auth::keys::sha256_hex(key);
+	format!("{kind}:#{}", &hash[..12])
+}
+
 impl RedisCache {
 	fn key(&self, key: &str) -> String {
 		format!("{}:{key}", self.prefix)
@@ -104,7 +132,7 @@ impl RedisCache {
 		match self.get_strict(key).await {
 			Ok(value) => value,
 			Err(error) => {
-				tracing::error!(prefix = %self.prefix, key, error = %error, "Redis get error");
+				tracing::error!(prefix = %self.prefix, key = %redacted(key), error = %error, "Redis get error");
 				None
 			}
 		}
@@ -129,7 +157,7 @@ impl RedisCache {
 
 	pub async fn set(&self, key: &str, value: &impl Serialize, ttl_seconds: Option<u64>) {
 		if let Err(error) = self.set_strict(key, value, ttl_seconds).await {
-			tracing::error!(prefix = %self.prefix, key, error = %error, "Redis set error");
+			tracing::error!(prefix = %self.prefix, key = %redacted(key), error = %error, "Redis set error");
 		}
 	}
 
@@ -140,7 +168,7 @@ impl RedisCache {
 
 	pub async fn delete(&self, key: &str) {
 		if let Err(error) = self.delete_strict(key).await {
-			tracing::error!(prefix = %self.prefix, key, error = %error, "Redis delete error");
+			tracing::error!(prefix = %self.prefix, key = %redacted(key), error = %error, "Redis delete error");
 		}
 	}
 }
@@ -154,6 +182,13 @@ mod tests {
 		assert_eq!(encode(&"abc").unwrap(), "abc");
 		assert_eq!(encode(&serde_json::json!({"a": 1})).unwrap(), r#"{"a":1}"#);
 		assert_eq!(encode(&42).unwrap(), "42");
+	}
+
+	#[test]
+	fn log_keys_never_contain_the_secret() {
+		let logged = redacted("session:token:SECRETTOKEN");
+		assert!(logged.starts_with("session:#"));
+		assert!(!logged.contains("SECRETTOKEN"));
 	}
 
 	#[test]

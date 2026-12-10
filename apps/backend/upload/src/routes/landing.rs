@@ -43,12 +43,16 @@ fn now_iso() -> String {
 	Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
 }
 
+/// Public, so a failure names the dependency that is down; the error itself
+/// (hosts, credentials in URLs) only goes to the log.
 pub async fn health(State(state): State<AppState>) -> Json<Value> {
 	let started = Instant::now();
 	let checks = async {
-		state.redis.ping().await?;
-		reloop_service::db::ping(&state.db).await?;
-		state.storage.head_bucket().await
+		state.redis.ping().await.map_err(|e| ("redis", e))?;
+		reloop_service::db::ping(&state.db)
+			.await
+			.map_err(|e| ("postgres", e))?;
+		state.storage.head_bucket().await.map_err(|e| ("s3", e))
 	};
 	Json(match checks.await {
 		Ok(()) => json!({
@@ -58,13 +62,16 @@ pub async fn health(State(state): State<AppState>) -> Json<Value> {
 			"responseTime": format!("{}ms", started.elapsed().as_millis()),
 			"timestamp": now_iso(),
 		}),
-		Err(error) => json!({
-			"status": "DISCONNECTED",
-			"success": false,
-			"version": VERSION,
-			"error": format!("{error:#}"),
-			"timestamp": now_iso(),
-		}),
+		Err((dependency, error)) => {
+			tracing::error!(dependency, error = %format!("{error:#}"), "Health check failed");
+			json!({
+				"status": "DISCONNECTED",
+				"success": false,
+				"version": VERSION,
+				"error": format!("{dependency} unavailable"),
+				"timestamp": now_iso(),
+			})
+		}
 	})
 }
 

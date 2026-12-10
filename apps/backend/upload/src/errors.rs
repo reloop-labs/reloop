@@ -50,9 +50,11 @@ pub fn forbidden(why: &str) -> ApiError {
 		.fix("Ensure you have the required permissions to perform this action")
 }
 
-pub fn delete_failed(file_id: &str, why: impl std::fmt::Display) -> ApiError {
+pub fn delete_failed(file_id: &str, error: impl std::fmt::Display) -> ApiError {
+	// The cause is logged, not returned: it can name buckets, hosts or SQL.
+	tracing::error!(file_id, error = %error, "Failed to delete file");
 	ApiError::new(500, "Failed to delete file")
-		.why(format!("Could not delete file \"{file_id}\": {why}"))
+		.why(format!("Could not delete file \"{file_id}\"."))
 		.fix("Please try again later or contact support if the issue persists.")
 }
 
