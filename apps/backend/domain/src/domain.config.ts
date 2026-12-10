@@ -11,15 +11,7 @@ export const domainConfig = {
 		process.env.TRACKING_DOMAIN ||
 		`link.${process.env.HOST_DOMAIN || "reloop.sh"}`,
 	DKIM_SELECTOR: process.env.DKIM_SELECTOR || "reloop",
-	/**
-	 * Onboarding “Send email” From domain. Reserved — customers cannot add it.
-	 * Separate from RELOOP_SENDER_DOMAIN (system product mail).
-	 */
-	ONBOARDING_TEST_DOMAIN: process.env.ONBOARDING_TEST_DOMAIN || "",
-	/**
-	 * System product mail From domain (auth, billing, …). Reserved when set.
-	 * Separate from ONBOARDING_TEST_DOMAIN.
-	 */
+	/** System product mail From domain (auth, billing, …). Reserved when set. */
 	RELOOP_SENDER_DOMAIN: process.env.RELOOP_SENDER_DOMAIN || "",
 	NATS_URL: process.env.NATS_URL || "nats://localhost:4222",
 	RELOOP_INTERNAL_SECRET:
