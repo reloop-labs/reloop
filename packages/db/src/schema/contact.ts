@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
 	index,
 	pgEnum,
@@ -70,6 +70,9 @@ export const contact = pgTable(
 	},
 	(table) => [
 		index("contact_idx_email").on(table.email),
+		// Suppression checks match addresses case-insensitively across orgs.
+		// Built CONCURRENTLY by scripts/create-contact-lower-email-index.sql.
+		index("contact_idx_lower_email").on(sql`lower(${table.email})`),
 		index("contact_idx_organization_id").on(table.organizationId),
 		index("contact_idx_org_email").on(table.organizationId, table.email),
 		index("contact_idx_status").on(table.status),
