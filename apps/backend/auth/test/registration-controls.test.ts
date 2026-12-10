@@ -13,6 +13,8 @@ async function probe(
 		env: {
 			...process.env,
 			PROBE_MODE: mode,
+			// DEFAULT_OTP is honoured in development only (or during setup).
+			NODE_ENV: "development",
 			DEFAULT_OTP,
 			...flags,
 		},
@@ -50,6 +52,10 @@ describe("registration controls", () => {
 	test("registration is open by default", () => {
 		expect(open.ownerSignUp).toBe(200);
 		expect(open.memberSignUp).toBe(200);
+	});
+
+	test("password sign-up is not reachable over HTTP", () => {
+		expect(open.strangerPasswordHttp).toBe(404);
 	});
 
 	test("DISABLE_SIGNUP blocks password sign-up", () => {

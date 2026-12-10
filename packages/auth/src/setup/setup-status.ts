@@ -59,3 +59,12 @@ export async function getSetupStatus(): Promise<SetupStatus> {
 		keyPresent: Boolean(key),
 	});
 }
+
+/** True once any account exists; that is what ends initial setup. */
+export async function instanceHasUser(): Promise<boolean> {
+	const rows = await db
+		.select({ id: schema.user.id })
+		.from(schema.user)
+		.limit(1);
+	return rows.length > 0;
+}

@@ -331,9 +331,11 @@ WORKBENCH_USER=$WORKBENCH_USER
 WORKBENCH_PASS=$WORKBENCH_PASS
 
 # Fixed sign-in code, empty on new installations because the first account is
-# created through /dashboard/setup instead. Installations upgraded from an
-# older installer keep the code they were given; remove it (and restart) once
-# your own domain sends mail.
+# created through /dashboard/setup instead. It is only honoured while setup is
+# still open (SETUP_MODE=true and no account yet); once any account exists it
+# is ignored, sign-in codes are random and emailed, and auth logs a warning.
+# Installations upgraded from an older installer keep the value they were
+# given; remove it (and restart) and make sure your own domain sends mail.
 DEFAULT_OTP=$DEFAULT_OTP
 
 # Close registration once your own accounts exist. Blocks every sign-up path —

@@ -1,4 +1,5 @@
 import { unlink } from "node:fs/promises";
+import { defaultOtpPolicy } from "@reloop/auth/server";
 import {
 	seedAdminSetupKeyFile,
 	seedRuntimeSignupLockFromEnvFile,
@@ -37,6 +38,19 @@ export const loader = async () => {
 		log.info("server", "NATS connected");
 	} catch (e) {
 		log.error({ message: String(e) });
+	}
+
+	// Warns (once, without the value) when DEFAULT_OTP is set but no longer
+	// honoured; see @reloop/auth/setup/default-otp.
+	if (
+		defaultOtpPolicy.configured &&
+		(await defaultOtpPolicy.refresh()) &&
+		authConfig.NODE_ENV !== "development"
+	) {
+		log.warn({
+			message:
+				"DEFAULT_OTP is active until the first account is created. Remove it from the auth environment once setup is done.",
+		});
 	}
 
 	try {

@@ -8,8 +8,8 @@ function handle(path: string, init?: RequestInit): Promise<Response> {
 	return auth.handler(new Request(`${BASE}${path}`, init));
 }
 
-function cookieHeader(res: Response): string {
-	return res.headers
+function cookieHeader(headers: Headers): string {
+	return headers
 		.getSetCookie()
 		.map((c) => c.split(";")[0])
 		.join("; ");
@@ -27,17 +27,12 @@ async function signUp(): Promise<{
 	token: string;
 }> {
 	const email = `user-${crypto.randomUUID()}@example.com`;
-	const res = await handle("/sign-up/email", {
-		method: "POST",
-		headers: { "content-type": "application/json", origin: "http://localhost" },
-		body: JSON.stringify({
-			email,
-			password: "password12345",
-			name: "Test User",
-		}),
+	// Password sign-up is server-only (disabledPaths); call it in process.
+	const { headers } = await auth.api.signUpEmail({
+		body: { email, password: "password12345", name: "Test User" },
+		returnHeaders: true,
 	});
-	expect(res.status).toBe(200);
-	const cookie = cookieHeader(res);
+	const cookie = cookieHeader(headers);
 	expect(cookie).toContain("reloop.session_token");
 	return { email, cookie, token: sessionToken(cookie) };
 }

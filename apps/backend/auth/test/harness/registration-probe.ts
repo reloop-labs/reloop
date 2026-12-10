@@ -1,5 +1,6 @@
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
+import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
 import { auth } from "../../src/lib/auth";
 
@@ -21,13 +22,23 @@ function handle(path: string, body: unknown, cookie?: string) {
 	);
 }
 
-async function signUpPassword(email: string): Promise<number> {
-	const res = await handle("/sign-up/email", {
-		email,
-		password: "password12345",
-		name: "Probe User",
-	});
+const PASSWORD_ACCOUNT = { password: "password12345", name: "Probe User" };
+
+/** Over HTTP: the route is disabled, only setup may create password users. */
+async function signUpPasswordHttp(email: string): Promise<number> {
+	const res = await handle("/sign-up/email", { email, ...PASSWORD_ACCOUNT });
 	return res.status;
+}
+
+/** In process, the way the self-host setup flow calls it. */
+async function signUpPasswordServer(email: string): Promise<number> {
+	try {
+		await auth.api.signUpEmail({ body: { email, ...PASSWORD_ACCOUNT } });
+		return 200;
+	} catch (error) {
+		if (error instanceof APIError) return error.statusCode;
+		throw error;
+	}
 }
 
 async function signInOtp(email: string): Promise<number> {
@@ -70,7 +81,10 @@ async function invite(email: string, expiresAt: Date): Promise<void> {
 const results: Record<string, number> = {};
 
 if (process.env.PROBE_MODE === "seed") {
-	results.ownerSignUp = await signUpPassword(OWNER);
+	results.ownerSignUp = await signUpPasswordServer(OWNER);
+	results.strangerPasswordHttp = await signUpPasswordHttp(
+		`http-${crypto.randomUUID()}@probe.test`,
+	);
 	results.memberSignUp = await signInOtp("member@probe.test");
 
 	const owner = await ownerRow();
@@ -88,7 +102,7 @@ if (process.env.PROBE_MODE === "seed") {
 		createdAt: new Date(),
 	});
 } else {
-	results.strangerPassword = await signUpPassword(
+	results.strangerPassword = await signUpPasswordServer(
 		`stranger-${crypto.randomUUID()}@probe.test`,
 	);
 	results.strangerOtp = await signInOtp(

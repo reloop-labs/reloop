@@ -9,6 +9,7 @@ const PROBE = join(import.meta.dir, "harness", "setup-probe.ts");
 const APP_DIR = join(import.meta.dir, "..");
 const DB_DIR = join(import.meta.dir, "..", "..", "..", "..", "packages", "db");
 const ADMIN_KEY = "5f2b8c1d4e6a7908b3c2d1e0f9a8b7c6";
+const DEFAULT_OTP = "424242";
 
 type Check = {
 	status: number;
@@ -18,6 +19,8 @@ type Check = {
 
 type ProbeOutput = {
 	checks: Record<string, Check>;
+	facts: Record<string, boolean>;
+	logs: string;
 	files: { key: string; env: string } | null;
 };
 
@@ -62,7 +65,10 @@ async function instanceFiles(): Promise<{ keyFile: string; envFile: string }> {
 async function probe(env: Record<string, string>): Promise<ProbeOutput> {
 	const proc = Bun.spawn(["bun", "run", PROBE], {
 		cwd: APP_DIR,
-		env: { ...process.env, ...env },
+		// DEFAULT_OTP is set but NODE_ENV is "test" (not development), so only
+		// the setup window may honour it. ("production" would also turn on the
+		// shared-bucket rate limiter across probes.)
+		env: { ...process.env, NODE_ENV: "test", DEFAULT_OTP, ...env },
 		stdout: "pipe",
 		stderr: "pipe",
 	});
@@ -73,17 +79,22 @@ async function probe(env: Record<string, string>): Promise<ProbeOutput> {
 		proc.exited,
 	]);
 
-	const line = stdout.trim().split("\n").at(-1) ?? "";
+	const lines = stdout.trim().split("\n");
+	const line = lines.at(-1) ?? "";
 	if (code !== 0 || !line.startsWith("{")) {
 		throw new Error(`setup probe failed (exit ${code}): ${stderr || stdout}`);
 	}
-	return JSON.parse(line);
+	return {
+		...JSON.parse(line),
+		logs: `${lines.slice(0, -1).join("\n")}\n${stderr}`,
+	};
 }
 
 describe("self-host setup routes", () => {
 	let off: ProbeOutput;
 	let flow: ProbeOutput;
 	let restart: ProbeOutput;
+	let otp: ProbeOutput;
 
 	beforeAll(async () => {
 		const pgUrl = await isolatedDatabaseUrl();
@@ -104,6 +115,15 @@ describe("self-host setup routes", () => {
 			SETUP_MODE: "true",
 			ADMIN_SETUP_KEY_FILE: flowFiles.keyFile,
 			RELOOP_ENV_FILE: flowFiles.envFile,
+		});
+
+		const otpFiles = await instanceFiles();
+		otp = await probe({
+			PG_URL: await isolatedDatabaseUrl(),
+			PROBE_CASE: "otp",
+			SETUP_MODE: "true",
+			ADMIN_SETUP_KEY_FILE: otpFiles.keyFile,
+			RELOOP_ENV_FILE: otpFiles.envFile,
 		});
 
 		restart = await probe({
@@ -168,11 +188,11 @@ describe("self-host setup routes", () => {
 	});
 
 	test("the signup lock applies immediately after setup", () => {
-		expect(flow.checks.publicSignUpAfter?.status).toBe(403);
+		expect(flow.checks.otpSignUpAfter?.status).toBe(403);
 	});
 
 	test("the signup lock survives a restart through the env file", () => {
-		expect(restart.checks.publicSignUpAfterRestart?.status).toBe(403);
+		expect(restart.checks.otpSignUpAfterRestart?.status).toBe(403);
 	});
 
 	test("the admin key is emptied and the env file is rewritten", () => {
@@ -180,5 +200,57 @@ describe("self-host setup routes", () => {
 		expect(flow.files?.env).toContain("SETUP_MODE=false");
 		expect(flow.files?.env).toContain("DISABLE_SIGNUP=true");
 		expect(flow.files?.env).toContain("APP_NAME=Probe Corp");
+	});
+
+	test("password sign-up is not reachable over HTTP", () => {
+		for (const name of [
+			"publicSignUpBefore",
+			"publicSignUpTrailingSlash",
+			"publicSignUpQuery",
+			"publicSignUpUpperCase",
+			"publicSignUpEncoded",
+			"publicSignUpAfter",
+		]) {
+			expect({ name, status: flow.checks[name]?.status }).toEqual({
+				name,
+				status: 404,
+			});
+		}
+		expect(restart.checks.publicSignUpAfterRestart?.status).toBe(404);
+	});
+
+	test("DEFAULT_OTP works during setup, before any account exists", () => {
+		expect(otp.checks.firstOtpSend?.status).toBe(200);
+		expect(otp.facts.firstOtpEmailed).toBe(false);
+		expect(otp.checks.firstOtpSignIn?.status).toBe(200);
+		expect(otp.checks.firstOtpSignIn?.setCookie.join("; ")).toContain(
+			"reloop.session_token",
+		);
+	});
+
+	test("after setup DEFAULT_OTP is ignored and a random code is emailed", () => {
+		expect(otp.checks.secondOtpSend?.status).toBe(200);
+		expect(otp.facts.secondOtpEmailed).toBe(true);
+		expect(otp.facts.secondOtpIsDefault).toBe(false);
+		expect(otp.facts.secondOtpIsSixDigits).toBe(true);
+		expect(otp.checks.secondDefaultSignIn?.status).toBe(400);
+		expect(otp.checks.secondEmailedSignIn?.status).toBe(200);
+	});
+
+	test("a fixed code issued during setup is refused once setup is done", () => {
+		expect(flow.checks.adminOtpDuringSetup?.status).toBe(200);
+		expect(flow.facts.adminOtpDuringSetupEmailed).toBe(false);
+		expect(flow.checks.adminStaleDefaultOtp?.status).toBe(400);
+		expect(
+			flow.checks.adminStaleDefaultOtp?.setCookie.join("; ") ?? "",
+		).not.toContain("reloop.session_token");
+	});
+
+	test("DEFAULT_OTP is never logged, and a warning says to remove it", () => {
+		for (const output of [off, flow, restart, otp]) {
+			expect(output.logs).not.toContain(DEFAULT_OTP);
+		}
+		expect(otp.logs).toContain("DEFAULT_OTP is set but ignored");
+		expect(restart.logs).toContain("DEFAULT_OTP is set but ignored");
 	});
 });

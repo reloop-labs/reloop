@@ -45,6 +45,11 @@ import {
 	REGISTRATION_DISABLED_MESSAGE,
 } from "../registration-controls";
 import { DEFAULT_USER_ROLE, PLATFORM_ADMIN_ROLE } from "../roles";
+import {
+	createDefaultOtpPolicy,
+	defaultOtpIgnoredMessage,
+} from "../setup/default-otp";
+import { instanceHasUser } from "../setup/setup-status";
 import { isUserBanned } from "../user/is-banned";
 import {
 	USER_NAME_PART_MAX_LENGTH,
@@ -285,6 +290,40 @@ async function persistActiveOrganization(
 		.where(eq(schema.user.id, userId));
 }
 
+/**
+ * `DEFAULT_OTP` only works in development or during initial self-host setup.
+ * See `../setup/default-otp`. Never log the code itself.
+ */
+export const defaultOtpPolicy = createDefaultOtpPolicy({
+	defaultOtp: authServerConfig.DEFAULT_OTP,
+	nodeEnv: authServerConfig.NODE_ENV,
+	setupMode: authServerConfig.SETUP_MODE,
+	hasAnyUser: instanceHasUser,
+	onIgnored: (reason) => {
+		log.warn({ message: defaultOtpIgnoredMessage(reason) });
+	},
+});
+
+/**
+ * Re-reads the `DEFAULT_OTP` decision before any email OTP is issued or
+ * checked, and refuses the fixed code once it is no longer honoured (a code
+ * issued during setup must not outlive it).
+ */
+async function guardDefaultOtp(body: unknown): Promise<void> {
+	if (!defaultOtpPolicy.configured) return;
+	await defaultOtpPolicy.refresh();
+	const otp =
+		body && typeof body === "object" && "otp" in body
+			? (body as { otp?: unknown }).otp
+			: undefined;
+	if (defaultOtpPolicy.isRejectedOtp(otp)) {
+		throw APIError.from("BAD_REQUEST", {
+			code: "INVALID_OTP",
+			message: "Invalid OTP",
+		});
+	}
+}
+
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
@@ -413,6 +452,9 @@ export const auth = betterAuth({
 	},
 	hooks: {
 		before: createAuthMiddleware(async (ctx) => {
+			if (typeof ctx.path === "string" && ctx.path.includes("email-otp")) {
+				await guardDefaultOtp(ctx.body);
+			}
 			if (ctx.path !== "/oauth2/register") return;
 			const body = withNativeApplicationTypeDefault(ctx.body);
 			if (body) return { context: { body } };
@@ -494,6 +536,11 @@ export const auth = betterAuth({
 		enabled: true,
 		autoSignIn: true,
 	},
+	// Password sign-up exists only for the self-host setup flow, which calls
+	// `auth.api.signUpEmail` in process. Better Auth checks `disabledPaths` in
+	// the HTTP router only (`onRequest`, 404), so the server-side call still
+	// works while nobody can create an unverified account over HTTP.
+	disabledPaths: ["/sign-up/email"],
 	socialProviders: {
 		...(authServerConfig.GOOGLE_CLIENT_ID &&
 		authServerConfig.GOOGLE_CLIENT_SECRET
@@ -633,8 +680,10 @@ export const auth = betterAuth({
 				// Suspended users get an inline login-page error — no email sent.
 				await assertUserNotSuspended(email);
 				await assertEmailNotSuppressed(email);
+				// The fixed code is only issued while honoured (development or
+				// initial setup); outside development it is not emailed.
 				if (
-					authServerConfig.DEFAULT_OTP &&
+					defaultOtpPolicy.isDefaultOtp(otp) &&
 					authServerConfig.NODE_ENV !== "development"
 				)
 					return;
@@ -658,14 +707,13 @@ export const auth = betterAuth({
 						message: "Failed to publish OTP event:",
 					});
 
-					if (!authServerConfig.DEFAULT_OTP) {
+					if (!defaultOtpPolicy.isDefaultOtp(otp)) {
 						throw new Error("Failed to send OTP email");
 					}
 				}
 			},
 			generateOTP() {
-				if (authServerConfig.DEFAULT_OTP) return authServerConfig.DEFAULT_OTP;
-				return Math.floor(100000 + Math.random() * 900000).toString();
+				return defaultOtpPolicy.generateOtp();
 			},
 		}),
 		organization({

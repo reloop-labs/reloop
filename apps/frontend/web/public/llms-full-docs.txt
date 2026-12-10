@@ -17317,7 +17317,7 @@ NODE_ENV=development
 # Event Bus
 NATS_URL=nats://localhost:4222
 
-# Local dev helpers
+# Local dev helper: fixed sign-in code, honoured only when NODE_ENV=development
 DEFAULT_OTP=888888
 
 # Registration controls
@@ -17339,7 +17339,7 @@ GITHUB_CLIENT_SECRET=
 | `BASE_URL` | **YES** | `https://local.reloop.sh` | Public origin for OAuth / invites |
 | `PORT` | **YES** | `8000` | Host port |
 | `NATS_URL` | **YES** | `nats://localhost:4222` | Event bus |
-| `DEFAULT_OTP` | No | `888888` | Dev OTP bypass |
+| `DEFAULT_OTP` | No | - | Fixed sign-in code that skips the email. Honoured only when `NODE_ENV=development`, or on a self-host instance still in setup (`SETUP_MODE=true` and no account yet). Otherwise it is ignored, codes are random and emailed, and auth logs a warning at startup to remove it |
 | `DISABLE_SIGNUP` | No | `false` | `true` closes registration on every sign-up path, except pending invitations |
 | `DISABLE_ORG_CREATION` | No | `false` | `true` stops users creating further organizations |
 | `AUTH_INTERNAL_BASE_URL` | No | `BASE_URL` | Origin the services use to validate sessions with each other |
@@ -17426,7 +17426,8 @@ remain correct.
 | **Sessions** | Better Auth manages login, OAuth, and cookie sessions via Redis + Postgres |
 | **Multi-tenancy** | Users belong to organizations through `member` (`packages/db/src/schema/auth.ts`) |
 | **Events** | Auth lifecycle events published to NATS under `auth.*` |
-| **First login** | Use OTP `888888` locally when `DEFAULT_OTP` is set |
+| **First login** | Locally (`NODE_ENV=development`), use OTP `888888` when `DEFAULT_OTP` is set. Self-host creates the first administrator at `/dashboard/setup` |
+| **Password sign-up** | `POST /sign-up/email` is disabled over HTTP. Only the self-host setup flow creates password accounts, in process |
 
 ## Next
 
@@ -17881,8 +17882,13 @@ with a password, so no email is needed. See
 [VPS install](/docs/self-host/vps).
 
 `DEFAULT_OTP` is a development helper and is left empty on new installations.
-Installations upgraded from an older installer keep the fixed code they were
-given; remove it and restart once a transport above works.
+Outside development it only works while the instance is still in setup
+(`SETUP_MODE=true` and no account created yet). Once any account exists it is
+ignored: sign-in codes are random and sent by email, a code issued earlier from
+`DEFAULT_OTP` is refused, and auth logs a warning at startup asking you to
+remove it. Installations upgraded from an older installer that still carry the
+fixed code must have a working transport above to sign in by email code;
+remove `DEFAULT_OTP` and restart.
 
 ## Branding system email
 

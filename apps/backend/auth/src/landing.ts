@@ -97,26 +97,6 @@ export const landing = new Elysia()
 				examples: [],
 			},
 			{
-				id: "sign_up_email",
-				name: "Sign Up with Email",
-				description:
-					"Register a new user account using email, password, and name.",
-				method: "POST",
-				path: "/api/auth/v1/sign-up/email",
-				tags: ["onboarding"],
-				inputSchema: {
-					email: { type: "string", required: true },
-					password: { type: "string", required: true },
-					name: { type: "string", required: true },
-				},
-				outputSchema: {
-					user: { type: "object" },
-					session: { type: "object" },
-				},
-				errorCodes: [{ status: 400, meaning: "Invalid input or user exists" }],
-				examples: [],
-			},
-			{
 				id: "sign_in_email",
 				name: "Sign In with Email",
 				description: "Authenticate an existing user using email and password.",
