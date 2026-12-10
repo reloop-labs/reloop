@@ -14,6 +14,7 @@ export const deleteAutomationRoute = new Elysia().use(authMiddleware).delete(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			automation_id: AutomationModel.automationIdParam,
 		}),

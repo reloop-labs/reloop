@@ -20,6 +20,7 @@ export const createCustomEventRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		body: CustomEventModel.createBody,
 		response: {
 			201: CustomEventModel.eventResponse,

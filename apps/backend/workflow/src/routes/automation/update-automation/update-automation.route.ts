@@ -23,6 +23,7 @@ export const updateAutomationRoute = new Elysia().use(authMiddleware).patch(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			automation_id: AutomationModel.automationIdParam,
 		}),

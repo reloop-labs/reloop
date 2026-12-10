@@ -19,6 +19,7 @@ export const enrollContactRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			automation_id: AutomationModel.automationIdParam,
 		}),

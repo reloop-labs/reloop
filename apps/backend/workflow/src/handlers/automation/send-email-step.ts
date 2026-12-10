@@ -1,4 +1,5 @@
 import type { SendEmailNodeData } from "@be/workflow/lib/automation/graph";
+import { MAIL_SEND_TIMEOUT_MS } from "@be/workflow/lib/automation/limits";
 import { resolveStepEmail } from "@be/workflow/lib/automation/resolve-email";
 import { StepError } from "@be/workflow/lib/automation/step-error";
 import { workflowConfig } from "@be/workflow/workflow.config";
@@ -9,7 +10,7 @@ import {
 } from "@reloop/auth/middleware/types";
 import { log } from "evlog";
 
-export async function sendAutomationEmail(params: {
+export type SendAutomationEmailParams = {
 	organizationId: string;
 	userId: string;
 	contact: {
@@ -19,8 +20,30 @@ export async function sendAutomationEmail(params: {
 	};
 	nodeData: SendEmailNodeData;
 	tags: { name: string; value: string }[];
-}): Promise<{ emailLogId?: string; messageId?: string }> {
-	const resolved = await resolveStepEmail({
+	/**
+	 * Same value on every attempt of one step run. The mail service stores it
+	 * on the email log (unique per org), so a retry after a timeout or a
+	 * crashed worker returns the first send instead of mailing twice.
+	 */
+	idempotencyKey: string;
+};
+
+/** Test seams; production uses the defaults. */
+export type SendAutomationEmailDeps = {
+	resolve: typeof resolveStepEmail;
+	fetch: (input: string, init: RequestInit) => Promise<Response>;
+};
+
+const defaultDeps: SendAutomationEmailDeps = {
+	resolve: resolveStepEmail,
+	fetch: (input, init) => fetch(input, init),
+};
+
+export async function sendAutomationEmail(
+	params: SendAutomationEmailParams,
+	deps: SendAutomationEmailDeps = defaultDeps,
+): Promise<{ emailLogId?: string; messageId?: string }> {
+	const resolved = await deps.resolve({
 		organizationId: params.organizationId,
 		nodeData: params.nodeData,
 		contact: params.contact,
@@ -59,22 +82,28 @@ export async function sendAutomationEmail(params: {
 	const url = `${workflowConfig.BASE_URL.replace(/\/$/, "")}/api/mail/v1/send`;
 	const secret = workflowConfig.RELOOP_INTERNAL_SECRET;
 
-	const res = await fetch(url, {
-		method: "POST",
-		headers: {
-			"content-type": "application/json",
-			"user-agent": "reloop-workflow-automation/1.0",
-			[INTERNAL_SECRET_HEADER]: secret,
-			[INTERNAL_USER_ID_HEADER]: params.userId,
-			[INTERNAL_ORG_ID_HEADER]: params.organizationId,
-		},
-		body: JSON.stringify(body),
-	}).catch((cause: unknown) => {
-		throw new StepError("Couldn’t reach the mail service.", {
-			retryable: true,
-			cause,
+	const res = await deps
+		.fetch(url, {
+			method: "POST",
+			headers: {
+				"content-type": "application/json",
+				"user-agent": "reloop-workflow-automation/1.0",
+				"idempotency-key": params.idempotencyKey,
+				[INTERNAL_SECRET_HEADER]: secret,
+				[INTERNAL_USER_ID_HEADER]: params.userId,
+				[INTERNAL_ORG_ID_HEADER]: params.organizationId,
+			},
+			body: JSON.stringify(body),
+			// A hung call must end well before the stale-step sweeper would
+			// hand the step to another worker.
+			signal: AbortSignal.timeout(MAIL_SEND_TIMEOUT_MS),
+		})
+		.catch((cause: unknown) => {
+			throw new StepError("Couldn’t reach the mail service.", {
+				retryable: true,
+				cause,
+			});
 		});
-	});
 
 	const payload = (await res.json().catch(() => ({}))) as {
 		id?: string;

@@ -15,6 +15,7 @@ export const activateAutomationRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			automation_id: AutomationModel.automationIdParam,
 		}),

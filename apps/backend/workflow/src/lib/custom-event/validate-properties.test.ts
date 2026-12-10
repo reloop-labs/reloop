@@ -46,4 +46,22 @@ describe("validateTrackProperties", () => {
 			expect(result.error).toBe('Missing required property "plan".');
 		}
 	});
+
+	test("caps how many, how big and how nested properties are", () => {
+		const tooMany = Object.fromEntries(
+			Array.from({ length: 101 }, (_, i) => [`k${i}`, i]),
+		);
+		const tooDeep = { a: { b: { c: { d: { e: 1 } } } } };
+		const tooBig = { blob: "x".repeat(17 * 1024) };
+		const longKey = { ["k".repeat(129)]: 1 };
+		for (const properties of [tooMany, tooDeep, tooBig, longKey]) {
+			const result = validateTrackProperties({ defs: [], properties });
+			expect(result.ok).toBe(false);
+		}
+		const fits = validateTrackProperties({
+			defs: [],
+			properties: { a: { b: { c: 1 } }, list: [1, 2, 3] },
+		});
+		expect(fits.ok).toBe(true);
+	});
 });

@@ -17,6 +17,7 @@ export const updateCustomEventRoute = new Elysia().use(authMiddleware).patch(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			event_id: t.String({ minLength: 1 }),
 		}),

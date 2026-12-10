@@ -1,6 +1,7 @@
 import { AutomationErrors } from "@be/workflow/error/automation.error-response";
 import {
 	extractTriggerEvent,
+	graphStructureProblems,
 	validateAutomationGraph,
 } from "@be/workflow/lib/automation/graph";
 import {
@@ -45,6 +46,12 @@ export async function updateAutomationController(params: {
 		if (!built.ok) throw AutomationErrors.invalidGraph(built.errors);
 		graphInput = built.graph;
 	}
+	if (graphInput !== undefined) {
+		// A raw `graph` gets the same loop/shape rules as `steps`, even on a
+		// draft: activation snapshots whatever is stored here.
+		const problems = graphStructureProblems(graphInput);
+		if (problems.length > 0) throw AutomationErrors.invalidGraph(problems);
+	}
 
 	const existing = await db.query.automation.findFirst({
 		where: and(
@@ -70,13 +77,9 @@ export async function updateAutomationController(params: {
 		patch.reentry = params.reentry;
 	}
 	if (graphInput !== undefined) {
-		// Soft-validate structure; full validation required only on activate
+		// Shape was checked above; the rest (trigger, templates, ...) only
+		// has to be complete on activate, so drafts can be saved half-done.
 		const graph = graphInput;
-		if (!Array.isArray(graph.nodes) || !Array.isArray(graph.edges)) {
-			throw AutomationErrors.invalidGraph([
-				"Graph must include nodes and edges.",
-			]);
-		}
 		patch.graph = graph;
 		const triggerEvent = extractTriggerEvent(graph);
 		if (triggerEvent) {

@@ -14,6 +14,7 @@ export const getCustomEventRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			event_id: t.String({ minLength: 1 }),
 		}),

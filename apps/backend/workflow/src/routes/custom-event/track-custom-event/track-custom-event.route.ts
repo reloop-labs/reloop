@@ -20,6 +20,7 @@ export const trackCustomEventRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		body: CustomEventModel.trackBody,
 		response: {
 			200: CustomEventModel.trackResponse,

@@ -74,15 +74,21 @@ export async function enrollContactInMatchingAutomations(params: {
 	return enrolled;
 }
 
-export async function enrollContactInAutomation(params: {
-	automation: typeof schema.automation.$inferSelect;
-	contactId: string;
-	organizationId: string;
-	context?: {
-		eventKey?: string;
-		properties?: Record<string, unknown>;
-	};
-}): Promise<EnrollOutcome> {
+/** Test seam; production queues on BullMQ. */
+export type EnrollDeps = { enqueue: typeof enqueueAutomationStep };
+
+export async function enrollContactInAutomation(
+	params: {
+		automation: typeof schema.automation.$inferSelect;
+		contactId: string;
+		organizationId: string;
+		context?: {
+			eventKey?: string;
+			properties?: Record<string, unknown>;
+		};
+	},
+	deps: EnrollDeps = { enqueue: enqueueAutomationStep },
+): Promise<EnrollOutcome> {
 	const { automation: auto, contactId, organizationId, context } = params;
 
 	if (!auto.activeVersionId) {
@@ -141,6 +147,8 @@ export async function enrollContactInAutomation(params: {
 	let delayMs = 0;
 
 	if (firstNode.type === "delay") {
+		// Throws on a bad or over-cap delay before anything is written, so a
+		// `once` contact isn't locked out by a run that can never start.
 		const delayData = parseDelayData(firstNode.data ?? {});
 		delayMs = delayToMs(delayData);
 		scheduledFor = new Date(now.getTime() + delayMs);
@@ -211,36 +219,48 @@ export async function enrollContactInAutomation(params: {
 				});
 			}
 		}
-		return { enrollment: row };
+
+		// Same transaction as the enrollment: an active run always has a
+		// pending first step for the worker (or the sweeper) to pick up.
+		const [stepRun] = await tx
+			.insert(schema.automationStepRun)
+			.values({
+				enrollmentId: row.id,
+				organizationId,
+				nodeId: firstNodeId,
+				nodeType: firstNode.type,
+				status: "pending",
+				scheduledFor,
+			})
+			.returning();
+		if (!stepRun) {
+			throw new Error("Failed to create step run");
+		}
+		return { enrollment: row, stepRun };
 	});
 
-	const { enrollment } = result;
-	if (!enrollment) {
+	const { enrollment, stepRun } = result;
+	if (!enrollment || !stepRun) {
 		return alreadyEnrolled(auto.id, contactId, result.existingEnrollmentId);
 	}
 
-	const [stepRun] = await db
-		.insert(schema.automationStepRun)
-		.values({
+	// After commit. A Redis outage doesn't undo the enrollment: the sweeper
+	// queues the pending step once it is due.
+	await deps
+		.enqueue({
 			enrollmentId: enrollment.id,
+			stepRunId: stepRun.id,
 			organizationId,
-			nodeId: firstNodeId,
-			nodeType: firstNode.type,
-			status: "pending",
-			scheduledFor,
+			delayMs,
 		})
-		.returning();
-
-	if (!stepRun) {
-		throw new Error("Failed to create step run");
-	}
-
-	await enqueueAutomationStep({
-		enrollmentId: enrollment.id,
-		stepRunId: stepRun.id,
-		organizationId,
-		delayMs,
-	});
+		.catch((error: unknown) => {
+			log.error({
+				message: "Couldn't queue first automation step — sweeper will retry",
+				enrollmentId: enrollment.id,
+				stepRunId: stepRun.id,
+				error: error instanceof Error ? error.message : String(error),
+			});
+		});
 
 	log.info({
 		message: "Contact enrolled in automation",

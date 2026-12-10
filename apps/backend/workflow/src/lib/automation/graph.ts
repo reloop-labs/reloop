@@ -81,6 +81,16 @@ export function getFirstActionNodeIds(graph: AutomationGraph): string[] {
 	return getOutgoingTargets(graph, trigger.id);
 }
 
+/**
+ * Longest single delay. Without a cap a huge amount overflows `Date` and the
+ * step-run insert throws after the enrollment committed, stranding the run.
+ */
+export const MAX_DELAY_MS = 365 * 86_400_000;
+
+/** Graph size caps: activation and the enrollment view do work per node. */
+export const MAX_GRAPH_NODES = 100;
+export const MAX_GRAPH_EDGES = 200;
+
 export function parseDelayData(data: Record<string, unknown>): DelayNodeData {
 	const amount = Number(data.amount);
 	const unit = data.unit as DelayUnit;
@@ -89,6 +99,9 @@ export function parseDelayData(data: Record<string, unknown>): DelayNodeData {
 	}
 	if (unit !== "minutes" && unit !== "hours" && unit !== "days") {
 		throw new Error("Delay unit must be minutes, hours, or days");
+	}
+	if (delayToMs({ amount, unit }) > MAX_DELAY_MS) {
+		throw new Error("Delay can be at most 365 days");
 	}
 	return { amount, unit };
 }
@@ -103,6 +116,120 @@ export function delayToMs(data: DelayNodeData): number {
 	return Math.max(0, Math.floor(data.amount * mult));
 }
 
+/** True when following edges can return to a node already on the path. */
+export function hasCycle(edges: AutomationGraph["edges"]): boolean {
+	const next = new Map<string, string[]>();
+	for (const e of edges) {
+		next.set(e.source, [...(next.get(e.source) ?? []), e.target]);
+	}
+	const state = new Map<string, "visiting" | "done">();
+	// Iterative DFS: a recursive one could overflow the stack on a long chain.
+	for (const start of next.keys()) {
+		if (state.has(start)) continue;
+		const stack: { id: string; i: number }[] = [{ id: start, i: 0 }];
+		state.set(start, "visiting");
+		while (stack.length > 0) {
+			const top = stack[stack.length - 1] as { id: string; i: number };
+			const targets = next.get(top.id) ?? [];
+			if (top.i >= targets.length) {
+				state.set(top.id, "done");
+				stack.pop();
+				continue;
+			}
+			const target = targets[top.i++] as string;
+			const seen = state.get(target);
+			if (seen === "visiting") return true;
+			if (seen === "done") continue;
+			state.set(target, "visiting");
+			stack.push({ id: target, i: 0 });
+		}
+	}
+	return false;
+}
+
+const branchOf = (edge: GraphEdge): string | undefined => {
+	const handle = edge.sourceHandle ?? edge.data?.branch;
+	return typeof handle === "string" ? handle : undefined;
+};
+
+/**
+ * Shape rules every stored graph must follow, draft or not. The engine walks
+ * edges until it runs out of them, so a loop (`send → delay(0) → send`) would
+ * email a contact forever; the steps API already refused one, but a raw
+ * `graph` used to skip the check. Dashboard drafts are always trees, so
+ * these never reject anything the editor can draw.
+ */
+export function graphStructureProblems(graph: AutomationGraph): string[] {
+	if (!Array.isArray(graph?.nodes) || !Array.isArray(graph?.edges)) {
+		return ["Graph must include nodes and edges."];
+	}
+	const errors: string[] = [];
+	if (graph.nodes.length > MAX_GRAPH_NODES) {
+		errors.push(`A workflow can have at most ${MAX_GRAPH_NODES} steps.`);
+	}
+	if (graph.edges.length > MAX_GRAPH_EDGES) {
+		errors.push(`A workflow can have at most ${MAX_GRAPH_EDGES} connections.`);
+	}
+	if (errors.length > 0) return errors;
+
+	const byId = new Map<string, GraphNode>();
+	for (const node of graph.nodes) {
+		if (byId.has(node.id)) {
+			errors.push(`Step id "${node.id}" is used more than once.`);
+		}
+		byId.set(node.id, node);
+	}
+
+	const incoming = new Set<string>();
+	const exits = new Set<string>();
+	for (const edge of graph.edges) {
+		const source = byId.get(edge.source);
+		const target = byId.get(edge.target);
+		if (!source || !target) {
+			errors.push(
+				`Connection "${edge.source}" → "${edge.target}" points to a step that doesn't exist.`,
+			);
+			continue;
+		}
+		if (edge.source === edge.target) {
+			errors.push(`Step "${edge.source}" can't connect to itself.`);
+			continue;
+		}
+		if (target.type === "trigger") {
+			errors.push("Nothing can connect into the trigger.");
+			continue;
+		}
+		if (incoming.has(edge.target)) {
+			errors.push(
+				`Step "${edge.target}" has more than one incoming connection.`,
+			);
+		}
+		incoming.add(edge.target);
+
+		const branch = source.type === "condition" ? branchOf(edge) : undefined;
+		if (source.type === "condition" && branch !== "yes" && branch !== "no") {
+			errors.push(
+				`Connections from condition "${edge.source}" must be its Yes or No path.`,
+			);
+			continue;
+		}
+		const exit = `${edge.source}:${branch ?? ""}`;
+		if (exits.has(exit)) {
+			errors.push(
+				branch
+					? `Condition "${edge.source}" has more than one ${branch === "yes" ? "Yes" : "No"} path.`
+					: `Step "${edge.source}" has more than one next step.`,
+			);
+		}
+		exits.add(exit);
+	}
+
+	if (hasCycle(graph.edges)) {
+		errors.push("Connections can't loop back to an earlier step.");
+	}
+	return errors;
+}
+
 export interface GraphValidationResult {
 	isValid: boolean;
 	errors: string[];
@@ -112,7 +239,9 @@ export interface GraphValidationResult {
 export function validateAutomationGraph(
 	graph: AutomationGraph,
 ): GraphValidationResult {
-	const errors: string[] = [];
+	const errors: string[] = graphStructureProblems(graph);
+	// Unusable shape (or too big to walk cheaply): stop before the per-node checks.
+	if (errors.length > 0) return { isValid: false, errors };
 	const trigger = findTriggerNode(graph);
 
 	if (!trigger) {

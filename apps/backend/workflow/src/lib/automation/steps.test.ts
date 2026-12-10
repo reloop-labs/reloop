@@ -167,4 +167,17 @@ describe("stepsToGraph", () => {
 			'Add exactly one step with type "trigger".',
 		);
 	});
+
+	test("caps a delay step at 365 days", () => {
+		const built = stepsToGraph(
+			[
+				{ key: "start", type: "trigger", config: { eventName: "e" } },
+				{ key: "wait", type: "delay", config: { amount: 400, unit: "days" } },
+			],
+			[{ from: "start", to: "wait" }],
+		);
+		expect(built.ok ? [] : built.errors).toContain(
+			'Step "wait": Delay can be at most 365 days.',
+		);
+	});
 });

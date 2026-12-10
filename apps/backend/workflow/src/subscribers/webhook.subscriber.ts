@@ -36,19 +36,92 @@ function emailDataFromLog(
 	});
 }
 
-async function domainDataFromBus(payload: {
-	domainId: string;
-	domain: string;
-}): Promise<ReturnType<typeof buildDomainWebhookData>> {
+/*
+ * Bus payloads name an organization, but anything that can publish on NATS
+ * could name any organization. Webhooks deliver to the organization that owns
+ * the referenced row, so it is checked against the database before dispatch
+ * and a mismatch is dropped.
+ */
+
+function logOrgMismatch(event: string, id: string, claimed: string): void {
+	log.warn({
+		message: "Bus event organization doesn't own the referenced row — dropped",
+		event,
+		id,
+		claimedOrganizationId: claimed,
+	});
+}
+
+/** The email log an email event refers to, if it belongs to that org. */
+export async function emailLogForEvent(
+	event: string,
+	emailLogId: string,
+	organizationId: string,
+): Promise<typeof schema.emailLog.$inferSelect | null> {
+	const email = await db.query.emailLog.findFirst({
+		where: eq(schema.emailLog.id, emailLogId),
+	});
+	if (!email) {
+		log.warn({
+			message: "Email log not found for webhook dispatch",
+			event,
+			emailLogId,
+		});
+		return null;
+	}
+	if (email.organizationId !== organizationId) {
+		logOrgMismatch(event, emailLogId, organizationId);
+		return null;
+	}
+	return email;
+}
+
+/** Webhook data for a domain event; null unless the org owns the domain. */
+export async function domainDataFromBus(
+	event: string,
+	payload: { domainId: string; domain: string; organizationId: string },
+): Promise<ReturnType<typeof buildDomainWebhookData> | null> {
+	// Domains are soft-deleted, so the row outlives domain.delete too.
 	const row = await db.query.domain.findFirst({
 		where: eq(schema.domain.id, payload.domainId),
-		columns: { id: true, domain: true, status: true },
+		columns: { id: true, domain: true, status: true, organizationId: true },
 	});
+	if (!row || row.organizationId !== payload.organizationId) {
+		logOrgMismatch(event, payload.domainId, payload.organizationId);
+		return null;
+	}
 	return buildDomainWebhookData({
-		id: payload.domainId,
-		name: payload.domain,
-		status: row?.status ?? null,
+		id: row.id,
+		name: row.domain,
+		status: row.status ?? null,
 	});
+}
+
+/**
+ * Org check for rows that may be hard-deleted before the event arrives
+ * (contacts, groups, API keys): a row owned by another org is a mismatch;
+ * a missing row is only accepted for the delete event itself.
+ */
+export async function ownedByOrg(
+	kind: "contact" | "group" | "apikey",
+	id: string,
+	organizationId: string,
+	opts: { isDelete: boolean },
+): Promise<boolean> {
+	const table =
+		kind === "contact"
+			? schema.contact
+			: kind === "group"
+				? schema.group
+				: schema.apikey;
+	const [row] = await db
+		.select({ organizationId: table.organizationId })
+		.from(table)
+		.where(eq(table.id, id))
+		.limit(1);
+	const ok = row ? row.organizationId === organizationId : opts.isDelete;
+	if (!ok) logOrgMismatch(kind, id, organizationId);
+	return ok;
 }
 
 export async function initWebhookSubscribers() {
@@ -87,7 +160,8 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.DOMAIN_CREATED,
 		async (payload) => {
-			const data = await domainDataFromBus(payload);
+			const data = await domainDataFromBus("domain.create", payload);
+			if (!data) return;
 			await dispatchWebhookEvent({
 				type: "domain.create",
 				data: data as unknown as Record<string, unknown>,
@@ -102,7 +176,8 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.DOMAIN_UPDATED,
 		async (payload) => {
-			const data = await domainDataFromBus(payload);
+			const data = await domainDataFromBus("domain.update", payload);
+			if (!data) return;
 			await dispatchWebhookEvent({
 				type: "domain.update",
 				data: data as unknown as Record<string, unknown>,
@@ -116,7 +191,8 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.DOMAIN_DELETED,
 		async (payload) => {
-			const data = await domainDataFromBus(payload);
+			const data = await domainDataFromBus("domain.delete", payload);
+			if (!data) return;
 			await dispatchWebhookEvent({
 				type: "domain.delete",
 				data: data as unknown as Record<string, unknown>,
@@ -131,7 +207,8 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.DOMAIN_UNDELETED,
 		async (payload) => {
-			const data = await domainDataFromBus(payload);
+			const data = await domainDataFromBus("domain.undelete", payload);
+			if (!data) return;
 			await dispatchWebhookEvent({
 				type: "domain.undelete",
 				data: data as unknown as Record<string, unknown>,
@@ -146,7 +223,8 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.DOMAIN_VERIFIED,
 		async (payload) => {
-			const data = await domainDataFromBus(payload);
+			const data = await domainDataFromBus("domain.verify", payload);
+			if (!data) return;
 			// Verification always lands the domain in active when the event fires.
 			const verified = buildDomainWebhookData({
 				id: data.id,
@@ -168,6 +246,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_CREATED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.create",
 				data: buildApiKeyWebhookData({
@@ -184,6 +273,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_UPDATED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.update",
 				data: buildApiKeyWebhookData({
@@ -199,6 +299,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_DELETED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: true,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.delete",
 				data: buildApiKeyWebhookData({
@@ -216,6 +327,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_DISABLED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.revoke",
 				data: buildApiKeyWebhookData({
@@ -234,6 +356,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_ENABLED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.update",
 				data: buildApiKeyWebhookData({
@@ -251,6 +384,17 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.API_KEY_ROTATED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg(
+					"apikey",
+					payload.api_key_id,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "api-key.update",
 				data: buildApiKeyWebhookData({
@@ -277,6 +421,13 @@ export async function initWebhookSubscribers() {
 		},
 		idempotent: boolean,
 	) {
+		const owned = await ownedByOrg(
+			"contact",
+			payload.contactId,
+			payload.organizationId,
+			{ isDelete: type === "contact.delete" },
+		);
+		if (!owned) return;
 		await dispatchWebhookEvent({
 			type,
 			data: buildContactWebhookData({
@@ -348,6 +499,17 @@ export async function initWebhookSubscribers() {
 		BusEvent.CONTACT_AUTO_CREATED,
 		async (payload) => {
 			if (!payload.created) return;
+			if (
+				!(await ownedByOrg(
+					"contact",
+					payload.contactId,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "contact.create",
 				data: buildContactWebhookData({
@@ -369,6 +531,17 @@ export async function initWebhookSubscribers() {
 		BusEvent.CONTACT_DELIVERABILITY_UPDATED,
 		async (payload) => {
 			if (!payload.suppressed) return;
+			if (
+				!(await ownedByOrg(
+					"contact",
+					payload.contactId,
+					payload.organizationId,
+					{
+						isDelete: false,
+					},
+				))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "contact.blocked",
 				data: buildContactWebhookData({
@@ -388,6 +561,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.CONTACT_GROUP_CREATED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg("group", payload.groupId, payload.organizationId, {
+					isDelete: false,
+				}))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "contact.group.create",
 				data: buildContactGroupWebhookData({
@@ -405,6 +584,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.CONTACT_GROUP_UPDATED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg("group", payload.groupId, payload.organizationId, {
+					isDelete: false,
+				}))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "contact.group.update",
 				data: buildContactGroupWebhookData({
@@ -421,6 +606,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.CONTACT_GROUP_DELETED,
 		async (payload) => {
+			if (
+				!(await ownedByOrg("group", payload.groupId, payload.organizationId, {
+					isDelete: true,
+				}))
+			)
+				return;
 			await dispatchWebhookEvent({
 				type: "contact.group.delete",
 				data: buildContactGroupWebhookData({
@@ -445,17 +636,12 @@ export async function initWebhookSubscribers() {
 				organizationId: payload.organizationId,
 			});
 
-			const email = await db.query.emailLog.findFirst({
-				where: eq(schema.emailLog.id, payload.emailLogId),
-			});
-
-			if (!email) {
-				log.warn({
-					message: "Email log not found for webhook dispatch",
-					emailLogId: payload.emailLogId,
-				});
-				return;
-			}
+			const email = await emailLogForEvent(
+				"email.sent",
+				payload.emailLogId,
+				payload.organizationId,
+			);
+			if (!email) return;
 
 			const data = emailDataFromLog(email, { status: "sent" });
 			await dispatchWebhookEvent({
@@ -479,17 +665,12 @@ export async function initWebhookSubscribers() {
 				scheduledAt: payload.scheduledAt,
 			});
 
-			const email = await db.query.emailLog.findFirst({
-				where: eq(schema.emailLog.id, payload.emailLogId),
-			});
-
-			if (!email) {
-				log.warn({
-					message: "Email log not found for scheduled webhook dispatch",
-					emailLogId: payload.emailLogId,
-				});
-				return;
-			}
+			const email = await emailLogForEvent(
+				"email.scheduled",
+				payload.emailLogId,
+				payload.organizationId,
+			);
+			if (!email) return;
 
 			const data = emailDataFromLog(email, {
 				status: "scheduled",
@@ -513,10 +694,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.EMAIL_OPENED,
 		async (payload) => {
-			const email = await db.query.emailLog.findFirst({
-				where: eq(schema.emailLog.id, payload.emailLogId),
-			});
-			if (!email?.organizationId) return;
+			const email = await emailLogForEvent(
+				"email.opened",
+				payload.emailLogId,
+				payload.organizationId,
+			);
+			if (!email) return;
 
 			const data = emailDataFromLog(email);
 			await dispatchWebhookEvent({
@@ -533,10 +716,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.EMAIL_CLICKED,
 		async (payload) => {
-			const email = await db.query.emailLog.findFirst({
-				where: eq(schema.emailLog.id, payload.emailLogId),
-			});
-			if (!email?.organizationId) return;
+			const email = await emailLogForEvent(
+				"email.clicked",
+				payload.emailLogId,
+				payload.organizationId,
+			);
+			if (!email) return;
 
 			const data = emailDataFromLog(email, { url: payload.url });
 			await dispatchWebhookEvent({
@@ -553,10 +738,12 @@ export async function initWebhookSubscribers() {
 	await bus.subscribe(
 		BusEvent.EMAIL_FAILED,
 		async (payload) => {
-			const email = await db.query.emailLog.findFirst({
-				where: eq(schema.emailLog.id, payload.emailLogId),
-			});
-			if (!email?.organizationId) return;
+			const email = await emailLogForEvent(
+				"email.failed",
+				payload.emailLogId,
+				payload.organizationId,
+			);
+			if (!email) return;
 
 			const data = emailDataFromLog(email, {
 				status: "failed",

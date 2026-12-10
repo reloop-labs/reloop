@@ -5,6 +5,8 @@ import {
 import {
 	type DelayUnit,
 	findTriggerNode,
+	hasCycle,
+	parseDelayData,
 	TRIGGER_NODE_ID,
 } from "@be/workflow/lib/automation/graph";
 import { ensureTriggerPrefix } from "@be/workflow/lib/custom-event/key";
@@ -116,6 +118,13 @@ function configToData(
 			}
 			if (typeof unit !== "string" || !DELAY_UNITS.has(unit)) {
 				errors.push(`${at}: config.unit must be "minutes", "hours" or "days".`);
+			} else if (Number.isFinite(amount) && amount >= 0) {
+				// Same cap the engine enforces (365 days).
+				try {
+					parseDelayData({ amount, unit });
+				} catch (e) {
+					errors.push(`${at}: ${e instanceof Error ? e.message : String(e)}.`);
+				}
 			}
 			return { amount, unit };
 		}
@@ -271,22 +280,6 @@ export function stepsToGraph(
 
 	if (errors.length > 0) return { ok: false, errors };
 	return { ok: true, graph: { nodes, edges } };
-}
-
-function hasCycle(edges: AutomationGraph["edges"]): boolean {
-	const next = new Map<string, string[]>();
-	for (const e of edges)
-		next.set(e.source, [...(next.get(e.source) ?? []), e.target]);
-	const state = new Map<string, "visiting" | "done">();
-	const visit = (id: string): boolean => {
-		if (state.get(id) === "visiting") return true;
-		if (state.get(id) === "done") return false;
-		state.set(id, "visiting");
-		for (const n of next.get(id) ?? []) if (visit(n)) return true;
-		state.set(id, "done");
-		return false;
-	};
-	return [...next.keys()].some((id) => visit(id));
 }
 
 /** A stored condition as API config (an unfinished one comes back as-is). */

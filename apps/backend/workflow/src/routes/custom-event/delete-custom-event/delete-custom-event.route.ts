@@ -14,6 +14,7 @@ export const deleteCustomEventRoute = new Elysia().use(authMiddleware).delete(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			event_id: t.String({ minLength: 1 }),
 		}),

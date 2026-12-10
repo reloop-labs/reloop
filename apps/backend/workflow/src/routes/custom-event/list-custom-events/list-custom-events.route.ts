@@ -15,6 +15,7 @@ export const listCustomEventsRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		query: CustomEventModel.listQuery,
 		response: {
 			200: CustomEventModel.eventListResponse,

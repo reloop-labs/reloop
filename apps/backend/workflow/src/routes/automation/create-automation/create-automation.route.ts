@@ -22,6 +22,7 @@ export const createAutomationRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		body: AutomationModel.createBody,
 		response: {
 			201: AutomationModel.automationResponse,

@@ -15,6 +15,7 @@ export const listAutomationsRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		query: AutomationModel.listQuery,
 		response: {
 			200: AutomationModel.automationListResponse,

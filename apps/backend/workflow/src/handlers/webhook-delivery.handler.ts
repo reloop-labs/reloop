@@ -18,6 +18,7 @@ import {
 	WEBHOOK_RESPONSE_BODY_MAX_CHARS,
 	type WebhookHttpError,
 } from "@reloop/webhook-delivery";
+import type { WebhookEnvelope } from "@reloop/webhook-events";
 import { eq, sql } from "drizzle-orm";
 import { log } from "evlog";
 
@@ -36,6 +37,24 @@ function isHttpError(err: unknown): err is Error & WebhookHttpError {
 	if (!(err instanceof Error) || !("kind" in err)) return false;
 	const kind = (err as { kind?: unknown }).kind;
 	return kind === "ssrf" || kind === "network" || kind === "timeout";
+}
+
+/**
+ * The signed body. Events fired by hand (`webhook.triggered`: dashboard test
+ * sends and API triggers) carry arbitrary caller-chosen data, so they are
+ * marked `source: "manual"` and a receiver can tell them from real events.
+ */
+export function deliveryEnvelope(input: {
+	id: string;
+	type: string;
+	createdAt: Date;
+	data: Record<string, unknown>;
+	eventSource?: string | null;
+}): WebhookEnvelope & { source?: "manual" } {
+	const envelope = buildWebhookEnvelope(input);
+	return input.eventSource === "manual"
+		? { ...envelope, source: "manual" }
+		: envelope;
 }
 
 export async function processWebhookDelivery({
@@ -103,15 +122,32 @@ export async function processWebhookDelivery({
 	const eventData = delivery.eventData as Record<string, unknown>;
 	const createdAt = delivery.event?.createdAt ?? delivery.createdAt;
 
-	const envelope = buildWebhookEnvelope({
+	const envelope = deliveryEnvelope({
 		id: eventId,
 		type: eventType,
 		createdAt,
 		data: eventData,
+		eventSource: delivery.event?.source,
 	});
 	const rawBody = serializeWebhookEnvelope(envelope);
 	const timestamp = Math.floor(Date.now() / 1000);
-	const secret = decryptSecret(webhook.secret);
+	let secret: string;
+	try {
+		secret = decryptSecret(webhook.secret);
+	} catch (err) {
+		// Wrong/missing key, tampering or a bad stored value. Retrying can't
+		// fix it and sending unsigned is not an option, so fail this delivery
+		// for good. Not counted against the endpoint: it isn't the
+		// customer's fault and must not auto-disable their webhook.
+		await failUndecryptableDelivery({
+			job,
+			deliveryId,
+			webhookId: webhook.id,
+			attemptNumber,
+			error: err,
+		});
+		return;
+	}
 	const signatureHex = signWebhookBody(secret, rawBody, timestamp);
 	const headers = buildDeliveryHeaders({
 		eventId,
@@ -316,6 +352,52 @@ export async function processWebhookDelivery({
 		fix: WEBHOOK_ENDPOINT_FIX,
 		status: 502,
 	});
+}
+
+export const WEBHOOK_SECRET_UNREADABLE_MESSAGE =
+	"The webhook's signing secret couldn't be read, so the event wasn't sent. Rotate the webhook secret to fix it.";
+
+async function failUndecryptableDelivery({
+	job,
+	deliveryId,
+	webhookId,
+	attemptNumber,
+	error,
+}: {
+	job: WorkflowJob;
+	deliveryId: string;
+	webhookId: string;
+	attemptNumber: number;
+	error: unknown;
+}): Promise<void> {
+	// Raw crypto errors stay in the logs; the delivery row is customer-visible.
+	log.error({
+		message: "Webhook secret could not be decrypted — delivery failed",
+		deliveryId,
+		webhookId,
+		error: error instanceof Error ? error.message : String(error),
+	});
+	const now = new Date();
+	await db
+		.update(schema.webhookDelivery)
+		.set({
+			status: "failed",
+			attemptNumber,
+			errorMessage: WEBHOOK_SECRET_UNREADABLE_MESSAGE,
+			completedAt: now,
+			lastAttemptAt: now,
+			nextRetryAt: null,
+		})
+		.where(eq(schema.webhookDelivery.id, deliveryId));
+	await db.insert(schema.webhookDeliveryAttempt).values({
+		webhookDeliveryId: deliveryId,
+		attemptNumber,
+		status: "failed",
+		durationMs: 0,
+		errorMessage: WEBHOOK_SECRET_UNREADABLE_MESSAGE,
+		createdAt: now,
+	});
+	await logJob(job, `Not delivered: ${WEBHOOK_SECRET_UNREADABLE_MESSAGE}`);
 }
 
 async function recordTerminalWebhookOutcome({

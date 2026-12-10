@@ -1,3 +1,4 @@
+import { startAutomationSweeper } from "@be/workflow/queues/automation.sweeper";
 import { startAutomationWorker } from "@be/workflow/queues/automation.worker";
 import {
 	DOMAIN_VERIFY_ATTEMPTS,
@@ -76,6 +77,8 @@ export const loader = async () => {
 		// Product automations (drip / lifecycle sequences)
 		await initAutomationSubscribers();
 		startAutomationWorker();
+		// Re-queues due steps whose job was lost and recovers orphaned ones.
+		startAutomationSweeper();
 
 		startWorkflowWorker();
 	} catch (e) {

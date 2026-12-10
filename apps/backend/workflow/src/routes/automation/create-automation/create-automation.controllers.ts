@@ -2,6 +2,7 @@ import { AutomationErrors } from "@be/workflow/error/automation.error-response";
 import {
 	emptyGraph,
 	extractTriggerEvent,
+	graphStructureProblems,
 } from "@be/workflow/lib/automation/graph";
 import {
 	type ConnectionInput,
@@ -36,6 +37,9 @@ export async function createAutomationController(params: {
 		if (!built.ok) throw AutomationErrors.invalidGraph(built.errors);
 		graph = built.graph;
 	}
+	// Same rules as update and activate (size caps on top of stepsToGraph's).
+	const problems = graphStructureProblems(graph);
+	if (problems.length > 0) throw AutomationErrors.invalidGraph(problems);
 
 	let created: ReturnType<typeof mapAutomation>;
 	try {

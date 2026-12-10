@@ -14,6 +14,7 @@ export const getMetricsRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			automation_id: AutomationModel.automationIdParam,
 		}),

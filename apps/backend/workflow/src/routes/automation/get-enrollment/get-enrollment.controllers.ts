@@ -100,7 +100,11 @@ async function stepEmails(params: {
 		const emailId = latestRun.get(node.id)?.emailLogId ?? null;
 		const log = emailId
 			? await db.query.emailLog.findFirst({
-					where: eq(schema.emailLog.id, emailId),
+					// Org filter too: the id comes from a step row, not from the caller.
+					where: and(
+						eq(schema.emailLog.id, emailId),
+						eq(schema.emailLog.organizationId, params.organizationId),
+					),
 					columns: {
 						fromEmail: true,
 						fromName: true,

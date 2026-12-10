@@ -17,11 +17,16 @@ import {
 	requireUserAgentPlugin,
 	secureHeadersPlugin,
 } from "@reloop/auth/middleware";
+import { assertSecretEncryptionConfigured } from "@reloop/db";
 import { Elysia } from "elysia";
 import { initLogger, log } from "evlog";
 import { evlog } from "evlog/elysia";
 import { createOTLPDrain } from "evlog/otlp";
 import pkg from "../package.json";
+
+// Webhook delivery decrypts each endpoint's signing secret. Fail the deploy,
+// not every delivery, when WEBHOOK_ENCRYPTION_KEY is missing or malformed.
+assertSecretEncryptionConfigured();
 
 const parseOtlpHeaders = (
 	headersStr?: string,
