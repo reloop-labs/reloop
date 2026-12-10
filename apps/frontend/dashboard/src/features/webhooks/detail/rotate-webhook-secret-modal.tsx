@@ -53,9 +53,9 @@ export function RotateWebhookSecretModal({
 								Rotate webhook secret
 							</Modal.Title>
 							<p className="text-sm text-text-sub-600 leading-relaxed">
-								Are you sure you want to rotate the signing secret? Current
-								integrations will fail verification until they use the new
-								secret.
+								Reloop generates a new signing secret and shows it once. The
+								current secret stops working immediately, so deliveries will
+								fail verification until your server uses the new one.
 							</p>
 						</div>
 					</div>

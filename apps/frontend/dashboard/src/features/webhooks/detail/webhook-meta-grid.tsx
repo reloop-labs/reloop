@@ -174,8 +174,6 @@ export function WebhookMetaGrid({
 	webhook: WebhookDetailData | undefined | null;
 	isLoading?: boolean;
 }) {
-	const [secretRevealed, setSecretRevealed] = useState(false);
-
 	if (isLoading) {
 		return (
 			<div className="overflow-hidden rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
@@ -259,7 +257,9 @@ export function WebhookMetaGrid({
 								</Tooltip.Trigger>
 								<Tooltip.Content side="top">
 									<p className="max-w-[220px] text-xs">
-										HMAC signing secret used to verify deliveries
+										HMAC signing secret used to verify deliveries. Owners and
+										admins can reveal or rotate it in the Signing secret panel
+										above.
 									</p>
 								</Tooltip.Content>
 							</Tooltip.Root>
@@ -268,32 +268,11 @@ export function WebhookMetaGrid({
 				</div>
 				<div className="min-w-0 flex-1 overflow-hidden">
 					{secret ? (
-						<StripeSecret
-							secret={secret}
-							prefixLength={6}
-							revealed={secretRevealed}
-						/>
+						<StripeSecret secret={secret} prefixLength={6} />
 					) : (
 						<span className="font-mono text-sm text-text-sub-600">-</span>
 					)}
 				</div>
-				{secret ? (
-					<>
-						<button
-							type="button"
-							onClick={() => setSecretRevealed((v) => !v)}
-							className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-weak-50 hover:text-text-strong-950"
-							title={secretRevealed ? "Hide secret" : "Show secret"}
-							aria-label={secretRevealed ? "Hide secret" : "Show secret"}
-						>
-							<Icon
-								name={secretRevealed ? "eye-outline" : "eye-slash-outline"}
-								className="h-4 w-4"
-							/>
-						</button>
-						<CopyButton value={secret} />
-					</>
-				) : null}
 			</div>
 
 			{/* Events */}

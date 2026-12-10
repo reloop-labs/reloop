@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { useActiveOrganization } from "#/features/dashboard/page-header/use-active-organization";
 import { useInvalidateWebhooks } from "#/features/webhooks/hooks/use-webhooks-query";
+import { stashCreatedWebhookSecret } from "#/features/webhooks/hooks/webhook-secret";
 import { type WebhookFormValues, webhookSchema } from "./webhook-schema";
 
 export function useCreateWebhookForm() {
@@ -42,6 +43,13 @@ export function useCreateWebhookForm() {
 
 			changeStatus("idle");
 			const webhookId = response.data?.webhook?.id || response.data?.id;
+			// Create is the only response carrying the plaintext secret: hand it
+			// to the detail page (in memory) so it is shown once.
+			const secret: unknown =
+				response.data?.webhook?.secret ?? response.data?.secret;
+			if (webhookId && typeof secret === "string" && secret) {
+				stashCreatedWebhookSecret(webhookId, secret);
+			}
 			if (webhookId) {
 				router.push(`/webhooks/${webhookId}`);
 			} else {

@@ -25,7 +25,12 @@ import {
 	ActionKbd,
 	actionKbdOnSolidClassName,
 } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import { useCanManageWebhookSecrets } from "#/features/webhooks/hooks/use-can-manage-webhook-secrets";
 import { useWebhookListenersQuery } from "#/features/webhooks/hooks/use-webhooks-query";
+import {
+	WEBHOOK_ADMIN_ONLY_MESSAGE,
+	webhookActionErrorMessage,
+} from "#/features/webhooks/hooks/webhook-secret";
 
 const actionKbdOnButtonClassName = cn(
 	actionKbdOnSolidClassName,
@@ -51,7 +56,9 @@ interface DirectTriggerResult {
 	durationMs: number | null;
 	url?: string;
 	responseStatus?: number | null;
+	/** Only a local `reloop webhooks listen` session returns a body; endpoints never do. */
 	responseBody?: string | null;
+	target?: "endpoint" | "listener";
 	errorMessage?: string | null;
 	headersSent?: Record<string, string>;
 	requestBodySent?: Record<string, unknown>;
@@ -63,6 +70,7 @@ interface SendTestEventResponse {
 	url: string;
 	ok: boolean;
 	responseStatus: number | null;
+	/** Always null for the webhook URL; the endpoint's response is not returned. */
 	responseBody: string | null;
 	durationMs: number | null;
 	error: string | null;
@@ -202,6 +210,8 @@ const getEnvelopePreview = (
 	type: eventId,
 	created_at: new Date(0).toISOString(),
 	data,
+	// Test deliveries also carry a `Reloop-Test: true` header.
+	test: true,
 });
 
 function inactiveCopy(status: WebhookStatus): {
@@ -310,6 +320,9 @@ export const TriggerWebhookTester = ({
 	isReenabling = false,
 }: TriggerWebhookTesterProps) => {
 	const isDeliverable = webhookStatus === "active";
+	// Test events are signed as genuine, so only owners/admins may send them.
+	const { canManage: canSendSigned, isPending: isRolePending } =
+		useCanManageWebhookSecrets();
 
 	const filteredEvents = useMemo(() => {
 		if (webhookEvents && webhookEvents.length > 0) {
@@ -368,6 +381,7 @@ export const TriggerWebhookTester = ({
 		Boolean(selectedEventId) &&
 		!isSending &&
 		!isReenabling &&
+		canSendSigned &&
 		// Paused webhooks get no real deliveries, but a local listener can still be tested.
 		(isDeliverable || target !== "endpoint") &&
 		filteredEvents.length > 0;
@@ -430,7 +444,8 @@ export const TriggerWebhookTester = ({
 				durationMs: data.durationMs,
 				url: data.url,
 				responseStatus: data.responseStatus,
-				responseBody: data.responseBody,
+				responseBody: data.target === "listener" ? data.responseBody : null,
+				target: data.target,
 				errorMessage: data.error,
 				headersSent: data.headers,
 				requestBodySent: data.body,
@@ -442,10 +457,7 @@ export const TriggerWebhookTester = ({
 				toast.error(data.error ?? "Delivery failed");
 			}
 		} catch (err: unknown) {
-			const msg =
-				axios.isAxiosError(err) && err.response?.data?.message
-					? err.response.data.message
-					: "Failed to send test event";
+			const msg = webhookActionErrorMessage(err, "Failed to send test event");
 			setResult({
 				phase: "request_error",
 				eventType: selectedEventId,
@@ -464,6 +476,22 @@ export const TriggerWebhookTester = ({
 
 	return (
 		<div className="space-y-4">
+			{!isRolePending && !canSendSigned ? (
+				<div className="flex items-start gap-3 rounded-2xl border border-stroke-soft-200 bg-bg-weak-50 px-4 py-3 dark:border-stroke-soft-100/40 dark:bg-bg-weak-50/50">
+					<div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-bg-white-0 text-text-sub-600 dark:bg-bg-white-0/10">
+						<Icon name="lock" className="h-4 w-4" />
+					</div>
+					<div className="min-w-0">
+						<p className="font-semibold text-sm text-text-strong-950">
+							Owners and admins only
+						</p>
+						<p className="mt-0.5 text-[12px] text-text-sub-600 leading-relaxed">
+							Test events are signed like real deliveries.{" "}
+							{WEBHOOK_ADMIN_ONLY_MESSAGE}
+						</p>
+					</div>
+				</div>
+			) : null}
 			{inactive ? (
 				<div className="flex flex-col gap-3 rounded-2xl border border-error-base/20 bg-error-lighter/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-error-base/25 dark:bg-error-base/10">
 					<div className="flex min-w-0 items-start gap-3">
@@ -661,9 +689,11 @@ export const TriggerWebhookTester = ({
 							onClick={() => void handleTrigger()}
 							className="gap-1.5 rounded-xl active:scale-[0.97]"
 							title={
-								!isDeliverable
-									? "Re-enable the webhook before sending a test"
-									: undefined
+								!isRolePending && !canSendSigned
+									? WEBHOOK_ADMIN_ONLY_MESSAGE
+									: !isDeliverable
+										? "Re-enable the webhook before sending a test"
+										: undefined
 							}
 						>
 							{isSending ? (
@@ -765,11 +795,12 @@ export const TriggerWebhookTester = ({
 									</div>
 								) : null}
 
-								{/* Response body */}
-								{result.responseBody ? (
+								{/* Response body: local listener only. Reloop does not return
+								    a remote endpoint's response body. */}
+								{result.target === "listener" && result.responseBody ? (
 									<div className="space-y-1.5">
 										<p className="font-medium text-[11px] text-text-sub-600 uppercase tracking-wide">
-											Response body
+											Local response body
 										</p>
 										<pre className="max-h-[min(280px,40vh)] overflow-auto rounded-xl bg-bg-weak-50 p-3 font-mono text-[11px] text-text-strong-950 leading-relaxed dark:bg-bg-weak-50/50">
 											{result.responseBody}
@@ -827,7 +858,7 @@ export const TriggerWebhookTester = ({
 										</p>
 										<p className="mt-0.5 text-[12px] text-text-sub-600 leading-relaxed">
 											{selectedEvent
-												? "Signed JSON envelope Reloop POSTs to your endpoint."
+												? "Signed JSON envelope Reloop POSTs to your endpoint, marked as a test."
 												: "Select an event to preview the sample payload."}
 										</p>
 									</div>

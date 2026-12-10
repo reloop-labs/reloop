@@ -6,6 +6,7 @@ import { ACTIVE_WEBHOOK_EVENTS } from "@reloop/webhook-events";
 import axios from "axios";
 import { useState } from "react";
 import { toast } from "sonner";
+import { webhookActionErrorMessage } from "#/features/webhooks/hooks/webhook-secret";
 
 interface TriggerWebhookModalProps {
 	isOpen: boolean;
@@ -101,11 +102,9 @@ export const TriggerWebhookModal = ({
 
 			onClose();
 		} catch (error: unknown) {
-			const message =
-				axios.isAxiosError(error) && error.response?.data?.message
-					? error.response.data.message
-					: "Failed to sign test event";
-			toast.error(message);
+			toast.error(
+				webhookActionErrorMessage(error, "Failed to sign test event"),
+			);
 		} finally {
 			setIsTriggering(false);
 		}

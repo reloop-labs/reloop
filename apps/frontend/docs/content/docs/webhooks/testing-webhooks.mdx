@@ -12,6 +12,10 @@ Either way, Reloop signs the request and sends it **from its own servers**, exac
 
 Test events are not stored. They don't show up in delivery logs, and they don't count toward retries or auto-disable.
 
+Every test event's body includes `"test": true`, and the request carries a `Reloop-Test: true` header, so your handler can tell tests apart from real events.
+
+Only organization owners and admins can send test events, because a test is signed exactly like a real delivery. Members can open the Test page but can't send. With the API, use an API key without address restrictions; other callers get `403`.
+
 ## Send a test event to your webhook URL
 
 <Steps>
@@ -22,7 +26,7 @@ Go to [Webhooks](https://reloop.sh/dashboard/webhooks), open your webhook, and c
 Under **Send to**, keep **Webhook URL** selected. Pick one of the webhook's subscribed events. The right-hand panel shows the exact envelope that will be sent.
 </Step>
 <Step title="Send">
-Click **Send test event** (or press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The result shows the HTTP status, how long the request took, your endpoint's response body, and the signed headers that were sent.
+Click **Send test event** (or press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The result shows the HTTP status, how long the request took, a short reason if the request failed, and the signed headers that were sent. Reloop doesn't return your endpoint's response body; check your server's logs for it.
 </Step>
 </Steps>
 

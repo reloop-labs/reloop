@@ -5,6 +5,14 @@ description: Learn how to use the signing secret to verify your webhooks.
 
 To ensure that webhook requests are authentic and coming from Reloop, verify the signature included in the request headers. This prevents unauthorized requests from reaching your application logic.
 
+## Get your signing secret
+
+Each webhook has its own signing secret (`whsec_…`).
+
+- **When you create a webhook**, the response (and the dashboard) shows the secret in full once. Save it then.
+- **Later**, the API returns it masked (`whsec_••••••••`) from get, list and update. Organization owners and admins can reveal it in the dashboard (**Signing secret** → show or copy), or call `GET /api/webhook/v1/{id}/secret` with an API key that has no address restrictions. Members and restricted keys get `403`.
+- **To rotate it**, choose **Rotate secret** in the dashboard, or call `POST /api/webhook/v1/{id}/rotate-secret`. Reloop generates a new secret and returns it once. The old secret stops working immediately, so update your server right away. Rotation has the same owner and admin restriction.
+
 ## Headers
 
 Every delivery includes:
@@ -14,6 +22,7 @@ Every delivery includes:
 | `Reloop-Id` | Event id (`whev_…`), same as body `id` |
 | `Reloop-Timestamp` | Unix timestamp (seconds) used in the signature |
 | `Reloop-Signature` | `t=<timestamp>,v1=<hex hmac>` |
+| `Reloop-Test` | `true` on [test events](/docs/webhooks/testing-webhooks) only (the body also has `"test": true`) |
 
 ## Signature algorithm
 

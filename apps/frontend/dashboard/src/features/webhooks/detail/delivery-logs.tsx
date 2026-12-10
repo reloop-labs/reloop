@@ -15,6 +15,8 @@ import { toast } from "sonner";
 import { PageSizeDropdown } from "#/features/api-keys/table/page-size-dropdown";
 import { PaginationControls } from "#/features/api-keys/table/pagination-controls";
 import { CopyCodeBlock } from "#/features/onboarding/step4/copy-code-block";
+import { useCanManageWebhookSecrets } from "#/features/webhooks/hooks/use-can-manage-webhook-secrets";
+import { webhookActionErrorMessage } from "#/features/webhooks/hooks/webhook-secret";
 import { queryKeys } from "#/lib/query-keys";
 
 dayjs.extend(relativeTime);
@@ -156,6 +158,8 @@ interface DeliveryDetailProps {
 	delivery: Delivery;
 	onRetry: (deliveryId: string) => Promise<void>;
 	isRetrying?: boolean;
+	/** Replays are signed as genuine: owners/admins only. */
+	canRetry?: boolean;
 	showCloseButton?: boolean;
 	onClose?: () => void;
 }
@@ -395,10 +399,12 @@ function DeliveryAttemptsSection({
 	delivery,
 	onRetry,
 	isRetrying,
+	canRetry = true,
 }: {
 	delivery: Delivery;
 	onRetry: (deliveryId: string) => Promise<void>;
 	isRetrying?: boolean;
+	canRetry?: boolean;
 }) {
 	const showScheduledNext =
 		(delivery.status === "retrying" || delivery.status === "pending") &&
@@ -419,7 +425,12 @@ function DeliveryAttemptsSection({
 					size="xsmall"
 					variant="neutral"
 					mode="stroke"
-					disabled={isRetrying}
+					disabled={isRetrying || !canRetry}
+					title={
+						canRetry
+							? undefined
+							: "Only organization owners and admins can resend deliveries"
+					}
 					onClick={() => void onRetry(delivery.id)}
 					className="h-7 shrink-0 rounded-lg px-2.5 font-medium text-[12px]"
 				>
@@ -478,6 +489,7 @@ const DeliveryDetail = ({
 	delivery,
 	onRetry,
 	isRetrying,
+	canRetry,
 	showCloseButton,
 	onClose,
 }: DeliveryDetailProps) => {
@@ -600,6 +612,7 @@ const DeliveryDetail = ({
 					delivery={delivery}
 					onRetry={onRetry}
 					isRetrying={isRetrying}
+					canRetry={canRetry}
 				/>
 
 				{/* Event data / request body */}
@@ -655,6 +668,7 @@ export const DeliveryLogs = ({ webhookId }: DeliveryLogsProps) => {
 		parseAsInteger.withDefault(10),
 	);
 	const [retryingId, setRetryingId] = useState<string | null>(null);
+	const { canManage: canRetry } = useCanManageWebhookSecrets();
 
 	const isMobile = useMediaQuery("(max-width: 1023px)");
 
@@ -705,11 +719,9 @@ export const DeliveryLogs = ({ webhookId }: DeliveryLogsProps) => {
 			toast.success("Delivery resend initiated");
 			await refetch();
 		} catch (error) {
-			if (axios.isAxiosError(error) && error.response?.data?.message) {
-				toast.error(error.response.data.message);
-			} else {
-				toast.error("Failed to resend delivery");
-			}
+			toast.error(
+				webhookActionErrorMessage(error, "Failed to resend delivery"),
+			);
 		} finally {
 			setRetryingId(null);
 		}
@@ -951,6 +963,7 @@ export const DeliveryLogs = ({ webhookId }: DeliveryLogsProps) => {
 								delivery={selectedDelivery}
 								onRetry={handleRetryDelivery}
 								isRetrying={retryingId === selectedDelivery.id}
+								canRetry={canRetry}
 							/>
 						) : (
 							<div className="flex min-h-[500px] flex-col items-center justify-center gap-1 p-8 text-center">
@@ -981,6 +994,7 @@ export const DeliveryLogs = ({ webhookId }: DeliveryLogsProps) => {
 							delivery={selectedDelivery}
 							onRetry={handleRetryDelivery}
 							isRetrying={retryingId === selectedDelivery.id}
+							canRetry={canRetry}
 							showCloseButton
 							onClose={() => setSelectedDeliveryId(null)}
 						/>

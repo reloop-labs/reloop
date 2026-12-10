@@ -3,13 +3,19 @@ import { Icon } from "@reloop/ui/icon";
 import { Skeleton } from "@reloop/ui/skeleton";
 import * as Tooltip from "@reloop/ui/tooltip";
 import { WEBHOOK_EVENTS } from "@reloop/webhook-events";
-import axios from "axios";
 import { useQueryState } from "nuqs";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { StripeSecret } from "#/features/webhooks/components/blurred-secret";
+import { useCanManageWebhookSecrets } from "#/features/webhooks/hooks/use-can-manage-webhook-secrets";
 import type { WebhookDetailData } from "#/features/webhooks/hooks/use-webhooks-query";
 import { useInvalidateWebhooks } from "#/features/webhooks/hooks/use-webhooks-query";
+import {
+	revealWebhookSecret,
+	rotateWebhookSecret,
+	takeCreatedWebhookSecret,
+	webhookActionErrorMessage,
+} from "#/features/webhooks/hooks/webhook-secret";
 import { RotateWebhookSecretModal } from "./rotate-webhook-secret-modal";
 
 const CATEGORY_META: Record<
@@ -92,9 +98,18 @@ export function WebhookSecretEvents({
 	webhook: WebhookDetailData | undefined | null;
 	isLoading?: boolean;
 }) {
+	const webhookId = webhook?.id;
 	const invalidate = useInvalidateWebhooks();
+	const { canManage, isPending: isRolePending } = useCanManageWebhookSecrets();
 	const [copiedSecret, setCopiedSecret] = useState(false);
-	const [isSecretVisible, setIsSecretVisible] = useState(false);
+	// Plaintext lives only here, only while shown; the API returns it masked.
+	const [revealed, setRevealed] = useState<{
+		webhookId: string;
+		secret: string;
+		/** Just created or rotated: this is the only copy the user will see. */
+		oneTime: boolean;
+	} | null>(null);
+	const [isRevealing, setIsRevealing] = useState(false);
 	const [isRotatingSecret, setIsRotatingSecret] = useState(false);
 	const [modal, setModal] = useQueryState("modal", { history: "replace" });
 	const isRotateModalOpen = modal === "rotate-webhook-secret";
@@ -102,43 +117,71 @@ export function WebhookSecretEvents({
 		void setModal(open ? "rotate-webhook-secret" : null);
 	};
 
-	const handleCopySecret = async () => {
-		if (!webhook?.secret) return;
+	// Secret handed over by the create flow (in memory, consumed once).
+	useEffect(() => {
+		if (!webhookId) return;
+		const created = takeCreatedWebhookSecret(webhookId);
+		if (created) setRevealed({ webhookId, secret: created, oneTime: true });
+	}, [webhookId]);
+
+	const shownSecret =
+		revealed && revealed.webhookId === webhookId ? revealed : null;
+	const isSecretVisible = shownSecret !== null;
+
+	const hideSecret = () => setRevealed(null);
+
+	const handleToggleSecret = async () => {
+		if (!webhookId) return;
+		if (isSecretVisible) {
+			hideSecret();
+			return;
+		}
 		try {
-			await navigator.clipboard.writeText(webhook.secret);
+			setIsRevealing(true);
+			const secret = await revealWebhookSecret(webhookId);
+			setRevealed({ webhookId, secret, oneTime: false });
+		} catch (error) {
+			toast.error(webhookActionErrorMessage(error, "Failed to reveal secret"));
+		} finally {
+			setIsRevealing(false);
+		}
+	};
+
+	const handleCopySecret = async () => {
+		if (!webhookId) return;
+		try {
+			// Fetch on demand when hidden; the value is not kept afterwards.
+			const secret =
+				shownSecret?.secret ?? (await revealWebhookSecret(webhookId));
+			await navigator.clipboard.writeText(secret);
 			toast.success("Webhook secret copied");
 			setCopiedSecret(true);
 			setTimeout(() => setCopiedSecret(false), 2000);
-		} catch {
-			toast.error("Failed to copy secret");
+		} catch (error) {
+			toast.error(webhookActionErrorMessage(error, "Failed to copy secret"));
 		}
 	};
 
 	const handleRotateSecret = async () => {
-		if (!webhook) return;
+		if (!webhookId) return;
 		try {
 			setIsRotatingSecret(true);
-			const array = new Uint8Array(16);
-			window.crypto.getRandomValues(array);
-			const newSecret = `whsec_${Array.from(array, (byte) =>
-				byte.toString(16).padStart(2, "0"),
-			).join("")}`;
-
-			await axios.patch(
-				`/api/webhook/v1/${webhook.id}`,
-				{ secret: newSecret },
-				{ withCredentials: true },
-			);
+			const secret = await rotateWebhookSecret(webhookId);
+			setRevealed({ webhookId, secret, oneTime: true });
 			await invalidate();
-			toast.success("Webhook secret rotated successfully");
+			toast.success("Webhook secret rotated. Copy the new secret now.");
 			setIsRotateModalOpen(false);
-			setIsSecretVisible(false);
-		} catch {
-			toast.error("Failed to rotate webhook secret");
+		} catch (error) {
+			toast.error(
+				webhookActionErrorMessage(error, "Failed to rotate webhook secret"),
+			);
 		} finally {
 			setIsRotatingSecret(false);
 		}
 	};
+
+	const showActions =
+		Boolean(webhook?.secret) && (canManage || isSecretVisible);
 
 	return (
 		<>
@@ -162,7 +205,7 @@ export function WebhookSecretEvents({
 								<div className="min-w-0 flex-1 overflow-hidden">
 									{webhook?.secret ? (
 										<StripeSecret
-											secret={webhook.secret}
+											secret={shownSecret?.secret ?? webhook.secret}
 											prefixLength={6}
 											revealed={isSecretVisible}
 										/>
@@ -172,14 +215,26 @@ export function WebhookSecretEvents({
 										</span>
 									)}
 								</div>
-								{webhook?.secret ? (
+								{showActions ? (
 									<div className="flex shrink-0 items-center border-stroke-soft-100 border-l pl-1 dark:border-stroke-soft-100/40">
 										<IconAction
-											label={isSecretVisible ? "Hide secret" : "Show secret"}
-											icon={
-												isSecretVisible ? "eye-outline" : "eye-slash-outline"
+											label={
+												isRevealing
+													? "Revealing secret"
+													: isSecretVisible
+														? "Hide secret"
+														: "Show secret"
 											}
-											onClick={() => setIsSecretVisible((v) => !v)}
+											icon={
+												isRevealing
+													? "loader-2"
+													: isSecretVisible
+														? "eye-outline"
+														: "eye-slash-outline"
+											}
+											onClick={() => void handleToggleSecret()}
+											disabled={isRevealing}
+											spin={isRevealing}
 										/>
 										<IconAction
 											label={copiedSecret ? "Copied" : "Copy secret"}
@@ -187,17 +242,33 @@ export function WebhookSecretEvents({
 											onClick={() => void handleCopySecret()}
 											active={copiedSecret}
 										/>
-										<IconAction
-											label="Rotate secret"
-											icon={isRotatingSecret ? "loader-2" : "refresh-cw"}
-											onClick={() => setIsRotateModalOpen(true)}
-											disabled={isRotatingSecret}
-											spin={isRotatingSecret}
-										/>
+										{canManage ? (
+											<IconAction
+												label="Rotate secret"
+												icon={isRotatingSecret ? "loader-2" : "refresh-cw"}
+												onClick={() => setIsRotateModalOpen(true)}
+												disabled={isRotatingSecret}
+												spin={isRotatingSecret}
+											/>
+										) : null}
 									</div>
 								) : null}
 							</div>
 						)}
+						{shownSecret?.oneTime ? (
+							<p className="text-[12px] text-warning-base leading-relaxed">
+								Copy this secret now. Only owners and admins can reveal it again
+								later.
+							</p>
+						) : !isLoading &&
+							!isRolePending &&
+							!canManage &&
+							webhook?.secret ? (
+							<p className="text-[12px] text-text-sub-600 leading-relaxed">
+								Only organization owners and admins can view, copy or rotate the
+								signing secret.
+							</p>
+						) : null}
 					</div>
 				</div>
 
@@ -260,7 +331,7 @@ export function WebhookSecretEvents({
 
 			{webhook ? (
 				<RotateWebhookSecretModal
-					isOpen={isRotateModalOpen}
+					isOpen={isRotateModalOpen && canManage}
 					onClose={() => setIsRotateModalOpen(false)}
 					onConfirm={() => void handleRotateSecret()}
 					isRotating={isRotatingSecret}

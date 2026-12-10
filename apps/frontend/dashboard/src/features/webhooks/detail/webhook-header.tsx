@@ -13,6 +13,7 @@ import {
 	actionKbdOnSolidClassName,
 } from "#/features/dashboard/keyboard-shortcuts-reveal";
 import { WebhookAvatar } from "#/features/webhooks/components/webhook-avatar";
+import { useCanManageWebhookSecrets } from "#/features/webhooks/hooks/use-can-manage-webhook-secrets";
 import {
 	useInvalidateWebhooks,
 	type WebhookDetailData,
@@ -46,6 +47,8 @@ export function WebhookHeader({
 }: WebhookHeaderProps) {
 	const router = useRouter();
 	const invalidate = useInvalidateWebhooks();
+	// Test events are signed as genuine: owners/admins only (server returns 403).
+	const { canManage: canSendTest } = useCanManageWebhookSecrets();
 	const [isTogglingStatus, setIsTogglingStatus] = useState(false);
 
 	const handleSetStatus = async (
@@ -133,10 +136,10 @@ export function WebhookHeader({
 		"t",
 		(e) => {
 			e.preventDefault();
-			onTriggerTest?.();
+			if (canSendTest) onTriggerTest?.();
 		},
 		hotkeyOpts,
-		[webhook, onTriggerTest],
+		[webhook, onTriggerTest, canSendTest],
 	);
 	useHotkeys(
 		"d",
@@ -283,6 +286,12 @@ export function WebhookHeader({
 								variant="neutral"
 								size="xsmall"
 								onClick={() => onTriggerTest?.()}
+								disabled={!canSendTest}
+								title={
+									canSendTest
+										? undefined
+										: "Only organization owners and admins can send test events"
+								}
 								className="gap-1.5"
 								aria-keyshortcuts="t"
 							>
