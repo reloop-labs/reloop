@@ -95,7 +95,9 @@ export const ExportReadyEmail = ({
 
 						<Text className={cls.bodyText}>
 							We&apos;ve prepared your CSV export. The download link below
-							expires on {expiryLabel} — no sign-in required.
+							expires on {expiryLabel}. To keep your contacts private,
+							you&apos;ll be asked to sign in as a member of your organization
+							first.
 						</Text>
 
 						<Section className={cls.statsBox}>

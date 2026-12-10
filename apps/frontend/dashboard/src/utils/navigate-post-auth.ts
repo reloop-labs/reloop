@@ -11,6 +11,13 @@ export async function navigatePostAuth(
 		return;
 	}
 
+	// API endpoints (e.g. an emailed export download that required sign-in)
+	// are served outside the dashboard app: load them directly.
+	if (destination.startsWith("/api/")) {
+		window.location.href = destination;
+		return;
+	}
+
 	if (
 		destination.startsWith("/contact") ||
 		destination.startsWith("/about") ||

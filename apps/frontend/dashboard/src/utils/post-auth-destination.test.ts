@@ -10,6 +10,11 @@ describe("sanitizeRedirectUrl", () => {
 		expect(sanitizeRedirectUrl("/about?foo=bar")).toBe("/about?foo=bar");
 	});
 
+	it("keeps same-origin API paths, e.g. an emailed export download", () => {
+		const download = "/api/contacts/export/download?token=a.b";
+		expect(sanitizeRedirectUrl(download)).toBe(download);
+	});
+
 	it("rejects protocol relative URLs (//)", () => {
 		expect(sanitizeRedirectUrl("//malicious.com")).toBeNull();
 	});

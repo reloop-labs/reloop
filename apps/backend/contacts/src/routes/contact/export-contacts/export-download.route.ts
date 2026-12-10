@@ -12,7 +12,7 @@ export const exportDownloadRoute = new Elysia()
 	)
 	.get(
 		"/export/download",
-		async ({ query, status }) => {
+		async ({ query, request, status }) => {
 			if (!query.token) {
 				return status(400, {
 					message: "Missing download token",
@@ -20,11 +20,12 @@ export const exportDownloadRoute = new Elysia()
 					fix: "Use the full link from the export email, or request a fresh export.",
 				});
 			}
-			return await exportDownloadController({ token: query.token });
+			return await exportDownloadController({ token: query.token, request });
 		},
 		{
-			// Public: the HMAC token (exportId + org + 7-day expiry) is the
-			// credential, so the link works from an email client with no session.
+			// The HMAC token (exportId + org + 7-day expiry) identifies the
+			// export; the controller also requires a signed-in member of that
+			// organization, so a forwarded link is useless on its own.
 			rateLimit: true,
 			query: t.Object({
 				token: t.Optional(t.String({ description: "Signed download token" })),
@@ -33,7 +34,7 @@ export const exportDownloadRoute = new Elysia()
 				tags: ["Contact"],
 				summary: "Download Emailed Export",
 				description:
-					"Downloads a previously emailed contacts CSV via its signed 7-day token. No session required.",
+					"Downloads a previously emailed contacts CSV via its signed 7-day token. The caller must be signed in as a member of the organization that created the export (session cookie, or an API key of that organization). Browsers without a session are redirected to the dashboard login and returned to the download.",
 			},
 		},
 	);
