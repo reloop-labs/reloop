@@ -8,6 +8,7 @@ pub mod auth;
 pub mod bus;
 pub mod cache;
 pub mod config;
+pub mod cron;
 pub mod db;
 pub mod error;
 pub mod http;

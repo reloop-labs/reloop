@@ -7,7 +7,7 @@ description: Set up, configure, and run the Reloop upload microservice locally.
 File uploads: logos, attachments, and assets stored in MinIO/S3.
 
 <Tip>
-Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`. Console: `http://localhost:9001` (`reloop` / `reloop123`).
+Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`. Console: `http://localhost:9001` (`reloop` / `reloop123`). This service is written in Rust. Install the toolchain once with [rustup](https://rustup.rs); `rust-toolchain.toml` at the repo root pins the version.
 </Tip>
 
 
@@ -19,16 +19,16 @@ Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files 
 | **Port** | `8018` |
 | **Local URL** | `https://local.reloop.sh/api/upload` |
 | **Swagger UI** | `https://local.reloop.sh/api/upload/openapi` |
-| **Stack** | ElysiaJS · PostgreSQL · MinIO/S3 · NATS |
+| **Stack** | Rust (axum) · PostgreSQL · Redis · MinIO/S3 |
 
 
 ## Quick start
 
 ```bash
-bun be:upload:dev
+bun be:upload:dev   # or, from the repo root: cargo run -p be-upload
 ```
 
-Or `bun backend:dev` / `bun dev`.
+Or `bun backend:dev` / `bun dev`. The service reads `.env` from `apps/backend/upload`.
 
 
 ## Environment
@@ -46,28 +46,40 @@ S3_SECRET_KEY=reloop123
 S3_BUCKET=reloop-uploads
 S3_REGION=us-east-1
 S3_FORCE_PATH_STYLE=true
-NATS_URL=nats://localhost:4222
 NODE_ENV=development
 ```
 
-| Variable | Required | Default |
+Every variable has a default, so a missing `.env` still starts the service against the local stack.
+
+| Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PG_URL` | **YES** | `postgresql://...` |
-| `S3_ENDPOINT` | **YES** | `http://localhost:9010` |
-| `S3_ACCESS_KEY` | **YES** | `reloop` |
-| `S3_SECRET_KEY` | **YES** | `reloop123` |
-| `S3_BUCKET` | **YES** | `reloop-uploads` |
-| `PORT` | **YES** | `8018` |
+| `PORT` | `8018` | HTTP port |
+| `PG_URL` | `postgresql://reloop:reloop123@localhost:5432/reloop` | Postgres |
+| `REDIS_URL` | `redis://:reloop123@localhost:6379` | Sessions, API key cache, rate limits |
+| `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
+| `S3_ENDPOINT` | `http://localhost:9010` | MinIO locally, S3 in production |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | `reloop` / `reloop123` | S3 credentials |
+| `S3_BUCKET` | `reloop-uploads` | Bucket |
+| `S3_REGION` | `us-east-1` | Region |
+| `S3_FORCE_PATH_STYLE` | `true` | Path-style URLs (MinIO) |
+| `RELOOP_INTERNAL_SECRET` | `reloop_internal_secret_default_123` | Internal calls from other services |
+| `NODE_ENV` | `development` | `production`: JSON logs and HSTS. `development`: local self-signed TLS accepted |
+| `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | (none) | Ship logs to an OTLP collector |
 
 
 ## Commands
 
+Run from the repo root. The `bun run --filter=be-upload <script>` scripts call the same commands.
+
 | Command | Description |
 | :--- | :--- |
-| `bun be:upload:dev` | Start dev server with hot reloading |
-| `bun run --filter=be-upload build` | Compile production bundle |
-| `bun run --filter=be-upload start` | Run compiled production build |
-| `bun run --filter=be-upload check-types` | TypeScript type-check |
+| `cargo run -p be-upload` | Start the service (`dev`) |
+| `cargo build --release -p be-upload` | Build the release binary (`build`) |
+| `../../../target/release/be-upload` | Run the release binary, from `apps/backend/upload` (`start`) |
+| `cargo test -p be-upload` | Tests; uses the local stack |
+| `cargo clippy -p be-upload -- -D warnings` | Lint (`check-types`) |
+| `cargo fmt -p be-upload --check` | Formatting (`lint`) |
 
 
 ## Architecture

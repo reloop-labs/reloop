@@ -82,6 +82,19 @@ Then register it in `app.rs`: once in `router()` and once in `ApiDoc`'s `paths(.
 - **Validation.** Deserialize JSON bodies into typed structs with `serde_path_to_error`, then check what types cannot express (lengths, counts). Return 422 through `ApiError::validation` with JSON-pointer paths (`/name`, `/scope/0/email`). Exact TypeBox wording is not part of the contract. See `api-key/src/validate.rs`.
 - **Testable side effects.** Put a cache or bus that a change depends on behind a small trait, as `CredentialCache` and `EventBus` in `api-key/src/credential.rs`, so tests can make it fail and check fail-closed behavior. Tests that use the local stack create their own rows and clean them up even on panic (`api-key/src/tests/support.rs`).
 
+## Security checklist
+
+The TypeScript services got some of these wrong; a port is the time to fix them. `logs` has an example of each.
+
+- **Restricted API keys.** A key with `api_key_scope` rows may only use its domains or addresses. Reads that return email content filter by sender; endpoints that expose the whole organization (audit log, live feeds, contact history) return 403 for such keys. Load the scope once per request (`logs/src/scope.rs`).
+- **Identity comes from the database.** Never trust an organization, domain or user named in a payload that travels with a message (`X-Org-ID`, `X-Domain-ID` in Kumo records): look the row up, and skip the event with a warning when the claim disagrees. A query that moves rows between organizations must name the organization they move from in its `WHERE`.
+- **`LIKE` / `ILIKE`.** Escape `%`, `_` and `\` in user input and add `ESCAPE '\'`. Bound the length of terms matched against unindexed text (`metadata::text`).
+- **Offset pagination.** Cap `page × limit` (10,000 in `logs`) with a 422 that points at `cursor`.
+- **Public endpoints.** Anything unauthenticated that touches a dependency, such as `/health`, answers from a short cache, with concurrent callers sharing one in-flight check.
+- **WebSockets.** Set `max_frame_size` as well as `max_message_size` (the frame is buffered first), cap sockets per organization and per client, require an allowed `Origin` for cookie-authenticated upgrades, and re-run the auth check on an interval, closing with 1008 when it fails.
+- **Audit log redaction.** Match secrets case-insensitively, without a leading word boundary, after percent-decoding, in object keys as well as values, inside `Basic` credentials, and drop the values of secret-named fields (`password`, `token`, `authorization`, ...). Apply it to every stored text column, not only the JSON ones (`logs/src/ingest/redact.rs`).
+- **Personal data in logs.** Email addresses are logged at `debug` or not at all.
+
 ## Porting a service
 
 1. Read the TS service fully: routes, controllers, models, config, `loader`, and which `@reloop/auth/middleware` plugins and macros it uses.
@@ -133,7 +146,9 @@ Rust and Bun services run side by side and share state, so these must not drift 
 | Session index | `reloop-session:session:user:<userId>` → JSON array of tokens |
 | API key cache | `reloop-session:apikey:v1:<sha256>` → `{userId, organizationId, apiKeyId, expiresAtMs}`, plus reverse index `apikey:v1:id:<id>` → `{hashedKey}` |
 | OAuth cache | `reloop-session:oauth:token:<sha256>`; revocations at `reloop-session:oauth:revoked:<user>:<client>:<org>` |
-| Rate limit | `rl:api:{key,session,ip}:<id>` counters, 600 requests / 60 s by default |
+| Rate limit | Every request counts in two fixed-window counters and is refused when either is over: its client bucket `rl:api:{key,session}:<sha256[..32]>` (or `rl:api:ip:<ip>` without a credential), 600 / 60 s, and `rl:api:ipall:<ip>`, 3000 / 60 s (`API_RATE_LIMIT_IP_MAX`), which stops invented keys each getting a fresh bucket. `ratelimit-*` headers describe the stricter of the two. Exempt: `GET /api/<service>/health`, `GET /api/<service>/healthz`, `GET /healthz` (exact) and the internal secret |
+| Failed-auth throttle | `rl:api:authfail:ip:<ip>` counts 401 responses; at 30 / 60 s (`API_AUTH_FAIL_MAX`, `API_AUTH_FAIL_WINDOW_SECONDS`) the IP gets 429 `Too many failed authentication attempts` before any credential lookup. Redis calls have a 250 ms deadline and fail open |
+| Client IP | `client_ip` / `clientIp`: `cf-connecting-ip` only with `TRUST_CLOUDFLARE_HEADERS=true` (then the origin must accept traffic from Cloudflare only), else the `x-forwarded-for` entry `TRUSTED_PROXY_HOPS` (1) from the right, i.e. the one our proxy added, else the socket peer. `x-real-ip` is ignored. Normalized: port dropped, `::ffff:a.b.c.d` → IPv4, IPv6 in RFC 5952 form. Use it for anything security-relevant or audited (`ip_address`) |
 | Errors | `{code, message, why?, fix?, link, errors?}` |
 | Internal calls | `x-internal-secret`, `x-user-id`, `x-organization-id` |
 | S3 public access | `upload` sets the bucket policy at startup: public read on `uploads/*` and `templates/*` only (`PUBLIC_PREFIXES` in `upload/src/storage.rs`). Everything else, such as contact exports under `exports/`, is private. Add a prefix there before serving a new one by public URL |

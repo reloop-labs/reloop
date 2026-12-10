@@ -1,6 +1,6 @@
 {
 	"name": "be-api-key",
-	"version": "2.0.0",
+	"version": "2.0.1",
 	"private": true,
 	"scripts": {
 		"dev": "cargo run -p be-api-key",

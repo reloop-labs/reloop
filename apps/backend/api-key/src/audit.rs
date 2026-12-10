@@ -16,6 +16,7 @@ use reloop_service::{
 	auth::{AuthContext, AuthType, keys::header},
 	bus::{Bus, events},
 	error::ApiErrorBody,
+	middleware::client_ip::client_ip_from_parts,
 };
 use serde_json::{Map, Value, json};
 
@@ -50,12 +51,9 @@ impl<S: Send + Sync> FromRequestParts<S> for RequestInfo {
 			.get::<OriginalUri>()
 			.map_or(&parts.uri, |original| &original.0);
 		let path = uri.path_and_query().map(|p| p.as_str()).unwrap_or("/");
-		let ip_address = header(headers, "x-forwarded-for")
-			.and_then(|v| v.split(',').next())
-			.map(str::trim)
-			.filter(|v| !v.is_empty())
-			.or_else(|| header(headers, "x-real-ip").filter(|v| !v.is_empty()))
-			.map(str::to_string);
+		// The shared policy: the proxy's `x-forwarded-for` entry, never the
+		// client-written ones, then the socket peer.
+		let ip_address = client_ip_from_parts(parts).map(|ip| ip.to_string());
 		Ok(Self {
 			method: parts.method.to_string(),
 			url: format!("http://{host}{path}"),
@@ -111,8 +109,9 @@ pub fn payload(entry: &AuditEntry) -> Value {
 				.and_then(Value::as_str)
 				.map(str::to_string);
 			let mut safe = response.clone();
-			// The plaintext secret must never reach the audit log.
-			safe.remove("key");
+			// The plaintext secret must never reach the audit log. `shift_remove`
+			// keeps the other fields in response order, like TS `{ key, ...rest }`.
+			safe.shift_remove("key");
 			Value::Object(safe)
 		}
 		(_, true) => json!({ "status": status }),
@@ -232,8 +231,8 @@ mod tests {
 			status: 201,
 			outcome: Outcome::Success(json!({
 				"id": "api_key_abc",
-				"name": "k",
 				"key": "rl_prod_SECRET",
+				"name": "k",
 				"object": "api_key",
 			})),
 			ctx: &ctx,
@@ -251,6 +250,11 @@ mod tests {
 		assert_eq!(
 			payload["metadata"],
 			json!({"id": "api_key_abc", "name": "k", "object": "api_key"})
+		);
+		// Insertion order survives (serde_json `preserve_order`).
+		assert_eq!(
+			payload["metadata"].to_string(),
+			r#"{"id":"api_key_abc","name":"k","object":"api_key"}"#
 		);
 		assert_eq!(payload["requestDetails"]["statusCode"], 201);
 		assert_eq!(payload["requestDetails"]["requestBody"], body);
@@ -286,6 +290,49 @@ mod tests {
 		assert_eq!(payload["metadata"]["fix"], "f");
 		assert_eq!(payload["requestDetails"]["requestBody"], Value::Null);
 		assert_eq!(payload["environment"], "production");
+	}
+
+	async fn ip_of(pairs: &[(&str, &str)], peer: Option<&str>) -> Option<String> {
+		let mut builder = axum::http::Request::builder().uri("/api/api-key/v1");
+		for (name, value) in pairs {
+			builder = builder.header(*name, *value);
+		}
+		let (mut parts, ()) = builder.body(()).unwrap().into_parts();
+		if let Some(peer) = peer {
+			let addr: std::net::SocketAddr = peer.parse().unwrap();
+			parts.extensions.insert(axum::extract::ConnectInfo(addr));
+		}
+		let Ok(info) = RequestInfo::from_request_parts(&mut parts, &()).await;
+		info.ip_address
+	}
+
+	#[tokio::test]
+	async fn ip_address_ignores_client_written_headers() {
+		// The client forged the left-most entry; the proxy appended the real one.
+		assert_eq!(
+			ip_of(
+				&[
+					("x-forwarded-for", "6.6.6.6, 203.0.113.7"),
+					("x-real-ip", "7.7.7.7"),
+					("cf-connecting-ip", "8.8.8.8"),
+				],
+				Some("10.0.0.9:5000"),
+			)
+			.await
+			.as_deref(),
+			Some("203.0.113.7")
+		);
+		// Without a proxy header, forged headers lose to the socket peer.
+		assert_eq!(
+			ip_of(
+				&[("x-real-ip", "7.7.7.7"), ("cf-connecting-ip", "8.8.8.8")],
+				Some("10.0.0.9:5000"),
+			)
+			.await
+			.as_deref(),
+			Some("10.0.0.9")
+		);
+		assert_eq!(ip_of(&[("x-real-ip", "7.7.7.7")], None).await, None);
 	}
 
 	#[test]

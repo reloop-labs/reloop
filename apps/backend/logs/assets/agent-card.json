@@ -1,0 +1,157 @@
+{
+	"name": "Logs Service",
+	"version": "1.0.0",
+	"description": "Unified logging service for tracking system events, email delivery status, and click/open tracking using PostgreSQL.",
+	"url": "https://reloop.sh",
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
+	"supportsStreaming": false,
+	"skills": [
+		{
+			"id": "health_check",
+			"name": "Health Check",
+			"description": "Verify the connection status of the Logs service, Redis, PostgreSQL and NATS.",
+			"method": "GET",
+			"path": "/api/logs/health",
+			"tags": ["monitoring"],
+			"inputSchema": {},
+			"outputSchema": {
+				"status": {
+					"type": "string"
+				},
+				"responseTime": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "list_email_logs",
+			"name": "List Email Logs",
+			"description": "Retrieve a paginated list of the organization's sent emails with their delivery status, filtered by status, domain, API key, date range, recipient or a search term.",
+			"method": "GET",
+			"path": "/api/logs/v1/emails",
+			"tags": ["logs"],
+			"inputSchema": {
+				"cursor": {
+					"type": "string",
+					"description": "Opaque cursor from a previous response's nextCursor; page is ignored when set"
+				},
+				"page": {
+					"type": "number",
+					"description": "Page number (default 1)"
+				},
+				"limit": {
+					"type": "number",
+					"description": "Results per page, 1-100 (default 10)"
+				},
+				"search": {
+					"type": "string",
+					"description": "Match the subject or sender address"
+				},
+				"status": {
+					"type": "string",
+					"description": "pending, sent, delivered, failed, bounced, spam, archived, opened or clicked"
+				},
+				"domain": {
+					"type": "string",
+					"description": "Sending domain name"
+				},
+				"api_key_id": {
+					"type": "string",
+					"description": "Only emails sent with this API key"
+				},
+				"start_date": {
+					"type": "string",
+					"description": "Created at or after (ISO 8601 date-time)"
+				},
+				"end_date": {
+					"type": "string",
+					"description": "Created at or before (ISO 8601 date-time)"
+				},
+				"recipient": {
+					"type": "string",
+					"description": "Only emails sent to this address"
+				}
+			},
+			"outputSchema": {
+				"data": {
+					"type": "array"
+				},
+				"total": {
+					"type": "number"
+				},
+				"hasMore": {
+					"type": "boolean"
+				},
+				"nextCursor": {
+					"type": "string"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "get_email_stats",
+			"name": "Get Email Stats",
+			"description": "Retrieve daily or hourly counts of sent, delivered, bounced, complained and opened emails, with the delivery rate.",
+			"method": "GET",
+			"path": "/api/logs/v1/emails/stats",
+			"tags": ["stats"],
+			"inputSchema": {
+				"domain_id": {
+					"type": "string",
+					"description": "A domain id or name; omit or pass all for every domain"
+				},
+				"start_date": {
+					"type": "string",
+					"description": "Created at or after (ISO 8601 date-time)"
+				},
+				"end_date": {
+					"type": "string",
+					"description": "Created at or before (ISO 8601 date-time)"
+				},
+				"interval": {
+					"type": "string",
+					"description": "day (default) or hour"
+				}
+			},
+			"outputSchema": {
+				"dates": {
+					"type": "array"
+				},
+				"sent": {
+					"type": "array"
+				},
+				"delivered": {
+					"type": "array"
+				},
+				"bounced": {
+					"type": "array"
+				},
+				"complaint": {
+					"type": "array"
+				},
+				"opened": {
+					"type": "array"
+				},
+				"rate": {
+					"type": "array"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		}
+	],
+	"usage_guidelines": "1. Activity and email delivery data are stored in PostgreSQL.\n2. Email IDs are unique identifiers generated during the sending process.\n3. Retention policies apply to activity logs; long-term data may be archived.",
+	"authentication": {
+		"schemes": ["apiKey", "bearer", "cookie"],
+		"headerName": "x-api-key",
+		"notes": "Send an API key as `x-api-key` or `Authorization: Bearer`, an OAuth token, or a dashboard session. The caller must have an active organization."
+	},
+	"provider": {
+		"organization": "Reloop labs",
+		"contact": "https://reloop.sh/support"
+	}
+}

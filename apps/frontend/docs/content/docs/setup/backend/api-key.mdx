@@ -7,7 +7,7 @@ description: Set up, configure, and run the Reloop API key microservice locally.
 Generation, hashing, validation, and revocation of developer API keys.
 
 <Tip>
-Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from `bun setup` / `bun env:setup`.
+Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from `bun setup` / `bun env:setup`. This service is written in Rust. Install the toolchain once with [rustup](https://rustup.rs); `rust-toolchain.toml` at the repo root pins the version.
 </Tip>
 
 
@@ -19,16 +19,16 @@ Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from 
 | **Port** | `8012` |
 | **Local URL** | `https://local.reloop.sh/api/api-key` |
 | **Swagger UI** | `https://local.reloop.sh/api/api-key/openapi` |
-| **Stack** | ElysiaJS · Better Auth API Key · PostgreSQL · Redis · NATS |
+| **Stack** | Rust (axum) · PostgreSQL · Redis · NATS |
 
 
 ## Quick start
 
 ```bash
-bun be:api-key:dev
+bun be:api-key:dev   # or, from the repo root: cargo run -p be-api-key
 ```
 
-Or `bun backend:dev` / `bun dev`.
+Or `bun backend:dev` / `bun dev`. The service reads `.env` from `apps/backend/api-key`.
 
 
 ## Environment
@@ -44,32 +44,43 @@ NATS_URL=nats://localhost:4222
 NODE_ENV=development
 ```
 
-| Variable | Required | Default |
+Every variable has a default, so a missing `.env` still starts the service against the local stack.
+
+| Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PG_URL` | **YES** | `postgresql://...` |
-| `REDIS_URL` | **YES** | `redis://...` |
-| `PORT` | **YES** | `8012` |
-| `BASE_URL` | **YES** | `https://local.reloop.sh` |
-| `NATS_URL` | **YES** | `nats://localhost:4222` |
+| `PORT` | `8012` | HTTP port |
+| `PG_URL` | `postgresql://reloop:reloop123@localhost:5432/reloop` | Postgres |
+| `REDIS_URL` | `redis://:reloop123@localhost:6379` | Sessions, API key cache, rate limits |
+| `NATS_URL` | `nats://localhost:4222` | Key lifecycle and audit events |
+| `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
+| `NODE_ENV` | `development` | `production`: JSON logs, HSTS, audit events tagged production. `development`: local self-signed TLS accepted |
+| `RELOOP_INTERNAL_SECRET` | (none) | Lets internal callers skip rate limits |
+| `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | (none) | Ship logs to an OTLP collector |
 
 
 ## Commands
 
+Run from the repo root. The `bun run --filter=be-api-key <script>` scripts call the same commands.
+
 | Command | Description |
 | :--- | :--- |
-| `bun be:api-key:dev` | Start dev server with hot reloading |
-| `bun run --filter=be-api-key build` | Compile production bundle |
-| `bun run --filter=be-api-key start` | Run compiled production build |
-| `bun run --filter=be-api-key check-types` | TypeScript type-check |
+| `cargo run -p be-api-key` | Start the service (`dev`) |
+| `cargo build --release -p be-api-key` | Build the release binary (`build`) |
+| `../../../target/release/be-api-key` | Run the release binary, from `apps/backend/api-key` (`start`) |
+| `cargo test -p be-api-key` | Tests; uses the local stack and cleans up after itself |
+| `cargo clippy -p be-api-key -- -D warnings` | Lint (`check-types`) |
+| `cargo fmt -p be-api-key --check` | Formatting (`lint`) |
+| `bun run --filter=be-api-key samples` | Regenerate `assets/code-samples.json` |
 
 
 ## Architecture
 
 | Layer | Detail |
 | :--- | :--- |
-| **Auth** | `@better-auth/api-key` handles SHA-256 hashing and key formatting |
+| **Keys** | `rl_` keys, stored as SHA-256 hashes in the format Better Auth's API key plugin reads |
 | **Caching** | Validated keys are cached in Redis for fast lookups |
-| **Events** | Key lifecycle events published to NATS under `api-key.*` |
+| **Events** | Key lifecycle events published to NATS under `api_key.*` |
 | **Schema** | `apikey` table in `packages/db/src/schema/api-key.ts` |
 
 

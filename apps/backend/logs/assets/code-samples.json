@@ -1,0 +1,78 @@
+{
+	"getApiLogsV1ByLog_id": [
+		{
+			"id": "node",
+			"lang": "js",
+			"label": "Node.js",
+			"source": "const response = await fetch(\"https://api.reloop.sh/api/logs/v1/log_123456789\", {\n  method: \"GET\",\n  headers: {\n    \"x-api-key\": \"rl_123456789\"\n  }\n});\n\nconst log = await response.json();"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://api.reloop.sh/api/logs/v1/log_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nresponse = requests.get(\n    \"https://api.reloop.sh/api/logs/v1/log_123456789\",\n    headers={\n        \"x-api-key\": \"rl_123456789\"\n    }\n)\n\nlog = response.json()"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n$client = new \\GuzzleHttp\\Client();\n\n$response = $client->get('https://api.reloop.sh/api/logs/v1/log_123456789', [\n    'headers' => [\n        'x-api-key' => 'rl_123456789'\n    ]\n]);\n\n$log = json_decode($response->getBody(), true);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import java.net.URI;\nHttpClient client = HttpClient.newHttpClient();\n\nHttpRequest request = HttpRequest.newBuilder()\n    .uri(URI.create(\"https://api.reloop.sh/api/logs/v1/log_123456789\"))\n    .header(\"x-api-key\", \"rl_123456789\")\n    .GET()\n    .build();\n\nHttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using System.Net.Http;\n\nvar client = new HttpClient();\nclient.DefaultRequestHeaders.Add(\"x-api-key\", \"rl_123456789\");\n\nvar response = await client.GetAsync(\n    \"https://api.reloop.sh/api/logs/v1/log_123456789\"\n);"
+		}
+	],
+	"getApiLogsV1List": [
+		{
+			"id": "node",
+			"lang": "js",
+			"label": "Node.js",
+			"source": "const response = await fetch(\"https://api.reloop.sh/api/logs/v1/?page=1&limit=10\", {\n  method: \"GET\",\n  headers: {\n    \"x-api-key\": \"rl_123456789\"\n  }\n});\n\nconst logs = await response.json();"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://api.reloop.sh/api/logs/v1/?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nresponse = requests.get(\n    \"https://api.reloop.sh/api/logs/v1/\",\n    headers={\n        \"x-api-key\": \"rl_123456789\"\n    },\n    params={\n        \"page\": 1,\n        \"limit\": 10\n    }\n)\n\nlogs = response.json()"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n$client = new \\GuzzleHttp\\Client();\n\n$response = $client->get('https://api.reloop.sh/api/logs/v1/', [\n    'headers' => [\n        'x-api-key' => 'rl_123456789'\n    ],\n    'query' => [\n        'page' => 1,\n        'limit' => 10\n    ]\n]);\n\n$logs = json_decode($response->getBody(), true);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import java.net.URI;\nHttpClient client = HttpClient.newHttpClient();\n\nHttpRequest request = HttpRequest.newBuilder()\n    .uri(URI.create(\"https://api.reloop.sh/api/logs/v1/?page=1&limit=10\"))\n    .header(\"x-api-key\", \"rl_123456789\")\n    .GET()\n    .build();\n\nHttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using System.Net.Http;\n\nvar client = new HttpClient();\nclient.DefaultRequestHeaders.Add(\"x-api-key\", \"rl_123456789\");\n\nvar response = await client.GetAsync(\n    \"https://api.reloop.sh/api/logs/v1/?page=1&limit=10\"\n);"
+		}
+	]
+}

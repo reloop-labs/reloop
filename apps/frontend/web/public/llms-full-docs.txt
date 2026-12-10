@@ -17190,7 +17190,7 @@ Markdown: https://reloop.sh/docs/setup/backend/api-key.md
 Generation, hashing, validation, and revocation of developer API keys.
 
 <Tip>
-Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from `bun setup` / `bun env:setup`.
+Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from `bun setup` / `bun env:setup`. This service is written in Rust. Install the toolchain once with [rustup](https://rustup.rs); `rust-toolchain.toml` at the repo root pins the version.
 </Tip>
 
 ## Overview
@@ -17201,15 +17201,15 @@ Run [`bun setup`](/docs/setup) once from the monorepo root. Env files come from 
 | **Port** | `8012` |
 | **Local URL** | `https://local.reloop.sh/api/api-key` |
 | **Swagger UI** | `https://local.reloop.sh/api/api-key/openapi` |
-| **Stack** | ElysiaJS · Better Auth API Key · PostgreSQL · Redis · NATS |
+| **Stack** | Rust (axum) · PostgreSQL · Redis · NATS |
 
 ## Quick start
 
 ```bash
-bun be:api-key:dev
+bun be:api-key:dev   # or, from the repo root: cargo run -p be-api-key
 ```
 
-Or `bun backend:dev` / `bun dev`.
+Or `bun backend:dev` / `bun dev`. The service reads `.env` from `apps/backend/api-key`.
 
 ## Environment
 
@@ -17224,30 +17224,41 @@ NATS_URL=nats://localhost:4222
 NODE_ENV=development
 ```
 
-| Variable | Required | Default |
+Every variable has a default, so a missing `.env` still starts the service against the local stack.
+
+| Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PG_URL` | **YES** | `postgresql://...` |
-| `REDIS_URL` | **YES** | `redis://...` |
-| `PORT` | **YES** | `8012` |
-| `BASE_URL` | **YES** | `https://local.reloop.sh` |
-| `NATS_URL` | **YES** | `nats://localhost:4222` |
+| `PORT` | `8012` | HTTP port |
+| `PG_URL` | `postgresql://reloop:reloop123@localhost:5432/reloop` | Postgres |
+| `REDIS_URL` | `redis://:reloop123@localhost:6379` | Sessions, API key cache, rate limits |
+| `NATS_URL` | `nats://localhost:4222` | Key lifecycle and audit events |
+| `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
+| `NODE_ENV` | `development` | `production`: JSON logs, HSTS, audit events tagged production. `development`: local self-signed TLS accepted |
+| `RELOOP_INTERNAL_SECRET` | (none) | Lets internal callers skip rate limits |
+| `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | (none) | Ship logs to an OTLP collector |
 
 ## Commands
 
+Run from the repo root. The `bun run --filter=be-api-key <script>` scripts call the same commands.
+
 | Command | Description |
 | :--- | :--- |
-| `bun be:api-key:dev` | Start dev server with hot reloading |
-| `bun run --filter=be-api-key build` | Compile production bundle |
-| `bun run --filter=be-api-key start` | Run compiled production build |
-| `bun run --filter=be-api-key check-types` | TypeScript type-check |
+| `cargo run -p be-api-key` | Start the service (`dev`) |
+| `cargo build --release -p be-api-key` | Build the release binary (`build`) |
+| `../../../target/release/be-api-key` | Run the release binary, from `apps/backend/api-key` (`start`) |
+| `cargo test -p be-api-key` | Tests; uses the local stack and cleans up after itself |
+| `cargo clippy -p be-api-key -- -D warnings` | Lint (`check-types`) |
+| `cargo fmt -p be-api-key --check` | Formatting (`lint`) |
+| `bun run --filter=be-api-key samples` | Regenerate `assets/code-samples.json` |
 
 ## Architecture
 
 | Layer | Detail |
 | :--- | :--- |
-| **Auth** | `@better-auth/api-key` handles SHA-256 hashing and key formatting |
+| **Keys** | `rl_` keys, stored as SHA-256 hashes in the format Better Auth's API key plugin reads |
 | **Caching** | Validated keys are cached in Redis for fast lookups |
-| **Events** | Key lifecycle events published to NATS under `api-key.*` |
+| **Events** | Key lifecycle events published to NATS under `api_key.*` |
 | **Schema** | `apikey` table in `packages/db/src/schema/api-key.ts` |
 
 ## Next
@@ -18139,10 +18150,10 @@ NODE_ENV=development
 Source: https://reloop.sh/docs/setup/backend/logs
 Markdown: https://reloop.sh/docs/setup/backend/logs.md
 
-Event logging and analytics: activity logs and email delivery data in PostgreSQL.
+Audit logs, email delivery logs and stats, engagement, and live email updates over WebSocket. It also ingests audit and delivery events from NATS and runs the log retention jobs.
 
 <Tip>
-Run [`bun setup`](/docs/setup) once so Postgres is up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`.
+Run [`bun setup`](/docs/setup) once so Postgres, Redis and NATS are up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`. This service is written in Rust. Install the toolchain once with [rustup](https://rustup.rs); `rust-toolchain.toml` at the repo root pins the version.
 </Tip>
 
 ## Overview
@@ -18153,15 +18164,15 @@ Run [`bun setup`](/docs/setup) once so Postgres is up (`bun docker:up`). Env fil
 | **Port** | `8016` |
 | **Local URL** | `https://local.reloop.sh/api/logs` |
 | **Swagger UI** | `https://local.reloop.sh/api/logs/openapi` |
-| **Stack** | ElysiaJS · PostgreSQL · Redis · NATS |
+| **Stack** | Rust (axum) · PostgreSQL · Redis · NATS (JetStream) |
 
 ## Quick start
 
 ```bash
-bun run --filter=be-logs dev
+bun run --filter=be-logs dev   # or, from the repo root: cargo run -p be-logs
 ```
 
-Or `bun backend:dev` / `bun dev`.
+Or `bun backend:dev` / `bun dev`. The service reads `.env` from `apps/backend/logs`.
 
 ## Environment
 
@@ -18176,30 +18187,47 @@ NATS_URL=nats://localhost:4222
 NODE_ENV=development
 ```
 
-| Variable | Required | Default |
+Every variable has a default, so a missing `.env` still starts the service against the local stack.
+
+| Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PG_URL` | **YES** | `postgresql://reloop:reloop123@localhost:5432/reloop` |
-| `REDIS_URL` | **YES** | `redis://...` |
-| `PORT` | **YES** | `8016` |
-| `NATS_URL` | **YES** | `nats://localhost:4222` |
+| `PORT` | `8016` | HTTP port |
+| `PG_URL` | `postgresql://reloop:reloop123@localhost:5432/reloop` | Postgres |
+| `REDIS_URL` | `redis://:reloop123@localhost:6379` | Sessions, API key cache, rate limits |
+| `NATS_URL` | `nats://localhost:4222` | Event bus |
+| `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
+| `NODE_ENV` | `development` | `production`: JSON logs, HSTS, audit rows tagged production. `development`: local self-signed TLS accepted |
+| `EMAIL_RETENTION_MODE` | `dry-run` | Sent-email retention: `dry-run` reports, `enforce` deletes, `off` skips |
+| `ONBOARDING_TEST_DOMAIN` | (empty) | Domain the onboarding test email is sent from |
+| `APP_NAME` | `Reloop` | Brand name in onboarding emails |
+| `REPUTATION_MIN_SENT`, `REPUTATION_BOUNCE_WARN`, `REPUTATION_BOUNCE_BLOCK`, `REPUTATION_COMPLAINT_WARN`, `REPUTATION_COMPLAINT_BLOCK` | `100`, `0.03`, `0.05`, `0.001`, `0.003` | Domain reputation thresholds |
+| `RELOOP_INTERNAL_SECRET` | (none) | Lets internal callers skip rate limits |
+| `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | (none) | Ship logs to an OTLP collector |
 
 ## Commands
 
+Run from the repo root. The `bun run --filter=be-logs <script>` scripts call the same commands.
+
 | Command | Description |
 | :--- | :--- |
-| `bun run --filter=be-logs dev` | Start dev server with hot reloading |
-| `bun run --filter=be-logs build` | Compile production bundle |
-| `bun run --filter=be-logs start` | Run compiled production build |
-| `bun run --filter=be-logs check-types` | TypeScript type-check |
+| `cargo run -p be-logs` | Start the service (`dev`) |
+| `cargo build --release -p be-logs` | Build the release binary (`build`) |
+| `../../../target/release/be-logs` | Run the release binary, from `apps/backend/logs` (`start`) |
+| `cargo test -p be-logs` | Tests; uses the local stack and cleans up after itself |
+| `cargo clippy -p be-logs -- -D warnings` | Lint (`check-types`) |
+| `cargo fmt -p be-logs --check` | Formatting (`lint`) |
+| `bun run --filter=be-logs samples` | Regenerate `assets/code-samples.json` |
 
 ## Architecture
 
 | Layer | Detail |
 | :--- | :--- |
-| **Ingestion** | Subscribes to NATS delivery and activity events |
-| **Storage** | Writes activity logs to Postgres `activity_log`; email delivery to `email_log` |
-| **Query API** | Powers dashboard activity logs and email delivery analytics |
-| **Schema** | Defined in `packages/db/src/schema/activity-log.ts` |
+| **Query API** | Activity logs, email logs and events, stats, engagement and contact timelines for the dashboard and API |
+| **Live updates** | `GET /api/logs/v1/ws`: each WebSocket client receives its organization's email updates |
+| **Ingestion** | NATS subscribers write `log.created` to `activity_log` (API keys redacted) and KumoMTA records to `email_event` / `email_log`, and track per-domain reputation. At startup the service declares the `kumomta-events` JetStream stream |
+| **Crons (UTC)** | Audit log cleanup (100 days, 00:00), sent-email retention (02:00), stuck-pending reconcile and reputation flag cleanup (every 5 minutes) |
+| **Schema** | `packages/db/src/schema/activity-log.ts`, `email.ts`, `reputation.ts` |
 
 ## Next
 
@@ -18596,7 +18624,7 @@ Markdown: https://reloop.sh/docs/setup/backend/upload.md
 File uploads: logos, attachments, and assets stored in MinIO/S3.
 
 <Tip>
-Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`. Console: `http://localhost:9001` (`reloop` / `reloop123`).
+Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files come from `bun setup` / `bun env:setup`. Console: `http://localhost:9001` (`reloop` / `reloop123`). This service is written in Rust. Install the toolchain once with [rustup](https://rustup.rs); `rust-toolchain.toml` at the repo root pins the version.
 </Tip>
 
 ## Overview
@@ -18607,15 +18635,15 @@ Run [`bun setup`](/docs/setup) once so MinIO is up (`bun docker:up`). Env files 
 | **Port** | `8018` |
 | **Local URL** | `https://local.reloop.sh/api/upload` |
 | **Swagger UI** | `https://local.reloop.sh/api/upload/openapi` |
-| **Stack** | ElysiaJS · PostgreSQL · MinIO/S3 · NATS |
+| **Stack** | Rust (axum) · PostgreSQL · Redis · MinIO/S3 |
 
 ## Quick start
 
 ```bash
-bun be:upload:dev
+bun be:upload:dev   # or, from the repo root: cargo run -p be-upload
 ```
 
-Or `bun backend:dev` / `bun dev`.
+Or `bun backend:dev` / `bun dev`. The service reads `.env` from `apps/backend/upload`.
 
 ## Environment
 
@@ -18632,27 +18660,39 @@ S3_SECRET_KEY=reloop123
 S3_BUCKET=reloop-uploads
 S3_REGION=us-east-1
 S3_FORCE_PATH_STYLE=true
-NATS_URL=nats://localhost:4222
 NODE_ENV=development
 ```
 
-| Variable | Required | Default |
+Every variable has a default, so a missing `.env` still starts the service against the local stack.
+
+| Variable | Default | Purpose |
 | :--- | :--- | :--- |
-| `PG_URL` | **YES** | `postgresql://...` |
-| `S3_ENDPOINT` | **YES** | `http://localhost:9010` |
-| `S3_ACCESS_KEY` | **YES** | `reloop` |
-| `S3_SECRET_KEY` | **YES** | `reloop123` |
-| `S3_BUCKET` | **YES** | `reloop-uploads` |
-| `PORT` | **YES** | `8018` |
+| `PORT` | `8018` | HTTP port |
+| `PG_URL` | `postgresql://reloop:reloop123@localhost:5432/reloop` | Postgres |
+| `REDIS_URL` | `redis://:reloop123@localhost:6379` | Sessions, API key cache, rate limits |
+| `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
+| `S3_ENDPOINT` | `http://localhost:9010` | MinIO locally, S3 in production |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | `reloop` / `reloop123` | S3 credentials |
+| `S3_BUCKET` | `reloop-uploads` | Bucket |
+| `S3_REGION` | `us-east-1` | Region |
+| `S3_FORCE_PATH_STYLE` | `true` | Path-style URLs (MinIO) |
+| `RELOOP_INTERNAL_SECRET` | `reloop_internal_secret_default_123` | Internal calls from other services |
+| `NODE_ENV` | `development` | `production`: JSON logs and HSTS. `development`: local self-signed TLS accepted |
+| `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | (none) | Ship logs to an OTLP collector |
 
 ## Commands
 
+Run from the repo root. The `bun run --filter=be-upload <script>` scripts call the same commands.
+
 | Command | Description |
 | :--- | :--- |
-| `bun be:upload:dev` | Start dev server with hot reloading |
-| `bun run --filter=be-upload build` | Compile production bundle |
-| `bun run --filter=be-upload start` | Run compiled production build |
-| `bun run --filter=be-upload check-types` | TypeScript type-check |
+| `cargo run -p be-upload` | Start the service (`dev`) |
+| `cargo build --release -p be-upload` | Build the release binary (`build`) |
+| `../../../target/release/be-upload` | Run the release binary, from `apps/backend/upload` (`start`) |
+| `cargo test -p be-upload` | Tests; uses the local stack |
+| `cargo clippy -p be-upload -- -D warnings` | Lint (`check-types`) |
+| `cargo fmt -p be-upload --check` | Formatting (`lint`) |
 
 ## Architecture
 
