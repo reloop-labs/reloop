@@ -1,12 +1,42 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 import { templateModel } from "@be/template/model/template.model";
 import { templateVersionModel } from "@be/template/model/template-version.model";
-import { sendTestEmail } from "@be/template/routes/template/test-template/test-template.controllers";
+import {
+	API_KEY_ID_HEADER,
+	sendTestEmail,
+	testSendDeps,
+} from "@be/template/routes/template/test-template/test-template.controllers";
+import type { CounterStore } from "@be/template/utils/rate-limit";
 import {
 	INTERNAL_ORG_ID_HEADER,
 	INTERNAL_SECRET_HEADER,
 	INTERNAL_USER_ID_HEADER,
 } from "@reloop/auth/middleware";
+
+function memoryCounterStore(): CounterStore {
+	const counts = new Map<string, number>();
+	return {
+		async increment(key) {
+			const next = (counts.get(key) ?? 0) + 1;
+			counts.set(key, next);
+			return next;
+		},
+		async expire() {
+			return 1;
+		},
+	};
+}
+
+function mockTemplate() {
+	templateModel.findByIdAndOrg = mock(async () => ({
+		id: "tpl_123",
+		organizationId: "org_abc",
+		fromEmail: "Team <team@verified.com>",
+		subject: "Hi",
+		createdByUserId: "usr_xyz",
+		variables: [],
+	})) as unknown as typeof templateModel.findByIdAndOrg;
+}
 
 describe("sendTestEmail controller", () => {
 	const originalFetch = globalThis.fetch;
@@ -16,6 +46,11 @@ describe("sendTestEmail controller", () => {
 	beforeEach(() => {
 		lastFetchUrl = "";
 		lastFetchOptions = undefined;
+		testSendDeps.rateLimitStore = memoryCounterStore();
+		testSendDeps.loadApiKeyScope = async () => ({
+			restricted: false,
+			entries: [],
+		});
 	});
 
 	afterEach(() => {
@@ -188,5 +223,129 @@ describe("sendTestEmail controller", () => {
 		expect(thrownError.why).toBe(
 			"Sender email is required to send a test email. Configure it in template details.",
 		);
+	});
+
+	test("refuses a restricted API key sending from an address outside its scope", async () => {
+		mockTemplate();
+		testSendDeps.loadApiKeyScope = async () => ({
+			restricted: true,
+			entries: [{ domain: "other.com", email: null, domainDeleted: false }],
+		});
+		const fetchMock = mock(async () => new Response("{}"));
+		globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+		let thrown: { status?: number } | null = null;
+		try {
+			await sendTestEmail({
+				templateId: "tpl_123",
+				organizationId: "org_abc",
+				authType: "apikey",
+				apiKeyId: "key_1",
+				to: "victim@example.com",
+				html: "<p>phish</p>",
+				variables: {},
+			});
+		} catch (err) {
+			thrown = err as { status?: number };
+		}
+		expect(thrown?.status).toBe(403);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	test("forwards the caller's API key id to mail when the key is in scope", async () => {
+		mockTemplate();
+		testSendDeps.loadApiKeyScope = async () => ({
+			restricted: true,
+			entries: [{ domain: "verified.com", email: null, domainDeleted: false }],
+		});
+		globalThis.fetch = mock(async (_url: unknown, init?: RequestInit) => {
+			lastFetchOptions = init;
+			return new Response(JSON.stringify({ id: "log_1" }), { status: 200 });
+		}) as unknown as typeof fetch;
+
+		await sendTestEmail({
+			templateId: "tpl_123",
+			organizationId: "org_abc",
+			authType: "apikey",
+			apiKeyId: "key_1",
+			to: "a@example.com",
+			html: "<p>x</p>",
+			variables: {},
+		});
+		const headers = lastFetchOptions?.headers as Record<string, string>;
+		expect(headers[API_KEY_ID_HEADER]).toBe("key_1");
+	});
+
+	test("does not send an API key header for dashboard sessions", async () => {
+		mockTemplate();
+		globalThis.fetch = mock(async (_url: unknown, init?: RequestInit) => {
+			lastFetchOptions = init;
+			return new Response(JSON.stringify({ id: "log_1" }), { status: 200 });
+		}) as unknown as typeof fetch;
+
+		await sendTestEmail({
+			templateId: "tpl_123",
+			organizationId: "org_abc",
+			authType: "session",
+			to: "a@example.com",
+			html: "<p>x</p>",
+			variables: {},
+		});
+		const headers = lastFetchOptions?.headers as Record<string, string>;
+		expect(headers[API_KEY_ID_HEADER]).toBeUndefined();
+	});
+
+	test("rate-limits test sends per organization", async () => {
+		mockTemplate();
+		process.env.TEMPLATE_TEST_SEND_ORG_MAX = "2";
+		globalThis.fetch = mock(
+			async () =>
+				new Response(JSON.stringify({ id: "log_1" }), { status: 200 }),
+		) as unknown as typeof fetch;
+		const send = () =>
+			sendTestEmail({
+				templateId: "tpl_123",
+				organizationId: "org_rl",
+				to: "a@example.com",
+				html: "<p>x</p>",
+				variables: {},
+			});
+		try {
+			await send();
+			await send();
+			let thrown: { status?: number } | null = null;
+			try {
+				await send();
+			} catch (err) {
+				thrown = err as { status?: number };
+			}
+			expect(thrown?.status).toBe(429);
+			expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+		} finally {
+			delete process.env.TEMPLATE_TEST_SEND_ORG_MAX;
+		}
+	});
+
+	test("fails closed when the rate limiter is unreachable", async () => {
+		mockTemplate();
+		testSendDeps.rateLimitStore = {
+			increment: async () => {
+				throw new Error("redis down");
+			},
+			expire: async () => 0,
+		};
+		let thrown: { status?: number } | null = null;
+		try {
+			await sendTestEmail({
+				templateId: "tpl_123",
+				organizationId: "org_abc",
+				to: "a@example.com",
+				html: "<p>x</p>",
+				variables: {},
+			});
+		} catch (err) {
+			thrown = err as { status?: number };
+		}
+		expect(thrown?.status).toBe(503);
 	});
 });

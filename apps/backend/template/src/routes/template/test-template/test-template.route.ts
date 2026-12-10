@@ -5,13 +5,15 @@ import { sendTestEmail } from "./test-template.controllers";
 
 export const testTemplateRoute = new Elysia().use(authMiddleware).post(
 	"/:id/test",
-	async ({ params, body, organizationId, userId }) => {
+	async ({ params, body, organizationId, userId, authType, apiKeyId }) => {
 		const { id } = params;
 
 		const result = await sendTestEmail({
 			templateId: id,
 			organizationId,
 			userId,
+			authType,
+			apiKeyId,
 			to: body.to,
 			fromEmail: body.fromEmail,
 			subject: body.subject,
@@ -41,13 +43,14 @@ export const testTemplateRoute = new Elysia().use(authMiddleware).post(
 			401: ErrorResponseSchema,
 			403: ErrorResponseSchema,
 			404: ErrorResponseSchema,
+			429: ErrorResponseSchema,
 			500: ErrorResponseSchema,
 		},
 		detail: {
 			tags: ["Templates"],
 			summary: "Send test email",
 			description:
-				"Sends a test email for the template with resolved variables.",
+				"Sends a test email for the template with resolved variables. A restricted API key may only send from addresses in its scope. Limited per organization (default 30 per hour).",
 		},
 	},
 );

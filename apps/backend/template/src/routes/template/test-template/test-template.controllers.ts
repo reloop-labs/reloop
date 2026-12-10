@@ -3,17 +3,53 @@ import { templateModel } from "@be/template/model/template.model";
 import { templateVersionModel } from "@be/template/model/template-version.model";
 import { templateConfig } from "@be/template/template.config";
 import {
+	type CounterStore,
+	enforceRateLimits,
+	envInt,
+} from "@be/template/utils/rate-limit";
+import { redis } from "@be/template/utils/redis";
+import {
 	INTERNAL_ORG_ID_HEADER,
 	INTERNAL_SECRET_HEADER,
 	INTERNAL_USER_ID_HEADER,
 } from "@reloop/auth/middleware";
+import {
+	type ApiKeyScope,
+	loadApiKeyScope,
+	scopeAllowsAddress,
+} from "@reloop/db/api-key-scope";
 import { fillTripleBraceVars } from "@reloop/db/template-vars";
 import { log } from "evlog";
+
+/**
+ * Tells mail which API key the caller used, so mail applies that key's
+ * sender scope and limits even though the hop itself carries the internal
+ * secret. Contract shared with the mail service.
+ */
+export const API_KEY_ID_HEADER = "x-reloop-api-key-id";
+
+/** Swappable in tests; production uses Redis and Postgres. */
+export const testSendDeps: {
+	rateLimitStore: CounterStore;
+	loadApiKeyScope: (apiKeyId: string) => Promise<ApiKeyScope>;
+} = {
+	rateLimitStore: redis,
+	loadApiKeyScope: (apiKeyId) => loadApiKeyScope(apiKeyId),
+};
+
+/** `"Acme <team@acme.com>"` → `team@acme.com`; bare addresses pass through. */
+export function senderAddress(from: string): string {
+	const match = from.match(/<([^<>]+)>\s*$/);
+	return (match?.[1] ?? from).trim();
+}
 
 export async function sendTestEmail(params: {
 	templateId: string;
 	organizationId: string;
 	userId?: string;
+	/** How the caller authenticated; API keys get their sender scope enforced. */
+	authType?: "session" | "apikey" | "internal" | "oauth";
+	apiKeyId?: string;
 	to: string;
 	fromEmail?: string;
 	subject?: string;
@@ -24,6 +60,8 @@ export async function sendTestEmail(params: {
 		templateId,
 		organizationId,
 		userId,
+		authType,
+		apiKeyId,
 		to,
 		fromEmail,
 		subject,
@@ -48,6 +86,26 @@ export async function sendTestEmail(params: {
 			"Go to the template editor details and set a valid From Email.",
 		);
 	}
+
+	// A restricted API key may only send from the domains/addresses it is
+	// scoped to. The hop to mail uses the internal secret, so check here
+	// rather than relying on mail alone (mail re-checks via API_KEY_ID_HEADER).
+	if (authType === "apikey" && apiKeyId) {
+		const scope = await testSendDeps.loadApiKeyScope(apiKeyId);
+		if (!scopeAllowsAddress(scope, senderAddress(resolvedFromEmail))) {
+			throw TemplateErrors.senderNotAllowed(resolvedFromEmail);
+		}
+	}
+
+	// Mail exempts internal-secret calls from its rate limits, so meter test
+	// sends per organization here.
+	await enforceRateLimits(testSendDeps.rateLimitStore, "test email", [
+		{
+			key: `test-send:org:${organizationId}`,
+			max: envInt("TEMPLATE_TEST_SEND_ORG_MAX", 30),
+			windowSeconds: envInt("TEMPLATE_TEST_SEND_WINDOW_SECONDS", 3600),
+		},
+	]);
 
 	const resolvedSubject = subject || template.subject || "Test Email";
 
@@ -136,6 +194,9 @@ export async function sendTestEmail(params: {
 				[INTERNAL_SECRET_HEADER]: templateConfig.RELOOP_INTERNAL_SECRET,
 				[INTERNAL_USER_ID_HEADER]: effectiveUserId,
 				[INTERNAL_ORG_ID_HEADER]: organizationId,
+				...(authType === "apikey" && apiKeyId
+					? { [API_KEY_ID_HEADER]: apiKeyId }
+					: {}),
 			},
 			body: JSON.stringify({
 				from: resolvedFromEmail,

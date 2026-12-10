@@ -22,8 +22,6 @@ export async function listDocsController(
 			return { docs: [] };
 		}
 
-		const docs = await persistence.listDocs();
-
 		const templates = await db
 			.select({ id: schema.template.id })
 			.from(schema.template)
@@ -33,13 +31,15 @@ export async function listDocsController(
 					isNull(schema.template.deletedAt),
 				),
 			);
-		const allowedIds = new Set(templates.map((t) => t.id));
 
-		const filteredDocs = docs.filter((d) => allowedIds.has(d));
+		// Look up this org's documents by id instead of scanning every key.
+		const filteredDocs = await persistence.existingDocs(
+			templates.map((t) => t.id),
+		);
 
 		log.info({
 			organizationId,
-			totalDocs: docs.length,
+			totalDocs: templates.length,
 			filteredDocs: filteredDocs.length,
 			message: "Successfully listed collaboration room documents",
 		});

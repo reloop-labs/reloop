@@ -175,6 +175,48 @@ export const TemplateErrors = {
 			why: reason,
 			fix: "Verify the HTML is valid and that Chromium is available to the template service.",
 		}),
+	senderNotAllowed: (from: string) =>
+		createError({
+			status: 403,
+			message: "Sender not allowed for this API key",
+			why: `This API key is restricted to specific sender domains or addresses, and "${from}" is not one of them.`,
+			fix: "Send the test from an address the key is scoped to, or use an unrestricted key or a dashboard session.",
+		}),
+	rateLimited: (what: string, retryAfterSeconds: number) =>
+		createError({
+			status: 429,
+			message: "Too many requests",
+			why: `The ${what} limit for this organization or user was reached.`,
+			fix: `Wait ${retryAfterSeconds} seconds and retry.`,
+		}),
+	rateLimiterUnavailable: () =>
+		createError({
+			status: 503,
+			message: "Service temporarily unavailable",
+			why: "The rate limiter could not be reached, so this metered request was refused.",
+			fix: "Retry in a few seconds.",
+		}),
+	aiModelNotAllowed: (model: string) =>
+		createError({
+			status: 400,
+			message: "AI model not allowed",
+			why: `The model "${model}" is not on this server's allow-list.`,
+			fix: "Omit `model` to use the default, or pick one of the models the server allows (AI_ALLOWED_MODELS).",
+		}),
+	aiInputTooLarge: (why: string) =>
+		createError({
+			status: 400,
+			message: "AI request too large",
+			why,
+			fix: "Shorten the prompt, conversation or editor snapshot and retry.",
+		}),
+	htmlToImageBusy: () =>
+		createError({
+			status: 503,
+			message: "Renderer busy",
+			why: "Too many HTML-to-image renders are already queued.",
+			fix: "Retry in a few seconds.",
+		}),
 	thumbnailNotFound: (id: string) =>
 		createError({
 			status: 404,

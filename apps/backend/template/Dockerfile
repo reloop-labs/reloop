@@ -47,4 +47,12 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 8019
 
+# Run unprivileged: Chromium refuses its sandbox as root. The sandbox also
+# needs unprivileged user namespaces, which Docker's default seccomp profile
+# blocks; run the container with a seccomp profile that allows them (e.g.
+# Chrome's chrome.json) to keep the sandbox. Otherwise the service falls back
+# to --no-sandbox and logs a warning (set CHROMIUM_REQUIRE_SANDBOX=1 to fail
+# instead).
+USER bun
+
 CMD ["bun", "run", "dist/index.js"]

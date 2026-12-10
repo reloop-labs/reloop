@@ -1,8 +1,10 @@
 import { createGoogleGenerativeAI, google } from "@ai-sdk/google";
 import { createOpenAI, openai } from "@ai-sdk/openai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { requestPinned } from "@reloop/webhook-delivery";
 import { streamText } from "ai";
 import { templateConfig } from "../../../template.config";
+import { AI_LIMITS } from "./ai-guard";
 
 export type AIImageInput = {
 	url: string;
@@ -55,7 +57,31 @@ const VISION_SYSTEM_SUFFIX = `
 
 You may receive reference image(s). Match their layout, spacing, typography hierarchy, color palette, and overall tone when generating the email HTML. Use email-safe inline styles that approximate the design; do not invent external image URLs unless the user provided them.`;
 
-async function loadImageParts(images: AIImageInput[]) {
+/** Swappable in tests; production goes through the shared SSRF guard. */
+export const imageFetchDeps: { request: typeof requestPinned } = {
+	request: requestPinned,
+};
+
+/** Magic bytes, so a server can't pass off HTML or JSON as an image. */
+export function sniffImageType(bytes: Uint8Array): string | null {
+	const starts = (sig: number[], offset = 0) =>
+		sig.every((b, i) => bytes[offset + i] === b);
+	if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+		return "image/png";
+	if (starts([0xff, 0xd8, 0xff])) return "image/jpeg";
+	if (starts([0x47, 0x49, 0x46, 0x38])) return "image/gif";
+	if (starts([0x52, 0x49, 0x46, 0x46]) && starts([0x57, 0x45, 0x42, 0x50], 8))
+		return "image/webp";
+	return null;
+}
+
+/**
+ * Fetch reference images for the vision model. Attachment URLs come from the
+ * client, so every fetch goes through the shared SSRF guard: HTTPS only,
+ * DNS pinned to a public IP, no redirects followed, size-capped while
+ * streaming. Only real PNG/JPEG/GIF/WebP bytes are passed on.
+ */
+export async function loadImageParts(images: AIImageInput[]) {
 	const max = templateConfig.VISION_MAX_IMAGES;
 	const parts: Array<{
 		type: "image";
@@ -65,18 +91,21 @@ async function loadImageParts(images: AIImageInput[]) {
 
 	for (const img of images.slice(0, max)) {
 		try {
-			const res = await fetch(img.url);
-			if (!res.ok) continue;
-			const buf = new Uint8Array(await res.arrayBuffer());
-			if (buf.byteLength === 0 || buf.byteLength > 8_000_000) continue;
-			const mediaType =
-				img.mime ||
-				res.headers.get("content-type")?.split(";")[0]?.trim() ||
-				"image/png";
-			if (!mediaType.startsWith("image/")) continue;
+			const res = await imageFetchDeps.request({
+				url: img.url,
+				method: "GET",
+				timeoutMs: AI_LIMITS.imageFetchTimeoutMs,
+				maxBytes: AI_LIMITS.maxImageBytes,
+				headers: { accept: AI_LIMITS.imageTypes.join(", ") },
+			});
+			if (res.status < 200 || res.status >= 300) continue;
+			const buf = new Uint8Array(res.bodyBuffer);
+			if (buf.byteLength === 0) continue;
+			const mediaType = sniffImageType(buf);
+			if (!mediaType) continue;
 			parts.push({ type: "image", image: buf, mediaType });
 		} catch {
-			// skip unreadable image
+			// Blocked, too large or unreachable: skip this image.
 		}
 	}
 	return parts;
@@ -232,7 +261,10 @@ async function streamGemmaOllama(
 				model: modelName,
 				prompt: fullPrompt,
 				stream: true,
-				options: { temperature: 0.4 },
+				options: {
+					temperature: 0.4,
+					num_predict: AI_LIMITS.maxOutputTokens,
+				},
 			}),
 		});
 		if (!res.ok || !res.body) return null;
@@ -379,6 +411,7 @@ export async function createAIStream({
 					: google;
 				// AI SDK v6 LanguageModel typing vs @ai-sdk/google v1
 				const result = streamText({
+					maxOutputTokens: AI_LIMITS.maxOutputTokens,
 					model: googleProvider(visionModel) as never,
 					system: systemWithVision,
 					messages: [{ role: "user", content: userContent }],
@@ -401,6 +434,7 @@ export async function createAIStream({
 					? createOpenAI({ apiKey: openaiApiKey })
 					: openai;
 				const result = streamText({
+					maxOutputTokens: AI_LIMITS.maxOutputTokens,
 					model: openaiProvider(visionModel) as never,
 					system: systemWithVision,
 					messages: [{ role: "user", content: userContent }],
@@ -421,6 +455,7 @@ export async function createAIStream({
 		try {
 			const modelId = normalizeOpenRouterModelId(resolvedModel);
 			const result = streamText({
+				maxOutputTokens: AI_LIMITS.maxOutputTokens,
 				model: openrouter(modelId) as never,
 				system: systemWithVision,
 				prompt,
@@ -448,6 +483,7 @@ export async function createAIStream({
 			? createGoogleGenerativeAI({ apiKey: geminiApiKey })
 			: google;
 		const result = streamText({
+			maxOutputTokens: AI_LIMITS.maxOutputTokens,
 			model: googleProvider(resolvedModel) as never,
 			system: systemWithVision,
 			prompt,
@@ -469,6 +505,7 @@ export async function createAIStream({
 			? createOpenAI({ apiKey: openaiApiKey })
 			: openai;
 		const result = streamText({
+			maxOutputTokens: AI_LIMITS.maxOutputTokens,
 			model: openaiProvider(resolvedModel) as never,
 			system: systemWithVision,
 			prompt,
@@ -484,6 +521,7 @@ export async function createAIStream({
 	if (openrouter) {
 		try {
 			const result = streamText({
+				maxOutputTokens: AI_LIMITS.maxOutputTokens,
 				model: openrouter(templateConfig.OPENROUTER_MODEL) as never,
 				system: systemWithVision,
 				prompt,
