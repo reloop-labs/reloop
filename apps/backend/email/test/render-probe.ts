@@ -19,7 +19,6 @@ const templates = [
 	"payment-failed",
 	"quota-warning",
 	"trial-ending",
-	"onboarding-test",
 ];
 
 const out: Record<

@@ -46,7 +46,6 @@ BASE_URL="https://local.reloop.sh"
 NATS_URL=nats://localhost:4222
 RELOOP_API_KEY=
 RELOOP_SENDER_DOMAIN=
-ONBOARDING_TEST_DOMAIN=
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
@@ -62,7 +61,6 @@ NODE_ENV=development
 | `NATS_URL` | **YES** | `nats://localhost:4222` | Event subscriptions |
 | `RELOOP_API_KEY` | One of | - | API key for the org that owns the sender domain(s); used by `reloop-email` |
 | `RELOOP_SENDER_DOMAIN` | With API key | - | System product mail From domain (auth, billing, invites) |
-| `ONBOARDING_TEST_DOMAIN` | Prod | - | Onboarding “Send email” From domain only (can differ) |
 | `SMTP_HOST` | One of | - | Relay system mail through your own SMTP server instead of Reloop |
 | `SMTP_PORT` | No | `587` | Use `465` with `SMTP_SECURE=true` |
 | `SMTP_USER` | No | - | Omit for an unauthenticated relay |

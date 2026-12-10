@@ -8,7 +8,6 @@ pub mod get_email_log;
 pub mod get_log;
 pub mod list_email_logs;
 pub mod list_logs;
-pub mod onboarding_dashboard;
 
 use chrono::NaiveDateTime;
 use reloop_service::{

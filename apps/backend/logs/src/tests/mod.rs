@@ -6,7 +6,6 @@ mod emails;
 mod http;
 mod ingest;
 mod logs;
-mod onboarding;
 mod scope;
 mod support;
 mod ws;

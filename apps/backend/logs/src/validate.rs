@@ -1,5 +1,4 @@
-//! Request validation: every query string, the ids in paths and the
-//! onboarding body.
+//! Request validation: every query string and the ids in paths.
 //!
 //! Query strings are deserialized into the raw `*Params` structs (all
 //! strings), then checked into typed queries with defaults applied. Every
@@ -13,7 +12,6 @@ use chrono::{DateTime, Duration, NaiveDate, NaiveTime, Utc};
 use regex::Regex;
 use reloop_service::{ApiError, error::ApiFieldError};
 use serde::Deserialize;
-use serde_json::Value;
 
 /// Ids and short filters.
 pub const ID_MAX_LENGTH: usize = 255;
@@ -26,7 +24,6 @@ pub const LOG_SEARCH_MAX_LENGTH: usize = 200;
 pub const EMAIL_MAX_LENGTH: usize = 320;
 pub const CURSOR_MAX_LENGTH: usize = 512;
 pub const TIME_ZONE_MAX_LENGTH: usize = 64;
-pub const API_KEY_MAX_LENGTH: usize = 512;
 
 /// Problems found so far, reported together as one 422.
 #[derive(Default)]
@@ -640,33 +637,9 @@ pub fn contact_history_query(
 	)
 }
 
-// ─── POST /v1/onboarding/dashboard ─────────────────────────────────────
-
-/// The trimmed `apiKey` of `{ "apiKey": "rl_..." }`. `body` is `None` when
-/// the request had no JSON body.
-pub fn onboarding_body(body: Option<&Value>) -> Result<String, ApiError> {
-	let mut problems = Problems::default();
-	match body.and_then(Value::as_object) {
-		None => problems.add("/", "expected a JSON object"),
-		Some(object) => match object.get("apiKey") {
-			None => problems.add("/apiKey", "missing field `apiKey`"),
-			Some(Value::String(key)) => {
-				if key.is_empty() {
-					problems.add("/apiKey", "must be at least 1 character");
-				}
-				check_max_length(&mut problems, "/apiKey", Some(key), API_KEY_MAX_LENGTH);
-				return problems.into_result("body", key.trim().to_string());
-			}
-			Some(_) => problems.add("/apiKey", "expected a string"),
-		},
-	}
-	problems.into_result("body", String::new())
-}
-
 #[cfg(test)]
 mod tests {
 	use chrono::NaiveDate;
-	use serde_json::json;
 
 	use super::*;
 
@@ -924,26 +897,5 @@ mod tests {
 			["/id"]
 		);
 		assert_eq!(problems(path_id("id", "a\nb").unwrap_err()), ["/id"]);
-	}
-
-	#[test]
-	fn onboarding_body_needs_an_api_key() {
-		assert_eq!(
-			onboarding_body(Some(&json!({"apiKey": "  rl_x  "}))).unwrap(),
-			"rl_x"
-		);
-		assert_eq!(problems(onboarding_body(None).unwrap_err()), ["/"]);
-		assert_eq!(
-			problems(onboarding_body(Some(&json!({}))).unwrap_err()),
-			["/apiKey"]
-		);
-		assert_eq!(
-			problems(onboarding_body(Some(&json!({"apiKey": ""}))).unwrap_err()),
-			["/apiKey"]
-		);
-		assert_eq!(
-			problems(onboarding_body(Some(&json!({"apiKey": 1}))).unwrap_err()),
-			["/apiKey"]
-		);
 	}
 }

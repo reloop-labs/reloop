@@ -4,12 +4,9 @@
 //! domains or exact addresses (`packages/db/src/api-key-scope.ts`). Reads
 //! follow the same rule: such a key only sees emails *sent from* an address
 //! it could send from, and is refused organization-wide data (the audit log,
-//! live updates, contact history, the onboarding handoff). Sessions, OAuth
+//! live updates, contact history). Sessions, OAuth
 //! tokens and keys without scope rows see everything, exactly as before.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
 use reloop_service::{
 	ApiError, ApiResult,
 	auth::{AuthContext, AuthType},
@@ -75,7 +72,12 @@ impl EmailScope {
 
 /// The address of `Name <address>`, or the whole value, trimmed: how the
 /// email service's `parseFromEmail` reads a From value.
+#[cfg(test)]
 pub fn sender_address(from: &str) -> &str {
+	use std::sync::LazyLock;
+
+	use regex::Regex;
+
 	static ANGLED: LazyLock<Regex> = LazyLock::new(|| Regex::new(ANGLED_ADDRESS).unwrap());
 	ANGLED
 		.captures(from)

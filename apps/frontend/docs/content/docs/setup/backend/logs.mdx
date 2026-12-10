@@ -55,8 +55,6 @@ Every variable has a default, so a missing `.env` still starts the service again
 | `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
 | `NODE_ENV` | `development` | `production`: JSON logs, HSTS, audit rows tagged production. `development`: local self-signed TLS accepted |
 | `EMAIL_RETENTION_MODE` | `dry-run` | Sent-email retention: `dry-run` reports, `enforce` deletes, `off` skips |
-| `ONBOARDING_TEST_DOMAIN` | (empty) | Domain the onboarding test email is sent from |
-| `APP_NAME` | `Reloop` | Brand name in onboarding emails |
 | `REPUTATION_MIN_SENT`, `REPUTATION_BOUNCE_WARN`, `REPUTATION_BOUNCE_BLOCK`, `REPUTATION_COMPLAINT_WARN`, `REPUTATION_COMPLAINT_BLOCK` | `100`, `0.03`, `0.05`, `0.001`, `0.003` | Domain reputation thresholds |
 | `RELOOP_INTERNAL_SECRET` | (none) | Lets internal callers skip rate limits |
 | `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |

@@ -25,27 +25,6 @@ pub fn upgrade_required() -> ApiError {
 		.fix("Connect with a WebSocket client, and make sure any proxy in front of the logs service forwards the Upgrade and Connection headers.")
 }
 
-/// The onboarding handoff's 400 / 401 / 403 bodies. The TypeScript route
-/// returned these bodies with a status, and `apiErrorsPlugin` added `code`
-/// and `link`, which is exactly an `ApiError`.
-pub fn onboarding_no_email() -> ApiError {
-	ApiError::new(400, "No email on your account")
-		.why("Your signed-in user has no email address.")
-		.fix("Update your profile email, then try again.")
-}
-
-pub fn onboarding_invalid_api_key() -> ApiError {
-	ApiError::new(401, "Invalid API key")
-		.why("That API key is missing, disabled, expired, or malformed.")
-		.fix("Use the key generated during onboarding.")
-}
-
-pub fn onboarding_foreign_api_key() -> ApiError {
-	ApiError::new(403, "API key does not belong to your account")
-		.why("You are not a member of the workspace that owns this API key.")
-		.fix("Use the API key generated for a workspace you belong to.")
-}
-
 /// 403 for a restricted API key on an endpoint that covers the whole
 /// organization (see `scope.rs`).
 pub fn restricted_api_key(what: &str) -> ApiError {

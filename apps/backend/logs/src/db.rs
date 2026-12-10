@@ -4,18 +4,16 @@
 //! scoped to the caller's organization, and every list is capped.
 
 use reloop_service::pagination::CursorPosition;
-use serde_json::Value;
 use sqlx::{PgPool, Postgres, QueryBuilder};
 
 use crate::{
 	engagement::{TOP_N, TimeZone},
 	engagement_score::EngagementInputs,
-	js::now_ms,
 	models::{
 		ActivityLogRow, ContactEmailRow, EmailEventBrief, EmailEventRow, EmailLogListRow,
 		EmailLogRow, EmailStatsRow, EngagementBucket, EngagementTotals, LiveEmailLogRow,
 	},
-	scope::{EmailScope, sender_address_sql},
+	scope::EmailScope,
 	validate::{
 		ContactActivityQuery, EmailStatsQuery, EmailStatusFilter, EngagementQuery,
 		ListEmailLogsQuery, ListLogsQuery, StatusFilter,
@@ -815,193 +813,6 @@ pub async fn contact_engagement_stats(
 	));
 	push_contact_where(&mut qb, organization_id, scope, email);
 	qb.build_query_as().fetch_one(db).await
-}
-
-// ─── Onboarding ────────────────────────────────────────────────────────
-
-pub async fn user_email(db: &PgPool, user_id: &str) -> sqlx::Result<Option<String>> {
-	sqlx::query_scalar(r#"SELECT email FROM "user" WHERE id = $1 LIMIT 1"#)
-		.bind(user_id)
-		.fetch_optional(db)
-		.await
-}
-
-pub async fn is_member(db: &PgPool, user_id: &str, organization_id: &str) -> sqlx::Result<bool> {
-	sqlx::query_scalar(
-		"SELECT EXISTS (SELECT 1 FROM member WHERE user_id = $1 AND organization_id = $2)",
-	)
-	.bind(user_id)
-	.bind(organization_id)
-	.fetch_one(db)
-	.await
-}
-
-/// An onboarding test email: `(id, organization_id, apikey_id, from_email,
-/// subject)`.
-pub type OnboardingCandidate = (String, String, Option<String>, String, String);
-
-/// Who claims onboarding test emails, and which ones.
-pub struct OnboardingClaim<'a> {
-	pub subjects: &'a [String],
-	/// `onboarding@<ONBOARDING_TEST_DOMAIN>`, lowercase: the only sender
-	/// whose emails can be claimed.
-	pub sender: &'a str,
-	/// The user's address; matched in any case.
-	pub to: &'a str,
-	pub user_id: &'a str,
-	pub organization_id: &'a str,
-}
-
-/// A user normally has one onboarding send; this only bounds the claim loop.
-pub const MAX_ONBOARDING_CANDIDATES: i64 = 20;
-
-/// Onboarding test emails the platform sent to the user, newest first, that
-/// are already in this organization or still in one the user is not a
-/// member of (the platform's).
-///
-/// - The sender must be exactly the platform's onboarding address. Only the
-///   platform sends from that domain (it is reserved, so no customer can
-///   add it), so another organization's "Hello World!" to this user is
-///   never claimable, whatever its subject.
-/// - An onboarding email that another of the user's workspaces already
-///   claimed stays there: the user is a member of that organization.
-pub async fn onboarding_candidates(
-	db: &PgPool,
-	claim: &OnboardingClaim<'_>,
-) -> sqlx::Result<Vec<OnboardingCandidate>> {
-	sqlx::query_as(&format!(
-		"SELECT id, organization_id, apikey_id, from_email, subject FROM email_log \
-		 WHERE subject = ANY($1) \
-		   AND lower({}) = $2 \
-		   AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(to_emails) AS addr(email) \
-		     WHERE lower(addr.email) = lower($3)) \
-		   AND (organization_id = $5 OR NOT EXISTS (SELECT 1 FROM member m \
-		     WHERE m.user_id = $4 AND m.organization_id = email_log.organization_id)) \
-		 ORDER BY created_at DESC LIMIT $6",
-		sender_address_sql("from_email")
-	))
-	.bind(claim.subjects)
-	.bind(claim.sender)
-	.bind(claim.to)
-	.bind(claim.user_id)
-	.bind(claim.organization_id)
-	.bind(MAX_ONBOARDING_CANDIDATES)
-	.fetch_all(db)
-	.await
-}
-
-/// Moves the email into the organization, if it is still in
-/// `from_organization_id` (where the candidate query found it). Returns
-/// whether it moved.
-pub async fn claim_email_log(
-	db: &PgPool,
-	email_log_id: &str,
-	from_organization_id: &str,
-	organization_id: &str,
-	apikey_id: &str,
-	user_id: &str,
-) -> sqlx::Result<bool> {
-	sqlx::query(
-		"UPDATE email_log SET organization_id = $3, apikey_id = $4, user_id = $5, updated_at = $6 \
-		 WHERE id = $1 AND organization_id = $2",
-	)
-	.bind(email_log_id)
-	.bind(from_organization_id)
-	.bind(organization_id)
-	.bind(apikey_id)
-	.bind(user_id)
-	.bind(now_ms().naive_utc())
-	.execute(db)
-	.await
-	.map(|done| done.rows_affected() > 0)
-}
-
-/// The new values of the activity rows of an onboarding email.
-pub struct ActivityAttribution<'a> {
-	/// The organization the email was claimed from: only its activity rows
-	/// for the email are moved, never another organization's.
-	pub claimed_from: &'a str,
-	pub organization_id: &'a str,
-	pub user_id: &'a str,
-	pub apikey_id: &'a str,
-	pub request_body: &'a Value,
-	pub request_details: &'a Value,
-	pub metadata: &'a Value,
-}
-
-/// Re-attributes the email's activity rows in the organization it was
-/// claimed from; returns how many were updated.
-pub async fn attribute_activity(
-	db: &PgPool,
-	email_log_id: &str,
-	values: &ActivityAttribution<'_>,
-) -> sqlx::Result<u64> {
-	sqlx::query(
-		"UPDATE activity_log SET organization_id = $2, user_id = $3, actor_type = 'api_key', actor_id = $4, \
-		 request_body = $5, request_details = $6, metadata = $7, status_code = 200, service = 'mail', \
-		 action = 'sent', resource_type = 'email', resource_id = $1 \
-		 WHERE organization_id = $8 \
-		   AND (resource_id = $1 OR metadata->>'email_log_id' = $1 OR metadata->>'id' = $1)",
-	)
-	.bind(email_log_id)
-	.bind(values.organization_id)
-	.bind(values.user_id)
-	.bind(values.apikey_id)
-	.bind(sqlx::types::Json(values.request_body))
-	.bind(sqlx::types::Json(values.request_details))
-	.bind(sqlx::types::Json(values.metadata))
-	.bind(values.claimed_from)
-	.execute(db)
-	.await
-	.map(|done| done.rows_affected())
-}
-
-pub async fn domain_id_by_name(db: &PgPool, domain: &str) -> sqlx::Result<Option<String>> {
-	sqlx::query_scalar("SELECT id FROM domain WHERE domain = $1 LIMIT 1")
-		.bind(domain)
-		.fetch_optional(db)
-		.await
-}
-
-pub struct NewOnboardingEmail<'a> {
-	pub id: &'a str,
-	pub message_id: &'a str,
-	pub organization_id: &'a str,
-	pub domain_id: &'a str,
-	pub user_id: &'a str,
-	pub apikey_id: &'a str,
-	pub from_email: &'a str,
-	pub from_name: &'a str,
-	pub to: &'a str,
-	pub subject: &'a str,
-	pub text: &'a str,
-	pub size: i64,
-}
-
-pub async fn insert_onboarding_email(
-	db: &PgPool,
-	new: &NewOnboardingEmail<'_>,
-) -> sqlx::Result<String> {
-	sqlx::query_scalar(
-		"INSERT INTO email_log (id, message_id, organization_id, domain_id, user_id, apikey_id, from_email, \
-		 from_name, to_emails, subject, text_body, html_body, status, provider, size, sent_at) \
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11, 'sent', 'kumomta', $12, $13) RETURNING id",
-	)
-	.bind(new.id)
-	.bind(new.message_id)
-	.bind(new.organization_id)
-	.bind(new.domain_id)
-	.bind(new.user_id)
-	.bind(new.apikey_id)
-	.bind(new.from_email)
-	.bind(new.from_name)
-	.bind(sqlx::types::Json([new.to]))
-	.bind(new.subject)
-	.bind(new.text)
-	.bind(new.size)
-	.bind(now_ms().naive_utc())
-	.fetch_one(db)
-	.await
 }
 
 #[cfg(test)]

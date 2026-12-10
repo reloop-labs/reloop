@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use super::support::{call, with_fixture};
 
-const AUTHED_ROUTES: [(&str, &str); 9] = [
+const AUTHED_ROUTES: [(&str, &str); 8] = [
 	("GET", "/v1/list"),
 	("GET", "/v1/log_1"),
 	("GET", "/v1/emails"),
@@ -15,7 +15,6 @@ const AUTHED_ROUTES: [(&str, &str); 9] = [
 	("GET", "/v1/emails/contact-activity?email=a@b.c"),
 	("GET", "/v1/contacts/ct_1/history"),
 	("GET", "/v1/engagement"),
-	("POST", "/v1/onboarding/dashboard"),
 ];
 
 #[tokio::test]
@@ -23,7 +22,7 @@ async fn every_data_route_needs_credentials() {
 	with_fixture(|fx| async move {
 		let app = fx.app();
 		for (method, path) in AUTHED_ROUTES {
-			let reply = call(&app, method, path, None, Some(r#"{"apiKey":"x"}"#)).await;
+			let reply = call(&app, method, path, None, None).await;
 			assert_eq!(reply.status, StatusCode::UNAUTHORIZED, "{method} {path}");
 			assert_eq!(reply.body["code"], "unauthorized");
 			let reply = call(
@@ -102,11 +101,6 @@ async fn openapi_lists_every_endpoint_with_the_typescript_operation_ids() {
 				"getApiLogsV1ContactsByContact_idHistory",
 			),
 			("/api/logs/v1/engagement", "get", "getApiLogsV1Engagement"),
-			(
-				"/api/logs/v1/onboarding/dashboard",
-				"post",
-				"postApiLogsV1OnboardingDashboard",
-			),
 		] {
 			let op = operation(path, method);
 			assert_eq!(op["operationId"], id, "{path}");
@@ -188,7 +182,6 @@ fn openapi_schemas_match_the_typescript_document() {
 		"EngagementResponse",
 		"ContactActivityResponse",
 		"ContactHistoryResponse",
-		"OnboardingDashboardBody",
 	] {
 		assert_eq!(schemas[schema]["additionalProperties"], false, "{schema}");
 	}
@@ -234,15 +227,23 @@ fn openapi_schemas_match_the_typescript_document() {
 		any_or_null
 	);
 
-	// The onboarding body is accepted in all three encodings.
-	let content = &paths["/api/logs/v1/onboarding/dashboard"]["post"]["requestBody"]["content"];
-	for media_type in [
-		"application/json",
-		"application/x-www-form-urlencoded",
-		"multipart/form-data",
-	] {
-		assert!(content[media_type]["schema"].is_object(), "{media_type}");
-	}
+	// The onboarding handoff was removed with the onboarding test email: no
+	// path, schema or tag is left of it.
+	assert!(
+		paths
+			.as_object()
+			.unwrap()
+			.keys()
+			.all(|path| !path.contains("onboarding"))
+	);
+	assert!(
+		schemas
+			.as_object()
+			.unwrap()
+			.keys()
+			.all(|name| !name.starts_with("Onboarding"))
+	);
+	assert_eq!(spec["tags"], json!([{"name": "Logs"}]));
 
 	assert!(spec["info"].get("license").is_none(), "{}", spec["info"]);
 }

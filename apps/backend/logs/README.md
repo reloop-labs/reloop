@@ -31,7 +31,6 @@ bun run samples             # regenerate assets/code-samples.json
 - `GET /api/logs/v1/emails/contact-activity`: email activity for one contact
 - `GET /api/logs/v1/contacts/{contact_id}/history`: a contact's history
 - `GET /api/logs/v1/engagement`: engagement metrics
-- `POST /api/logs/v1/onboarding/dashboard`: onboarding dashboard data
 - `WS /api/logs/v1/ws`: live email log updates (a plain `GET` returns 426)
 
 ## Configuration
@@ -40,12 +39,10 @@ Besides the usual `PORT`, `NODE_ENV`, `BASE_URL`, `PG_URL`, `REDIS_URL` and `NAT
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ONBOARDING_TEST_DOMAIN` | unset | Domain the platform sends the onboarding test email from (same value as the email service). `POST /v1/onboarding/dashboard` only claims emails from `onboarding@<this domain>`; unset, it claims nothing. |
 | `WS_ALLOWED_ORIGINS` | unset | Comma-separated extra origins (e.g. `http://localhost:3000`) allowed to open `/v1/ws` with a session cookie. `BASE_URL`'s origin is always allowed. API-key and Bearer connections need no `Origin`. |
 | `EMAIL_RETENTION_MODE` | `dry-run` | Sent-email retention cron: `dry-run`, `enforce` or `off`. |
-| `APP_NAME` | `Reloop` | Brand name in the onboarding email subject. |
 
-**Restricted API keys** (keys limited to sending domains or addresses) only see emails sent from those senders in `/v1/emails*`, `/v1/engagement`, contact activity and log enrichment, and get a 403 from `/v1/list`, `/v1/ws`, contact history and the onboarding handoff (`src/scope.rs`).
+**Restricted API keys** (keys limited to sending domains or addresses) only see emails sent from those senders in `/v1/emails*`, `/v1/engagement`, contact activity and log enrichment, and get a 403 from `/v1/list`, `/v1/ws` and contact history (`src/scope.rs`).
 
 **Live updates** (`/v1/ws`): frames and messages are capped at 64 KiB; at most 100 sockets per organization and 10 per API key or user, per instance (429 past that); credentials are re-checked every 60 s and a socket whose key, session or organization no longer holds is closed with 1008 (`src/config.rs`, `src/routes/ws.rs`).
 
@@ -61,7 +58,7 @@ src/
 ├── app.rs               AppState, route table, OpenAPI document (with x-codeSamples)
 ├── config.rs            env vars (same names and defaults as the TS service)
 ├── errors.rs            this service's ApiErrors
-├── validate.rs          query string, path id and body validation (422 with field paths)
+├── validate.rs          query string and path id validation (422 with field paths)
 ├── models.rs            response bodies and database rows
 ├── scope.rs             what a restricted API key may read (by sender) or is refused
 ├── db.rs                SQL behind the HTTP routes; every read scoped to the organization, every list capped
@@ -89,7 +86,7 @@ src/
     ├── support.rs           per-test fixtures with cleanup, shared by every module, HTTP helper
     ├── http.rs              HTTP contract, OpenAPI document, agent card
     ├── logs.rs, emails.rs   the /v1 endpoints
-    ├── onboarding.rs, ws.rs onboarding handoff, WebSocket
+    ├── ws.rs                WebSocket
     ├── scope.rs             restricted API keys
     └── ingest.rs            subscribers and crons
 assets/

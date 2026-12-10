@@ -47,8 +47,6 @@ function parseChoice(value: string): LanguageCode {
 	return "nodejs";
 }
 
-export type PlatformTestStatus = "idle" | "sending" | "sent" | "error";
-
 /** Survives step unmount, not a full reload. Never written to the URL. */
 let inMemoryApiKey = "";
 
@@ -68,10 +66,6 @@ export function useGenerateApiKey() {
 		parseAsString.withDefault("nodejs"),
 	);
 	const [loading, setLoading] = useState(false);
-	const [testStatus, setTestStatus] = useState<PlatformTestStatus>("idle");
-	const [testError, setTestError] = useState<string | null>(null);
-	const [testTo, setTestTo] = useState<string | null>(null);
-	const [testFrom, setTestFrom] = useState<string | null>(null);
 
 	const choice = parseChoice(choiceParam);
 
@@ -80,12 +74,8 @@ export function useGenerateApiKey() {
 	}, []);
 
 	const advanceStep = useCallback(async () => {
-		await finishOnboarding(apiKey);
-	}, [finishOnboarding, apiKey]);
-
-	const skipStep = useCallback(async () => {
-		await finishOnboarding(apiKey);
-	}, [finishOnboarding, apiKey]);
+		await finishOnboarding();
+	}, [finishOnboarding]);
 
 	const generateKey = async () => {
 		setLoading(true);
@@ -98,10 +88,6 @@ export function useGenerateApiKey() {
 			setApiKey(response.data.key);
 			markIssued();
 			setMustRegenerate(false);
-			setTestStatus("idle");
-			setTestError(null);
-			setTestTo(null);
-			setTestFrom(null);
 		} catch (error) {
 			const errorMessage = axios.isAxiosError(error)
 				? error.response?.data?.message || "Failed to generate API key"
@@ -111,43 +97,6 @@ export function useGenerateApiKey() {
 			setLoading(false);
 		}
 	};
-
-	const sendPlatformTestEmail = useCallback(async () => {
-		if (testStatus === "sending" || testStatus === "sent") return;
-		if (!apiKey.trim()) {
-			toast.error("Generate an API key before sending a test email");
-			return;
-		}
-
-		setTestStatus("sending");
-		setTestError(null);
-
-		try {
-			const response = await axios.post(
-				"/api/email/v1/onboarding/send-test-email",
-				{ apiKey },
-				{ withCredentials: true },
-			);
-
-			const data = response.data as {
-				to?: string;
-				from?: string;
-				message?: string;
-			};
-			setTestTo(data.to ?? null);
-			setTestFrom(data.from ?? null);
-			setTestStatus("sent");
-		} catch (error) {
-			const errorMessage = axios.isAxiosError(error)
-				? error.response?.data?.message ||
-					error.response?.data?.why ||
-					"Failed to send email"
-				: "Failed to send email";
-			setTestStatus("error");
-			setTestError(errorMessage);
-			toast.error(errorMessage);
-		}
-	}, [apiKey, testStatus]);
 
 	const setChoice = useCallback(
 		(next: LanguageCode) => {
@@ -165,12 +114,6 @@ export function useGenerateApiKey() {
 		setChoice,
 		generateKey,
 		advanceStep,
-		skipStep,
 		finishOnboarding,
-		sendPlatformTestEmail,
-		testStatus,
-		testError,
-		testTo,
-		testFrom,
 	};
 }

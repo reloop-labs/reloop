@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useSentEmailsQuery } from "#/features/emails/hooks/use-emails-query";
 import { formatRelativeTime } from "#/utils/format-relative-time";
 import { HomeCardBody, HomeCardHeader, HomeCardShell } from "./home-card-shell";
-import { SendFirstEmailButton } from "./send-first-email-button";
 
 const getEmailIcon = (status: string) =>
 	status?.toLowerCase() === "received"
@@ -22,12 +21,10 @@ const getEmailIconColorClass = (status: string) =>
 /** Home card listing the latest sent emails, or a first-send prompt when there are none. */
 export function RecentEmailsCard({
 	enabled,
-	canSendFirstEmail,
 	readyDomainName,
 }: {
 	enabled: boolean;
-	/** Show one-click send when empty and a domain is ready. */
-	canSendFirstEmail?: boolean;
+	/** A verified domain the first email can be sent from, if any. */
 	readyDomainName?: string | null;
 }) {
 	const { data, isPending } = useSentEmailsQuery({
@@ -128,26 +125,22 @@ export function RecentEmailsCard({
 						</h3>
 						<p className="mt-1.5 max-w-[260px] text-paragraph-sm text-text-sub-600">
 							{readyDomainName
-								? `${readyDomainName} is ready. One click sends a test email from hello@${readyDomainName}.`
-								: canSendFirstEmail
-									? "One click sends a test email to you from your verified domain."
-									: "Add and verify a domain to send your first email."}
+								? `${readyDomainName} is ready. Send your first email with an API key.`
+								: "Add and verify a domain to send your first email."}
 						</p>
-						{canSendFirstEmail ? (
-							<div className="mt-5">
-								<SendFirstEmailButton variant="stroke" />
-							</div>
-						) : (
-							<Button.Root
-								variant="neutral"
-								mode="stroke"
-								size="small"
-								asChild
-								className="mt-5 rounded-xl"
-							>
+						<Button.Root
+							variant="neutral"
+							mode="stroke"
+							size="small"
+							asChild
+							className="mt-5 rounded-xl"
+						>
+							{readyDomainName ? (
+								<Link href="/api-keys">View API keys</Link>
+							) : (
 								<Link href="/domain">Add a domain</Link>
-							</Button.Root>
-						)}
+							)}
+						</Button.Root>
 					</div>
 				)}
 			</HomeCardBody>

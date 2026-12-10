@@ -128,16 +128,8 @@ async fn restricted_keys_are_refused_organization_wide_endpoints() {
 	with_fixture(|fx| async move {
 		fx.restrict_key(None).await;
 		let app = fx.app();
-		for (method, path, body) in [
-			("GET", "/v1/list".to_string(), None),
-			("GET", "/v1/contacts/ct_1/history".to_string(), None),
-			(
-				"POST",
-				"/v1/onboarding/dashboard".to_string(),
-				Some(json!({"apiKey": fx.key}).to_string()),
-			),
-		] {
-			let reply = call(&app, method, &path, Some(&fx.key), body.as_deref()).await;
+		for path in ["/v1/list", "/v1/contacts/ct_1/history"] {
+			let reply = call(&app, "GET", path, Some(&fx.key), None).await;
 			assert_eq!(
 				reply.status,
 				StatusCode::FORBIDDEN,

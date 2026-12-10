@@ -83,10 +83,9 @@ export async function completeApiKeyAndGoToDashboard(
 		page.getByText("Copy it now; you won't see it again."),
 	).toBeVisible();
 
-	// Skip the optional test send and open the dashboard.
-	const skip = page.getByRole("button", { name: "Skip" });
-	await expect(skip).toBeVisible();
-	await skip.click({ force: true });
+	const goToDashboard = page.getByRole("button", { name: "Go to Dashboard" });
+	await expect(goToDashboard).toBeVisible();
+	await goToDashboard.click({ force: true });
 
 	// Loading state lives inside the CTA while session/org cache warms.
 	await expect(

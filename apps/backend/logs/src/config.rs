@@ -15,12 +15,6 @@ pub struct Config {
 	/// Sent-email retention: "dry-run" (default), "enforce" or "off". Read by
 	/// the ingestion crons.
 	pub email_retention_mode: String,
-	/// Domain the platform sends the onboarding test email from
-	/// (`ONBOARDING_TEST_DOMAIN`, as in the email service). Without it the
-	/// onboarding handoff claims nothing.
-	pub onboarding_test_domain: Option<String>,
-	/// `@reloop/brand`'s `appName`, from `APP_NAME`.
-	pub app_name: String,
 	/// Limits and checks of `GET /v1/ws`.
 	pub ws: WsConfig,
 }
@@ -93,18 +87,7 @@ impl Config {
 				"postgresql://reloop:reloop123@localhost:5432/reloop",
 			),
 			email_retention_mode: env_or("EMAIL_RETENTION_MODE", "dry-run"),
-			onboarding_test_domain: env_opt("ONBOARDING_TEST_DOMAIN")
-				.map(|domain| domain.trim().to_ascii_lowercase())
-				.filter(|domain| !domain.is_empty()),
-			app_name: resolve_app_name(env_opt("APP_NAME").as_deref()),
 		}
-	}
-
-	/// `onboarding@<ONBOARDING_TEST_DOMAIN>`, the platform's onboarding
-	/// sender (`ONBOARDING_TEST_LOCAL_PART` in the email service).
-	pub fn onboarding_sender(&self) -> Option<String> {
-		let domain = self.onboarding_test_domain.as_deref()?;
-		Some(format!("onboarding@{domain}"))
 	}
 
 	/// The audit log's `environment` field.
@@ -114,33 +97,6 @@ impl Config {
 		} else {
 			"development"
 		}
-	}
-}
-
-pub const DEFAULT_APP_NAME: &str = "Reloop";
-
-/// `resolveAppName` from `@reloop/brand`.
-pub fn resolve_app_name(value: Option<&str>) -> String {
-	let name = value.map(|value| {
-		let trimmed = value.trim();
-		strip_self_hosted_prefix(trimmed).trim().to_string()
-	});
-	match name {
-		Some(name) if !name.is_empty() && !name.eq_ignore_ascii_case(DEFAULT_APP_NAME) => {
-			format!("Self-hosted {DEFAULT_APP_NAME} × {name}")
-		}
-		_ => DEFAULT_APP_NAME.to_string(),
-	}
-}
-
-/// Removes a leading `self-hosted reloop ×` (any case, flexible spaces).
-fn strip_self_hosted_prefix(value: &str) -> &str {
-	static PREFIX: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-		regex::Regex::new(r"(?i)^self-hosted\s+reloop\s*×\s*").unwrap()
-	});
-	match PREFIX.find(value) {
-		Some(found) => &value[found.end()..],
-		None => value,
 	}
 }
 
@@ -170,17 +126,5 @@ mod tests {
 		assert!(!ws.allows_origin("https://reloop.sh.evil.test"));
 		assert!(!ws.allows_origin("http://reloop.sh"));
 		assert!(!ws.allows_origin("null"));
-	}
-
-	#[test]
-	fn app_name_matches_brand() {
-		assert_eq!(resolve_app_name(None), "Reloop");
-		assert_eq!(resolve_app_name(Some("  ")), "Reloop");
-		assert_eq!(resolve_app_name(Some("reloop")), "Reloop");
-		assert_eq!(resolve_app_name(Some("Acme")), "Self-hosted Reloop × Acme");
-		assert_eq!(
-			resolve_app_name(Some("Self-hosted Reloop × Acme")),
-			"Self-hosted Reloop × Acme"
-		);
 	}
 }

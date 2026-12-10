@@ -12,12 +12,6 @@ export function GenerateApiKeyStep() {
 		setChoice,
 		generateKey,
 		advanceStep,
-		skipStep,
-		sendPlatformTestEmail,
-		testStatus,
-		testError,
-		testTo,
-		testFrom,
 	} = useGenerateApiKey();
 
 	if (!apiKey) {
@@ -44,16 +38,6 @@ export function GenerateApiKeyStep() {
 			onContinue={() => {
 				void advanceStep();
 			}}
-			onSkip={() => {
-				void skipStep();
-			}}
-			onSendTest={() => {
-				void sendPlatformTestEmail();
-			}}
-			testStatus={testStatus}
-			testError={testError}
-			testTo={testTo}
-			testFrom={testFrom}
 		/>
 	);
 }

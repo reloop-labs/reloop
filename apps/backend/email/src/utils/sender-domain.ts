@@ -15,16 +15,3 @@ export function requireReloopSenderDomain(): string {
 	}
 	return domain;
 }
-
-/**
- * Onboarding test From domain. Throws if ONBOARDING_TEST_DOMAIN is unset.
- */
-export function requireOnboardingTestDomain(): string {
-	const domain = emailConfig.ONBOARDING_TEST_DOMAIN.trim();
-	if (!domain) {
-		throw new Error(
-			"ONBOARDING_TEST_DOMAIN is not configured. Set it in the email service environment.",
-		);
-	}
-	return domain;
-}

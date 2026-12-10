@@ -80,7 +80,6 @@ export function HomePage() {
 				.map((d) => ({ id: d.id, domain: d.domain })),
 		[domains],
 	);
-	const hasActiveDomain = readyDomains.length > 0;
 	const readyDomainName = readyDomains[0]?.domain ?? null;
 
 	const usageRatio = useMemo(() => {
@@ -115,7 +114,6 @@ export function HomePage() {
 			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 				<RecentEmailsCard
 					enabled={orgReady}
-					canSendFirstEmail={hasActiveDomain}
 					readyDomainName={readyDomainName}
 				/>
 				<div className="flex flex-col gap-6">

@@ -316,7 +316,7 @@ async fn sockets_close_with_1008_once_their_credentials_stop_working() {
 			.await
 			.unwrap();
 		reloop_service::auth::apikey::invalidate(
-			&fx.state.credential_cache,
+			&fx.credential_cache(),
 			&reloop_service::auth::apikey::hash_api_key(&fx.key),
 		)
 		.await

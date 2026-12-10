@@ -12405,22 +12405,19 @@ Why you cannot send from the `reloop.sh` domain via the public send API.
 
 ## Overview
 
-`reloop.sh` (or your deployment's `ONBOARDING_TEST_DOMAIN`) is a **Reloop-owned onboarding test domain**. It is reserved for the onboarding **Send email** button, not for arbitrary customer domain setup.
+`reloop.sh` is a **Reloop-owned platform domain**. It is reserved for Reloop's own system mail, so customers can't add it or any of its subdomains.
 
 If you call `POST /api/mail/v1/send` with a From address on that domain, Reloop returns an error directing you to use your own verified domain.
 
 ## Common Causes
 
-- Using `onboarding@reloop.sh` (or similar) in a public `/send` request
+- Using an address such as `hello@reloop.sh` in a public `/send` request
 - Trying to add `reloop.sh` as a customer domain in the dashboard
 - Expecting open sandbox sends to any recipient from the platform domain
 
 ## What works instead
 
 <Steps>
-  <Step title="Onboarding test">
-    After generating an API key, click **Send test email to me**. That path sends only to your account email from the platform domain.
-  </Step>
   <Step title="Production sending">
     Add your domain in the [dashboard](https://reloop.sh/dashboard/domain), finish DNS verification, then send with a From address on that domain.
   </Step>
@@ -13092,17 +13089,6 @@ Markdown: https://reloop.sh/docs/guides/testing-email-addresses.md
 
 When testing your Reloop integration, use these special email addresses to simulate different scenarios without sending real emails.
 
-## First test after API key (onboarding domain)
-
-During onboarding, after you generate an API key, use **Send email**. Reloop sends a message from the onboarding test domain:
-
-| Field | Value |
-|-------|--------|
-| From | `onboarding@{ONBOARDING_TEST_DOMAIN}` (not `RELOOP_SENDER_DOMAIN`) |
-| To | Your account email only |
-
-You do **not** need a verified customer domain for this path. For production From addresses, add and verify your own domain.
-
 ## Simulated recipient addresses
 
 | Address | Behavior |
@@ -13113,7 +13099,7 @@ You do **not** need a verified customer domain for this path. For production Fro
 
 ## Development tips
 
-- Use the onboarding button or your own addresses for real inbox checks
+- Send from your own verified domain to an inbox you control for real inbox checks
 - Use the simulated addresses above for automated tests that should not hit real inboxes
 - Check the [Reloop dashboard](https://reloop.sh/dashboard/emails) for send status
 
@@ -17814,7 +17800,6 @@ BASE_URL="https://local.reloop.sh"
 NATS_URL=nats://localhost:4222
 RELOOP_API_KEY=
 RELOOP_SENDER_DOMAIN=
-ONBOARDING_TEST_DOMAIN=
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=
@@ -17830,7 +17815,6 @@ NODE_ENV=development
 | `NATS_URL` | **YES** | `nats://localhost:4222` | Event subscriptions |
 | `RELOOP_API_KEY` | One of | - | API key for the org that owns the sender domain(s); used by `reloop-email` |
 | `RELOOP_SENDER_DOMAIN` | With API key | - | System product mail From domain (auth, billing, invites) |
-| `ONBOARDING_TEST_DOMAIN` | Prod | - | Onboarding “Send email” From domain only (can differ) |
 | `SMTP_HOST` | One of | - | Relay system mail through your own SMTP server instead of Reloop |
 | `SMTP_PORT` | No | `587` | Use `465` with `SMTP_SECURE=true` |
 | `SMTP_USER` | No | - | Omit for an unauthenticated relay |
@@ -18198,8 +18182,6 @@ Every variable has a default, so a missing `.env` still starts the service again
 | `BASE_URL` | `https://local.reloop.sh` | Auth service for session checks |
 | `NODE_ENV` | `development` | `production`: JSON logs, HSTS, audit rows tagged production. `development`: local self-signed TLS accepted |
 | `EMAIL_RETENTION_MODE` | `dry-run` | Sent-email retention: `dry-run` reports, `enforce` deletes, `off` skips |
-| `ONBOARDING_TEST_DOMAIN` | (empty) | Domain the onboarding test email is sent from |
-| `APP_NAME` | `Reloop` | Brand name in onboarding emails |
 | `REPUTATION_MIN_SENT`, `REPUTATION_BOUNCE_WARN`, `REPUTATION_BOUNCE_BLOCK`, `REPUTATION_COMPLAINT_WARN`, `REPUTATION_COMPLAINT_BLOCK` | `100`, `0.03`, `0.05`, `0.001`, `0.003` | Domain reputation thresholds |
 | `RELOOP_INTERNAL_SECRET` | (none) | Lets internal callers skip rate limits |
 | `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW_SECONDS` | `600`, `60` | Requests per window |

@@ -2,17 +2,8 @@
 
 use std::sync::{Arc, LazyLock};
 
-use axum::{
-	Router,
-	extract::FromRef,
-	routing::{get, post},
-};
-use reloop_service::{
-	auth::Authenticator,
-	bus::Bus,
-	cache::{Redis, RedisCache},
-	openapi::ApiKeySecurity,
-};
+use axum::{Router, extract::FromRef, routing::get};
+use reloop_service::{auth::Authenticator, bus::Bus, cache::Redis, openapi::ApiKeySecurity};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use utoipa::{
@@ -26,7 +17,6 @@ use crate::{
 	models::{
 		ContactActivityResponse, ContactHistoryResponse, EmailLogFullEntry, EmailStatsResponse,
 		EngagementResponse, ListEmailLogsResponse, ListLogsResponse, LogDetail,
-		OnboardingDashboardBody,
 	},
 	routes::{
 		self,
@@ -46,9 +36,6 @@ pub struct AppState {
 	pub db: PgPool,
 	/// Raw connection, for health checks and rate limits.
 	pub redis: Redis,
-	/// The auth credential cache (`reloop-session` prefix) the onboarding
-	/// handoff validates API keys against.
-	pub credential_cache: RedisCache,
 	pub bus: Bus,
 	/// This instance's WebSocket clients, by organization.
 	pub live: LiveHub,
@@ -63,7 +50,6 @@ pub struct AppState {
 		routes::logs::list_logs::list_logs,
 		routes::logs::get_log::get_log,
 		routes::logs::list_email_logs::list_email_logs,
-		routes::logs::onboarding_dashboard::onboarding_dashboard,
 		routes::logs::contact_activity::contact_activity,
 		routes::logs::contact_history::contact_history,
 		routes::logs::get_email_log::get_email_log,
@@ -71,13 +57,12 @@ pub struct AppState {
 		routes::logs::engagement::engagement,
 	),
 	modifiers(&ApiKeySecurity, &ClosedBodies),
-	tags((name = "Logs"), (name = "Onboarding"))
+	tags((name = "Logs"))
 )]
 struct ApiDoc;
 
 /// `additionalProperties: false` on the bodies the TypeScript document
-/// closed: every 200 response and the onboarding request. (The onboarding
-/// body still ignores unknown fields, as the TypeScript service did.)
+/// closed: every 200 response.
 struct ClosedBodies;
 
 impl Modify for ClosedBodies {
@@ -94,7 +79,6 @@ impl Modify for ClosedBodies {
 			EngagementResponse::name(),
 			ContactActivityResponse::name(),
 			ContactHistoryResponse::name(),
-			OnboardingDashboardBody::name(),
 		] {
 			if let Some(RefOr::T(Schema::Object(object))) =
 				components.schemas.get_mut(name.as_ref())
@@ -175,10 +159,6 @@ pub fn router() -> Router<AppState> {
 		.route(
 			"/v1/contacts/{contact_id}/history",
 			get(logs::contact_history::contact_history),
-		)
-		.route(
-			"/v1/onboarding/dashboard",
-			post(logs::onboarding_dashboard::onboarding_dashboard),
 		)
 		.route("/v1/ws", get(ws::logs_ws))
 		.route("/v1/{log_id}", get(logs::get_log::get_log))

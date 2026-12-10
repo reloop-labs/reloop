@@ -27,7 +27,7 @@ mod validate;
 use std::sync::Arc;
 
 use reloop_service::{
-	auth::{AuthConfig, Authenticator, keys::SESSION_CACHE_REDIS_PREFIX},
+	auth::{AuthConfig, Authenticator},
 	bus::Bus,
 	cache::Redis,
 	middleware::rate_limit::RateLimit,
@@ -86,7 +86,6 @@ pub fn build_state(config: Arc<Config>) -> anyhow::Result<AppState> {
 	)?;
 	Ok(AppState {
 		auth: Arc::new(auth),
-		credential_cache: redis.cache(SESSION_CACHE_REDIS_PREFIX, SESSION_TTL),
 		bus: Bus::new(&config.nats_url),
 		live: LiveHub::default(),
 		health: CachedCheck::new(HEALTH_CACHE_TTL),

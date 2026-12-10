@@ -12,22 +12,13 @@ export const emailConfig = {
 	OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS || "",
 
 	/**
-	 * API key for the org that owns RELOOP_SENDER_DOMAIN (and typically
-	 * ONBOARDING_TEST_DOMAIN). Used by reloop-email for all platform sends.
+	 * API key for the org that owns RELOOP_SENDER_DOMAIN. Used by
+	 * reloop-email for all platform sends.
 	 */
 	RELOOP_API_KEY: process.env.RELOOP_API_KEY || "",
 
-	/**
-	 * System product mail From domain (auth OTP, billing, invites, …).
-	 * Separate from onboarding test mail.
-	 */
+	/** System product mail From domain (auth OTP, billing, invites, …). */
 	RELOOP_SENDER_DOMAIN: process.env.RELOOP_SENDER_DOMAIN || "",
-
-	/**
-	 * Onboarding “Send email” From domain only (post–API-key button).
-	 * Separate from RELOOP_SENDER_DOMAIN.
-	 */
-	ONBOARDING_TEST_DOMAIN: process.env.ONBOARDING_TEST_DOMAIN || "",
 
 	SMTP_HOST: process.env.SMTP_HOST || "",
 	SMTP_PORT: Number(process.env.SMTP_PORT || "587"),

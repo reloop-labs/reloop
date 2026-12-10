@@ -932,31 +932,6 @@ pub struct ContactHistoryResponse {
 	pub next_cursor: Option<String>,
 }
 
-// ─── Onboarding ────────────────────────────────────────────────────────
-
-#[derive(Debug, Clone, Serialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-pub struct OnboardingDashboardResponse {
-	pub object: &'static str,
-	pub updated: bool,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	#[schema(nullable = false)]
-	pub reason: Option<&'static str>,
-	pub organization_id: String,
-	pub apikey_id: String,
-	pub count: usize,
-	pub ids: Vec<String>,
-}
-
-// Documentation only; read by `validate::onboarding_body`.
-#[derive(Debug, Clone, serde::Deserialize, ToSchema)]
-#[serde(rename_all = "camelCase")]
-#[allow(dead_code)]
-pub struct OnboardingDashboardBody {
-	#[schema(min_length = 1)]
-	pub api_key: String,
-}
-
 #[cfg(test)]
 mod tests {
 	use chrono::NaiveDate;

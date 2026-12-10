@@ -1,5 +1,5 @@
 //! One structured `activity_log` row, written by the `log.created`
-//! subscriber and the onboarding handoff.
+//! subscriber.
 
 use serde_json::Value;
 use sqlx::PgPool;

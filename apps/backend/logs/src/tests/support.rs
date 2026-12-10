@@ -15,7 +15,11 @@ use axum::{
 };
 use chrono::{NaiveDateTime, Utc};
 use reloop_service::{
-	auth::{AuthContext, AuthType, apikey, keys::session_token_cache_key},
+	auth::{
+		AuthContext, AuthType, apikey,
+		keys::{SESSION_CACHE_REDIS_PREFIX, session_token_cache_key},
+	},
+	cache::RedisCache,
 	middleware::rate_limit::RateLimit,
 };
 use serde_json::{Value, json};
@@ -236,7 +240,7 @@ impl Fixture {
 	}
 
 	/// The service with its configuration changed by `configure` (a short
-	/// re-auth interval, an onboarding domain, ...).
+	/// re-auth interval, ...).
 	pub fn app_with(&self, configure: impl FnOnce(&mut Config)) -> Router {
 		let mut config = Config::from_env();
 		configure(&mut config);
@@ -274,11 +278,18 @@ impl Fixture {
 			auth_type: AuthType::Session,
 			api_key_id: None,
 		};
-		self.state
-			.credential_cache
+		self.credential_cache()
 			.set(&session_token_cache_key(&token), &ctx, Some(120))
 			.await;
 		format!("reloop.session_token={token}.signature")
+	}
+
+	/// The auth service's credential cache (`reloop-session` prefix), where
+	/// sessions and API keys are cached.
+	pub fn credential_cache(&self) -> RedisCache {
+		self.state
+			.redis
+			.cache(SESSION_CACHE_REDIS_PREFIX, crate::SESSION_TTL)
 	}
 
 	/// GET `path` (relative to [`PREFIX`]) with the fixture's API key.
@@ -387,14 +398,10 @@ impl Fixture {
 
 impl Cleanup for Fixture {
 	async fn cleanup(&self) {
-		let _ = apikey::invalidate(
-			&self.state.credential_cache,
-			&apikey::hash_api_key(&self.key),
-		)
-		.await;
+		let _ =
+			apikey::invalidate(&self.credential_cache(), &apikey::hash_api_key(&self.key)).await;
 		let token = format!("tok_rs_logs_{}", self.org);
-		self.state
-			.credential_cache
+		self.credential_cache()
 			.delete(&session_token_cache_key(&token))
 			.await;
 		for org in [&self.org, &self.other_org] {
