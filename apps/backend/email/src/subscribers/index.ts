@@ -7,10 +7,13 @@ import { initExportSubscribers } from "@reloop/email/subscribers/export.subscrib
 import { initOrgSubscribers } from "@reloop/email/subscribers/organization.subscriber";
 import { initReputationSubscribers } from "@reloop/email/subscribers/reputation.subscriber";
 import { initStartupSubscribers } from "@reloop/email/subscribers/startup.subscriber";
-import { initTestEmailSubscribers } from "@reloop/email/subscribers/test-email.subscriber";
 import { log } from "evlog";
 
-export async function initSubscribers() {
+/**
+ * Register every subscriber. Throws if any fails, so the loader retries and
+ * /health stays not-ready instead of pretending to be subscribed.
+ */
+export async function initSubscribers(): Promise<void> {
 	try {
 		await Promise.all([
 			initAuthSubscribers(),
@@ -18,7 +21,6 @@ export async function initSubscribers() {
 			initBillingSubscribers(),
 			initDomainSubscribers(),
 			initApiKeySubscribers(),
-			initTestEmailSubscribers(),
 			initExportSubscribers(),
 			initStartupSubscribers(),
 			initDedicatedIpSubscribers(),
@@ -31,5 +33,6 @@ export async function initSubscribers() {
 			error: error instanceof Error ? error.message : String(error),
 			message: "Failed to initialize email subscribers",
 		});
+		throw error;
 	}
 }

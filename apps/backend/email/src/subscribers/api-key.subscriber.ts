@@ -1,19 +1,21 @@
-import { BusEvent, bus } from "@reloop/bus";
+import { BusEvent } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { appName } from "@reloop/email/brand";
 import { emailConfig } from "@reloop/email/email.config";
 import ApiKeyCreatedEmail from "@reloop/email/emails/api-key-created";
 import { render, toPlainText } from "@reloop/email/render";
+import { formatFrom } from "@reloop/email/utils/address";
 import { sendEmail } from "@reloop/email/utils/email";
 import { requireReloopSenderDomain } from "@reloop/email/utils/sender-domain";
+import { subscribeWorker } from "@reloop/email/utils/worker";
 import { eq } from "drizzle-orm";
 import { log } from "evlog";
 import React from "react";
 
 export async function initApiKeySubscribers() {
 	// API Key Created
-	await bus.subscribe(
+	await subscribeWorker(
 		BusEvent.API_KEY_CREATED,
 		async (payload) => {
 			try {
@@ -56,7 +58,7 @@ export async function initApiKeySubscribers() {
 				const text = toPlainText(html);
 
 				await sendEmail({
-					from: `${appName} <security@${requireReloopSenderDomain()}>`,
+					from: formatFrom(appName, `security@${requireReloopSenderDomain()}`),
 					to: apiKey.user.email,
 					subject: `A new API key "${apiKey.name}" was created`,
 					html,

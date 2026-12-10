@@ -1,5 +1,5 @@
 import type { DnsConfigRequestedPayload } from "@reloop/bus";
-import { BusEvent, bus } from "@reloop/bus";
+import { BusEvent } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { appName } from "@reloop/email/brand";
@@ -7,8 +7,11 @@ import { emailConfig } from "@reloop/email/email.config";
 import DnsConfigEmail from "@reloop/email/emails/dns-config";
 import DomainVerifiedEmail from "@reloop/email/emails/domain-verified";
 import { render, toPlainText } from "@reloop/email/render";
+import { formatFrom } from "@reloop/email/utils/address";
+import { allowDnsConfigSend } from "@reloop/email/utils/dedup";
 import { sendEmail } from "@reloop/email/utils/email";
 import { requireReloopSenderDomain } from "@reloop/email/utils/sender-domain";
+import { subscribeWorker } from "@reloop/email/utils/worker";
 import { and, eq, isNull } from "drizzle-orm";
 import { log } from "evlog";
 import React from "react";
@@ -45,28 +48,28 @@ function groupDnsConfigRecords(records: DnsConfigRecord[]) {
 	const purposeOf = (r: DnsConfigRecord) => r.purpose?.toLowerCase();
 	const kindOf = (r: DnsConfigRecord) =>
 		(r.recordTypeName ?? "").toUpperCase() || r.type.toUpperCase();
-	const valueOf = (r: DnsConfigRecord) => r.value.trim();
+	const recordValue = (r: DnsConfigRecord) => r.value.trim();
 	const isMxType = (r: DnsConfigRecord) =>
 		kindOf(r) === "MX" || r.type.toUpperCase() === "MX";
 
 	const isDkim = (r: DnsConfigRecord) =>
 		kindOf(r) === "DKIM" ||
-		valueOf(r).startsWith("v=DKIM1") ||
+		recordValue(r).startsWith("v=DKIM1") ||
 		// Legacy CNAME-based DKIM selectors (if any still exist)
 		(r.type.toUpperCase() === "CNAME" &&
 			r.name.toLowerCase().includes("_domainkey"));
 
 	const isDmarc = (r: DnsConfigRecord) =>
 		kindOf(r) === "DMARC" ||
-		valueOf(r).startsWith("v=DMARC1") ||
+		recordValue(r).startsWith("v=DMARC1") ||
 		r.name.toLowerCase().startsWith("_dmarc");
 
 	const isSpf = (r: DnsConfigRecord) =>
-		kindOf(r) === "SPF" || valueOf(r).toLowerCase().startsWith("v=spf1");
+		kindOf(r) === "SPF" || recordValue(r).toLowerCase().startsWith("v=spf1");
 
 	const isReceiving = (r: DnsConfigRecord) =>
 		purposeOf(r) === "receiving" ||
-		(isMxType(r) && valueOf(r).toLowerCase().startsWith("inbound."));
+		(isMxType(r) && recordValue(r).toLowerCase().startsWith("inbound."));
 
 	const isTracking = (r: DnsConfigRecord) => {
 		if (purposeOf(r) === "tracking") return true;
@@ -92,7 +95,7 @@ function groupDnsConfigRecords(records: DnsConfigRecord[]) {
 
 export async function initDomainSubscribers() {
 	// Domain Verified
-	await bus.subscribe(
+	await subscribeWorker(
 		BusEvent.DOMAIN_VERIFIED,
 		async (payload) => {
 			try {
@@ -132,7 +135,7 @@ export async function initDomainSubscribers() {
 				const text = toPlainText(html);
 
 				await sendEmail({
-					from: `${appName} <support@${requireReloopSenderDomain()}>`,
+					from: formatFrom(appName, `support@${requireReloopSenderDomain()}`),
 					to: domain.user.email,
 					subject: `Domain ${payload.domain} has been verified`,
 					html,
@@ -153,10 +156,18 @@ export async function initDomainSubscribers() {
 	);
 
 	// DNS Config Requested
-	await bus.subscribe(
+	await subscribeWorker(
 		BusEvent.DNS_CONFIG_REQUESTED,
 		async (payload) => {
 			try {
+				if (!(await allowDnsConfigSend(payload.email, payload.domain))) {
+					log.warn({
+						domain: payload.domain,
+						message: "DNS config email throttled for this recipient",
+					});
+					return;
+				}
+
 				const {
 					dkimRecords,
 					sendingRecords,
@@ -182,7 +193,7 @@ export async function initDomainSubscribers() {
 				const text = toPlainText(html);
 
 				await sendEmail({
-					from: `${appName} <support@${requireReloopSenderDomain()}>`,
+					from: formatFrom(appName, `support@${requireReloopSenderDomain()}`),
 					to: payload.email,
 					subject: `DNS Configuration for ${payload.domain}`,
 					html,
@@ -190,7 +201,7 @@ export async function initDomainSubscribers() {
 				});
 			} catch (error) {
 				log.error({
-					...{ error, email: payload.email, domain: payload.domain },
+					...{ error, domain: payload.domain },
 					message: "Failed to send DNS config email",
 				});
 			}

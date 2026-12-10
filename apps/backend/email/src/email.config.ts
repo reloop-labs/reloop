@@ -1,3 +1,5 @@
+import { allowInsecureTls } from "@reloop/email/utils/tls";
+
 export const emailConfig = {
 	PORT: Number(process.env.PORT || "8022"),
 	NODE_ENV: process.env.NODE_ENV || "development",
@@ -25,6 +27,17 @@ export const emailConfig = {
 	SMTP_USER: process.env.SMTP_USER || "",
 	SMTP_PASSWORD: process.env.SMTP_PASSWORD || "",
 	SMTP_SECURE: process.env.SMTP_SECURE === "true",
+
+	/**
+	 * Dev-only escape hatch for self-signed certs (e.g. mkcert'd local.reloop.sh
+	 * without NODE_EXTRA_CA_CERTS). Scoped to system-mail sends, and ignored
+	 * unless NODE_ENV is explicitly development or test. TLS is verified by
+	 * default everywhere else, including staging and unset NODE_ENV.
+	 */
+	EMAIL_INSECURE_SKIP_TLS_VERIFY: allowInsecureTls(
+		process.env.NODE_ENV,
+		process.env.EMAIL_INSECURE_SKIP_TLS_VERIFY,
+	),
 
 	MAILPIT_HOST: process.env.MAILPIT_HOST || "localhost",
 	MAILPIT_PORT: Number(process.env.MAILPIT_PORT || "1025"),

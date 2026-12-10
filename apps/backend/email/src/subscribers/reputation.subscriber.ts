@@ -1,4 +1,4 @@
-import { BusEvent, bus } from "@reloop/bus";
+import { BusEvent } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { appName } from "@reloop/email/brand";
@@ -6,10 +6,12 @@ import { emailConfig } from "@reloop/email/email.config";
 import ReputationNoticeEmail, {
 	reputationNoticeSubject,
 } from "@reloop/email/emails/reputation-notice";
-import { redis } from "@reloop/email/lib/redis";
 import { render, toPlainText } from "@reloop/email/render";
+import { formatFrom } from "@reloop/email/utils/address";
+import { claimOnce } from "@reloop/email/utils/dedup";
 import { sendEmail } from "@reloop/email/utils/email";
 import { requireReloopSenderDomain } from "@reloop/email/utils/sender-domain";
+import { subscribeWorker } from "@reloop/email/utils/worker";
 import { and, eq, inArray } from "drizzle-orm";
 import { log } from "evlog";
 import React from "react";
@@ -30,13 +32,12 @@ function formatPausedUntil(iso: string): string {
 }
 
 export async function initReputationSubscribers() {
-	await bus.subscribe(
+	await subscribeWorker(
 		BusEvent.REPUTATION_NOTICE,
 		async (payload) => {
 			const dedupKey = `email:reputation-notice:${payload.noticeId}`;
 			try {
-				if (await redis.get(dedupKey)) return;
-				await redis.set(dedupKey, "1", 3600);
+				if (!(await claimOnce(dedupKey, 3600))) return;
 
 				const [org] = await db
 					.select({ name: schema.organization.name })
@@ -91,7 +92,10 @@ export async function initReputationSubscribers() {
 							}),
 						);
 						await sendEmail({
-							from: `${appName} <support@${requireReloopSenderDomain()}>`,
+							from: formatFrom(
+								appName,
+								`support@${requireReloopSenderDomain()}`,
+							),
 							to: recipient.email,
 							subject,
 							html,
@@ -101,7 +105,6 @@ export async function initReputationSubscribers() {
 						log.error({
 							error: error instanceof Error ? error.message : String(error),
 							organizationId: payload.organizationId,
-							email: recipient.email,
 							message: "Failed to send reputation notice email",
 						});
 					}
@@ -115,6 +118,7 @@ export async function initReputationSubscribers() {
 				});
 			}
 		},
-		{ queue: "reputation-email-worker" },
+		// One run mails every owner/admin in sequence; give it room.
+		{ queue: "reputation-email-worker", timeoutMs: 10 * 60_000 },
 	);
 }

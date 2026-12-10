@@ -1,29 +1,29 @@
-import { BusEvent, bus } from "@reloop/bus";
+import { BusEvent } from "@reloop/bus";
 import { appName } from "@reloop/email/brand";
 import { emailConfig } from "@reloop/email/email.config";
 import StartupApprovedEmail from "@reloop/email/emails/startup-approved";
-import { redis } from "@reloop/email/lib/redis";
 import { render, toPlainText } from "@reloop/email/render";
+import { formatFrom } from "@reloop/email/utils/address";
+import { claimOnce, releaseClaim } from "@reloop/email/utils/dedup";
 import { sendEmail } from "@reloop/email/utils/email";
 import { requireReloopSenderDomain } from "@reloop/email/utils/sender-domain";
+import { subscribeWorker } from "@reloop/email/utils/worker";
 import { log } from "evlog";
 import React from "react";
 
 export async function initStartupSubscribers() {
-	await bus.subscribe(
+	await subscribeWorker(
 		BusEvent.STARTUP_APPLICATION_APPROVED,
 		async (payload) => {
 			const dedupKey = `email:startup-approved:${payload.applicationId}`;
 			try {
-				const alreadySent = await redis.get(dedupKey);
-				if (alreadySent) {
+				if (!(await claimOnce(dedupKey, 60))) {
 					log.warn(
 						"server",
 						`Duplicate STARTUP_APPLICATION_APPROVED for ${payload.applicationId}, skipping`,
 					);
 					return;
 				}
-				await redis.set(dedupKey, "1", 60);
 
 				const html = await render(
 					React.createElement(StartupApprovedEmail, {
@@ -37,13 +37,17 @@ export async function initStartupSubscribers() {
 				const text = toPlainText(html);
 
 				await sendEmail({
-					from: `${appName} Startups <startups@${requireReloopSenderDomain()}>`,
+					from: formatFrom(
+						`${appName} Startups`,
+						`startups@${requireReloopSenderDomain()}`,
+					),
 					to: payload.email,
 					subject: `Your ${appName} for Startups application is approved`,
 					html,
 					text,
 				});
 			} catch (error) {
+				await releaseClaim(dedupKey);
 				log.error({
 					...{ error, applicationId: payload.applicationId },
 					message: "Failed to send startup approved email",
