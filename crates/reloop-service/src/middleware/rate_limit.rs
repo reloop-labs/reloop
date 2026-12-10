@@ -1,12 +1,17 @@
 //! Baseline per-client rate limit, a port of `apiRateLimitPlugin`. Buckets
 //! live in Redis under `rl:api:*` and are shared with the Bun services. Fails
 //! open when Redis is slow or down.
+//!
+//! On top of it, failed authentication is limited per client IP: every
+//! invented API key or cookie gets a fresh credential bucket, so without this
+//! a client could make unlimited 401 requests, each costing a credential
+//! lookup.
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 
 use axum::{
 	extract::{ConnectInfo, Request, State},
-	http::{HeaderMap, HeaderName, HeaderValue},
+	http::{HeaderMap, HeaderName, HeaderValue, StatusCode},
 	middleware::Next,
 	response::{IntoResponse, Response},
 };
@@ -25,6 +30,7 @@ use crate::{
 };
 
 const KEY_PREFIX: &str = "rl:api";
+const AUTH_FAIL_PREFIX: &str = "rl:api:authfail:ip";
 const REDIS_DEADLINE: Duration = Duration::from_millis(250);
 const EXCLUDED_SUFFIXES: &[&str] = &["/health", "/healthz"];
 
@@ -32,12 +38,16 @@ pub struct RateLimit {
 	redis: Redis,
 	max: i64,
 	window_seconds: i64,
+	auth_fail_max: i64,
+	auth_fail_window_seconds: i64,
 	internal_secret: Option<String>,
 }
 
 impl RateLimit {
 	/// Limits from `API_RATE_LIMIT_MAX` (600) per `API_RATE_LIMIT_WINDOW_SECONDS`
-	/// (60), skipping callers that present `RELOOP_INTERNAL_SECRET`.
+	/// (60), and `API_AUTH_FAIL_MAX` (30) failed authentications per IP per
+	/// `API_AUTH_FAIL_WINDOW_SECONDS` (60). Callers that present
+	/// `RELOOP_INTERNAL_SECRET` skip both.
 	pub fn from_env(redis: Redis) -> Arc<Self> {
 		let positive = |name, fallback| {
 			Some(env_parse::<i64>(name, fallback))
@@ -48,24 +58,43 @@ impl RateLimit {
 			redis,
 			max: positive("API_RATE_LIMIT_MAX", 600),
 			window_seconds: positive("API_RATE_LIMIT_WINDOW_SECONDS", 60),
+			auth_fail_max: positive("API_AUTH_FAIL_MAX", 30),
+			auth_fail_window_seconds: positive("API_AUTH_FAIL_WINDOW_SECONDS", 60),
 			internal_secret: sanitize_internal_secret(env_opt("RELOOP_INTERNAL_SECRET")),
 		})
 	}
 
 	async fn consume(&self, key: &str) -> anyhow::Result<(i64, i64)> {
-		let count = self.redis.incr(key).await?;
-		if count == 1 {
-			self.redis.expire(key, self.window_seconds).await?;
+		consume(&self.redis, key, self.window_seconds).await
+	}
+
+	/// Seconds until the IP may authenticate again, when it is over the
+	/// failed-authentication limit.
+	async fn auth_fail_blocked(&self, key: &str) -> anyhow::Result<Option<i64>> {
+		let failures = self.redis.get_i64(key).await?.unwrap_or(0);
+		if failures < self.auth_fail_max {
+			return Ok(None);
 		}
-		// A key without an expiry would count forever; re-arm the window.
-		let mut ttl = self.redis.ttl(key).await?;
-		if ttl < 0 {
-			self.redis.expire(key, self.window_seconds).await?;
-			ttl = self.window_seconds;
-		}
-		Ok((count, ttl))
+		Ok(Some(self.redis.ttl(key).await?.max(1)))
 	}
 }
+
+/// Counts one hit in a fixed window and returns `(count, seconds_left)`.
+async fn consume(redis: &Redis, key: &str, window_seconds: i64) -> anyhow::Result<(i64, i64)> {
+	let count = redis.incr(key).await?;
+	if count == 1 {
+		redis.expire(key, window_seconds).await?;
+	}
+	// A key without an expiry would count forever; re-arm the window.
+	let mut ttl = redis.ttl(key).await?;
+	if ttl < 0 {
+		redis.expire(key, window_seconds).await?;
+		ttl = window_seconds;
+	}
+	Ok((count, ttl))
+}
+
+impl RateLimit {}
 
 fn hash32(value: &str) -> String {
 	sha256_hex(value)[..32].to_string()
@@ -80,6 +109,11 @@ fn client_key(headers: &HeaderMap, peer_ip: Option<String>) -> String {
 	if let Some(session) = extract_session_token(header(headers, "cookie")) {
 		return format!("session:{}", hash32(&session));
 	}
+	format!("ip:{}", client_ip(headers, peer_ip))
+}
+
+/// The client IP, from the edge proxy's headers or the socket.
+fn client_ip(headers: &HeaderMap, peer_ip: Option<String>) -> String {
 	let first = |name: &str| {
 		header(headers, name)
 			.and_then(|v| v.split(',').next())
@@ -87,12 +121,11 @@ fn client_key(headers: &HeaderMap, peer_ip: Option<String>) -> String {
 			.filter(|v| !v.is_empty())
 			.map(str::to_string)
 	};
-	let ip = first("cf-connecting-ip")
+	first("cf-connecting-ip")
 		.or_else(|| first("x-forwarded-for"))
 		.or_else(|| first("x-real-ip"))
 		.or(peer_ip)
-		.unwrap_or_else(|| "unknown".to_string());
-	format!("ip:{ip}")
+		.unwrap_or_else(|| "unknown".to_string())
 }
 
 pub fn rate_limit_headers(
@@ -141,7 +174,29 @@ pub async fn rate_limit(
 		.extensions()
 		.get::<ConnectInfo<SocketAddr>>()
 		.map(|info| info.0.ip().to_string());
+	let fail_key = format!("{AUTH_FAIL_PREFIX}:{}", client_ip(headers, peer_ip.clone()));
 	let key = format!("{KEY_PREFIX}:{}", client_key(headers, peer_ip));
+
+	// Checked first, so a blocked client costs no credential lookup.
+	if let Ok(Ok(Some(retry_after))) =
+		tokio::time::timeout(REDIS_DEADLINE, limiter.auth_fail_blocked(&fail_key)).await
+	{
+		let mut response = ApiError::new(429, "Too many failed authentication attempts")
+			.why(format!(
+				"This client sent more than {} requests with invalid credentials in {}s.",
+				limiter.auth_fail_max, limiter.auth_fail_window_seconds
+			))
+			.fix(format!(
+				"Check your API key or sign in again, then retry in {retry_after} second(s)."
+			))
+			.link("https://reloop.sh/docs/api/usage-limits")
+			.into_response();
+		if let Ok(value) = HeaderValue::from_str(&retry_after.to_string()) {
+			response.headers_mut().insert("retry-after", value);
+		}
+		return response;
+	}
+
 	let (count, ttl) = match tokio::time::timeout(REDIS_DEADLINE, limiter.consume(&key)).await {
 		Ok(Ok(result)) => result,
 		Ok(Err(error)) => {
@@ -174,6 +229,16 @@ pub async fn rate_limit(
 	} else {
 		next.run(request).await
 	};
+	if response.status() == StatusCode::UNAUTHORIZED {
+		let counted = tokio::time::timeout(
+			REDIS_DEADLINE,
+			consume(&limiter.redis, &fail_key, limiter.auth_fail_window_seconds),
+		)
+		.await;
+		if !matches!(counted, Ok(Ok(_))) {
+			tracing::error!("Failed-authentication counter unavailable — not counted");
+		}
+	}
 	let response_headers = response.headers_mut();
 	for (name, value) in rate_headers {
 		// Routes with stricter limiters set their own values.

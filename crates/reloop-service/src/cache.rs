@@ -69,6 +69,11 @@ impl Redis {
 		self.conn().await?.expire(raw_key, seconds).await
 	}
 
+	/// GET of an integer on a raw (unprefixed) key.
+	pub async fn get_i64(&self, raw_key: &str) -> redis::RedisResult<Option<i64>> {
+		self.conn().await?.get(raw_key).await
+	}
+
 	/// TTL on a raw (unprefixed) key: -1 without expiry, -2 when missing.
 	pub async fn ttl(&self, raw_key: &str) -> redis::RedisResult<i64> {
 		self.conn().await?.ttl(raw_key).await
