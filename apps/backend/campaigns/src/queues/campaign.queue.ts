@@ -1,17 +1,25 @@
 import { campaignsConfig } from "@be/campaigns/campaigns.config";
 import { Queue } from "bullmq";
 
+/**
+ * `apiKeyId` is the API key that launched the campaign, when it was launched
+ * with one. It rides along on every job so each mail send can name the key
+ * and mail enforces that key's address scope. Absent for dashboard (session)
+ * launches and for jobs queued before this field existed.
+ */
 export type CampaignJobData =
 	| {
 			type: "start_campaign";
 			campaignId: string;
 			organizationId: string;
+			apiKeyId?: string;
 	  }
 	| {
 			type: "send_batch";
 			campaignId: string;
 			organizationId: string;
 			batchIndex: number;
+			apiKeyId?: string;
 			/** Legacy fan-out jobs may still carry a frozen recipient list. */
 			recipientIds?: string[];
 	  };
@@ -50,13 +58,15 @@ export async function enqueueCampaignStart(params: {
 	campaignId: string;
 	organizationId: string;
 	delayMs?: number;
+	apiKeyId?: string;
 }): Promise<void> {
 	const jobId = campaignStartJobId(params.campaignId);
 	const existing = await campaignQueue.getJob(jobId);
 	if (existing) {
 		const state = await existing.getState();
 		if (state === "active" || state === "waiting" || state === "delayed") {
-			if ((params.delayMs ?? 0) > 0 && state === "delayed") {
+			// A delayed start is replaced (new time, or a new launching key).
+			if (state === "delayed") {
 				await existing.remove().catch(() => undefined);
 			} else {
 				return;
@@ -86,6 +96,7 @@ export async function enqueueCampaignBatch(params: {
 	batchIndex: number;
 	delayMs?: number;
 	recipientIds?: string[];
+	apiKeyId?: string;
 }): Promise<void> {
 	const jobId = campaignBatchJobId(params.campaignId, params.batchIndex);
 	const existing = await campaignQueue.getJob(jobId);
@@ -105,6 +116,7 @@ export async function enqueueCampaignBatch(params: {
 			organizationId: params.organizationId,
 			batchIndex: params.batchIndex,
 			...(params.recipientIds ? { recipientIds: params.recipientIds } : {}),
+			...(params.apiKeyId ? { apiKeyId: params.apiKeyId } : {}),
 		},
 		{
 			jobId,
@@ -117,12 +129,14 @@ export async function scheduleCampaignStart(params: {
 	campaignId: string;
 	organizationId: string;
 	scheduledAt: Date;
+	apiKeyId?: string;
 }): Promise<void> {
 	const delayMs = Math.max(0, params.scheduledAt.getTime() - Date.now());
 	await enqueueCampaignStart({
 		campaignId: params.campaignId,
 		organizationId: params.organizationId,
 		delayMs,
+		apiKeyId: params.apiKeyId,
 	});
 }
 

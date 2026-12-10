@@ -1,12 +1,20 @@
+import { htmlToText } from "@be/campaigns/lib/campaign/audience";
 import {
-	htmlToText,
-	skipReasonForContact,
-} from "@be/campaigns/lib/campaign/audience";
+	campaignIdempotencyKey,
+	claimRecipient,
+	finishRecipient,
+	releaseRecipient,
+	skipPendingRecipient,
+} from "@be/campaigns/lib/campaign/claim";
 import { maybeCompleteCampaign } from "@be/campaigns/lib/campaign/complete";
 import {
 	campaignMergeVars,
 	interpolate,
 } from "@be/campaigns/lib/campaign/interpolate";
+import {
+	type SendTimeSkipReason,
+	sendTimeSkipReason,
+} from "@be/campaigns/lib/campaign/membership";
 import { sendCampaignMail } from "@be/campaigns/lib/campaign/send-mail";
 import {
 	appendUnsubscribeFooter,
@@ -19,7 +27,7 @@ import {
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
 import { mailtoUnsubscribeUrl } from "@reloop/db/unsubscribe";
-import { and, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { log } from "evlog";
 
 export type SendRecipientResult =
@@ -28,50 +36,49 @@ export type SendRecipientResult =
 
 export async function sendCampaignRecipient(
 	recipientId: string,
+	options: { apiKeyId?: string | null } = {},
 ): Promise<SendRecipientResult> {
 	const recipient = await db.query.campaignRecipient.findFirst({
 		where: eq(schema.campaignRecipient.id, recipientId),
 	});
 	if (!recipient) return { outcome: "ignored" };
-	if (recipient.emailLogId || recipient.status === "sent") {
-		await maybeCompleteCampaign(recipient.campaignId);
-		return { outcome: "ignored" };
-	}
-	if (recipient.status === "skipped" || recipient.status === "failed") {
-		await maybeCompleteCampaign(recipient.campaignId);
+	// Only `pending` rows are ours to send. `sending` belongs to another worker
+	// (or is stale and reclaimed by the batch loop); the rest are final.
+	if (recipient.status !== "pending") {
+		if (recipient.status !== "sending") {
+			await maybeCompleteCampaign(recipient.campaignId);
+		}
 		return { outcome: "ignored" };
 	}
 
 	const campaign = await db.query.campaign.findFirst({
 		where: eq(schema.campaign.id, recipient.campaignId),
 	});
-	if (!campaign || campaign.status === "cancelled" || campaign.deletedAt) {
+	if (!campaign || campaign.status !== "sending" || campaign.deletedAt) {
 		return { outcome: "ignored" };
 	}
 
-	const contact = recipient.contactId
-		? await db.query.contact.findFirst({
-				where: eq(schema.contact.id, recipient.contactId),
-			})
-		: null;
-	const skip =
-		(contact ? skipReasonForContact(contact) : null) ??
-		(await platformSuppressionSkip(recipient.email, recipient.organizationId));
+	const skip = await sendTimeSkipReason(campaign, recipient);
 	if (skip) {
 		await markSkipped(recipient.id, campaign.id, skip);
 		await maybeCompleteCampaign(campaign.id);
 		return { outcome: "skipped" };
 	}
 
-	await db
-		.update(schema.campaignRecipient)
-		.set({ status: "sending", updatedAt: new Date() })
-		.where(
-			and(
-				eq(schema.campaignRecipient.id, recipient.id),
-				eq(schema.campaignRecipient.status, "pending"),
-			),
-		);
+	// Atomic claim: a concurrent worker or a cancel may have changed the row
+	// since we read it. Never send unless this update is the one that won.
+	if (!(await claimRecipient(recipient.id))) {
+		return { outcome: "ignored" };
+	}
+
+	const contact = recipient.contactId
+		? await db.query.contact.findFirst({
+				where: and(
+					eq(schema.contact.id, recipient.contactId),
+					eq(schema.contact.organizationId, campaign.organizationId),
+				),
+			})
+		: null;
 
 	// Per-recipient unsubscribe URLs. Only contacts on the main list carry a
 	// signed token; CSV recipients without a contactId get a mailto link to
@@ -136,16 +143,16 @@ export async function sendCampaignRecipient(
 			tags: [{ name: "campaign", value: campaign.id }],
 			templateId: campaign.contentHtml ? null : campaign.templateId,
 			headers: Object.keys(headers).length > 0 ? headers : undefined,
+			apiKeyId: options.apiKeyId,
+			idempotencyKey: campaignIdempotencyKey(campaign.id, recipient.id),
 		});
 
-		await db
-			.update(schema.campaignRecipient)
-			.set({
-				status: "sent",
-				emailLogId: result.emailLogId ?? null,
-				updatedAt: new Date(),
-			})
-			.where(eq(schema.campaignRecipient.id, recipient.id));
+		const recorded = await finishRecipient(recipient.id, {
+			status: "sent",
+			emailLogId: result.emailLogId ?? null,
+		});
+		// Not ours any more (should not happen once claimed): don't double count.
+		if (!recorded) return { outcome: "ignored" };
 
 		await db
 			.update(schema.campaign)
@@ -168,10 +175,8 @@ export async function sendCampaignRecipient(
 		});
 
 		if (status === 429 || status === 402) {
-			await db
-				.update(schema.campaignRecipient)
-				.set({ status: "pending", error: message, updatedAt: new Date() })
-				.where(eq(schema.campaignRecipient.id, recipient.id));
+			// Mail refused before sending, so the recipient can go back to the queue.
+			await releaseRecipient(recipient.id, message);
 			await db
 				.update(schema.campaign)
 				.set({ lastError: message, updatedAt: new Date() })
@@ -184,14 +189,14 @@ export async function sendCampaignRecipient(
 			};
 		}
 
-		await db
-			.update(schema.campaignRecipient)
-			.set({
+		if (
+			!(await finishRecipient(recipient.id, {
 				status: "failed",
 				error: message,
-				updatedAt: new Date(),
-			})
-			.where(eq(schema.campaignRecipient.id, recipient.id));
+			}))
+		) {
+			return { outcome: "ignored" };
+		}
 		await db
 			.update(schema.campaign)
 			.set({
@@ -208,53 +213,13 @@ export async function sendCampaignRecipient(
 	return { outcome: "sent" };
 }
 
-/**
- * Reloop auto-suppression: if this org already marked this address as
- * hard-bounced / not found (or blocked), skip sending for this campaign.
- * Suppression is org-scoped — another org's suppression must never cause
- * a skip here. Unsubscribe stays org-local and is not applied here.
- */
-async function platformSuppressionSkip(
-	email: string,
-	organizationId: string,
-): Promise<"suppressed" | "blocked" | null> {
-	const normalized = email.trim().toLowerCase();
-	if (!normalized) return null;
-	const rows = await db
-		.select({
-			status: schema.contact.status,
-			suppressionReason: schema.contact.suppressionReason,
-		})
-		.from(schema.contact)
-		.where(
-			and(
-				eq(schema.contact.organizationId, organizationId),
-				eq(schema.contact.email, normalized),
-				or(
-					eq(schema.contact.status, "blocked"),
-					isNotNull(schema.contact.suppressionReason),
-				),
-			),
-		)
-		.limit(8);
-	if (rows.some((row) => row.status === "blocked")) return "blocked";
-	if (rows.some((row) => row.suppressionReason)) return "suppressed";
-	return null;
-}
-
 async function markSkipped(
 	recipientId: string,
 	campaignId: string,
-	reason: "unsubscribed" | "blocked" | "suppressed",
+	reason: SendTimeSkipReason,
 ) {
-	await db
-		.update(schema.campaignRecipient)
-		.set({
-			status: "skipped",
-			skipReason: reason,
-			updatedAt: new Date(),
-		})
-		.where(eq(schema.campaignRecipient.id, recipientId));
+	// Guarded: only count the skip if the row was still pending.
+	if (!(await skipPendingRecipient(recipientId, reason))) return;
 	await db
 		.update(schema.campaign)
 		.set({

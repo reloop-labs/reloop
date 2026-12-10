@@ -7,6 +7,31 @@ import {
 } from "@reloop/auth/middleware/types";
 import { log } from "evlog";
 
+/**
+ * Mail trusts the internal secret and skips its API key scope check unless it
+ * is told which key the send acts for. Contract with the mail service.
+ */
+export const INTERNAL_API_KEY_ID_HEADER = "x-reloop-api-key-id";
+export const MAIL_SEND_TIMEOUT_MS = 60_000;
+
+export function buildMailHeaders(params: {
+	organizationId: string;
+	userId: string;
+	apiKeyId?: string | null;
+	idempotencyKey?: string | null;
+}): Record<string, string> {
+	const headers: Record<string, string> = {
+		"content-type": "application/json",
+		"user-agent": "reloop-campaigns/1.0",
+		[INTERNAL_SECRET_HEADER]: campaignsConfig.RELOOP_INTERNAL_SECRET,
+		[INTERNAL_USER_ID_HEADER]: params.userId,
+		[INTERNAL_ORG_ID_HEADER]: params.organizationId,
+	};
+	if (params.apiKeyId) headers[INTERNAL_API_KEY_ID_HEADER] = params.apiKeyId;
+	if (params.idempotencyKey) headers["idempotency-key"] = params.idempotencyKey;
+	return headers;
+}
+
 export async function sendCampaignMail(params: {
 	organizationId: string;
 	userId: string;
@@ -19,6 +44,10 @@ export async function sendCampaignMail(params: {
 	tags: { name: string; value: string }[];
 	headers?: Record<string, string>;
 	templateId?: string | null;
+	/** API key that launched the send; forwarded so mail enforces its scope. */
+	apiKeyId?: string | null;
+	/** Deterministic per-recipient key so a retried send is never delivered twice. */
+	idempotencyKey?: string | null;
 }): Promise<{ emailLogId?: string; messageId?: string }> {
 	const body: Record<string, unknown> = {
 		from: params.from,
@@ -39,14 +68,11 @@ export async function sendCampaignMail(params: {
 	const url = `${campaignsConfig.BASE_URL.replace(/\/$/, "")}/api/mail/v1/send`;
 	const res = await fetch(url, {
 		method: "POST",
-		headers: {
-			"content-type": "application/json",
-			"user-agent": "reloop-campaigns/1.0",
-			[INTERNAL_SECRET_HEADER]: campaignsConfig.RELOOP_INTERNAL_SECRET,
-			[INTERNAL_USER_ID_HEADER]: params.userId,
-			[INTERNAL_ORG_ID_HEADER]: params.organizationId,
-		},
+		headers: buildMailHeaders(params),
 		body: JSON.stringify(body),
+		// Bounded so an in-flight send always finishes well before a recipient
+		// left in `sending` counts as stale (SENDING_STALE_MS in claim.ts).
+		signal: AbortSignal.timeout(MAIL_SEND_TIMEOUT_MS),
 	});
 
 	const payload = (await res.json().catch(() => ({}))) as {

@@ -129,6 +129,23 @@ export const CampaignErrors = {
 			fix: "Contact support to review the block on this domain.",
 		});
 	},
+	/** Restricted API key (api_key_scope) used a from address it doesn't cover. */
+	fromOutOfScope: (address: string) =>
+		createError({
+			status: 403,
+			message: "From address not allowed for this API key",
+			why: address
+				? `This API key is restricted to certain domains or addresses, and "${address}" is not one of them.`
+				: "This API key is restricted to certain domains or addresses, so a campaign it manages needs a from address inside that scope.",
+			fix: "Use a from address the key is scoped to, or use an API key without address restrictions.",
+		}),
+	stateChanged: (id: string) =>
+		createError({
+			status: 409,
+			message: "Campaign changed while processing the request",
+			why: `Campaign "${id}" changed status (for example it started sending or was cancelled) before this update applied.`,
+			fix: "Fetch the campaign again and retry if the action still applies.",
+		}),
 	testFailed: (why: string) =>
 		createError({
 			status: 400,

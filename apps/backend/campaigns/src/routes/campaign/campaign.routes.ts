@@ -45,8 +45,9 @@ export const campaignRoutes = new Elysia({
 	.use(authMiddleware)
 	.post(
 		"/create",
-		async ({ body, userId, organizationId }) => {
+		async ({ body, userId, organizationId, apiKeyId }) => {
 			return await createCampaignController({
+				apiKeyId,
 				organizationId,
 				userId,
 				body,
@@ -70,8 +71,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.get(
 		"/list",
-		async ({ query, organizationId }) => {
+		async ({ query, organizationId, apiKeyId }) => {
 			return await listCampaignsController({
+				apiKeyId,
 				organizationId,
 				page: query.page,
 				limit: query.limit,
@@ -101,8 +103,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.get(
 		"/:id",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await getCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -116,8 +119,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.patch(
 		"/:id",
-		async ({ params, body, organizationId }) => {
+		async ({ params, body, organizationId, apiKeyId }) => {
 			return await updateCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 				body,
@@ -137,8 +141,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/send",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await sendCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -156,8 +161,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/resume",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await resumeCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -180,8 +186,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/schedule",
-		async ({ params, body, organizationId }) => {
+		async ({ params, body, organizationId, apiKeyId }) => {
 			return await scheduleCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 				scheduledAt: body.scheduledAt,
@@ -197,8 +204,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/unschedule",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await unscheduleCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -217,8 +225,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/cancel",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await cancelCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -232,8 +241,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/duplicate",
-		async ({ params, organizationId, userId }) => {
+		async ({ params, organizationId, userId, apiKeyId }) => {
 			return await duplicateCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 				userId,
@@ -248,8 +258,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.delete(
 		"/:id",
-		async ({ params, organizationId }) => {
+		async ({ params, organizationId, apiKeyId }) => {
 			return await deleteCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 			});
@@ -273,8 +284,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.post(
 		"/:id/test",
-		async ({ params, body, organizationId }) => {
+		async ({ params, body, organizationId, apiKeyId }) => {
 			return await testCampaignController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 				to: body.to,
@@ -297,8 +309,9 @@ export const campaignRoutes = new Elysia({
 	)
 	.get(
 		"/:id/recipients",
-		async ({ params, query, organizationId }) => {
+		async ({ params, query, organizationId, apiKeyId }) => {
 			return await listRecipientsController({
+				apiKeyId,
 				id: params.id,
 				organizationId,
 				page: query.page ? Number(query.page) : undefined,

@@ -22,6 +22,7 @@ export function startCampaignWorker(): Worker {
 				await startCampaignSend({
 					campaignId: job.data.campaignId,
 					organizationId: job.data.organizationId,
+					apiKeyId: job.data.apiKeyId,
 				});
 				return;
 			}
@@ -31,6 +32,7 @@ export function startCampaignWorker(): Worker {
 				organizationId: job.data.organizationId,
 				batchIndex: job.data.batchIndex ?? 0,
 				recipientIds: job.data.recipientIds,
+				apiKeyId: job.data.apiKeyId,
 			});
 		},
 		{

@@ -4,6 +4,7 @@ import {
 	htmlToText,
 	normalizeCsvEmails,
 } from "@be/campaigns/lib/campaign/audience";
+import { skipUnsentForCancel } from "@be/campaigns/lib/campaign/claim";
 import {
 	resumeCampaignSend,
 	scheduleCampaignStart,
@@ -13,6 +14,12 @@ import {
 	interpolate,
 } from "@be/campaigns/lib/campaign/interpolate";
 import { assertVerifiedFromDomain } from "@be/campaigns/lib/campaign/resolve-audience";
+import {
+	assertFromInScope,
+	campaignFromInScope,
+	campaignScopeFilter,
+	loadCallerScope,
+} from "@be/campaigns/lib/campaign/scope";
 import { sendCampaignMail } from "@be/campaigns/lib/campaign/send-mail";
 import { previewAudienceCount } from "@be/campaigns/lib/campaign/snapshot";
 import {
@@ -32,6 +39,7 @@ import {
 	toCampaignResponse,
 	toRecipientResponse,
 } from "@be/campaigns/routes/campaign/campaign.mappers";
+import type { ApiKeyScope } from "@reloop/db/api-key-scope";
 import { db } from "@reloop/db/client";
 import {
 	afterCursor,
@@ -56,7 +64,19 @@ import {
 } from "drizzle-orm";
 import { createError } from "evlog";
 
-async function requireCampaign(id: string, organizationId: string) {
+/** Statuses in which a campaign can still be edited or (re)scheduled. */
+const EDITABLE_STATUSES: CampaignStatus[] = ["draft", "scheduled"];
+
+/**
+ * Load a campaign in the caller's organization. A restricted API key only
+ * sees campaigns whose from address is inside its scope; others look like
+ * they don't exist (404), so the key can't read their content or recipients.
+ */
+async function requireCampaign(
+	id: string,
+	organizationId: string,
+	scope: ApiKeyScope | null = null,
+) {
 	const row = await db.query.campaign.findFirst({
 		where: and(
 			eq(schema.campaign.id, id),
@@ -64,20 +84,46 @@ async function requireCampaign(id: string, organizationId: string) {
 			isNull(schema.campaign.deletedAt),
 		),
 	});
-	if (!row) throw CampaignErrors.notFound(id);
+	if (!row || !campaignFromInScope(scope, row.fromEmail)) {
+		throw CampaignErrors.notFound(id);
+	}
 	return row;
 }
 
-async function templateNameFor(templateId: string | null | undefined) {
+/** Org-scoped so another organization's template name never leaks. */
+async function templateNameFor(
+	templateId: string | null | undefined,
+	organizationId: string,
+) {
 	if (!templateId) return undefined;
 	const tmpl = await db.query.template.findFirst({
-		where: eq(schema.template.id, templateId),
+		where: and(
+			eq(schema.template.id, templateId),
+			eq(schema.template.organizationId, organizationId),
+		),
 		columns: { name: true },
 	});
 	return tmpl?.name;
 }
 
+/** A campaign may only reference a template of its own organization. */
+async function assertTemplateInOrg(
+	templateId: string | null | undefined,
+	organizationId: string,
+) {
+	if (!templateId) return;
+	if ((await templateNameFor(templateId, organizationId)) === undefined) {
+		throw createError({
+			status: 400,
+			message: "Template not found",
+			why: `Template "${templateId}" does not exist in this organization.`,
+			fix: "Pass the id of a template from this organization, or omit templateId.",
+		});
+	}
+}
+
 export async function createCampaignController(params: {
+	apiKeyId?: string;
 	organizationId: string;
 	userId: string;
 	body: {
@@ -105,6 +151,11 @@ export async function createCampaignController(params: {
 	const subject = body.subject?.trim() ?? "";
 	const fromName = body.fromName?.trim() ?? "";
 	const fromEmail = body.fromEmail?.trim() ?? "";
+	// A restricted key may only create campaigns it is allowed to send, even
+	// as drafts, since it can only see campaigns inside its scope.
+	const scope = await loadCallerScope(params.apiKeyId);
+	assertFromInScope(scope, fromEmail);
+	await assertTemplateInOrg(body.templateId, organizationId);
 	if (sendImmediately || body.scheduledAt) {
 		if (!subject) throw CampaignErrors.subjectRequired();
 		await assertVerifiedFromDomain(organizationId, fromEmail);
@@ -163,6 +214,7 @@ export async function createCampaignController(params: {
 		await enqueueCampaignStart({
 			campaignId: created.id,
 			organizationId,
+			apiKeyId: params.apiKeyId,
 		});
 	} else if (scheduledAt) {
 		const row = await requireCampaign(created.id, organizationId);
@@ -171,14 +223,19 @@ export async function createCampaignController(params: {
 			campaignId: created.id,
 			organizationId,
 			scheduledAt,
+			apiKeyId: params.apiKeyId,
 		});
 	}
 
 	const fresh = await requireCampaign(created.id, organizationId);
-	return toCampaignResponse(fresh, await templateNameFor(fresh.templateId));
+	return toCampaignResponse(
+		fresh,
+		await templateNameFor(fresh.templateId, organizationId),
+	);
 }
 
 export async function listCampaignsController(params: {
+	apiKeyId?: string;
 	organizationId: string;
 	page?: number;
 	limit?: number;
@@ -199,6 +256,10 @@ export async function listCampaignsController(params: {
 		eq(schema.campaign.organizationId, params.organizationId),
 		isNull(schema.campaign.deletedAt),
 	];
+	const scopeFilter = campaignScopeFilter(
+		await loadCallerScope(params.apiKeyId),
+	);
+	if (scopeFilter) filters.push(scopeFilter);
 	const statuses = [
 		...new Set(params.status?.split(",").filter(Boolean) ?? []),
 	] as CampaignStatus[];
@@ -245,14 +306,23 @@ export async function listCampaignsController(params: {
 }
 
 export async function getCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
-	return toCampaignResponse(row, await templateNameFor(row.templateId));
+	const row = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
+	return toCampaignResponse(
+		row,
+		await templateNameFor(row.templateId, params.organizationId),
+	);
 }
 
 export async function updateCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 	body: {
@@ -271,14 +341,19 @@ export async function updateCampaignController(params: {
 		csvEmails?: string[];
 	};
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const scope = await loadCallerScope(params.apiKeyId);
+	const row = await requireCampaign(params.id, params.organizationId, scope);
 	if (!canEdit(row.status)) throw CampaignErrors.notDraft(row.id);
+	if (params.body.fromEmail != null) {
+		assertFromInScope(scope, params.body.fromEmail);
+	}
 	if (params.body.fromEmail) {
 		await assertVerifiedFromDomain(
 			params.organizationId,
 			params.body.fromEmail,
 		);
 	}
+	await assertTemplateInOrg(params.body.templateId, params.organizationId);
 
 	const [updated] = await db
 		.update(schema.campaign)
@@ -322,54 +397,121 @@ export async function updateCampaignController(params: {
 				: {}),
 			updatedAt: new Date(),
 		})
-		.where(eq(schema.campaign.id, row.id))
+		// Guarded: the start job may have begun sending since we read the row.
+		.where(
+			and(
+				eq(schema.campaign.id, row.id),
+				inArray(schema.campaign.status, EDITABLE_STATUSES),
+			),
+		)
 		.returning();
+	if (!updated) throw CampaignErrors.notDraft(row.id);
+
+	// The last editor of a scheduled campaign becomes its launcher, so the
+	// queued start carries their API key (or none for a dashboard edit) and
+	// matches the from address they just approved.
+	if (updated.status === "scheduled" && updated.scheduledAt) {
+		await scheduleCampaignStart({
+			campaignId: updated.id,
+			organizationId: params.organizationId,
+			scheduledAt: updated.scheduledAt,
+			apiKeyId: params.apiKeyId,
+		});
+	}
 
 	return toCampaignResponse(
-		updated ?? row,
-		await templateNameFor((updated ?? row).templateId),
+		updated,
+		await templateNameFor(updated.templateId, params.organizationId),
 	);
 }
 
 export async function sendCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const scope = await loadCallerScope(params.apiKeyId);
+	const row = await requireCampaign(params.id, params.organizationId, scope);
 	if (!canSend(row.status)) throw CampaignErrors.cannotSend(row.id, row.status);
 	if (!row.subject.trim()) throw CampaignErrors.subjectRequired();
+	assertFromInScope(scope, row.fromEmail);
 	await assertVerifiedFromDomain(params.organizationId, row.fromEmail);
-	await enqueueCampaignStart({
-		campaignId: row.id,
-		organizationId: params.organizationId,
-	});
+	// Claim the launch in the DB first (guarded on status) so two concurrent
+	// "send" calls, or a send racing unschedule/cancel, can't both launch it.
+	// The start job only accepts `sending` (or a due `scheduled`) campaigns.
+	const [launched] = await db
+		.update(schema.campaign)
+		.set({ status: "sending", updatedAt: new Date() })
+		.where(
+			and(
+				eq(schema.campaign.id, row.id),
+				inArray(schema.campaign.status, EDITABLE_STATUSES),
+			),
+		)
+		.returning({ id: schema.campaign.id });
+	if (!launched) {
+		const current = await requireCampaign(row.id, params.organizationId);
+		throw CampaignErrors.cannotSend(current.id, current.status);
+	}
+	try {
+		await enqueueCampaignStart({
+			campaignId: row.id,
+			organizationId: params.organizationId,
+			apiKeyId: params.apiKeyId,
+		});
+	} catch (error) {
+		// Nothing was queued: put the campaign back so it can be sent again.
+		await db
+			.update(schema.campaign)
+			.set({ status: row.status, updatedAt: new Date() })
+			.where(
+				and(
+					eq(schema.campaign.id, row.id),
+					eq(schema.campaign.status, "sending"),
+					isNull(schema.campaign.startedAt),
+				),
+			);
+		throw error;
+	}
 	const fresh = await requireCampaign(row.id, params.organizationId);
-	return toCampaignResponse(fresh, await templateNameFor(fresh.templateId));
+	return toCampaignResponse(
+		fresh,
+		await templateNameFor(fresh.templateId, params.organizationId),
+	);
 }
 
 export async function resumeCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const scope = await loadCallerScope(params.apiKeyId);
+	const row = await requireCampaign(params.id, params.organizationId, scope);
 	if (!canResume(row.status)) {
 		throw CampaignErrors.cannotResume(row.id, row.status);
 	}
+	assertFromInScope(scope, row.fromEmail);
 	await assertVerifiedFromDomain(params.organizationId, row.fromEmail);
 	await resumeCampaignSend({
 		campaignId: row.id,
 		organizationId: params.organizationId,
+		apiKeyId: params.apiKeyId,
 	});
 	const fresh = await requireCampaign(row.id, params.organizationId);
-	return toCampaignResponse(fresh, await templateNameFor(fresh.templateId));
+	return toCampaignResponse(
+		fresh,
+		await templateNameFor(fresh.templateId, params.organizationId),
+	);
 }
 
 export async function scheduleCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 	scheduledAt: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const scope = await loadCallerScope(params.apiKeyId);
+	const row = await requireCampaign(params.id, params.organizationId, scope);
 	if (!canSchedule(row.status)) {
 		throw CampaignErrors.cannotSchedule(row.id, row.status);
 	}
@@ -381,8 +523,11 @@ export async function scheduleCampaignController(params: {
 		throw CampaignErrors.invalidSchedule();
 	}
 	if (!row.subject.trim()) throw CampaignErrors.subjectRequired();
+	assertFromInScope(scope, row.fromEmail);
 	await assertVerifiedFromDomain(params.organizationId, row.fromEmail);
 	await previewAudienceCount(row);
+	// Guarded: a start job racing this call may already have moved the
+	// campaign to `sending`; flipping it back would strand it mid-send.
 	const [updated] = await db
 		.update(schema.campaign)
 		.set({
@@ -390,49 +535,68 @@ export async function scheduleCampaignController(params: {
 			scheduledAt,
 			updatedAt: new Date(),
 		})
-		.where(eq(schema.campaign.id, row.id))
+		.where(
+			and(
+				eq(schema.campaign.id, row.id),
+				inArray(schema.campaign.status, EDITABLE_STATUSES),
+			),
+		)
 		.returning();
+	if (!updated) {
+		const current = await requireCampaign(row.id, params.organizationId);
+		throw CampaignErrors.cannotSchedule(current.id, current.status);
+	}
 	await scheduleCampaignStart({
 		campaignId: row.id,
 		organizationId: params.organizationId,
 		scheduledAt,
+		apiKeyId: params.apiKeyId,
 	});
 	return toCampaignResponse(
-		updated ?? row,
-		await templateNameFor((updated ?? row).templateId),
+		updated,
+		await templateNameFor(updated.templateId, params.organizationId),
 	);
 }
 
 export async function cancelCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const row = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
 	if (!canCancel(row.status)) {
 		throw CampaignErrors.cannotCancel(row.id, row.status);
 	}
-	await cancelCampaignJobs(row.id);
-	const skipped = await db
-		.update(schema.campaignRecipient)
-		.set({
-			status: "skipped",
-			skipReason: "cancelled",
-			updatedAt: new Date(),
-		})
-		.where(
-			and(
-				eq(schema.campaignRecipient.campaignId, row.id),
-				inArray(schema.campaignRecipient.status, ["pending", "sending"]),
-			),
-		)
-		.returning({ id: schema.campaignRecipient.id });
-
-	const [updated] = await db
+	// Flip the campaign first, guarded on status. Recipient claims require
+	// the campaign to be `sending`, so from here on no new send can start.
+	const [cancelled] = await db
 		.update(schema.campaign)
 		.set({
 			status: "cancelled",
 			cancelledAt: new Date(),
-			skippedCount: sql`${schema.campaign.skippedCount} + ${skipped.length}`,
+			updatedAt: new Date(),
+		})
+		.where(
+			and(
+				eq(schema.campaign.id, row.id),
+				inArray(schema.campaign.status, ["scheduled", "sending"]),
+			),
+		)
+		.returning({ id: schema.campaign.id });
+	if (!cancelled) {
+		const current = await requireCampaign(row.id, params.organizationId);
+		throw CampaignErrors.cannotCancel(current.id, current.status);
+	}
+	await cancelCampaignJobs(row.id);
+	const skipped = await skipUnsentForCancel(row.id);
+	const [updated] = await db
+		.update(schema.campaign)
+		.set({
+			skippedCount: sql`${schema.campaign.skippedCount} + ${skipped}`,
 			updatedAt: new Date(),
 		})
 		.where(eq(schema.campaign.id, row.id))
@@ -440,16 +604,21 @@ export async function cancelCampaignController(params: {
 
 	return toCampaignResponse(
 		updated ?? row,
-		await templateNameFor((updated ?? row).templateId),
+		await templateNameFor((updated ?? row).templateId, params.organizationId),
 	);
 }
 
 /** Move a scheduled campaign back to draft, keeping its content. */
 export async function unscheduleCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const row = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
 	if (row.status !== "scheduled") {
 		throw CampaignErrors.notScheduled(row.id, row.status);
 	}
@@ -469,15 +638,23 @@ export async function unscheduleCampaignController(params: {
 		const current = await requireCampaign(row.id, params.organizationId);
 		throw CampaignErrors.notScheduled(current.id, current.status);
 	}
-	return toCampaignResponse(updated, await templateNameFor(updated.templateId));
+	return toCampaignResponse(
+		updated,
+		await templateNameFor(updated.templateId, params.organizationId),
+	);
 }
 
 export async function duplicateCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 	userId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const row = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
 	const [created] = await db
 		.insert(schema.campaign)
 		.values({
@@ -500,31 +677,51 @@ export async function duplicateCampaignController(params: {
 		})
 		.returning();
 	if (!created) throw CampaignErrors.notFound(params.id);
-	return toCampaignResponse(created, await templateNameFor(created.templateId));
+	return toCampaignResponse(
+		created,
+		await templateNameFor(created.templateId, params.organizationId),
+	);
 }
 
 export async function deleteCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const row = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
 	if (!canDelete(row.status)) {
 		throw CampaignErrors.cannotDelete(row.id, row.status);
 	}
-	await db
+	// Guarded: never soft-delete a campaign that started sending meanwhile.
+	const [deleted] = await db
 		.update(schema.campaign)
 		.set({ deletedAt: new Date(), updatedAt: new Date() })
-		.where(eq(schema.campaign.id, row.id));
+		.where(
+			and(
+				eq(schema.campaign.id, row.id),
+				inArray(schema.campaign.status, ["draft", "cancelled"]),
+				isNull(schema.campaign.deletedAt),
+			),
+		)
+		.returning({ id: schema.campaign.id });
+	if (!deleted) throw CampaignErrors.stateChanged(row.id);
 	return { success: true, id: row.id };
 }
 
 export async function testCampaignController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 	to: string;
 	variables?: Record<string, any>;
 }) {
-	const row = await requireCampaign(params.id, params.organizationId);
+	const scope = await loadCallerScope(params.apiKeyId);
+	const row = await requireCampaign(params.id, params.organizationId, scope);
+	assertFromInScope(scope, row.fromEmail);
 	if (!params.to.includes("@")) {
 		throw CampaignErrors.testFailed("A valid recipient email is required.");
 	}
@@ -554,6 +751,8 @@ export async function testCampaignController(params: {
 				{ name: "campaign", value: row.id },
 				{ name: "test", value: "true" },
 			],
+			// Known in-process: mail enforces this key's scope on the test send.
+			apiKeyId: params.apiKeyId,
 		});
 	} catch (error) {
 		throw CampaignErrors.testFailed(
@@ -564,6 +763,7 @@ export async function testCampaignController(params: {
 }
 
 export async function listRecipientsController(params: {
+	apiKeyId?: string;
 	id: string;
 	organizationId: string;
 	page?: number;
@@ -589,7 +789,11 @@ export async function listRecipientsController(params: {
 			fix: "Omit cursor and use page to paginate the clicked category, or choose another category.",
 		});
 	}
-	const campaignRow = await requireCampaign(params.id, params.organizationId);
+	const campaignRow = await requireCampaign(
+		params.id,
+		params.organizationId,
+		await loadCallerScope(params.apiKeyId),
+	);
 	const page = Math.max(1, params.page ?? 1);
 	const limit = Math.min(params.limit ?? 50, 100);
 	// With a cursor, pagination is keyset-based and `page` is ignored.

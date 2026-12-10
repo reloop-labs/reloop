@@ -1,19 +1,22 @@
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray, sql } from "drizzle-orm";
 
 export async function maybeCompleteCampaign(campaignId: string): Promise<void> {
-	const remaining = await db
-		.select({ value: count() })
+	const [counts] = await db
+		.select({
+			total: count(),
+			remaining: sql<number>`count(*) filter (where ${inArray(
+				schema.campaignRecipient.status,
+				["pending", "sending"],
+			)})`,
+		})
 		.from(schema.campaignRecipient)
-		.where(
-			and(
-				eq(schema.campaignRecipient.campaignId, campaignId),
-				inArray(schema.campaignRecipient.status, ["pending", "sending"]),
-			),
-		);
+		.where(eq(schema.campaignRecipient.campaignId, campaignId));
 
-	if (Number(remaining[0]?.value ?? 0) > 0) return;
+	// No snapshot yet (start job still pending or lost): nothing to complete.
+	if (Number(counts?.total ?? 0) === 0) return;
+	if (Number(counts?.remaining ?? 0) > 0) return;
 
 	await db
 		.update(schema.campaign)
