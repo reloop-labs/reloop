@@ -13,6 +13,40 @@ pub struct NewUpload<'a> {
 	pub size: i32,
 	pub path: &'a str,
 	pub user_id: &'a str,
+	pub organization_id: Option<&'a str>,
+}
+
+/// A live file's ownership, storage key and type.
+#[derive(sqlx::FromRow)]
+pub struct LiveFile {
+	pub user_id: String,
+	pub organization_id: Option<String>,
+	pub path: String,
+	pub mime_type: String,
+}
+
+impl LiveFile {
+	pub fn owner(&self) -> crate::access::FileOwner<'_> {
+		crate::access::FileOwner {
+			user_id: &self.user_id,
+			organization_id: self.organization_id.as_deref(),
+		}
+	}
+}
+
+/// `packages/db/migrations/0052_upload_organization.sql`, applied at startup
+/// too so the service works before the `migrate` step has run. Idempotent.
+const ORGANIZATION_MIGRATION: &str =
+	include_str!("../../../../packages/db/migrations/0052_upload_organization.sql");
+
+pub async fn ensure_schema(db: &PgPool) -> sqlx::Result<()> {
+	for statement in ORGANIZATION_MIGRATION.split("--> statement-breakpoint") {
+		let statement = statement.trim();
+		if !statement.is_empty() {
+			sqlx::raw_sql(statement).execute(db).await?;
+		}
+	}
+	Ok(())
 }
 
 fn now_millis() -> NaiveDateTime {
@@ -25,9 +59,9 @@ fn now_millis() -> NaiveDateTime {
 pub async fn insert(db: &PgPool, new: NewUpload<'_>) -> sqlx::Result<Upload> {
 	let now = now_millis();
 	sqlx::query_as(
-		"INSERT INTO upload (id, filename, original_name, mime_type, size, path, user_id, created_at, updated_at) \
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8) \
-		 RETURNING id, filename, original_name, mime_type, size, path, user_id, created_at, updated_at",
+		"INSERT INTO upload (id, filename, original_name, mime_type, size, path, user_id, organization_id, created_at, updated_at) \
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9) \
+		 RETURNING id, filename, original_name, mime_type, size, path, user_id, organization_id, created_at, updated_at",
 	)
 	.bind(format!("up_{}", cuid2::create_id()))
 	.bind(new.filename)
@@ -36,35 +70,28 @@ pub async fn insert(db: &PgPool, new: NewUpload<'_>) -> sqlx::Result<Upload> {
 	.bind(new.size)
 	.bind(new.path)
 	.bind(new.user_id)
+	.bind(new.organization_id)
 	.bind(now)
 	.fetch_one(db)
 	.await
 }
 
-/// `(user_id, path)` of a file that has not been deleted.
-pub async fn find_live_owner_and_path(
-	db: &PgPool,
-	id: &str,
-) -> sqlx::Result<Option<(String, String)>> {
-	sqlx::query_as("SELECT user_id, path FROM upload WHERE id = $1 AND deleted_at IS NULL LIMIT 1")
-		.bind(id)
-		.fetch_optional(db)
-		.await
+const LIVE_FILE_COLUMNS: &str = "user_id, organization_id, path, mime_type";
+
+pub async fn find_live_by_id(db: &PgPool, id: &str) -> sqlx::Result<Option<LiveFile>> {
+	sqlx::query_as(&format!(
+		"SELECT {LIVE_FILE_COLUMNS} FROM upload WHERE id = $1 AND deleted_at IS NULL LIMIT 1"
+	))
+	.bind(id)
+	.fetch_optional(db)
+	.await
 }
 
-/// `(path, mime_type)` of a live file by storage key, optionally limited to
-/// one owner.
-pub async fn find_live_by_path(
-	db: &PgPool,
-	key: &str,
-	user_id: Option<&str>,
-) -> sqlx::Result<Option<(String, String)>> {
-	sqlx::query_as(
-		"SELECT path, mime_type FROM upload \
-		 WHERE path = $1 AND ($2::text IS NULL OR user_id = $2) AND deleted_at IS NULL LIMIT 1",
-	)
+pub async fn find_live_by_path(db: &PgPool, key: &str) -> sqlx::Result<Option<LiveFile>> {
+	sqlx::query_as(&format!(
+		"SELECT {LIVE_FILE_COLUMNS} FROM upload WHERE path = $1 AND deleted_at IS NULL LIMIT 1"
+	))
 	.bind(key)
-	.bind(user_id)
 	.fetch_optional(db)
 	.await
 }

@@ -18,6 +18,8 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
 COPY crates ./crates
 COPY apps/backend ./apps/backend
+# Migrations the service applies at startup (see src/db.rs).
+COPY packages/db/migrations ./packages/db/migrations
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	--mount=type=cache,target=/app/target,id=cargo-target-$TARGETPLATFORM \

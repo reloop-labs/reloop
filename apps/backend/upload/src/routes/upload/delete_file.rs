@@ -6,11 +6,11 @@ use axum::{
 };
 use reloop_service::{ApiResult, auth::AuthNoOrg};
 
-use crate::{app::AppState, db, errors, models::MessageResponse};
+use crate::{access::can_delete, app::AppState, db, errors, models::MessageResponse};
 
 /// Delete an uploaded file
 ///
-/// Deletes an uploaded file (soft delete)
+/// Deletes an uploaded file (soft delete). Any member of the organization the file was uploaded in can delete it.
 #[utoipa::path(
 	delete,
 	path = "/v1/files/{fileId}",
@@ -30,19 +30,27 @@ pub async fn delete_file(
 ) -> ApiResult<Json<MessageResponse>> {
 	let failed = |e: &dyn std::fmt::Display| errors::delete_failed(&file_id, e);
 
-	let Some((owner_id, path)) = db::find_live_owner_and_path(&state.db, &file_id)
+	let Some(file) = db::find_live_by_id(&state.db, &file_id)
 		.await
 		.map_err(|e| failed(&e))?
 	else {
 		tracing::warn!(file_id, "File not found");
 		return Err(errors::file_not_found(&file_id));
 	};
-	if owner_id != ctx.user_id {
-		tracing::warn!(file_id, user_id = %ctx.user_id, file_owner_id = %owner_id, "Unauthorized file delete attempt");
+	if !can_delete(&file.owner(), &ctx) {
+		tracing::warn!(
+			file_id,
+			user_id = %ctx.user_id,
+			organization_id = ?ctx.organization_id,
+			file_owner_id = %file.user_id,
+			file_organization_id = ?file.organization_id,
+			"Unauthorized file delete attempt"
+		);
 		return Err(errors::forbidden(
 			"You do not have permission to delete this file",
 		));
 	}
+	let path = file.path;
 
 	state
 		.storage

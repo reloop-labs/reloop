@@ -85,6 +85,7 @@ pub async fn upload_file(
 			size: size as i32,
 			path: &path,
 			user_id: &ctx.user_id,
+			organization_id: ctx.organization_id.as_deref(),
 		},
 	)
 	.await

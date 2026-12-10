@@ -10,6 +10,7 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
+      - 'packages/db/migrations/0052_upload_organization.sql'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-upload.yml'
   pull_request:
@@ -20,6 +21,7 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
+      - 'packages/db/migrations/0052_upload_organization.sql'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-upload.yml'
   workflow_dispatch:

@@ -7,19 +7,16 @@ use axum::{
 	http::header,
 	response::{IntoResponse, Response},
 };
-use reloop_service::{
-	ApiError, ApiResult,
-	auth::{AuthNoOrg, AuthType},
-	error::ApiFieldError,
-};
+use reloop_service::{ApiError, ApiResult, auth::AuthNoOrg, error::ApiFieldError};
 
 use crate::{
-	app::AppState, db, errors, storage::is_download_only, upload_key::parse_upload_object_key,
+	access::can_read, app::AppState, db, errors, storage::is_download_only,
+	upload_key::parse_upload_object_key,
 };
 
 /// Get uploaded file content
 ///
-/// Return the raw bytes for an uploaded file by storage key. Callers must send the same session cookie or API key used to upload the file.
+/// Return the raw bytes for an uploaded file by storage key. Files belong to the organization they were uploaded in: any session, API key or OAuth token of that organization can read them.
 #[utoipa::path(
 	get,
 	path = "/v1/files/content",
@@ -45,16 +42,13 @@ pub async fn get_file_content(
 
 	let key =
 		parse_upload_object_key(&raw_path).ok_or_else(|| errors::file_not_found(&raw_path))?;
-	let mut record = db::find_live_by_path(&state.db, &key, Some(&ctx.user_id))
+	// Unreadable files look missing, so their existence isn't revealed.
+	let file = db::find_live_by_path(&state.db, &key)
 		.await
-		.map_err(ApiError::internal)?;
-	// Internal callers (other services) may read any user's file.
-	if record.is_none() && ctx.auth_type == AuthType::Internal {
-		record = db::find_live_by_path(&state.db, &key, None)
-			.await
-			.map_err(ApiError::internal)?;
-	}
-	let (path, mime_type) = record.ok_or_else(|| errors::file_not_found(&key))?;
+		.map_err(ApiError::internal)?
+		.filter(|file| can_read(&file.owner(), &ctx))
+		.ok_or_else(|| errors::file_not_found(&key))?;
+	let (path, mime_type) = (file.path, file.mime_type);
 
 	let bytes = state
 		.storage

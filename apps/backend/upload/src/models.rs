@@ -14,6 +14,7 @@ pub struct Upload {
 	pub size: i32,
 	pub path: String,
 	pub user_id: String,
+	pub organization_id: Option<String>,
 	pub created_at: NaiveDateTime,
 	pub updated_at: NaiveDateTime,
 }
@@ -37,6 +38,9 @@ pub struct UploadResponse {
 	pub url: String,
 	/// User ID
 	pub user_id: String,
+	/// Organization the file belongs to; its members can read and delete it.
+	/// Null when uploaded with no active organization.
+	pub organization_id: Option<String>,
 	/// Creation timestamp
 	pub created_at: String,
 	/// Last update timestamp
@@ -54,6 +58,7 @@ impl UploadResponse {
 			path: upload.path,
 			url,
 			user_id: upload.user_id,
+			organization_id: upload.organization_id,
 			created_at: iso(upload.created_at),
 			updated_at: iso(upload.updated_at),
 		}

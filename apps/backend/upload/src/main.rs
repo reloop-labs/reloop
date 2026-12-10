@@ -3,6 +3,7 @@
 //!
 //! Start here, then read `app.rs` for the route table.
 
+mod access;
 mod app;
 mod config;
 mod db;
@@ -76,6 +77,7 @@ async fn startup_checks(state: AppState) {
 		tracing::info!("Redis connected");
 		reloop_service::db::ping(&state.db).await?;
 		tracing::info!("Postgres connected");
+		db::ensure_schema(&state.db).await?;
 		state.storage.ensure_public_bucket().await
 	}
 	.await;

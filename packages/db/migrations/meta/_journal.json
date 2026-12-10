@@ -365,6 +365,13 @@
       "when": 1793500000000,
       "tag": "0051_paid_plan_daily_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1793600000000,
+      "tag": "0052_upload_organization",
+      "breakpoints": true
     }
   ]
 }

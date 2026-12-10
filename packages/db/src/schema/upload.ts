@@ -8,7 +8,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/pg-core";
-import { user } from "./auth";
+import { organization, user } from "./auth";
 
 const createUploadId = () => `up_${createId()}`;
 
@@ -26,6 +26,14 @@ export const upload = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
+		/**
+		 * Organization the file belongs to; only its members can read or delete
+		 * it. Null for files uploaded with no active organization (onboarding,
+		 * and files from before 2.0.1), which stay owned by `userId`.
+		 */
+		organizationId: text("organization_id").references(() => organization.id, {
+			onDelete: "cascade",
+		}),
 		deletedAt: timestamp("deleted_at"),
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 		updatedAt: timestamp("updated_at")
@@ -35,6 +43,7 @@ export const upload = pgTable(
 	},
 	(table) => [
 		index("upload_idx_user_id").on(table.userId),
+		index("upload_idx_organization_id").on(table.organizationId),
 		index("upload_idx_deleted_at").on(table.deletedAt),
 		index("upload_idx_filename").on(table.filename),
 	],
