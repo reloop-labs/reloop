@@ -52,6 +52,8 @@ export const activityLog = pgTable(
 			table.service,
 			table.createdAt,
 		),
+		// The daily cleanup deletes by age across all organizations.
+		index("activity_log_idx_created_at").on(table.createdAt),
 		index("activity_log_idx_org_level").on(table.organizationId, table.level),
 		index("activity_log_idx_org_resource").on(
 			table.organizationId,

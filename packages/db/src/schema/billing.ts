@@ -252,6 +252,9 @@ export const emailSend = pgTable(
 		index("email_send_organization_id_idx").on(t.organizationId),
 		index("email_send_credits_id_idx").on(t.organizationCreditsId),
 		index("email_send_status_idx").on(t.status),
+		// Deleting an email_log checks this foreign key; without the index
+		// every retention delete scans email_send.
+		index("email_send_email_log_id_idx").on(t.emailLogId),
 	],
 );
 
