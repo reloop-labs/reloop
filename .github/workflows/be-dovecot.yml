@@ -141,9 +141,8 @@ jobs:
       - name: Image digest
         run: echo ${{ steps.build.outputs.digest }}
 
-      # Set the repo variable COOLIFY_DOVECOT_UUID once the Coolify app exists.
       - name: Trigger Coolify Deploy
-        if: github.event_name != 'pull_request' && github.ref_type != 'tag' && vars.COOLIFY_DOVECOT_UUID != ''
+        if: github.event_name != 'pull_request' && github.ref_type != 'tag'
         run: |
-          curl --fail -i -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=${{ vars.COOLIFY_DOVECOT_UUID }}&force=false" \
+          curl --fail -i -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=m9fyexv7ueggzjevfu50fuuw&force=false" \
             -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
