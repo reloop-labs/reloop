@@ -9,6 +9,31 @@ REFRESH_SECONDS=${TLS_REFRESH_SECONDS:-300}
 
 log() { echo "[entrypoint] $*"; }
 
+# PG_URL (postgres://user:password@host:port/db?sslmode=...), as the other
+# services take it, fills any PG* variable that is not set.
+urldecode() {
+	local s=${1//\\/\\\\}
+	printf '%b' "${s//%/\\x}"
+}
+if [ -n "${PG_URL:-}" ]; then
+	pg_re='^postgres(ql)?://([^:@/]+)(:([^@]*))?@([^:/?]+)(:([0-9]+))?/([^?]+)(\?(.*))?$'
+	if ! [[ $PG_URL =~ $pg_re ]]; then
+		log "PG_URL is not a postgres:// URL"
+		exit 1
+	fi
+	: "${PGUSER:=$(urldecode "${BASH_REMATCH[2]}")}"
+	: "${PGPASSWORD:=$(urldecode "${BASH_REMATCH[4]}")}"
+	: "${PGHOST:=${BASH_REMATCH[5]}}"
+	: "${PGPORT:=${BASH_REMATCH[7]:-5432}}"
+	: "${PGDATABASE:=$(urldecode "${BASH_REMATCH[8]}")}"
+	if [[ ${BASH_REMATCH[10]:-} =~ (^|&)sslmode=([a-z-]+) ]]; then
+		: "${PGSSLMODE:=${BASH_REMATCH[2]}}"
+	fi
+	export PGUSER PGPASSWORD PGHOST PGPORT PGDATABASE
+	[ -n "${PGSSLMODE:-}" ] && export PGSSLMODE
+	unset PG_URL
+fi
+
 for var in IMAP_HOSTNAME RELOOP_AUTH_URL PGHOST PGUSER PGPASSWORD PGDATABASE DOVEADM_API_KEY; do
 	if [ -z "${!var:-}" ]; then
 		log "$var is required"

@@ -29,6 +29,7 @@ sender ──SMTP 25──► inbound KumoMTA ──Rspamd──► LMTP 24 ─�
 | `RELOOP_AUTH_URL` | (required) | Domain service base URL, e.g. `https://reloop.sh/api/domain` |
 | `RELOOP_INTERNAL_SECRET` | | Sent as `x-internal-secret` |
 | `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` | (required) | Postgres, read-only access to `mailbox` is enough |
+| `PG_URL` | | `postgres://user:password@host:port/db?sslmode=...`, as the other services take it; fills any unset `PG*` variable |
 | `PGPORT`, `PGSSLMODE` | `5432`, `prefer` | |
 | `MAIL_QUOTA` | `5G` | Storage cap per mailbox, set server-side only |
 | `DOVEADM_API_KEY` | (required) | At least 32 characters. The inbox and mail services use the same key |
