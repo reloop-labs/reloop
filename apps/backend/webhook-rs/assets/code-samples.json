@@ -1,0 +1,498 @@
+{
+	"postApiWebhookV1": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.create({\n  description: \"Production webhook\",\n  url: \"https://example.com/webhooks/reloop\",\n  events: [\"domain.create\", \"domain.delete\", \"email.delivered\"],\n});\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/webhook/v1/ \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"description\":\"Production webhook\",\"url\":\"https://example.com/webhooks/reloop\",\"events\":[\"domain.create\",\"domain.delete\"]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.create({\n  \"description\": \"Production webhook\",\n  \"url\": \"https://example.com/webhooks/reloop\",\n  \"events\": [\"domain.create\", \"domain.delete\"],\n})\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->create([\n    'description' => 'Production webhook',\n    'url' => 'https://example.com/webhooks/reloop',\n    'events' => ['domain.create', 'domain.delete'],\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateWebhookParams params = new CreateWebhookParams();\nparams.description = \"Production webhook\";\nparams.url = \"https://example.com/webhooks/reloop\";\nparams.events = List.of(\"domain.create\", \"domain.delete\");\nvar webhook = reloop.webhook.create(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon; use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon; use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon; use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon; use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon; use the REST API"
+		}
+	],
+	"deleteApiWebhookV1ById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.delete(\"wh_123456789\");\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/webhook/v1/wh_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.delete(\"wh_123456789\")\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->delete('wh_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar webhook = reloop.webhook.delete(\"wh_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"getApiWebhookV1ByWebhook_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.get(\"wh_123456789\");\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/webhook/v1/wh_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.get(\"wh_123456789\")\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->get('wh_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar webhook = reloop.webhook.get(\"wh_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"getApiWebhookV1ByWebhook_idDeliveries": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { deliveries, webhookError } = await reloop.webhook.listDeliveries(\"wh_123456789\", {\n  page: 1,\n  limit: 10,\n  status: \"failed\",\n});\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/webhook/v1/wh_123456789/deliveries?page=1&limit=10&status=failed\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.listDeliveries(\"wh_123456789\", {\n  \"page\": 1,\n  \"limit\": 10,\n  \"status\": \"failed\",\n})\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$deliveries = $reloop->webhook->listDeliveries('wh_123456789', [\n    'page' => 1,\n    'limit' => 10,\n    'status' => 'failed',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListWebhookDeliveriesParams params = new ListWebhookDeliveriesParams();\nparams.page = 1;\nparams.limit = 10;\nparams.status = \"failed\";\nvar deliveries = reloop.webhook.listDeliveries(\"wh_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"getApiWebhookV1": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhooks, webhookError } = await reloop.webhook.list({\n  page: 1,\n  limit: 10,\n  status: \"active\",\n});\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/webhook/v1/?page=1&limit=10&status=active\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.list({\n  \"page\": 1,\n  \"limit\": 10,\n  \"status\": \"active\",\n})\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhooks = $reloop->webhook->list([\n    'page' => 1,\n    'limit' => 10,\n    'status' => 'active',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListWebhooksParams params = new ListWebhooksParams();\nparams.page = 1;\nparams.limit = 10;\nparams.status = \"active\";\nvar webhooks = reloop.webhook.list(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"postApiWebhookDeliveriesByDelivery_idRetry": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.retryDelivery(\"del_123456789\");\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/webhook/deliveries/del_123456789/retry \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.retryDelivery(\"del_123456789\")\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->retryDelivery('del_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar webhook = reloop.webhook.retryDelivery(\"del_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"postApiWebhookV1Trigger": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.trigger({\n  event: \"domain.create\",\n  payload: { domainId: \"dom_123456789\" },\n});\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/webhook/v1/trigger \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"event\":\"domain.create\",\"payload\":{\"domainId\":\"dom_123456789\"}}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.trigger({\n  \"event\": \"domain.create\",\n  \"payload\": {\n    \"domainId\": \"dom_123456789\",\n  },\n})\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->trigger([\n    'event' => 'domain.create',\n    'payload' => [\n        'domainId' => 'dom_123456789',\n    ],\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nTriggerWebhookParams params = new TriggerWebhookParams();\nparams.event = \"domain.create\";\nparams.payload = Map.of(\"domainId\", \"dom_123456789\");\nvar webhook = reloop.webhook.trigger(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	],
+	"patchApiWebhookV1ByWebhook_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { webhook, webhookError } = await reloop.webhook.update(\"wh_123456789\", {\n  status: \"paused\",\n});\nif (webhookError) throw webhookError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/webhook/v1/wh_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"status\":\"paused\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.webhook.update(\"wh_123456789\", {\n  \"status\": \"paused\",\n})\nif result.webhook_error:\n    raise result.webhook_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$webhook = $reloop->webhook->update('wh_123456789', [\n    'status' => 'paused',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateWebhookParams params = new UpdateWebhookParams();\nparams.status = \"paused\";\nvar webhook = reloop.webhook.update(\"wh_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Webhook SDK support coming soon"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Webhook SDK support coming soon"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Webhook SDK support coming soon"
+		}
+	]
+}

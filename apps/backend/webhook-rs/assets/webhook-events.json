@@ -1,0 +1,194 @@
+[
+	{
+		"id": "email.sent",
+		"isActive": true
+	},
+	{
+		"id": "email.delivered",
+		"isActive": true
+	},
+	{
+		"id": "email.delivery_delayed",
+		"isActive": true
+	},
+	{
+		"id": "email.complained",
+		"isActive": true
+	},
+	{
+		"id": "email.bounced",
+		"isActive": true
+	},
+	{
+		"id": "email.failed",
+		"isActive": true
+	},
+	{
+		"id": "email.opened",
+		"isActive": true
+	},
+	{
+		"id": "email.clicked",
+		"isActive": true
+	},
+	{
+		"id": "email.received",
+		"isActive": true
+	},
+	{
+		"id": "email.scheduled",
+		"isActive": true
+	},
+	{
+		"id": "email.suppressed",
+		"isActive": false
+	},
+	{
+		"id": "domain.create",
+		"isActive": true
+	},
+	{
+		"id": "domain.update",
+		"isActive": true
+	},
+	{
+		"id": "domain.delete",
+		"isActive": true
+	},
+	{
+		"id": "domain.undelete",
+		"isActive": true
+	},
+	{
+		"id": "domain.verify",
+		"isActive": true
+	},
+	{
+		"id": "domain.list",
+		"isActive": false
+	},
+	{
+		"id": "domain.get",
+		"isActive": false
+	},
+	{
+		"id": "domain.dns.get",
+		"isActive": false
+	},
+	{
+		"id": "api-key.create",
+		"isActive": true
+	},
+	{
+		"id": "api-key.update",
+		"isActive": true
+	},
+	{
+		"id": "api-key.delete",
+		"isActive": true
+	},
+	{
+		"id": "api-key.revoke",
+		"isActive": true
+	},
+	{
+		"id": "api-key.rate_limited",
+		"isActive": false
+	},
+	{
+		"id": "api-key.list",
+		"isActive": false
+	},
+	{
+		"id": "api-key.get",
+		"isActive": false
+	},
+	{
+		"id": "contact.create",
+		"isActive": true
+	},
+	{
+		"id": "contact.update",
+		"isActive": true
+	},
+	{
+		"id": "contact.delete",
+		"isActive": true
+	},
+	{
+		"id": "contact.subscribed",
+		"isActive": true
+	},
+	{
+		"id": "contact.unsubscribed",
+		"isActive": true
+	},
+	{
+		"id": "contact.blocked",
+		"isActive": true
+	},
+	{
+		"id": "contact.group.create",
+		"isActive": true
+	},
+	{
+		"id": "contact.group.update",
+		"isActive": true
+	},
+	{
+		"id": "contact.group.delete",
+		"isActive": true
+	},
+	{
+		"id": "contact.channel.create",
+		"isActive": false
+	},
+	{
+		"id": "contact.channel.update",
+		"isActive": false
+	},
+	{
+		"id": "contact.channel.delete",
+		"isActive": false
+	},
+	{
+		"id": "contact.property.create",
+		"isActive": false
+	},
+	{
+		"id": "contact.property.update",
+		"isActive": false
+	},
+	{
+		"id": "contact.property.delete",
+		"isActive": false
+	},
+	{
+		"id": "contact.list",
+		"isActive": false
+	},
+	{
+		"id": "contact.group.list",
+		"isActive": false
+	},
+	{
+		"id": "contact.channel.list",
+		"isActive": false
+	},
+	{
+		"id": "contact.property.list",
+		"isActive": false
+	},
+	{
+		"id": "contact.get",
+		"isActive": false
+	},
+	{
+		"id": "contact.group.get",
+		"isActive": false
+	},
+	{
+		"id": "contact.channel.get",
+		"isActive": false
+	}
+]

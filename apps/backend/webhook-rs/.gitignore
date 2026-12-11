@@ -1,0 +1,4 @@
+# Local env files hold secrets; only the committed templates are tracked.
+.env*
+!.env.prod
+!.env.dev
