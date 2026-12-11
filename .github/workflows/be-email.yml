@@ -11,6 +11,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'docker-compose.setup.yml'
+      - 'bun.lock'
       - '.github/workflows/be-email.yml'
   pull_request:
     branches: [ main ]
@@ -21,6 +22,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'docker-compose.setup.yml'
+      - 'bun.lock'
       - '.github/workflows/be-email.yml'
   workflow_dispatch:
 
