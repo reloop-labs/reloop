@@ -1,9 +1,13 @@
 import { t } from "elysia";
 
 export namespace MailModel {
-	// Email validation pattern
+	// Email validation pattern. The display name may not contain angle
+	// brackets, so "a <x@y.com> <z@w.com>" fails here; lists, groups and
+	// address-like display names are rejected by assertSingleFromAddress.
 	const emailPattern =
-		/^(?:.*<[^\s@]+@[^\s@]+\.[^\s@]+>|[^\s@]+@[^\s@]+\.[^\s@]+)$/;
+		/^(?:[^<>]*<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>|[^\s@]+@[^\s@]+\.[^\s@]+)$/;
+	// Bounds the upload/URL fetches a single send can trigger.
+	export const MAX_ATTACHMENTS = 20;
 	const tagPattern = /^[a-zA-Z0-9_-]+$/;
 	const variableKeyPattern =
 		/^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$/;
@@ -87,7 +91,10 @@ export namespace MailModel {
 					content_type: t.Optional(t.String()),
 					content_id: t.Optional(t.String()),
 				}),
-				{ description: "Email attachments" },
+				{
+					maxItems: MAX_ATTACHMENTS,
+					description: `Email attachments (max ${MAX_ATTACHMENTS}). Their combined size is limited by your plan.`,
+				},
 			),
 		),
 		tags: t.Optional(

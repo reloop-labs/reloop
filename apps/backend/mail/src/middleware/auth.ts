@@ -7,6 +7,7 @@ import {
 import { resolveInternalBaseUrl } from "@reloop/auth/middleware/internal-base-url";
 import { Elysia } from "elysia";
 import { evlog } from "evlog/elysia";
+import { resolveDelegatedApiKeyId } from "../lib/delegated-api-key";
 import { mailConfig } from "../mail.config";
 
 if (mailConfig.NODE_ENV !== "production") {
@@ -39,12 +40,21 @@ export const authMiddleware = new Elysia({ name: "auth-middleware" })
 				if (!ctx?.organizationId) {
 					return status(401, { message: "Authentication required" });
 				}
+				// Internal calls made on behalf of an API key carry its id so
+				// that key's address scope still applies (403 if it isn't the
+				// organization's key).
+				const delegatedApiKeyId = await resolveDelegatedApiKeyId({
+					headers,
+					authType: ctx.authType,
+					organizationId: ctx.organizationId,
+				});
 				return {
 					userId: ctx.userId,
 					organizationId: ctx.organizationId,
 					platformRole: ctx.platformRole,
 					authType: ctx.authType,
 					...(ctx.apiKeyId ? { apiKeyId: ctx.apiKeyId } : {}),
+					...(delegatedApiKeyId ? { delegatedApiKeyId } : {}),
 				};
 			},
 			detail: {

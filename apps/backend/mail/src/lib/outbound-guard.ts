@@ -14,6 +14,7 @@
  *
  * Operators can tune behaviour with env vars:
  *  ALLOW_NON_LATIN_SUBJECTS=true   → skip script detection (multilingual platforms)
+ *  ALLOW_NON_LATIN_SUBJECT_ORGS=org1,org2 → skip script detection for these orgs only
  *  BRAND_BLOCKLIST=name1,name2     → append to brand blocklist
  *  BLOCKED_DOMAINS=evil.com,...    → append to domain blocklist
  */
@@ -23,7 +24,9 @@ import {
 	isUndeliverableRecipientDomain,
 } from "@reloop/db";
 import { createError } from "evlog";
+import addressparser from "nodemailer/lib/addressparser";
 import { getDomain } from "tldts";
+import { MailErrors } from "./errors";
 
 // ─── 1. Body size cap ────────────────────────────────────────────────────────
 
@@ -67,8 +70,30 @@ const SUSPICIOUS_SCRIPTS: Array<{ re: RegExp; name: string }> = [
 
 const ALLOW_NON_LATIN = process.env.ALLOW_NON_LATIN_SUBJECTS === "true";
 
-export function assertSubjectScript(subject: string): void {
+/** Orgs support has approved for non-Latin subjects (exact organization ids). */
+let nonLatinOrgsRaw: string | undefined;
+let nonLatinOrgs = new Set<string>();
+
+function nonLatinSubjectOrgs(): Set<string> {
+	const raw = process.env.ALLOW_NON_LATIN_SUBJECT_ORGS;
+	if (raw !== nonLatinOrgsRaw) {
+		nonLatinOrgsRaw = raw;
+		nonLatinOrgs = new Set(
+			(raw ?? "")
+				.split(",")
+				.map((id) => id.trim())
+				.filter(Boolean),
+		);
+	}
+	return nonLatinOrgs;
+}
+
+export function assertSubjectScript(
+	subject: string,
+	organizationId?: string,
+): void {
 	if (ALLOW_NON_LATIN) return;
+	if (organizationId && nonLatinSubjectOrgs().has(organizationId)) return;
 	for (const { re, name } of SUSPICIOUS_SCRIPTS) {
 		if (re.test(subject)) {
 			throw createError({
@@ -185,6 +210,37 @@ export function assertDisplayNameNotSpoofed(from: string): void {
 	}
 }
 
+// ─── 3b. Exactly one From address ─────────────────────────────────────────────
+
+/** Address-like tokens, e.g. inside a display name. */
+const ADDRESS_TOKEN_RE = /[^\s@<>"',;]+@[^\s@<>"',;]+/g;
+
+/**
+ * `from` must name exactly one mailbox. nodemailer parses the string itself,
+ * so "ceo@victim.com, Me <me@mine.com>" would render both addresses in the
+ * From header while domain verification, API-key scope and the envelope only
+ * see mine.com. Groups and address-like display names
+ * ("ceo@victim.com <me@mine.com>") are rejected for the same reason: what
+ * the recipient sees must be the address that was checked. A display name
+ * repeating the sender's own address ("me@mine.com <me@mine.com>") is fine.
+ */
+export function assertSingleFromAddress(from: string): void {
+	const parsed = addressparser(from);
+	const only = parsed.length === 1 ? parsed[0] : undefined;
+	const checked = (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
+	if (
+		!only ||
+		!("address" in only) ||
+		!only.address ||
+		only.address.trim().toLowerCase() !== checked ||
+		(only.name.match(ADDRESS_TOKEN_RE) ?? []).some(
+			(token) => token.toLowerCase() !== checked,
+		)
+	) {
+		throw MailErrors.multipleFromAddresses(from);
+	}
+}
+
 // ─── 4. URL shortener + domain blocklist ─────────────────────────────────────
 
 /**
@@ -284,6 +340,8 @@ const BLOCKED_HEADERS = new Set([
 	"x-org-id",
 	"x-domain-id",
 	"x-internal-secret",
+	"x-user-id",
+	"x-organization-id",
 	"authentication-results",
 	"dkim-signature",
 	"received",
@@ -293,7 +351,44 @@ const BLOCKED_HEADERS = new Set([
 	"mime-version",
 ]);
 
+/**
+ * Address-bearing headers. nodemailer only replaces a header whose option
+ * (`from`, `replyTo`, ...) is set, so a custom `Reply-To` or `Sender` would
+ * reach the recipient and skip the From-domain, Reply-To-domain and API-key
+ * scope checks. Callers use the `from`, `reply_to`, `to`, `cc` and `bcc`
+ * fields instead, which are checked. List-* headers stay allowed: campaigns
+ * send List-Unsubscribe/List-Id, and they carry URIs rather than senders.
+ */
+const ADDRESS_HEADERS = new Set([
+	"from",
+	"sender",
+	"reply-to",
+	"to",
+	"cc",
+	"bcc",
+	"disposition-notification-to",
+	"return-receipt-to",
+	"errors-to",
+]);
+
+function isReservedHeader(lower: string): boolean {
+	return (
+		BLOCKED_HEADERS.has(lower) ||
+		ADDRESS_HEADERS.has(lower) ||
+		// Resent-From, Resent-Sender, ... (RFC 5322 section 3.6.6).
+		lower.startsWith("resent-") ||
+		// Routing headers read by KumoMTA or other Reloop services.
+		lower.startsWith("x-reloop-")
+	);
+}
+
 const CRLF_RE = /[\r\n]/;
+/**
+ * RFC 5322 field-name: printable ASCII except space and colon. A name such
+ * as "Reply-To:" would otherwise be written as "Reply-To:: ..." and read as
+ * a Reply-To header by mail clients, slipping past the blocklist.
+ */
+const FIELD_NAME_RE = /^[!-9;-~]+$/;
 
 export function sanitizeCustomHeaders(
 	headers: Record<string, string> | undefined,
@@ -301,18 +396,30 @@ export function sanitizeCustomHeaders(
 	if (!headers) return {};
 	const safe: Record<string, string> = {};
 	for (const [rawName, rawValue] of Object.entries(headers)) {
-		const lower = rawName.toLowerCase().trim();
+		const name = rawName.trim();
+		const lower = name.toLowerCase();
 
-		if (BLOCKED_HEADERS.has(lower)) {
+		if (!FIELD_NAME_RE.test(name)) {
+			throw createError({
+				status: 400,
+				message: "Invalid custom header",
+				why: `The header name "${rawName}" contains characters that are not allowed in a header name`,
+				fix: "Use header names made of printable ASCII characters without spaces or colons",
+			});
+		}
+
+		if (isReservedHeader(lower)) {
 			throw createError({
 				status: 400,
 				message: "Disallowed custom header",
 				why: `The header "${rawName}" is reserved for platform use`,
-				fix: `Remove "${rawName}" from your custom headers object`,
+				fix: ADDRESS_HEADERS.has(lower)
+					? `Remove "${rawName}" from your custom headers object and use the from, reply_to, to, cc or bcc fields instead`
+					: `Remove "${rawName}" from your custom headers object`,
 			});
 		}
 
-		if (CRLF_RE.test(rawName) || CRLF_RE.test(rawValue)) {
+		if (CRLF_RE.test(rawValue)) {
 			throw createError({
 				status: 400,
 				message: "Invalid custom header",
@@ -321,7 +428,7 @@ export function sanitizeCustomHeaders(
 			});
 		}
 
-		safe[rawName] = rawValue;
+		safe[name] = rawValue;
 	}
 	return safe;
 }
@@ -373,7 +480,9 @@ export function runOutboundGuard({
 	headers,
 	replyTo,
 	attachments,
+	organizationId,
 }: {
+	organizationId: string;
 	from: string;
 	to?: string | string[];
 	cc?: string | string[];
@@ -385,9 +494,10 @@ export function runOutboundGuard({
 	replyTo?: string | string[];
 	attachments?: Array<{ filename?: string; content_type?: string }>;
 }): { sanitizedHeaders: Record<string, string> } {
+	assertSingleFromAddress(from);
 	assertRecipientsDeliverable(to, cc, bcc);
 	assertBodySize(html, text);
-	assertSubjectScript(subject);
+	assertSubjectScript(subject, organizationId);
 	assertDisplayNameNotSpoofed(from);
 	assertUrlsNotBlocked(html, text);
 	assertReplyToValid(from, replyTo);

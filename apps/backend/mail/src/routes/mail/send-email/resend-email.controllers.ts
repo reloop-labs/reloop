@@ -11,6 +11,7 @@ export async function resendEmailController({
 	organizationId,
 	apiKey,
 	apiKeyId,
+	delegatedApiKeyId,
 	userId,
 	cookie,
 	requestApiKey,
@@ -20,6 +21,8 @@ export async function resendEmailController({
 	organizationId: string;
 	apiKey: string;
 	apiKeyId?: string;
+	/** Key an internal caller acts for; its scope applies (see delegated-api-key). */
+	delegatedApiKeyId?: string;
 	userId?: string;
 	cookie?: string | null;
 	requestApiKey?: string | null;
@@ -67,6 +70,7 @@ export async function resendEmailController({
 		body,
 		apiKey,
 		apiKeyId: apiKeyId || emailLogEntry.apikeyId || undefined,
+		delegatedApiKeyId,
 		userId: userId || emailLogEntry.userId || undefined,
 		cookie,
 		requestApiKey,

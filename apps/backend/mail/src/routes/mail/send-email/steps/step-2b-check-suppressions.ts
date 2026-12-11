@@ -27,7 +27,7 @@
 import type { MailModel } from "@reloop/be-mail/model/mail.model";
 import { db } from "@reloop/db/client";
 import { apikey, contact } from "@reloop/db/schema";
-import { and, eq, inArray, isNotNull, or } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, or, type SQL, sql } from "drizzle-orm";
 import { createError, log } from "evlog";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -43,6 +43,17 @@ function normalizeBareEmail(raw: string): string {
 function toArray(value: string | string[] | undefined): string[] {
 	if (!value) return [];
 	return Array.isArray(value) ? value : [value];
+}
+
+/**
+ * Matches contact rows for these (already lowercased) addresses regardless
+ * of how the address was stored. Other services (imports, inbound bounces,
+ * the dashboard) may keep mixed case, and an exact match would let a send
+ * to "Bounced@x.com" skip a suppression stored as "bounced@X.com".
+ * Served by the contact_idx_lower_email expression index.
+ */
+export function contactEmailMatches(lowercasedEmails: string[]): SQL {
+	return inArray(sql`lower(${contact.email})`, lowercasedEmails);
 }
 
 type SuppressionReason = "hard_bounce" | "spam_complaint" | "mailbox_full";
@@ -168,7 +179,7 @@ export async function checkSuppressions_step2b({
 		.from(contact)
 		.where(
 			and(
-				inArray(contact.email, allBare),
+				contactEmailMatches(allBare),
 				or(
 					isSuppressedRow,
 					and(

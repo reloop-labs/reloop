@@ -7,6 +7,7 @@ import {
 } from "@reloop/be-mail/lib/batch";
 import { countEmailRecipients } from "@reloop/be-mail/lib/count-recipients";
 import { assertHasCreditsFor } from "@reloop/be-mail/lib/credits-gate";
+import { scopedApiKeyId } from "@reloop/be-mail/lib/delegated-api-key";
 import { runOutboundGuard } from "@reloop/be-mail/lib/outbound-guard";
 import type { MailModel } from "@reloop/be-mail/model/mail.model";
 import { createError, log } from "evlog";
@@ -53,14 +54,16 @@ async function preflight({
 	await Promise.all(
 		emails.map(async (email, index) => {
 			try {
-				if (!ctx.useInternalInject && ctx.apiKeyId) {
+				const scopeKeyId = scopedApiKeyId(ctx);
+				if (scopeKeyId) {
 					await checkApiKeyScope_step1b({
-						apiKeyId: ctx.apiKeyId,
+						apiKeyId: scopeKeyId,
 						from: email.from,
 					});
 				}
 				const { domainName } = parseFromAddress_step1(email.from);
 				runOutboundGuard({
+					organizationId: ctx.organizationId,
 					from: email.from,
 					to: email.to,
 					cc: email.cc,

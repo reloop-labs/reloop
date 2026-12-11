@@ -106,7 +106,10 @@ export function assertAttachmentsWithinPlan(
 	let total = 0;
 	for (const att of attachments) {
 		const estimated = estimateAttachmentBytes(att);
-		if (estimated == null) continue; // verified post-materialize
+		// Path attachments have no size until fetched. materializeAttachments
+		// enforces the per-file AND combined limit for them, capping each
+		// fetch at the budget left after the inline content counted here.
+		if (estimated == null) continue;
 		total += estimated;
 		if (estimated > maxAttachmentBytes) {
 			throw MailErrors.attachmentTooLarge({

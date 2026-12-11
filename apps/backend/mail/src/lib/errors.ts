@@ -24,6 +24,31 @@ export class IdempotentReplayError extends Error {
 	}
 }
 
+const OUTCOME_UNKNOWN = "kumoOutcomeUnknown";
+
+/**
+ * Internal signal from the KumoMTA client: the inject request may have been
+ * accepted (timeout, connection dropped mid-request, unreadable 2xx body or
+ * partial acceptance). Distinct from a definite rejection, which is safe to
+ * mark failed and retry.
+ */
+export class KumoOutcomeUnknownError extends Error {
+	constructor(public reason: string) {
+		super(`KumoMTA outcome unknown: ${reason}`);
+		this.name = "KumoOutcomeUnknownError";
+	}
+}
+
+/** True for KumoOutcomeUnknownError and the client-facing error built from it. */
+export function isTransmissionOutcomeUnknown(error: unknown): boolean {
+	return (
+		error instanceof KumoOutcomeUnknownError ||
+		(typeof error === "object" &&
+			error !== null &&
+			(error as Record<string, unknown>)[OUTCOME_UNKNOWN] === true)
+	);
+}
+
 export class BadRequestError extends MailError {
 	constructor(message: string) {
 		super(400, message, "BAD_REQUEST");
@@ -162,6 +187,27 @@ export const MailErrors = {
 			why: `This API key is restricted to specific domains or addresses, and ${address} is not one of them`,
 			fix: "Send from an address the key allows, or use a key with access to this domain or address",
 		}),
+	/**
+	 * An internal caller (campaigns, template test-send, ...) named an API key
+	 * via x-reloop-api-key-id that does not belong to the request's
+	 * organization or can no longer be used. Fail closed: never fall back to
+	 * an unscoped system send.
+	 */
+	delegatedApiKeyInvalid: () =>
+		createError({
+			status: 403,
+			message: "API key is not allowed to send for this organization",
+			why: "The API key this send was made on behalf of does not belong to the organization, or it was disabled, deleted or has expired",
+			fix: "Use an active API key from this organization",
+		}),
+	/** `from` must name exactly one mailbox (RFC 5322 section 3.6.2). */
+	multipleFromAddresses: (from: string) =>
+		createError({
+			status: 400,
+			message: "Invalid sender address",
+			why: `The 'from' field must contain exactly one address, but '${from}' contains a list, a group or an address in the display name`,
+			fix: "Send from a single address, e.g. 'Your Name <you@example.com>'",
+		}),
 	templateSlugNotFound: (slug: string) =>
 		createError({
 			status: 404,
@@ -202,6 +248,25 @@ export const MailErrors = {
 			fix: "Check the mail service logs and ensure KumoMTA is healthy",
 		});
 	},
+	/**
+	 * KumoMTA may already hold the message (timeout or dropped connection
+	 * after the request was sent, or only some recipients accepted). The send
+	 * is kept as `pending` with its idempotency key, and credits are kept, so
+	 * a retry with the same Idempotency-Key replays instead of sending twice.
+	 * Callers must not retry automatically without an idempotency key.
+	 * `kumoOutcomeUnknown` lets the pipeline tell this apart from a definite
+	 * rejection; see isTransmissionOutcomeUnknown.
+	 */
+	transmissionOutcomeUnknown: (emailLogId: string) =>
+		Object.assign(
+			createError({
+				status: 502,
+				message: "Email send status unknown",
+				why: `The mail server did not confirm whether email ${emailLogId} was accepted. It may already be on its way, so it was not marked as failed`,
+				fix: "Do not resend it right away. Check the email's status in the logs; retrying with the same Idempotency-Key is always safe and returns this send",
+			}),
+			{ [OUTCOME_UNKNOWN]: true },
+		),
 	attachmentTooLarge: ({
 		filename,
 		actualBytes,

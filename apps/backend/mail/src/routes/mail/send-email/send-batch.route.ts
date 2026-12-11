@@ -21,6 +21,7 @@ export const sendBatchRoute = new Elysia()
 			userId,
 			authType,
 			apiKeyId,
+			delegatedApiKeyId,
 			request,
 			server,
 			set,
@@ -66,6 +67,7 @@ export const sendBatchRoute = new Elysia()
 						? mailConfig.RELOOP_INTERNAL_SECRET
 						: (requestApiKey ?? ""),
 					apiKeyId,
+					delegatedApiKeyId,
 					userId,
 					cookie: request.headers.get("cookie"),
 					requestApiKey,

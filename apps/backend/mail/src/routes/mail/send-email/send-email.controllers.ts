@@ -4,8 +4,13 @@ import {
 	refundCreditsForFailedSend,
 	reserveCreditsForSend,
 } from "@reloop/be-mail/lib/credits-gate";
+import { scopedApiKeyId } from "@reloop/be-mail/lib/delegated-api-key";
 import { assertNotDuplicateBurst } from "@reloop/be-mail/lib/duplicate-guard";
-import { IdempotentReplayError, MailErrors } from "@reloop/be-mail/lib/errors";
+import {
+	IdempotentReplayError,
+	isTransmissionOutcomeUnknown,
+	MailErrors,
+} from "@reloop/be-mail/lib/errors";
 import { runOutboundGuard } from "@reloop/be-mail/lib/outbound-guard";
 import { mergeMissingHeaders } from "@reloop/be-mail/lib/recipient-vars";
 import { assertReputationAllowed } from "@reloop/be-mail/lib/reputation-guard";
@@ -117,6 +122,7 @@ export async function sendEmailController({
 	body: rawBody,
 	apiKey,
 	apiKeyId,
+	delegatedApiKeyId,
 	userId,
 	cookie,
 	requestApiKey,
@@ -128,6 +134,11 @@ export async function sendEmailController({
 	body: MailModel.SendEmailBody;
 	apiKey: string;
 	apiKeyId?: string;
+	/**
+	 * Internal calls only: the API key the calling service acts for, already
+	 * checked to belong to `organizationId`. Its address scope applies.
+	 */
+	delegatedApiKeyId?: string;
 	userId?: string;
 	cookie?: string | null;
 	requestApiKey?: string | null;
@@ -146,11 +157,17 @@ export async function sendEmailController({
 
 	// ── API key scope ─────────────────────────────────────────────────────
 	// A key restricted to certain domains/addresses (api_key_scope) may only
-	// send from those; checked before replays, guards or credits. Only the
-	// caller's own key counts: session/internal sends, and resends that merely
-	// inherit the original key id, are not scoped.
-	if (!useInternalInject && apiKeyId) {
-		await checkApiKeyScope_step1b({ apiKeyId, from: rawBody.from });
+	// send from those; checked before replays, guards or credits. The
+	// caller's own key counts, and so does the key an internal service says
+	// it acts for (x-reloop-api-key-id). Session/OAuth/plain system sends,
+	// and resends that merely inherit the original key id, are not scoped.
+	const scopeKeyId = scopedApiKeyId({
+		useInternalInject,
+		apiKeyId,
+		delegatedApiKeyId,
+	});
+	if (scopeKeyId) {
+		await checkApiKeyScope_step1b({ apiKeyId: scopeKeyId, from: rawBody.from });
 	}
 
 	// ── Idempotency ───────────────────────────────────────────────────────
@@ -232,6 +249,7 @@ export async function sendEmailController({
 		// Runs before any log or KumoMTA work so phishing/spam payloads are
 		// rejected at the API boundary and never touch the mail queue.
 		const { sanitizedHeaders } = runOutboundGuard({
+			organizationId,
 			from: rawBody.from,
 			to: rawBody.to,
 			cc: rawBody.cc,
@@ -412,6 +430,9 @@ export async function sendEmailController({
 				},
 			});
 		} catch (error) {
+			// KumoMTA may have queued it (see recordTransmissionFailure): keep
+			// the credits and the duplicate-guard fingerprint as for a send.
+			if (isTransmissionOutcomeUnknown(error)) injected = true;
 			// Lost the concurrent same-key race: the winner already sent.
 			// Reservation is refunded below (nothing injected), then return
 			// the winner's response instead of surfacing an error.
@@ -442,7 +463,7 @@ export async function sendEmailController({
 			} else {
 				log.error({
 					message:
-						"Kumo accepted the message but post-inject work failed; credits kept",
+						"Kumo may have accepted the message but post-inject work failed; credits kept",
 					organizationId,
 					error: error instanceof Error ? error.message : String(error),
 				});

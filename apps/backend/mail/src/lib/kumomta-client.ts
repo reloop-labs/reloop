@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { log } from "evlog";
 import MailComposer from "nodemailer/lib/mail-composer";
 import { mailConfig } from "../mail.config";
-import { MailErrors } from "./errors";
+import { KumoOutcomeUnknownError, MailErrors } from "./errors";
 import {
 	createUploadServiceStore,
 	materializeAttachments,
@@ -78,6 +78,24 @@ interface InjectRequest {
 	envelope_sender: string;
 	recipients: InjectRecipient[];
 	content: string;
+}
+
+/**
+ * Fetch errors raised before KumoMTA could have read the request: nothing
+ * was queued, so the send can be marked failed and retried. Anything else
+ * (timeout, reset mid-request) may have been accepted.
+ */
+const NOT_SENT_FETCH_CODES = new Set([
+	"ConnectionRefused",
+	"FailedToOpenSocket",
+	"ECONNREFUSED",
+	"ENOTFOUND",
+	"EAI_AGAIN",
+]);
+
+export function isDefinitelyNotSent(error: unknown): boolean {
+	const code = (error as { code?: unknown } | null)?.code;
+	return typeof code === "string" && NOT_SENT_FETCH_CODES.has(code);
 }
 
 /** KumoMTA inject recipients/envelope require bare addresses, not "Name <email>". */
@@ -208,7 +226,12 @@ export class KumomtaClient {
 				from: options.from,
 				to: options.to,
 			});
-			throw error;
+			if (isDefinitelyNotSent(error)) throw error;
+			// Timed out or dropped after the request went out: KumoMTA may
+			// have queued it, so it must not be treated as a failed send.
+			throw new KumoOutcomeUnknownError(
+				error instanceof Error ? error.message : String(error),
+			);
 		}
 
 		if (response.status === 422) {
@@ -241,15 +264,25 @@ export class KumomtaClient {
 			throw MailErrors.kumoMtaError(response.status, errorBody);
 		}
 
-		const result: InjectResponse = await response.json();
+		let result: InjectResponse;
+		try {
+			result = (await response.json()) as InjectResponse;
+		} catch (error) {
+			// 2xx means KumoMTA accepted the request; only the body was lost.
+			throw new KumoOutcomeUnknownError(
+				`unreadable inject response: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		}
 
 		// Surface partial failures — KumoMTA returns 200 even when some
 		// recipients were rejected.
-		if (result.fail_count > 0 || result.errors.length > 0) {
+		if ((result.fail_count ?? 0) > 0 || (result.errors?.length ?? 0) > 0) {
 			const reason =
 				[
-					...result.failed_recipients.map((email) => `failed: ${email}`),
-					...result.errors,
+					...(result.failed_recipients ?? []).map(
+						(email) => `failed: ${email}`,
+					),
+					...(result.errors ?? []),
 				].join("; ") || "unknown injection failure";
 			log.error({
 				message: "KumoMTA injection had failures",
@@ -259,6 +292,12 @@ export class KumomtaClient {
 				from: options.from,
 				to: options.to,
 			});
+			// Some recipients were queued: the message is out, so a "failed"
+			// row (which frees the idempotency key) would invite a duplicate
+			// send to the recipients that did get it.
+			if ((result.success_count ?? 0) > 0) {
+				throw new KumoOutcomeUnknownError(`partial acceptance: ${reason}`);
+			}
 			throw MailErrors.kumoMtaError(200, reason);
 		}
 
@@ -337,6 +376,10 @@ export async function buildRfcMessage(
 		headers: options.customHeaders,
 		attachments,
 		messageId: rfcMessageId,
+		// Content is always inline. Never let nodemailer read local files or
+		// fetch URLs named in the message (that would bypass the SSRF guard).
+		disableFileAccess: true,
+		disableUrlAccess: true,
 	};
 
 	const content = (
