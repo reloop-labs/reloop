@@ -1,0 +1,1325 @@
+{
+ "reports": [
+  {
+   "input": {
+    "domain": "x.com",
+    "registrableDomain": "x.com",
+    "rdap": {
+     "found": false,
+     "lookupStatus": "not_found",
+     "createdAt": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": false
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    }
+   },
+   "report": {
+    "domain": "x.com",
+    "registrableDomain": "x.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "not_registered",
+    "headline": "This domain isn’t registered",
+    "summary": "No active registration records were found for x.com. You cannot send emails until the domain is registered.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": false
+    },
+    "nextStep": {
+     "title": "Register your domain",
+     "body": "Purchase and register this domain with a registrar before setting up email routing in Reloop.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "mail.x.sh",
+    "registrableDomain": "x.sh",
+    "rdap": {
+     "found": false,
+     "lookupStatus": "no_rdap_service",
+     "createdAt": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [
+      "active"
+     ],
+     "registrar": "R",
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "a.ns.cloudflare.com"
+     ],
+     "provider": "Cloudflare",
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "mail.x.sh",
+    "registrableDomain": "x.sh",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "The public RDAP bootstrap does not list an age service for this TLD, but DNS shows x.sh is registered. We cannot display a creation date from rdap.org alone.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": "R",
+     "status": [
+      "active"
+     ],
+     "tld": "sh"
+    },
+    "nameservers": {
+     "hosts": [
+      "a.ns.cloudflare.com"
+     ],
+     "provider": "Cloudflare",
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Age is measured for x.sh (the registered domain). mail.x.sh does not have a separate registration date.",
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "x.io",
+    "registrableDomain": "x.io",
+    "rdap": {
+     "found": false,
+     "lookupStatus": "error",
+     "createdAt": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": "reject",
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    }
+   },
+   "report": {
+    "domain": "x.io",
+    "registrableDomain": "x.io",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "Registration records for x.io could not be read. The domain appears to be live in DNS, so it is not treated as unregistered.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "io"
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": "reject",
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "x.io",
+    "registrableDomain": "x.io",
+    "rdap": {
+     "found": false,
+     "lookupStatus": "not_found",
+     "createdAt": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    }
+   },
+   "report": {
+    "domain": "x.io",
+    "registrableDomain": "x.io",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "Registration records for x.io could not be read. The domain appears to be live in DNS, so it is not treated as unregistered.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "io"
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "held.com",
+    "registrableDomain": "held.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2020-02-29T00:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [
+      "client hold",
+      "serverHold"
+     ],
+     "registrar": "GoDaddy",
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.bodis.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    }
+   },
+   "report": {
+    "domain": "held.com",
+    "registrableDomain": "held.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "held",
+    "headline": "Registry is holding this name",
+    "summary": "The domain status indicates registry hold or pending deletion (client hold, serverHold). Outbound emails will fail until the hold is resolved.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2020-02-29T00:00:00.000Z",
+     "ageDays": 2477,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": "GoDaddy",
+     "status": [
+      "client hold",
+      "serverHold"
+     ],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.bodis.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Resolve registry hold",
+     "body": "Contact your domain registrar to verify ownership and unlock DNS nameservers.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "redacted.de",
+    "registrableDomain": "redacted.de",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": null,
+     "expiresAt": "2027-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.x.de"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "redacted.de",
+    "registrableDomain": "redacted.de",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "The registry or ccTLD redacts the public creation date. We cannot determine whether mailbox filters consider this a brand new domain.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": "2027-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "de"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.x.de"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "new.com",
+    "registrableDomain": "new.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-12-11T01:00:00.000Z",
+     "expiresAt": "2026-12-30T00:00:00.000Z",
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.sedoparking.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    }
+   },
+   "report": {
+    "domain": "new.com",
+    "registrableDomain": "new.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 0 days old",
+    "summary": "Registered only today. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-11T01:00:00.000Z",
+     "ageDays": 0,
+     "expiresAt": "2026-12-30T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.sedoparking.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Domain expires in 18 days. Renew your domain registration to protect sender reputation.",
+     "Nameservers point to a domain parking service rather than production email DNS.",
+     "No SPF or DMARC records published."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "one.com",
+    "registrableDomain": "one.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-12-10T01:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "one.com",
+    "registrableDomain": "one.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 1 day old",
+    "summary": "Registered only 1 day ago. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-10T01:00:00.000Z",
+     "ageDays": 1,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "DMARC record is missing."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "five.com",
+    "registrableDomain": "five.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-12-06T09:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "five.com",
+    "registrableDomain": "five.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 5 days old",
+    "summary": "Registered only 5 days ago. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-06T09:00:00.000Z",
+     "ageDays": 5,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "SPF record is missing."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "cold.com",
+    "registrableDomain": "cold.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-11-20T00:00:00.000Z",
+     "expiresAt": "2025-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "cold.com",
+    "registrableDomain": "cold.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "cold",
+    "headline": "This domain is 21 days old",
+    "summary": "Registered 21 days ago. Transactional trickles (e.g. password resets) are acceptable, but mass marketing or cold outreach will trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-11-20T00:00:00.000Z",
+     "ageDays": 21,
+     "expiresAt": "2025-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Start gradual warmup with Reloop",
+     "body": "Connect your domain to Reloop to gradually ramp up sending volume with automated reputation protection.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "warm.com",
+    "registrableDomain": "warm.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-10-30T00:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "warm.com",
+    "registrableDomain": "warm.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "warming",
+    "headline": "This domain is 1 month, 11 days old",
+    "summary": "Registered 42 days ago (1 month). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-10-30T00:00:00.000Z",
+     "ageDays": 42,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Monitor deliverability with Reloop",
+     "body": "Authenticate your domain and monitor inbox placement across Gmail, Yahoo, and Outlook.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "warm2.com",
+    "registrableDomain": "warm2.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-09-20T00:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "warm2.com",
+    "registrableDomain": "warm2.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "warming",
+    "headline": "This domain is 2 months, 21 days old",
+    "summary": "Registered 82 days ago (2 months). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-09-20T00:00:00.000Z",
+     "ageDays": 82,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Monitor deliverability with Reloop",
+     "body": "Authenticate your domain and monitor inbox placement across Gmail, Yahoo, and Outlook.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "est.com",
+    "registrableDomain": "est.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2026-01-31T12:00:00.000Z",
+     "expiresAt": null,
+     "updatedAt": "2026-02-01T00:00:00.000Z",
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "est.com",
+    "registrableDomain": "est.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 10 months, 10 days old",
+    "summary": "Registered 313 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-01-31T12:00:00.000Z",
+     "ageDays": 313,
+     "expiresAt": null,
+     "updatedAt": "2026-02-01T00:00:00.000Z",
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "www.google.com",
+    "registrableDomain": "google.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "1997-09-15T04:00:00.000Z",
+     "expiresAt": "2028-09-14T04:00:00.000Z",
+     "updatedAt": "2019-09-09T15:39:04.000Z",
+     "status": [
+      "client delete prohibited"
+     ],
+     "registrar": "MarkMonitor Inc.",
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": "reject",
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.google.com"
+     ],
+     "provider": "Google Cloud DNS",
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "www.google.com",
+    "registrableDomain": "google.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "mature",
+    "headline": "This domain is 29 years, 2 months, 26 days old",
+    "summary": "Registered 29 years, 2 months, 26 days ago (10,679 days). Domain age is completely mature and will not impact email deliverability.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "1997-09-15T04:00:00.000Z",
+     "ageDays": 10679,
+     "expiresAt": "2028-09-14T04:00:00.000Z",
+     "updatedAt": "2019-09-09T15:39:04.000Z",
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": "MarkMonitor Inc.",
+     "status": [
+      "client delete prohibited"
+     ],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.google.com"
+     ],
+     "provider": "Google Cloud DNS",
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": "reject",
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Send high-volume email with Reloop",
+     "body": "Scale your transactional and marketing emails with Reloop's developer API and SMTP infrastructure.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Age is measured for google.com (the registered domain). www.google.com does not have a separate registration date."
+    ]
+   }
+  },
+  {
+   "input": {
+    "domain": "edge.co.uk",
+    "registrableDomain": "edge.co.uk",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2025-12-11T10:30:00.000Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "edge.co.uk",
+    "registrableDomain": "edge.co.uk",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 1 year old",
+    "summary": "Registered 365 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2025-12-11T10:30:00.000Z",
+     "ageDays": 365,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "co.uk"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  },
+  {
+   "input": {
+    "domain": "edge2.com",
+    "registrableDomain": "edge2.com",
+    "rdap": {
+     "found": true,
+     "lookupStatus": "found",
+     "createdAt": "2025-12-11T10:30:00.001Z",
+     "expiresAt": null,
+     "updatedAt": null,
+     "status": [],
+     "registrar": null,
+     "nameservers": []
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    }
+   },
+   "report": {
+    "domain": "edge2.com",
+    "registrableDomain": "edge2.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 1 year old",
+    "summary": "Registered 364 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2025-12-11T10:30:00.001Z",
+     "ageDays": 364,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  }
+ ],
+ "parsed": [
+  {
+   "body": {
+    "events": [
+     {
+      "eventAction": "registration",
+      "eventDate": "1997-09-15T04:00:00Z"
+     },
+     {
+      "eventAction": "registrar expiration",
+      "eventDate": "2028-09-14 04:00:00"
+     }
+    ],
+    "status": [
+     "active",
+     5,
+     true
+    ],
+    "entities": [
+     {
+      "roles": [
+       "registrar"
+      ],
+      "vcardArray": [
+       "vcard",
+       [
+        [
+         "version",
+         {},
+         "text",
+         "4.0"
+        ],
+        [
+         "org",
+         {},
+         "text",
+         [
+          "A",
+          "B"
+         ]
+        ]
+       ]
+      ]
+     }
+    ],
+    "nameservers": [
+     {
+      "ldhName": "NS1.X.COM"
+     }
+    ]
+   },
+   "result": {
+    "found": true,
+    "lookupStatus": "found",
+    "createdAt": "1997-09-15T04:00:00.000Z",
+    "expiresAt": "2028-09-14T04:00:00.000Z",
+    "updatedAt": null,
+    "status": [
+     "active",
+     "5",
+     "true"
+    ],
+    "registrar": "A,B",
+    "nameservers": [
+     "ns1.x.com"
+    ]
+   }
+  },
+  {
+   "body": {
+    "events": [
+     {
+      "eventAction": "registration",
+      "eventDate": "2001-02-03"
+     },
+     {
+      "eventAction": "last changed",
+      "eventDate": 1600000000123
+     }
+    ],
+    "entities": [
+     {
+      "roles": [
+       "registrar"
+      ],
+      "vcardArray": [
+       "vcard",
+       "fn"
+      ],
+      "handle": 77
+     }
+    ]
+   },
+   "result": {
+    "found": true,
+    "lookupStatus": "found",
+    "createdAt": "2001-02-03T00:00:00.000Z",
+    "expiresAt": null,
+    "updatedAt": "2020-09-13T12:26:40.123Z",
+    "status": [],
+    "registrar": "77",
+    "nameservers": []
+   }
+  },
+  {
+   "body": [],
+   "result": {
+    "found": true,
+    "lookupStatus": "found",
+    "createdAt": null,
+    "expiresAt": null,
+    "updatedAt": null,
+    "status": [],
+    "registrar": null,
+    "nameservers": []
+   }
+  },
+  {
+   "body": "str",
+   "result": {
+    "found": false,
+    "lookupStatus": "not_found",
+    "createdAt": null,
+    "expiresAt": null,
+    "updatedAt": null,
+    "status": [],
+    "registrar": null,
+    "nameservers": []
+   }
+  }
+ ],
+ "endpoints": [
+  {
+   "domain": "example.com",
+   "urls": [
+    "https://rdap.verisign.com/com/v1/domain/example.com",
+    "https://rdap.org/domain/example.com"
+   ]
+  },
+  {
+   "domain": "reloop.sh",
+   "urls": [
+    "https://rdap.identitydigital.services/rdap/domain/reloop.sh",
+    "https://rdap.org/domain/reloop.sh"
+   ]
+  },
+  {
+   "domain": "example.co.uk",
+   "urls": [
+    "https://rdap.nominet.uk/uk/domain/example.co.uk",
+    "https://rdap.org/domain/example.co.uk"
+   ]
+  },
+  {
+   "domain": "x.kawasaki.jp",
+   "urls": [
+    "https://rdap.jprs.jp/domain/x.kawasaki.jp",
+    "https://rdap.org/domain/x.kawasaki.jp"
+   ]
+  },
+  {
+   "domain": "example.zzz",
+   "urls": [
+    "https://rdap.nic.zzz/domain/example.zzz",
+    "https://rdap.org/domain/example.zzz"
+   ]
+  },
+  {
+   "domain": "example.com.br",
+   "urls": [
+    "https://rdap.registro.br/domain/example.com.br",
+    "https://rdap.org/domain/example.com.br"
+   ]
+  },
+  {
+   "domain": "example.pn",
+   "urls": [
+    "https://rdap.nominet.uk/pn/domain/example.pn",
+    "https://rdap.org/domain/example.pn"
+   ]
+  }
+ ]
+}

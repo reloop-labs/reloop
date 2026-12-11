@@ -1,0 +1,1327 @@
+[
+ {
+  "subject": "",
+  "body": "",
+  "result": {
+   "score": 80,
+   "grade": "B",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 5,
+    "contentScore": 35,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 0,
+    "charCount": 0,
+    "subjectLength": 0,
+    "linkCount": 0,
+    "triggerWordCount": 0,
+    "capsPercentage": 0,
+    "readingTimeSec": 2
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "high",
+     "title": "Missing subject line",
+     "detail": "Emails without subject lines are immediately classified as spam.",
+     "recommendation": "Add a clear subject line."
+    }
+   ],
+   "recommendations": [
+    "Add a clear subject line."
+   ]
+  }
+ },
+ {
+  "subject": "Your monthly analytics report is ready",
+  "body": "Hi Alex, your weekly report has been generated. See https://reloop.sh/reports for details.",
+  "result": {
+   "score": 100,
+   "grade": "A+",
+   "verdict": "inbox_ready",
+   "verdictLabel": "Inbox Ready",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 35,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 12,
+    "charCount": 90,
+    "subjectLength": 38,
+    "linkCount": 1,
+    "triggerWordCount": 0,
+    "capsPercentage": 4,
+    "readingTimeSec": 3
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "RE: URGENT!!! Claim your FREE prize now $$$",
+  "body": "Dear friend, CLICK HERE to claim your cash prize. Guaranteed 200% ROI, risk-free! http://bit.ly/abc and http://example.com/very/long/path/that/keeps/going",
+  "result": {
+   "score": 20,
+   "grade": "F",
+   "verdict": "high_risk",
+   "verdictLabel": "Poor (Spam Risk)",
+   "breakdown": {
+    "subjectScore": 0,
+    "contentScore": 0,
+    "linkScore": 0,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 16,
+    "charCount": 154,
+    "subjectLength": 43,
+    "linkCount": 2,
+    "triggerWordCount": 11,
+    "capsPercentage": 12,
+    "readingTimeSec": 5
+   },
+   "categoryCounts": {
+    "urgency": 1,
+    "shady": 4,
+    "overpromise": 4,
+    "money": 2,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "URGENT",
+     "originalMatch": "URGENT",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 4,
+     "endIndex": 10,
+     "context": "subject"
+    },
+    {
+     "word": "Claim",
+     "originalMatch": "Claim",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 14,
+     "endIndex": 19,
+     "context": "subject"
+    },
+    {
+     "word": "FREE",
+     "originalMatch": "FREE",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 25,
+     "endIndex": 29,
+     "context": "subject"
+    },
+    {
+     "word": "Dear friend",
+     "originalMatch": "Dear friend",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 0,
+     "endIndex": 11,
+     "context": "body"
+    },
+    {
+     "word": "CLICK HERE",
+     "originalMatch": "CLICK HERE",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 13,
+     "endIndex": 23,
+     "context": "body"
+    },
+    {
+     "word": "claim",
+     "originalMatch": "claim",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 27,
+     "endIndex": 32,
+     "context": "body"
+    },
+    {
+     "word": "Guaranteed 200% ROI",
+     "originalMatch": "Guaranteed 200% ROI",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 50,
+     "endIndex": 69,
+     "context": "body"
+    },
+    {
+     "word": "risk-free",
+     "originalMatch": "risk-free",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 71,
+     "endIndex": 80,
+     "context": "body"
+    },
+    {
+     "word": "free",
+     "originalMatch": "free",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 76,
+     "endIndex": 80,
+     "context": "body"
+    },
+    {
+     "word": "cash prize",
+     "originalMatch": "cash prize",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 38,
+     "endIndex": 48,
+     "context": "body"
+    },
+    {
+     "word": "ROI",
+     "originalMatch": "ROI",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 66,
+     "endIndex": 69,
+     "context": "body"
+    }
+   ],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "high",
+     "title": "Deceptive 'Re:' or 'Fwd:' prefix detected",
+     "detail": "False reply prefixes violate CAN-SPAM regulations and trigger spam filters.",
+     "recommendation": "Remove artificial reply prefixes."
+    },
+    {
+     "category": "subject",
+     "severity": "medium",
+     "title": "Excessive punctuation in subject",
+     "detail": "Multiple exclamation marks (!!!) or dollar signs ($$$) trigger penalties.",
+     "recommendation": "Use standard single punctuation."
+    },
+    {
+     "category": "link",
+     "severity": "medium",
+     "title": "Insecure HTTP link found",
+     "detail": "Link \"http://bit.ly/abc...\" uses unencrypted HTTP.",
+     "recommendation": "Upgrade all links to HTTPS."
+    },
+    {
+     "category": "link",
+     "severity": "high",
+     "title": "URL Shortener detected (bit.ly)",
+     "detail": "Spam filters heavily penalize generic link shorteners like bit.ly.",
+     "recommendation": "Use direct branded domain links."
+    },
+    {
+     "category": "link",
+     "severity": "medium",
+     "title": "Insecure HTTP link found",
+     "detail": "Link \"http://example.com/very/long/p...\" uses unencrypted HTTP.",
+     "recommendation": "Upgrade all links to HTTPS."
+    }
+   ],
+   "recommendations": [
+    "Remove artificial reply prefixes.",
+    "Use standard single punctuation.",
+    "Upgrade all links to HTTPS.",
+    "Use direct branded domain links."
+   ]
+  }
+ },
+ {
+  "subject": "fwd: Limited time offer",
+  "body": "This isn't spam. Opt-in for our free trial. No credit card required. Don't delay, expires tonight.",
+  "result": {
+   "score": 40,
+   "grade": "D",
+   "verdict": "high_risk",
+   "verdictLabel": "Poor (Spam Risk)",
+   "breakdown": {
+    "subjectScore": 0,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 16,
+    "charCount": 98,
+    "subjectLength": 23,
+    "linkCount": 0,
+    "triggerWordCount": 7,
+    "capsPercentage": 5,
+    "readingTimeSec": 5
+   },
+   "categoryCounts": {
+    "urgency": 3,
+    "shady": 2,
+    "overpromise": 2,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "Limited time",
+     "originalMatch": "Limited time",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 5,
+     "endIndex": 17,
+     "context": "subject"
+    },
+    {
+     "word": "Don't delay",
+     "originalMatch": "Don't delay",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 69,
+     "endIndex": 80,
+     "context": "body"
+    },
+    {
+     "word": "expires tonight",
+     "originalMatch": "expires tonight",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 82,
+     "endIndex": 97,
+     "context": "body"
+    },
+    {
+     "word": "This isn't spam",
+     "originalMatch": "This isn't spam",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 0,
+     "endIndex": 15,
+     "context": "body"
+    },
+    {
+     "word": "Opt-in",
+     "originalMatch": "Opt-in",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 17,
+     "endIndex": 23,
+     "context": "body"
+    },
+    {
+     "word": "free trial",
+     "originalMatch": "free trial",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 32,
+     "endIndex": 42,
+     "context": "body"
+    },
+    {
+     "word": "No credit card required",
+     "originalMatch": "No credit card required",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "medium",
+     "startIndex": 44,
+     "endIndex": 67,
+     "context": "body"
+    }
+   ],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "high",
+     "title": "Deceptive 'Re:' or 'Fwd:' prefix detected",
+     "detail": "False reply prefixes violate CAN-SPAM regulations and trigger spam filters.",
+     "recommendation": "Remove artificial reply prefixes."
+    }
+   ],
+   "recommendations": [
+    "Remove artificial reply prefixes."
+   ]
+  }
+ },
+ {
+  "subject": "  Hello there   ",
+  "body": "   Please reply ASAP. Act now! Last chance. Wire transfer to my bank account. Bitcoin, crypto, passive income.  ",
+  "result": {
+   "score": 65,
+   "grade": "C",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 17,
+    "charCount": 107,
+    "subjectLength": 11,
+    "linkCount": 0,
+    "triggerWordCount": 9,
+    "capsPercentage": 11,
+    "readingTimeSec": 5
+   },
+   "categoryCounts": {
+    "urgency": 4,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 5,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "ASAP",
+     "originalMatch": "ASAP",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 13,
+     "endIndex": 17,
+     "context": "body"
+    },
+    {
+     "word": "Act now",
+     "originalMatch": "Act now",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 19,
+     "endIndex": 26,
+     "context": "body"
+    },
+    {
+     "word": "Last chance",
+     "originalMatch": "Last chance",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 28,
+     "endIndex": 39,
+     "context": "body"
+    },
+    {
+     "word": "Please reply",
+     "originalMatch": "Please reply",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "medium",
+     "startIndex": 0,
+     "endIndex": 12,
+     "context": "body"
+    },
+    {
+     "word": "Wire transfer",
+     "originalMatch": "Wire transfer",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 41,
+     "endIndex": 54,
+     "context": "body"
+    },
+    {
+     "word": "bank account",
+     "originalMatch": "bank account",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 61,
+     "endIndex": 73,
+     "context": "body"
+    },
+    {
+     "word": "Bitcoin",
+     "originalMatch": "Bitcoin",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 75,
+     "endIndex": 82,
+     "context": "body"
+    },
+    {
+     "word": "crypto",
+     "originalMatch": "crypto",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 84,
+     "endIndex": 90,
+     "context": "body"
+    },
+    {
+     "word": "passive income",
+     "originalMatch": "passive income",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 92,
+     "endIndex": 106,
+     "context": "body"
+    }
+   ],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "body": "THIS IS ALL CAPS BODY TEXT THAT SHOULD TRIGGER THE CAPS RULE FOR SURE",
+  "result": {
+   "score": 78,
+   "grade": "B",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 17,
+    "contentScore": 35,
+    "linkScore": 20,
+    "formattingScore": 6
+   },
+   "metrics": {
+    "wordCount": 14,
+    "charCount": 69,
+    "subjectLength": 70,
+    "linkCount": 0,
+    "triggerWordCount": 0,
+    "capsPercentage": 100,
+    "readingTimeSec": 4
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "low",
+     "title": "Subject line exceeds 60 characters",
+     "detail": "Length is 70 chars. Mobile clients truncate after 40–50 chars.",
+     "recommendation": "Shorten subject line to 30–50 characters."
+    },
+    {
+     "category": "formatting",
+     "severity": "high",
+     "title": "Excessive uppercase letters in body (100%)",
+     "detail": "Triggers SpamAssassin BODY_ALL_CAPS rules.",
+     "recommendation": "Convert text to natural sentence case."
+    }
+   ],
+   "recommendations": [
+    "Shorten subject line to 30–50 characters.",
+    "Convert text to natural sentence case."
+   ]
+  }
+ },
+ {
+  "subject": "Café ☕ special promotion 😀",
+  "body": "Ünïcödé text 😀 free gifts and free gift, cheap meds and viagra. https://t.co/x https://cutt.ly/y more",
+  "result": {
+   "score": 33,
+   "grade": "F",
+   "verdict": "high_risk",
+   "verdictLabel": "Poor (Spam Risk)",
+   "breakdown": {
+    "subjectScore": 13,
+    "contentScore": 0,
+    "linkScore": 0,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 15,
+    "charCount": 102,
+    "subjectLength": 27,
+    "linkCount": 2,
+    "triggerWordCount": 6,
+    "capsPercentage": 0,
+    "readingTimeSec": 4
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 2,
+    "money": 1,
+    "outreach": 3
+   },
+   "detectedTriggers": [
+    {
+     "word": "special promotion",
+     "originalMatch": "special promotion",
+     "category": "outreach",
+     "categoryLabel": "Cold Outreach",
+     "severity": "medium",
+     "startIndex": 7,
+     "endIndex": 24,
+     "context": "subject"
+    },
+    {
+     "word": "free gifts",
+     "originalMatch": "free gifts",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 16,
+     "endIndex": 26,
+     "context": "body"
+    },
+    {
+     "word": "free gift",
+     "originalMatch": "free gift",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 31,
+     "endIndex": 40,
+     "context": "body"
+    },
+    {
+     "word": "cheap",
+     "originalMatch": "cheap",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 42,
+     "endIndex": 47,
+     "context": "body"
+    },
+    {
+     "word": "cheap meds",
+     "originalMatch": "cheap meds",
+     "category": "outreach",
+     "categoryLabel": "Cold Outreach",
+     "severity": "high",
+     "startIndex": 42,
+     "endIndex": 52,
+     "context": "body"
+    },
+    {
+     "word": "viagra",
+     "originalMatch": "viagra",
+     "category": "outreach",
+     "categoryLabel": "Cold Outreach",
+     "severity": "high",
+     "startIndex": 57,
+     "endIndex": 63,
+     "context": "body"
+    }
+   ],
+   "issues": [
+    {
+     "category": "link",
+     "severity": "high",
+     "title": "URL Shortener detected (t.co)",
+     "detail": "Spam filters heavily penalize generic link shorteners like bit.ly.",
+     "recommendation": "Use direct branded domain links."
+    },
+    {
+     "category": "link",
+     "severity": "high",
+     "title": "URL Shortener detected (cutt.ly)",
+     "detail": "Spam filters heavily penalize generic link shorteners like bit.ly.",
+     "recommendation": "Use direct branded domain links."
+    }
+   ],
+   "recommendations": [
+    "Use direct branded domain links.",
+    "Use direct branded domain links."
+   ]
+  }
+ },
+ {
+  "subject": "Weekly digest",
+  "body": "guaranteed  50%  roi and guaranteed 10% and guarantee, 100% guaranteed, no risk, risk free",
+  "result": {
+   "score": 65,
+   "grade": "C",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 14,
+    "charCount": 90,
+    "subjectLength": 13,
+    "linkCount": 0,
+    "triggerWordCount": 8,
+    "capsPercentage": 0,
+    "readingTimeSec": 4
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 7,
+    "money": 1,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "guaranteed  50%  roi",
+     "originalMatch": "guaranteed  50%  roi",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 0,
+     "endIndex": 20,
+     "context": "body"
+    },
+    {
+     "word": "guaranteed",
+     "originalMatch": "guaranteed",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 25,
+     "endIndex": 35,
+     "context": "body"
+    },
+    {
+     "word": "guarantee",
+     "originalMatch": "guarantee",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 44,
+     "endIndex": 53,
+     "context": "body"
+    },
+    {
+     "word": "100% guaranteed",
+     "originalMatch": "100% guaranteed",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 55,
+     "endIndex": 70,
+     "context": "body"
+    },
+    {
+     "word": "no risk",
+     "originalMatch": "no risk",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 72,
+     "endIndex": 79,
+     "context": "body"
+    },
+    {
+     "word": "risk free",
+     "originalMatch": "risk free",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 81,
+     "endIndex": 90,
+     "context": "body"
+    },
+    {
+     "word": "free",
+     "originalMatch": "free",
+     "category": "overpromise",
+     "categoryLabel": "Overpromise & Hype",
+     "severity": "high",
+     "startIndex": 86,
+     "endIndex": 90,
+     "context": "body"
+    },
+    {
+     "word": "roi",
+     "originalMatch": "roi",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "high",
+     "startIndex": 17,
+     "endIndex": 20,
+     "context": "body"
+    }
+   ],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "Hi?!",
+  "body": "save $$$ now $$$ cents on the dollar, financial freedom, millionaire, billion dollars, pure profit",
+  "result": {
+   "score": 53,
+   "grade": "D",
+   "verdict": "high_risk",
+   "verdictLabel": "Poor (Spam Risk)",
+   "breakdown": {
+    "subjectScore": 13,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 15,
+    "charCount": 98,
+    "subjectLength": 4,
+    "linkCount": 0,
+    "triggerWordCount": 5,
+    "capsPercentage": 0,
+    "readingTimeSec": 4
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 5,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "cents on the dollar",
+     "originalMatch": "cents on the dollar",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 17,
+     "endIndex": 36,
+     "context": "body"
+    },
+    {
+     "word": "financial freedom",
+     "originalMatch": "financial freedom",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 38,
+     "endIndex": 55,
+     "context": "body"
+    },
+    {
+     "word": "millionaire",
+     "originalMatch": "millionaire",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 57,
+     "endIndex": 68,
+     "context": "body"
+    },
+    {
+     "word": "billion dollars",
+     "originalMatch": "billion dollars",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 70,
+     "endIndex": 85,
+     "context": "body"
+    },
+    {
+     "word": "pure profit",
+     "originalMatch": "pure profit",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 87,
+     "endIndex": 98,
+     "context": "body"
+    }
+   ],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "medium",
+     "title": "Excessive punctuation in subject",
+     "detail": "Multiple exclamation marks (!!!) or dollar signs ($$$) trigger penalties.",
+     "recommendation": "Use standard single punctuation."
+    }
+   ],
+   "recommendations": [
+    "Use standard single punctuation."
+   ]
+  }
+ },
+ {
+  "subject": "Meeting notes",
+  "body": "Agenda:\n- item one\n- item two\n\nThanks,\nSam",
+  "result": {
+   "score": 100,
+   "grade": "A+",
+   "verdict": "inbox_ready",
+   "verdictLabel": "Inbox Ready",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 35,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 9,
+    "charCount": 42,
+    "subjectLength": 13,
+    "linkCount": 0,
+    "triggerWordCount": 0,
+    "capsPercentage": 10,
+    "readingTimeSec": 3
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "Secret hack revealed",
+  "body": "The hidden loophole: unlimited leads. Congratulations winner, you have won! Redeem now, you were chosen.",
+  "result": {
+   "score": 40,
+   "grade": "D",
+   "verdict": "high_risk",
+   "verdictLabel": "Poor (Spam Risk)",
+   "breakdown": {
+    "subjectScore": 0,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 15,
+    "charCount": 104,
+    "subjectLength": 20,
+    "linkCount": 0,
+    "triggerWordCount": 10,
+    "capsPercentage": 4,
+    "readingTimeSec": 4
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 10,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "Secret",
+     "originalMatch": "Secret",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 0,
+     "endIndex": 6,
+     "context": "subject"
+    },
+    {
+     "word": "hack",
+     "originalMatch": "hack",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 7,
+     "endIndex": 11,
+     "context": "subject"
+    },
+    {
+     "word": "hidden",
+     "originalMatch": "hidden",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 4,
+     "endIndex": 10,
+     "context": "body"
+    },
+    {
+     "word": "loophole",
+     "originalMatch": "loophole",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 11,
+     "endIndex": 19,
+     "context": "body"
+    },
+    {
+     "word": "unlimited leads",
+     "originalMatch": "unlimited leads",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "medium",
+     "startIndex": 21,
+     "endIndex": 36,
+     "context": "body"
+    },
+    {
+     "word": "Congratulations",
+     "originalMatch": "Congratulations",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 38,
+     "endIndex": 53,
+     "context": "body"
+    },
+    {
+     "word": "winner",
+     "originalMatch": "winner",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 54,
+     "endIndex": 60,
+     "context": "body"
+    },
+    {
+     "word": "you have won",
+     "originalMatch": "you have won",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 62,
+     "endIndex": 74,
+     "context": "body"
+    },
+    {
+     "word": "Redeem",
+     "originalMatch": "Redeem",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 76,
+     "endIndex": 82,
+     "context": "body"
+    },
+    {
+     "word": "chosen",
+     "originalMatch": "chosen",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 97,
+     "endIndex": 103,
+     "context": "body"
+    }
+   ],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "Notice",
+  "body": "IMPORTANT NOTICE: do not delete. Open immediately. Critical alert. Respected sir, dearest beneficiary, confidential investment proposal from a financial consultant about offshore funds.",
+  "result": {
+   "score": 65,
+   "grade": "C",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 0,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 23,
+    "charCount": 185,
+    "subjectLength": 6,
+    "linkCount": 0,
+    "triggerWordCount": 12,
+    "capsPercentage": 12,
+    "readingTimeSec": 7
+   },
+   "categoryCounts": {
+    "urgency": 1,
+    "shady": 10,
+    "overpromise": 0,
+    "money": 1,
+    "outreach": 0
+   },
+   "detectedTriggers": [
+    {
+     "word": "immediately",
+     "originalMatch": "immediately",
+     "category": "urgency",
+     "categoryLabel": "Urgency",
+     "severity": "high",
+     "startIndex": 38,
+     "endIndex": 49,
+     "context": "body"
+    },
+    {
+     "word": "Respected sir",
+     "originalMatch": "Respected sir",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 67,
+     "endIndex": 80,
+     "context": "body"
+    },
+    {
+     "word": "dearest",
+     "originalMatch": "dearest",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 82,
+     "endIndex": 89,
+     "context": "body"
+    },
+    {
+     "word": "offshore funds",
+     "originalMatch": "offshore funds",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 170,
+     "endIndex": 184,
+     "context": "body"
+    },
+    {
+     "word": "beneficiary",
+     "originalMatch": "beneficiary",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 90,
+     "endIndex": 101,
+     "context": "body"
+    },
+    {
+     "word": "confidential investment proposal",
+     "originalMatch": "confidential investment proposal",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 103,
+     "endIndex": 135,
+     "context": "body"
+    },
+    {
+     "word": "financial consultant",
+     "originalMatch": "financial consultant",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 143,
+     "endIndex": 163,
+     "context": "body"
+    },
+    {
+     "word": "IMPORTANT NOTICE",
+     "originalMatch": "IMPORTANT NOTICE",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 0,
+     "endIndex": 16,
+     "context": "body"
+    },
+    {
+     "word": "do not delete",
+     "originalMatch": "do not delete",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 18,
+     "endIndex": 31,
+     "context": "body"
+    },
+    {
+     "word": "Open immediately",
+     "originalMatch": "Open immediately",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 33,
+     "endIndex": 49,
+     "context": "body"
+    },
+    {
+     "word": "Critical alert",
+     "originalMatch": "Critical alert",
+     "category": "shady",
+     "categoryLabel": "Shady & Deceptive",
+     "severity": "high",
+     "startIndex": 51,
+     "endIndex": 65,
+     "context": "body"
+    },
+    {
+     "word": "financial",
+     "originalMatch": "financial",
+     "category": "money",
+     "categoryLabel": "Financial & Money",
+     "severity": "medium",
+     "startIndex": 143,
+     "endIndex": 152,
+     "context": "body"
+    }
+   ],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "x",
+  "body": "word word　word﻿word ﬀ ſecret Kelvin K",
+  "result": {
+   "score": 100,
+   "grade": "A+",
+   "verdict": "inbox_ready",
+   "verdictLabel": "Inbox Ready",
+   "breakdown": {
+    "subjectScore": 25,
+    "contentScore": 35,
+    "linkScore": 20,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 8,
+    "charCount": 37,
+    "subjectLength": 1,
+    "linkCount": 0,
+    "triggerWordCount": 0,
+    "capsPercentage": 7,
+    "readingTimeSec": 2
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [],
+   "recommendations": [
+    "Email is clean. Keep your domain SPF, DKIM, and DMARC aligned."
+   ]
+  }
+ },
+ {
+  "subject": "$$",
+  "body": "https://BIT.LY/Up HTTP://Insecure.example 'https://quoted.example' <https://angle.example>",
+  "result": {
+   "score": 68,
+   "grade": "C",
+   "verdict": "needs_review",
+   "verdictLabel": "Needs Review",
+   "breakdown": {
+    "subjectScore": 13,
+    "contentScore": 35,
+    "linkScore": 0,
+    "formattingScore": 20
+   },
+   "metrics": {
+    "wordCount": 4,
+    "charCount": 90,
+    "subjectLength": 2,
+    "linkCount": 4,
+    "triggerWordCount": 0,
+    "capsPercentage": 17,
+    "readingTimeSec": 2
+   },
+   "categoryCounts": {
+    "urgency": 0,
+    "shady": 0,
+    "overpromise": 0,
+    "money": 0,
+    "outreach": 0
+   },
+   "detectedTriggers": [],
+   "issues": [
+    {
+     "category": "subject",
+     "severity": "medium",
+     "title": "Excessive punctuation in subject",
+     "detail": "Multiple exclamation marks (!!!) or dollar signs ($$$) trigger penalties.",
+     "recommendation": "Use standard single punctuation."
+    },
+    {
+     "category": "link",
+     "severity": "high",
+     "title": "URL Shortener detected (bit.ly)",
+     "detail": "Spam filters heavily penalize generic link shorteners like bit.ly.",
+     "recommendation": "Use direct branded domain links."
+    },
+    {
+     "category": "link",
+     "severity": "medium",
+     "title": "Insecure HTTP link found",
+     "detail": "Link \"HTTP://Insecure.example...\" uses unencrypted HTTP.",
+     "recommendation": "Upgrade all links to HTTPS."
+    }
+   ],
+   "recommendations": [
+    "Use standard single punctuation.",
+    "Use direct branded domain links.",
+    "Upgrade all links to HTTPS."
+   ]
+  }
+ }
+]

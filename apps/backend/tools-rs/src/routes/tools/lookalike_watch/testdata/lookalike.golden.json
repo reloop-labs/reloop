@@ -1,0 +1,3985 @@
+{
+ "candidates": {
+  "acme.com": [
+   {
+    "name": "acme.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-acme.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cme.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ame.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ace.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acm.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "aacme.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "accme.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acmme.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acmee.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "came.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "amce.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acem.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acrne.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--cme-5cd.com",
+    "unicodeName": "аcme.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--ame-4ed.com",
+    "unicodeName": "aсme.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--acm-tdd.com",
+    "unicodeName": "acmе.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "acme.co.uk": [
+   {
+    "name": "acme.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "acme-login.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-secure.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-support.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-pay.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-account.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-verify.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-mail.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "acme-sso.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-acme.co.uk",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cme.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ame.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ace.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acm.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "aacme.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "accme.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acmme.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acmee.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "came.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "amce.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acem.co.uk",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "acrne.co.uk",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--cme-5cd.co.uk",
+    "unicodeName": "аcme.co.uk",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--ame-4ed.co.uk",
+    "unicodeName": "aсme.co.uk",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--acm-tdd.co.uk",
+    "unicodeName": "acmе.co.uk",
+    "trick": "homoglyph"
+   }
+  ],
+  "stripe.com": [
+   {
+    "name": "stripe.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "stripe-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "stripe-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-stripe.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "tripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "sripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "stipe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strpe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strie.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strip.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "sstripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "sttripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "striipe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strippe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "stripee.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "tsripe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "srtipe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "stirpe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "strpie.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "striep.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--strie-yye.com",
+    "unicodeName": "striрe.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--strip-3we.com",
+    "unicodeName": "stripе.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "github.com": [
+   {
+    "name": "github.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "github-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "github-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-github.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ithub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gthub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gihub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gitub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githb.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githu.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ggithub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "giithub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gitthub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githhub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githuub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githubb.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "igthub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gtihub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gihtub.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "gituhb.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "githbu.com",
+    "unicodeName": null,
+    "trick": "typo"
+   }
+  ],
+  "reloop.sh": [
+   {
+    "name": "reloop.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "reloop-login.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-secure.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-support.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-pay.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-account.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-verify.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-mail.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "reloop-sso.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-reloop.sh",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "eloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "rloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "reoop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "relop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "reloo.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "rreloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "reeloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "relloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "relooop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "reloopp.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "erloop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "rleoop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "reolop.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "relopo.sh",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "re1oop.sh",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "reioop.sh",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "rel00p.sh",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--rloop-zwe.sh",
+    "unicodeName": "rеloop.sh",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--relop-lye.sh",
+    "unicodeName": "relоop.sh",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--relop-mye.sh",
+    "unicodeName": "reloоp.sh",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--reloo-zye.sh",
+    "unicodeName": "relooр.sh",
+    "trick": "homoglyph"
+   }
+  ],
+  "mom.io": [
+   {
+    "name": "mom.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "mom-login.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-secure.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-support.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-pay.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-account.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-verify.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-mail.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mom-sso.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-mom.io",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mmom.io",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "moom.io",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "momm.io",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "omm.io",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "mmo.io",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "rnorn.io",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "m0m.io",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--mm-fmc.io",
+    "unicodeName": "mоm.io",
+    "trick": "homoglyph"
+   }
+  ],
+  "ab.com": [
+   {
+    "name": "ab.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "ab-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ab-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-ab.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "aab.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "abb.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ba.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--b-7sb.com",
+    "unicodeName": "аb.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "a.com": [
+   {
+    "name": "a.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "a-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "a-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-a.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "aa.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--80a.com",
+    "unicodeName": "а.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "pool.org": [
+   {
+    "name": "pool.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "pool-login.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-secure.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-support.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-pay.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-account.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-verify.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-mail.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pool-sso.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-pool.org",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ool.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "pol.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "poo.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ppool.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "poool.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "pooll.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "opol.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "polo.org",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "poo1.org",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "pooi.org",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "p00l.org",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--ool-zed.org",
+    "unicodeName": "рool.org",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--pol-sed.org",
+    "unicodeName": "pоol.org",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--pol-ted.org",
+    "unicodeName": "poоl.org",
+    "trick": "homoglyph"
+   }
+  ],
+  "apple.com": [
+   {
+    "name": "apple.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "apple-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "apple-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-apple.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pple.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "aple.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "appe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "appl.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "aapple.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "appple.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "applle.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "applee.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "paple.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "aplpe.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "appel.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "app1e.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "appie.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--pple-43d.com",
+    "unicodeName": "аpple.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--aple-g6d.com",
+    "unicodeName": "aрple.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--aple-h6d.com",
+    "unicodeName": "apрle.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--appl-y4d.com",
+    "unicodeName": "applе.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "learn.example.co.jp": [
+   {
+    "name": "learn.example.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "learn.example-login.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-secure.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-support.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-pay.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-account.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-verify.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-mail.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "learn.example-sso.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-learn.example.co.jp",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "earn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "larn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "lern.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "lean.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "lear.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learnexample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.xample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.eample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exmple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exaple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.examle.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exampe.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exampl.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "llearn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "leearn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "leaarn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learrn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learnn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn..example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.eexample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exxample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exaample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exammple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exampple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.examplle.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.examplee.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "elarn.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "laern.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "leran.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "leanr.example.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "lear.nexample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learne.xample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.xeample.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.eaxmple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exmaple.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exapmle.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.examlpe.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exampel.co.jp",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "learn.exarnple.co.jp",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "leam.example.co.jp",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   }
+  ],
+  "corn.net": [
+   {
+    "name": "corn.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "corn-login.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-secure.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-support.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-pay.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-account.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-verify.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-mail.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "corn-sso.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-corn.net",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "orn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "crn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "con.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cor.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ccorn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coorn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "corrn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cornn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ocrn.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cron.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "conr.net",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "com.net",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "c0rn.net",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--orn-3ed.net",
+    "unicodeName": "сorn.net",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--crn-sed.net",
+    "unicodeName": "cоrn.net",
+    "trick": "homoglyph"
+   }
+  ],
+  "xn--mnchen-3ya.de": [
+   {
+    "name": "xn--mnchen-3ya.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "xn--mnchen-3ya-login.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-secure.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-support.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-pay.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-account.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-verify.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-mail.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "xn--mnchen-3ya-sso.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-xn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "n--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn-mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--nchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnhen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mncen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchn-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnche-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-3a.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-3y.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xxn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xnn--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn---mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mmnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mncchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchhen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mncheen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchenn-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen--3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-33ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-3yya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-3yaa.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "nx--mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x-n-mnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn-m-nchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--nmchen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mcnhen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnhcen-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mncehn-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchne-3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnche-n3ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen3-ya.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-y3a.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--mnchen-3ay.de",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xn--rnnchen-3ya.de",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   }
+  ],
+  "foo.unknowntld": [
+   {
+    "name": "foo.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "foo-login.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-secure.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-support.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-pay.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-account.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-verify.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-mail.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "foo-sso.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-foo.unknowntld",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ffoo.unknowntld",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "fooo.unknowntld",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ofo.unknowntld",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "f00.unknowntld",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--fo-fmc.unknowntld",
+    "unicodeName": "fоo.unknowntld",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--fo-gmc.unknowntld",
+    "unicodeName": "foо.unknowntld",
+    "trick": "homoglyph"
+   }
+  ],
+  "cool-loop.com": [
+   {
+    "name": "cool-loop.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "cool-loop-login.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-secure.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-support.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-pay.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-account.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-verify.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-mail.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "cool-loop-sso.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-cool-loop.com",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "ool-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "col-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coo-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coolloop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-oop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-lop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-loo.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ccool-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coool-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cooll-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool--loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-lloop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-looop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-loopp.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ocol-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "colo-loop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coo-lloop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cooll-oop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-olop.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "cool-lopo.com",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "coo1-1oop.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "cooi-ioop.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "c00l-l00p.com",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--ool-loop-ech.com",
+    "unicodeName": "сool-loop.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--col-loop-nbh.com",
+    "unicodeName": "cоol-loop.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--col-loop-obh.com",
+    "unicodeName": "coоl-loop.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--cool-lop-sbh.com",
+    "unicodeName": "cool-lоop.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--cool-lop-tbh.com",
+    "unicodeName": "cool-loоp.com",
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--cool-loo-dch.com",
+    "unicodeName": "cool-looр.com",
+    "trick": "homoglyph"
+   }
+  ],
+  "x.ck": [
+   {
+    "name": "x.ck.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "x.ck-login.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-secure.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-support.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-pay.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-account.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-verify.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-mail.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "x.ck-sso.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-x.ck.x.ck",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": ".ck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x.k.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x.c.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xx.ck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x..ck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x.cck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x.ckk.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": ".xck.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "xc.k.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "x.kc.x.ck",
+    "unicodeName": null,
+    "trick": "typo"
+   }
+  ],
+  "barn.ai": [
+   {
+    "name": "barn.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.co",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "barn-login.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-secure.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-support.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-pay.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-account.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-verify.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-mail.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "barn-sso.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-barn.ai",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "arn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "brn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "ban.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "bar.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "bbarn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "baarn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "barrn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "barnn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "abrn.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "bran.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "banr.ai",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "bam.ai",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--brn-6cd.ai",
+    "unicodeName": "bаrn.ai",
+    "trick": "homoglyph"
+   }
+  ],
+  "lol.co": [
+   {
+    "name": "lol.com",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.net",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.org",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.io",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.app",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.ai",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.xyz",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.info",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol.online",
+    "unicodeName": null,
+    "trick": "tld"
+   },
+   {
+    "name": "lol-login.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-secure.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-support.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-pay.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-account.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-verify.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-mail.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "lol-sso.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "login-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "secure-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "support-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "pay-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "verify-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "mail-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "sso-lol.co",
+    "unicodeName": null,
+    "trick": "affix"
+   },
+   {
+    "name": "llol.co",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "lool.co",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "loll.co",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "oll.co",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "llo.co",
+    "unicodeName": null,
+    "trick": "typo"
+   },
+   {
+    "name": "1o1.co",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "ioi.co",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "l0l.co",
+    "unicodeName": null,
+    "trick": "homoglyph"
+   },
+   {
+    "name": "xn--ll-fmc.co",
+    "unicodeName": "lоl.co",
+    "trick": "homoglyph"
+   }
+  ]
+ },
+ "registrable": {
+  "acme.com": {
+   "ok": {
+    "registrableDomain": "acme.com",
+    "tld": "com"
+   },
+   "cleaned": "acme.com"
+  },
+  "https://WWW.Acme.co.uk/path?x": {
+   "ok": {
+    "registrableDomain": "acme.co.uk",
+    "tld": "co.uk"
+   },
+   "cleaned": "www.acme.co.uk"
+  },
+  "sub.acme.co.uk.": {
+   "ok": {
+    "registrableDomain": "acme.co.uk",
+    "tld": "co.uk"
+   },
+   "cleaned": "sub.acme.co.uk"
+  },
+  "münchen.de": {
+   "ok": {
+    "registrableDomain": "xn--mnchen-3ya.de",
+    "tld": "de"
+   },
+   "cleaned": "xn--mnchen-3ya.de"
+  },
+  "user@acme.com": {
+   "ok": {
+    "registrableDomain": "acme.com",
+    "tld": "com"
+   },
+   "cleaned": "user@acme.com"
+  },
+  "acme.com:8080": {
+   "ok": {
+    "registrableDomain": "acme.com",
+    "tld": "com"
+   },
+   "cleaned": "acme.com:8080"
+  },
+  "1.2.3.4": {
+   "err": "Please enter a valid domain name (e.g. acme.com). An IP address does not have registration age.",
+   "cleaned": "1.2.3.4"
+  },
+  "::1": {
+   "err": "Please enter a valid domain name (e.g. acme.com). An IP address does not have registration age.",
+   "cleaned": "::1"
+  },
+  "": {
+   "err": "Please enter a valid domain name (e.g. acme.com). An IP address does not have registration age.",
+   "cleaned": ""
+  },
+  "  ": {
+   "err": "Please enter a valid domain name (e.g. acme.com). An IP address does not have registration age.",
+   "cleaned": ""
+  },
+  "localhost": {
+   "ok": {
+    "registrableDomain": "localhost",
+    "tld": "localhost"
+   },
+   "cleaned": "localhost"
+  },
+  "a b.com": {
+   "ok": {
+    "registrableDomain": "a b.com",
+    "tld": null
+   },
+   "cleaned": "a b.com"
+  },
+  "foo.bar.unknowntld": {
+   "ok": {
+    "registrableDomain": "bar.unknowntld",
+    "tld": "unknowntld"
+   },
+   "cleaned": "foo.bar.unknowntld"
+  },
+  "x.y.kawasaki.jp": {
+   "ok": {
+    "registrableDomain": "x.y.kawasaki.jp",
+    "tld": "y.kawasaki.jp"
+   },
+   "cleaned": "x.y.kawasaki.jp"
+  },
+  "www.ck": {
+   "ok": {
+    "registrableDomain": "www.ck",
+    "tld": "ck"
+   },
+   "cleaned": "www.ck"
+  },
+  "foo.www.ck": {
+   "ok": {
+    "registrableDomain": "www.ck",
+    "tld": "ck"
+   },
+   "cleaned": "foo.www.ck"
+  },
+  "example.github.io": {
+   "ok": {
+    "registrableDomain": "github.io",
+    "tld": "io"
+   },
+   "cleaned": "example.github.io"
+  },
+  ".acme.com": {
+   "ok": {
+    "registrableDomain": "acme.com",
+    "tld": "com"
+   },
+   "cleaned": ".acme.com"
+  },
+  "acme..com": {
+   "ok": {
+    "registrableDomain": "acme..com",
+    "tld": null
+   },
+   "cleaned": "acme..com"
+  },
+  "ACME.COM": {
+   "ok": {
+    "registrableDomain": "acme.com",
+    "tld": "com"
+   },
+   "cleaned": "acme.com"
+  },
+  "ä.com.": {
+   "ok": {
+    "registrableDomain": "xn--4ca.com",
+    "tld": "com"
+   },
+   "cleaned": "xn--4ca.com"
+  },
+  "-bad.com": {
+   "ok": {
+    "registrableDomain": "-bad.com",
+    "tld": null
+   },
+   "cleaned": "-bad.com"
+  },
+  "xn--zz.com": {
+   "ok": {
+    "registrableDomain": "xn--zz.com",
+    "tld": "com"
+   },
+   "cleaned": "xn--zz.com"
+  },
+  "Ab😀.com": {
+   "ok": {
+    "registrableDomain": "xn--ab-oo82a.com",
+    "tld": "com"
+   },
+   "cleaned": "xn--ab-oo82a.com"
+  }
+ },
+ "reports": {
+  "mail": {
+   "domain": "www.acme.com",
+   "registrableDomain": "acme.com",
+   "resolvedAt": "2026-01-01T00:00:00.000Z",
+   "responseTimeMs": 123,
+   "verdict": "mail_twins",
+   "headline": "Lookalikes can send mail that looks like you",
+   "summary": "2 lookalike domain(s) have active MX or SPF records configured and can send mail. DMARC on acme.com cannot stop emails sent from these separate domains.",
+   "disclaimer": "This is a finite public-DNS scan of common permutations, not every possible lookalike on the internet or proof of an active attack.",
+   "scanned": 65,
+   "hits": [
+    {
+     "name": "acme-login.com",
+     "unicodeName": null,
+     "trick": "affix",
+     "registered": true,
+     "mailCapable": true,
+     "mx": true,
+     "spf": true
+    },
+    {
+     "name": "acme.co",
+     "unicodeName": null,
+     "trick": "tld",
+     "registered": true,
+     "mailCapable": true,
+     "mx": false,
+     "spf": true
+    },
+    {
+     "name": "acm.com",
+     "unicodeName": null,
+     "trick": "typo",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    },
+    {
+     "name": "acme.io",
+     "unicodeName": null,
+     "trick": "tld",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    },
+    {
+     "name": "xn--cme-7cd.com",
+     "unicodeName": "аcme.com",
+     "trick": "homoglyph",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    }
+   ],
+   "nextStep": {
+    "title": "Enforce DMARC & monitor lookalikes",
+    "body": "Enforce p=reject on acme.com in Reloop so authentic mail is recognizable, and consider defensive registrations for critical service prefixes.",
+    "href": "/dashboard/signup"
+   }
+  },
+  "parked": {
+   "domain": "acme.com",
+   "registrableDomain": "acme.com",
+   "resolvedAt": "2026-01-01T00:00:00.000Z",
+   "responseTimeMs": 5,
+   "verdict": "parked_twins",
+   "headline": "Twins exist; none look set up to send",
+   "summary": "3 lookalike domain(s) are registered with active DNS, but none currently publish MX or SPF mail records.",
+   "disclaimer": "This is a finite public-DNS scan of common permutations, not every possible lookalike on the internet or proof of an active attack.",
+   "scanned": 65,
+   "hits": [
+    {
+     "name": "acm.com",
+     "unicodeName": null,
+     "trick": "typo",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    },
+    {
+     "name": "acme.io",
+     "unicodeName": null,
+     "trick": "tld",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    },
+    {
+     "name": "xn--cme-7cd.com",
+     "unicodeName": "аcme.com",
+     "trick": "homoglyph",
+     "registered": true,
+     "mailCapable": false,
+     "mx": false,
+     "spf": false
+    }
+   ],
+   "nextStep": {
+    "title": "Lock down your primary sending domain",
+    "body": "Keep your authentic domain acme.com locked with SPF, DKIM, and DMARC in Reloop to protect your brand reputation.",
+    "href": "/dashboard/signup"
+   }
+  },
+  "clear": {
+   "domain": "acme.com",
+   "registrableDomain": "acme.com",
+   "resolvedAt": "2026-01-01T00:00:00.000Z",
+   "responseTimeMs": 7,
+   "verdict": "clear_scan",
+   "headline": "No common lookalikes in this scan",
+   "summary": "None of the 63 generated lookalike permutations resolved active DNS or mail records. This scan covered top alternative TLDs, common typos, hyphens, and homoglyphs.",
+   "disclaimer": "This is a finite public-DNS scan of common permutations, not every possible lookalike on the internet or proof of an active attack.",
+   "scanned": 63,
+   "hits": [],
+   "nextStep": {
+    "title": "Maintain 100% email authentication",
+    "body": "Ensure acme.com is fully authenticated in Reloop so mailbox providers always verify your legitimate outbound mail.",
+    "href": "/dashboard/signup"
+   }
+  }
+ }
+}

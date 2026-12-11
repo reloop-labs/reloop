@@ -1,0 +1,46 @@
+{
+	"txt": {
+		"reloop.sh": [["v=spf1 include:_spf.reloop.sh ~all"], ["google-site=x"]],
+		"reloop._domainkey.reloop.sh": [["v=DKIM1; k=rsa; ", "p=MIGfMA0"]],
+		"_dmarc.reloop.sh": [["v=DMARC1; p=reject; rua=mailto:d@reloop.sh"]],
+		"shop.example": [["v=spf1 +all"]],
+		"_dmarc.shop.example": "ENOTFOUND",
+		"example.org": "ENODATA",
+		"_dmarc.example.org": [["v=DMARC1; p=quarantine"]],
+		"bounce.example.fr": [["v=spf1 -all"]],
+		"_dmarc.example.fr": [["v=DMARC1;p=none"]],
+		"letters.example": "ESERVFAIL",
+		"bounce.pub.example": [["v=spf1 ip4:93.184.216.34 -all"]],
+		"sel1._domainkey.pub.example": [["v=DKIM1; p=abc"]],
+		"_dmarc.pub.example": [["v=DMARC1; p=quarantine; adkim=s"]],
+		"dk.example": "DEADLINE",
+		"sub.dk.example": [["v=spf1 ~all"]],
+		"_dmarc.sub.dk.example": "ENOTFOUND",
+		"_dmarc.dk.example": [["v=DMARC1; p=none"]],
+		"gone._domainkey.nokey.example": "ENOTFOUND",
+		"nokey.example": [["v=spf1 ?all"]],
+		"_dmarc.nokey.example": [["v=DMARC1; p=reject"]],
+		"k1._domainkey.reject.example": [[""]],
+		"reject.example": [["v=spf1 mx -all"]],
+		"ar.example": [["v=spf1 -all"]],
+		"_dmarc.ar.example": [["v=DMARC1; p=none; sp=reject"]],
+		"multi.example": [["v=spf1 -all"], ["v=spf1 ~all"]],
+		"loc.example": [["v=spf1 a -all"]],
+		"spfvar.example": [["v=spf1 ?all"]],
+		"k._domainkey.spfvar.example": [["v=DKIM1; p=x"]],
+		"_dmarc.spfvar.example": [["v=DMARC1; p=reject"]],
+		"edge.example": "ETIMEOUT",
+		"_dmarc.loc.example": [["V=DMARC1; p=none"]]
+	},
+	"ptr": {
+		"93.184.216.34": ["mx.pub.example", "other.example"],
+		"8.8.8.8": ["dns.google"],
+		"2606:2800:220:1:248:1893:25c8:1946": "ENOTFOUND",
+		"9.10.11.12": "ESERVFAIL"
+	},
+	"a": {
+		"mx.pub.example": ["93.184.216.34"],
+		"dns.google": ["8.8.4.4"]
+	},
+	"aaaa": {}
+}

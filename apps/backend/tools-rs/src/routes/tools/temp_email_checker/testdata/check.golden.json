@@ -1,0 +1,857 @@
+{
+ "alex.hunter@temp-mail.org": {
+  "input": "alex.hunter@temp-mail.org",
+  "kind": "email",
+  "domain": "temp-mail.org",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "temp-mail.org"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx1.temp-mail.org",
+   "mx2.temp-mail.org"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "info@acme.com": {
+  "input": "info@acme.com",
+  "kind": "email",
+  "domain": "acme.com",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": true,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.acme.com"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX"
+  ]
+ },
+ "alex@reloop.sh": {
+  "input": "alex@reloop.sh",
+  "kind": "email",
+  "domain": "reloop.sh",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "aspmx.l.google.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "tempmail.com": {
+  "input": "tempmail.com",
+  "kind": "domain",
+  "domain": "tempmail.com",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "tempmail.com"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.tempmail.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "not-an-email": {
+  "input": "not-an-email",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-single-label",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "  User+Tag@Gmail.com ": {
+  "input": "user+tag@gmail.com",
+  "kind": "email",
+  "domain": "gmail.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": false,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "gmail-smtp-in.l.google.com"
+  ],
+  "confidence": 0.95,
+  "riskScore": 0.08,
+  "flags": [
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ]
+ },
+ "you@mailinator.com": {
+  "input": "you@mailinator.com",
+  "kind": "email",
+  "domain": "mailinator.com",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "mailinator.com"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.mailinator.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "x@münchen.de": {
+  "input": "x@münchen.de",
+  "kind": "email",
+  "domain": "xn--mnchen-3ya.de",
+  "unicodeDomain": "münchen.de",
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.xn--mnchen-3ya.de"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "noreply123@company.com": {
+  "input": "noreply123@company.com",
+  "kind": "email",
+  "domain": "company.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.company.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "bad-syntax@": {
+  "input": "bad-syntax@",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "no-domain",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "a@b": {
+  "input": "a@b",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-single-label",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "test@unknown-rotating-temp.xyz": {
+  "input": "test@unknown-rotating-temp.xyz",
+  "kind": "email",
+  "domain": "unknown-rotating-temp.xyz",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "unknown-rotating-temp.xyz"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.unknown-rotating-temp.xyz"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "user@brand-new-stealth-domain.io": {
+  "input": "user@brand-new-stealth-domain.io",
+  "kind": "email",
+  "domain": "brand-new-stealth-domain.io",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "brand-new-stealth-domain.io"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx1.1secmail.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "user@vanity-domain.xyz": {
+  "input": "user@vanity-domain.xyz",
+  "kind": "email",
+  "domain": "vanity-domain.xyz",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "vanity-domain.xyz"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.vanity-domain.xyz"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ]
+ },
+ "support@acme.corp": {
+  "input": "support@acme.corp",
+  "kind": "email",
+  "domain": "acme.corp",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": true,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.acme.corp"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX"
+  ]
+ },
+ "user@nomx.com": {
+  "input": "user@nomx.com",
+  "kind": "email",
+  "domain": "nomx.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ]
+ },
+ "user@nomx2.com": {
+  "input": "user@nomx2.com",
+  "kind": "email",
+  "domain": "nomx2.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ]
+ },
+ "alex@mxerror.com": {
+  "input": "alex@mxerror.com",
+  "kind": "email",
+  "domain": "mxerror.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "someone@zoho.com": {
+  "input": "someone@zoho.com",
+  "kind": "email",
+  "domain": "zoho.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": false,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "mx.zoho.com"
+  ],
+  "confidence": 0.95,
+  "riskScore": 0.08,
+  "flags": [
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ]
+ },
+ "admin+x@outlook.com": {
+  "input": "admin+x@outlook.com",
+  "kind": "email",
+  "domain": "outlook.com",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": true,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "outlook-com.olc.protection.outlook.com"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX",
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ]
+ },
+ "<mailto:Foo@Bar.com>": {
+  "input": "mailto:foo@bar.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "Ünïcödé9@company.com": {
+  "input": "ünïcödé9@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "donotreply@acme.corp": {
+  "input": "donotreply@acme.corp",
+  "kind": "email",
+  "domain": "acme.corp",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.acme.corp"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "@acme.com": {
+  "input": "@acme.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-empty",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "a@@acme.com": {
+  "input": "a@@acme.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "multiple-at",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "x@-bad.com": {
+  "input": "x@-bad.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-label-hyphen",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "x@acme.c": {
+  "input": "x@acme.c",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "tld-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "user@acme.com.": {
+  "input": "user@acme.com.",
+  "kind": "email",
+  "domain": "acme.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.acme.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": []
+ },
+ "﻿tab\t@company.com": {
+  "input": "tab\t@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "Ω😀x@company.com": {
+  "input": "ω😀x@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ]
+ },
+ "first.last@sub.acme.com": {
+  "input": "first.last@sub.acme.com",
+  "kind": "email",
+  "domain": "sub.acme.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ]
+ }
+}

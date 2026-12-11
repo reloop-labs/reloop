@@ -1,0 +1,3872 @@
+{
+ "inputs": {
+  "auths": {
+   "strong.example": {
+    "domain": "strong.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 100,
+    "grade": "A+",
+    "verdict": "fully_aligned",
+    "verdictLabel": "Fully Protected & Aligned",
+    "spf": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+     "qualifier": "-all",
+     "lookupCount": 2,
+     "mechanisms": [
+      "include:_spf.google.com",
+      "include:sendgrid.net",
+      "ip4:192.0.2.0/24",
+      "ip6:2001:db8::/32",
+      "-all"
+     ],
+     "includes": [
+      "_spf.google.com",
+      "sendgrid.net"
+     ],
+     "ip4": [
+      "192.0.2.0/24"
+     ],
+     "ip6": [
+      "2001:db8::/32"
+     ],
+     "warnings": []
+    },
+    "dkim": {
+     "status": "pass",
+     "published": true,
+     "selector": "google",
+     "rawRecord": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "keyLength": 2048,
+     "algorithm": "rsa",
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": []
+    },
+    "dmarc": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+     "policy": "reject",
+     "subdomainPolicy": "none",
+     "percentage": 100,
+     "rua": [
+      "mailto:a@strong.example",
+      "mailto:b@strong.example"
+     ],
+     "ruf": [
+      "mailto:f@strong.example"
+     ],
+     "dkimAlignment": "strict (s)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": []
+    },
+    "mx": {
+     "status": "pass",
+     "published": true,
+     "provider": "Google Workspace",
+     "records": [
+      {
+       "exchange": "aspmx.l.google.com",
+       "priority": 1
+      },
+      {
+       "exchange": "alt1.aspmx.l.google.com",
+       "priority": 5
+      },
+      {
+       "exchange": "alt2.aspmx.l.google.com",
+       "priority": 5
+      }
+     ],
+     "warnings": []
+    },
+    "bimi": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=BIMI1; l= https://strong.example/logo.svg ; a=https://strong.example/vmc.pem",
+     "svgUrl": "https://strong.example/logo.svg",
+     "vmcUrl": "https://strong.example/vmc.pem"
+    },
+    "mtaSts": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=STSv1; id=20240101",
+     "mode": "enforce"
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "pass",
+      "message": "Configured with 3 mail exchange server(s) via Google Workspace",
+      "details": "aspmx.l.google.com (priority 1), alt1.aspmx.l.google.com (priority 5), alt2.aspmx.l.google.com (priority 5)"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "pass",
+      "message": "SPF published with 2/10 DNS lookups and '-all' qualifier",
+      "details": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "pass",
+      "message": "DMARC published with policy 'p=reject' and reports to mailto:a@strong.example",
+      "details": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "pass",
+      "message": "Found DKIM key for selector 'google' (2048-bit RSA)",
+      "details": "google._domainkey.strong.example"
+     },
+     {
+      "id": "bimi-record",
+      "name": "Brand Indicators (BIMI)",
+      "category": "security",
+      "status": "pass",
+      "message": "BIMI record published — avatar logo displayed in supporting inboxes",
+      "details": "https://strong.example/logo.svg"
+     },
+     {
+      "id": "mta-sts",
+      "name": "Mail Transport Security (MTA-STS)",
+      "category": "security",
+      "status": "pass",
+      "message": "MTA-STS policy record published for encrypted TLS transmission"
+     }
+    ]
+   },
+   "weak.example": {
+    "domain": "weak.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 45,
+    "grade": "C",
+    "verdict": "misconfigured",
+    "verdictLabel": "Misconfigured — Policy Gaps Detected",
+    "spf": {
+     "status": "warn",
+     "published": true,
+     "rawRecord": "v=spf1 a mx ptr all +all",
+     "qualifier": "+all",
+     "lookupCount": 4,
+     "mechanisms": [
+      "a",
+      "mx",
+      "ptr",
+      "all",
+      "+all"
+     ],
+     "includes": [],
+     "ip4": [],
+     "ip6": [],
+     "warnings": [
+      "The 'ptr' mechanism is deprecated in RFC 7208 and slows down mail delivery.",
+      "The '+all' qualifier allows ANY IP on the internet to spoof email for your domain."
+     ]
+    },
+    "dkim": {
+     "status": "info",
+     "published": false,
+     "selector": null,
+     "rawRecord": null,
+     "publicKey": null,
+     "keyLength": null,
+     "algorithm": null,
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+     ]
+    },
+    "dmarc": {
+     "status": "warn",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=none",
+     "policy": "none",
+     "subdomainPolicy": null,
+     "percentage": 100,
+     "rua": [],
+     "ruf": [],
+     "dkimAlignment": "relaxed (r)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": [
+      "DMARC policy is set to 'p=none' (monitoring only). Spoofed messages will still reach inboxes.",
+      "No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports."
+     ]
+    },
+    "mx": {
+     "status": "fail",
+     "published": false,
+     "provider": null,
+     "records": [],
+     "warnings": [
+      "MX lookup returned no records or timed out."
+     ]
+    },
+    "bimi": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=BIMI1;",
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "warn",
+      "message": "No active MX records found"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "warn",
+      "message": "SPF published with 4/10 DNS lookups and '+all' qualifier",
+      "details": "v=spf1 a mx ptr all +all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "warn",
+      "message": "DMARC published with policy 'p=none'",
+      "details": "v=DMARC1; p=none"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "info",
+      "message": "No standard DKIM selector detected — enter your custom selector above to verify"
+     },
+     {
+      "id": "bimi-record",
+      "name": "Brand Indicators (BIMI)",
+      "category": "security",
+      "status": "pass",
+      "message": "BIMI record published — avatar logo displayed in supporting inboxes"
+     }
+    ]
+   },
+   "multi.example": {
+    "domain": "multi.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 15,
+    "grade": "F",
+    "verdict": "vulnerable",
+    "verdictLabel": "Vulnerable to Email Spoofing",
+    "spf": {
+     "status": "fail",
+     "published": true,
+     "rawRecord": "v=spf1 -all",
+     "qualifier": null,
+     "lookupCount": 0,
+     "mechanisms": [],
+     "includes": [],
+     "ip4": [],
+     "ip6": [],
+     "warnings": [
+      "Multiple SPF records found (2). RFC 7208 Section 3.2 specifies that multiple SPF records cause a PermError."
+     ]
+    },
+    "dkim": {
+     "status": "info",
+     "published": false,
+     "selector": null,
+     "rawRecord": null,
+     "publicKey": null,
+     "keyLength": null,
+     "algorithm": null,
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+     ]
+    },
+    "dmarc": {
+     "status": "fail",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=reject",
+     "policy": null,
+     "subdomainPolicy": null,
+     "percentage": null,
+     "rua": [],
+     "ruf": [],
+     "dkimAlignment": null,
+     "spfAlignment": null,
+     "warnings": [
+      "Multiple DMARC records found. Only one DMARC record is permitted."
+     ]
+    },
+    "mx": {
+     "status": "info",
+     "published": false,
+     "provider": null,
+     "records": [],
+     "warnings": [
+      "Null MX published (RFC 7505). This domain explicitly accepts no email."
+     ]
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "info",
+      "message": "Null MX published — domain does not accept email",
+      "details": "0 ."
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "fail",
+      "message": "Multiple SPF records found (2) — causes PermError",
+      "details": "v=spf1 -all | v=spf1 include:mailgun.org ~all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "fail",
+      "message": "Multiple DMARC records found — invalid configuration"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "info",
+      "message": "No standard DKIM selector detected — enter your custom selector above to verify"
+     }
+    ]
+   },
+   "timeout.example": {
+    "domain": "timeout.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 10,
+    "grade": "F",
+    "verdict": "vulnerable",
+    "verdictLabel": "Vulnerable to Email Spoofing",
+    "spf": {
+     "status": "fail",
+     "published": false,
+     "rawRecord": null,
+     "qualifier": null,
+     "lookupCount": 0,
+     "mechanisms": [],
+     "includes": [],
+     "ip4": [],
+     "ip6": [],
+     "warnings": [
+      "Failed to query root domain TXT records."
+     ]
+    },
+    "dkim": {
+     "status": "info",
+     "published": false,
+     "selector": null,
+     "rawRecord": null,
+     "publicKey": null,
+     "keyLength": null,
+     "algorithm": null,
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+     ]
+    },
+    "dmarc": {
+     "status": "fail",
+     "published": false,
+     "rawRecord": null,
+     "policy": null,
+     "subdomainPolicy": null,
+     "percentage": null,
+     "rua": [],
+     "ruf": [],
+     "dkimAlignment": null,
+     "spfAlignment": null,
+     "warnings": [
+      "No DMARC record found at _dmarc.timeout.example"
+     ]
+    },
+    "mx": {
+     "status": "fail",
+     "published": false,
+     "provider": null,
+     "records": [],
+     "warnings": [
+      "MX lookup returned no records or timed out."
+     ]
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "warn",
+      "message": "No active MX records found"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "fail",
+      "message": "Missing SPF record"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "fail",
+      "message": "Missing DMARC record"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "info",
+      "message": "No standard DKIM selector detected — enter your custom selector above to verify"
+     }
+    ]
+   },
+   "nested.example": {
+    "domain": "nested.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 90,
+    "grade": "A+",
+    "verdict": "fully_aligned",
+    "verdictLabel": "Fully Protected & Aligned",
+    "spf": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all",
+     "qualifier": "~all",
+     "lookupCount": 4,
+     "mechanisms": [
+      "include:spf.nested.example",
+      "include:unknown.vendor.example",
+      "include:spf.nested.example",
+      "include:spf.protection.outlook.com",
+      "ip4:203.0.113.10",
+      "~all"
+     ],
+     "includes": [
+      "spf.nested.example",
+      "unknown.vendor.example",
+      "spf.nested.example",
+      "spf.protection.outlook.com"
+     ],
+     "ip4": [
+      "203.0.113.10"
+     ],
+     "ip6": [],
+     "warnings": []
+    },
+    "dkim": {
+     "status": "pass",
+     "published": true,
+     "selector": "k1",
+     "rawRecord": "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+     "publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+     "keyLength": 1024,
+     "algorithm": "rsa",
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "1024-bit DKIM key detected. Upgrading to a 2048-bit RSA key is recommended by NIST."
+     ]
+    },
+    "dmarc": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example",
+     "policy": "quarantine",
+     "subdomainPolicy": null,
+     "percentage": 50,
+     "rua": [
+      "mailto:d@nested.example"
+     ],
+     "ruf": [],
+     "dkimAlignment": "relaxed (r)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": [
+      "DMARC policy applies to only 50% of outbound messages."
+     ]
+    },
+    "mx": {
+     "status": "pass",
+     "published": true,
+     "provider": "Microsoft 365 / Outlook",
+     "records": [
+      {
+       "exchange": "nested-example.mail.protection.outlook.com",
+       "priority": 0
+      }
+     ],
+     "warnings": []
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "pass",
+      "message": "Configured with 1 mail exchange server(s) via Microsoft 365 / Outlook",
+      "details": "nested-example.mail.protection.outlook.com (priority 0)"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "pass",
+      "message": "SPF published with 4/10 DNS lookups and '~all' qualifier",
+      "details": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "pass",
+      "message": "DMARC published with policy 'p=quarantine' and reports to mailto:d@nested.example",
+      "details": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "pass",
+      "message": "Found DKIM key for selector 'k1' (1024-bit RSA)",
+      "details": "k1._domainkey.nested.example"
+     }
+    ]
+   },
+   "crowded.example": {
+    "domain": "crowded.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 55,
+    "grade": "C",
+    "verdict": "misconfigured",
+    "verdictLabel": "Misconfigured — Policy Gaps Detected",
+    "spf": {
+     "status": "fail",
+     "published": true,
+     "rawRecord": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all",
+     "qualifier": "?all",
+     "lookupCount": 13,
+     "mechanisms": [
+      "include:_spf.google.com",
+      "include:amazonses.com",
+      "include:sendgrid.net",
+      "include:servers.mcsv.net",
+      "include:mail.zendesk.com",
+      "include:hubspotemail.net",
+      "include:mailgun.org",
+      "include:spf.mtasv.net",
+      "include:_spf.salesforce.com",
+      "include:sparkpostmail.com",
+      "include:customer.io",
+      "exists:%{i}.x.example",
+      "redirect=_spf.crowded.example",
+      "?all"
+     ],
+     "includes": [
+      "_spf.google.com",
+      "amazonses.com",
+      "sendgrid.net",
+      "servers.mcsv.net",
+      "mail.zendesk.com",
+      "hubspotemail.net",
+      "mailgun.org",
+      "spf.mtasv.net",
+      "_spf.salesforce.com",
+      "sparkpostmail.com",
+      "customer.io"
+     ],
+     "ip4": [],
+     "ip6": [],
+     "warnings": [
+      "SPF contains 13 DNS lookup mechanisms, exceeding the RFC 7208 limit of 10 (PermError)."
+     ]
+    },
+    "dkim": {
+     "status": "warn",
+     "published": true,
+     "selector": "selector1",
+     "rawRecord": "v=DKIM1; k=; p=",
+     "publicKey": "",
+     "keyLength": null,
+     "algorithm": "",
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "DKIM record is missing the public key ('p=') tag."
+     ]
+    },
+    "dmarc": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=reject; pct=abc; sp=reject",
+     "policy": "reject",
+     "subdomainPolicy": "reject",
+     "percentage": 100,
+     "rua": [],
+     "ruf": [],
+     "dkimAlignment": "relaxed (r)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": [
+      "No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports."
+     ]
+    },
+    "mx": {
+     "status": "pass",
+     "published": true,
+     "provider": "Zoho Mail",
+     "records": [
+      {
+       "exchange": "mx.zoho.eu",
+       "priority": 10
+      }
+     ],
+     "warnings": []
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "pass",
+      "message": "Configured with 1 mail exchange server(s) via Zoho Mail",
+      "details": "mx.zoho.eu (priority 10)"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "fail",
+      "message": "SPF published with 13/10 DNS lookups and '?all' qualifier",
+      "details": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "pass",
+      "message": "DMARC published with policy 'p=reject'",
+      "details": "v=DMARC1; p=reject; pct=abc; sp=reject"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "warn",
+      "message": "Found DKIM key for selector 'selector1' (RSA)",
+      "details": "selector1._domainkey.crowded.example"
+     }
+    ]
+   },
+   "sendonly.example": {
+    "domain": "sendonly.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 90,
+    "grade": "A+",
+    "verdict": "fully_aligned",
+    "verdictLabel": "Fully Protected & Aligned",
+    "spf": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=spf1 include:amazonses.com ~all",
+     "qualifier": "~all",
+     "lookupCount": 1,
+     "mechanisms": [
+      "include:amazonses.com",
+      "~all"
+     ],
+     "includes": [
+      "amazonses.com"
+     ],
+     "ip4": [],
+     "ip6": [],
+     "warnings": []
+    },
+    "dkim": {
+     "status": "pass",
+     "published": true,
+     "selector": "ses",
+     "rawRecord": "v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "keyLength": 2048,
+     "algorithm": "rsa",
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": []
+    },
+    "dmarc": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example",
+     "policy": "reject",
+     "subdomainPolicy": null,
+     "percentage": 100,
+     "rua": [
+      "mailto:x@sendonly.example"
+     ],
+     "ruf": [],
+     "dkimAlignment": "relaxed (r)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": []
+    },
+    "mx": {
+     "status": "fail",
+     "published": false,
+     "provider": null,
+     "records": [],
+     "warnings": [
+      "MX lookup returned no records or timed out."
+     ]
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "warn",
+      "message": "No active MX records found"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "pass",
+      "message": "SPF published with 1/10 DNS lookups and '~all' qualifier",
+      "details": "v=spf1 include:amazonses.com ~all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "pass",
+      "message": "DMARC published with policy 'p=reject' and reports to mailto:x@sendonly.example",
+      "details": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "pass",
+      "message": "Found DKIM key for selector 'ses' (2048-bit RSA)",
+      "details": "ses._domainkey.sendonly.example"
+     }
+    ]
+   },
+   "ips.example": {
+    "domain": "ips.example",
+    "resolvedAt": "<time>",
+    "responseTimeMs": 0,
+    "score": 90,
+    "grade": "A+",
+    "verdict": "fully_aligned",
+    "verdictLabel": "Fully Protected & Aligned",
+    "spf": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all",
+     "qualifier": "-all",
+     "lookupCount": 0,
+     "mechanisms": [
+      "ip4:203.0.113.10",
+      "ip4:203.0.113.11",
+      "ip6:2001:db8::1",
+      "-all"
+     ],
+     "includes": [],
+     "ip4": [
+      "203.0.113.10",
+      "203.0.113.11"
+     ],
+     "ip6": [
+      "2001:db8::1"
+     ],
+     "warnings": []
+    },
+    "dkim": {
+     "status": "info",
+     "published": false,
+     "selector": null,
+     "rawRecord": null,
+     "publicKey": null,
+     "keyLength": null,
+     "algorithm": null,
+     "testedSelectors": [
+      "s1",
+      "google",
+      "default",
+      "k1",
+      "mail",
+      "selector1",
+      "smtp",
+      "k2",
+      "mandrill",
+      "sendgrid",
+      "postmark",
+      "ses"
+     ],
+     "warnings": [
+      "No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+     ]
+    },
+    "dmarc": {
+     "status": "pass",
+     "published": true,
+     "rawRecord": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example",
+     "policy": "reject",
+     "subdomainPolicy": "reject",
+     "percentage": 100,
+     "rua": [
+      "mailto:r@ips.example"
+     ],
+     "ruf": [],
+     "dkimAlignment": "relaxed (r)",
+     "spfAlignment": "relaxed (r)",
+     "warnings": []
+    },
+    "mx": {
+     "status": "pass",
+     "published": true,
+     "provider": null,
+     "records": [
+      {
+       "exchange": "mail.ips.example",
+       "priority": 10
+      }
+     ],
+     "warnings": []
+    },
+    "bimi": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "svgUrl": null,
+     "vmcUrl": null
+    },
+    "mtaSts": {
+     "status": "info",
+     "published": false,
+     "rawRecord": null,
+     "mode": null
+    },
+    "diagnostics": [
+     {
+      "id": "mx-records",
+      "name": "Mail Routing (MX)",
+      "category": "mx",
+      "status": "pass",
+      "message": "Configured with 1 mail exchange server(s)",
+      "details": "mail.ips.example (priority 10)"
+     },
+     {
+      "id": "spf-record",
+      "name": "Sender Policy Framework (SPF)",
+      "category": "spf",
+      "status": "pass",
+      "message": "SPF published with 0/10 DNS lookups and '-all' qualifier",
+      "details": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+     },
+     {
+      "id": "dmarc-record",
+      "name": "DMARC Policy Enforcement",
+      "category": "dmarc",
+      "status": "pass",
+      "message": "DMARC published with policy 'p=reject' and reports to mailto:r@ips.example",
+      "details": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example"
+     },
+     {
+      "id": "dkim-record",
+      "name": "DKIM Signature & Key",
+      "category": "dkim",
+      "status": "info",
+      "message": "No standard DKIM selector detected — enter your custom selector above to verify"
+     }
+    ]
+   }
+  },
+  "ages": {
+   "x.com|not_registered": {
+    "domain": "x.com",
+    "registrableDomain": "x.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "not_registered",
+    "headline": "This domain isn’t registered",
+    "summary": "No active registration records were found for x.com. You cannot send emails until the domain is registered.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": false
+    },
+    "nextStep": {
+     "title": "Register your domain",
+     "body": "Purchase and register this domain with a registrar before setting up email routing in Reloop.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "x.sh|unknown_age": {
+    "domain": "mail.x.sh",
+    "registrableDomain": "x.sh",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "The public RDAP bootstrap does not list an age service for this TLD, but DNS shows x.sh is registered. We cannot display a creation date from rdap.org alone.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": "R",
+     "status": [
+      "active"
+     ],
+     "tld": "sh"
+    },
+    "nameservers": {
+     "hosts": [
+      "a.ns.cloudflare.com"
+     ],
+     "provider": "Cloudflare",
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Age is measured for x.sh (the registered domain). mail.x.sh does not have a separate registration date.",
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   },
+   "x.io|unknown_age": {
+    "domain": "x.io",
+    "registrableDomain": "x.io",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "Registration records for x.io could not be read. The domain appears to be live in DNS, so it is not treated as unregistered.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "io"
+    },
+    "nameservers": {
+     "hosts": [],
+     "provider": null,
+     "kind": "unknown"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   },
+   "held.com|held": {
+    "domain": "held.com",
+    "registrableDomain": "held.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "held",
+    "headline": "Registry is holding this name",
+    "summary": "The domain status indicates registry hold or pending deletion (client hold, serverHold). Outbound emails will fail until the hold is resolved.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2020-02-29T00:00:00.000Z",
+     "ageDays": 2477,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": "GoDaddy",
+     "status": [
+      "client hold",
+      "serverHold"
+     ],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.bodis.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Resolve registry hold",
+     "body": "Contact your domain registrar to verify ownership and unlock DNS nameservers.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "redacted.de|unknown_age": {
+    "domain": "redacted.de",
+    "registrableDomain": "redacted.de",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "unknown_age",
+    "headline": "We can’t see this domain’s age",
+    "summary": "The registry or ccTLD redacts the public creation date. We cannot determine whether mailbox filters consider this a brand new domain.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": null,
+     "ageDays": null,
+     "expiresAt": "2027-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "none"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "de"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.x.de"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Publish DNS authentication",
+     "body": "Even with an unknown registration date, configure SPF, DKIM, and DMARC in Reloop before sending high-volume mail.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   },
+   "new.com|too_new": {
+    "domain": "new.com",
+    "registrableDomain": "new.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 0 days old",
+    "summary": "Registered only today. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-11T01:00:00.000Z",
+     "ageDays": 0,
+     "expiresAt": "2026-12-30T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.sedoparking.com"
+     ],
+     "provider": null,
+     "kind": "parking"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Domain expires in 18 days. Renew your domain registration to protect sender reputation.",
+     "Nameservers point to a domain parking service rather than production email DNS.",
+     "No SPF or DMARC records published."
+    ]
+   },
+   "one.com|too_new": {
+    "domain": "one.com",
+    "registrableDomain": "one.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 1 day old",
+    "summary": "Registered only 1 day ago. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-10T01:00:00.000Z",
+     "ageDays": 1,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": false,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "DMARC record is missing."
+    ]
+   },
+   "five.com|too_new": {
+    "domain": "five.com",
+    "registrableDomain": "five.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "too_new",
+    "headline": "This domain is 5 days old",
+    "summary": "Registered only 5 days ago. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-12-06T09:00:00.000Z",
+     "ageDays": 5,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": false,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Configure DNS records while you wait",
+     "body": "Add your domain in Reloop and publish SPF, DKIM, and DMARC now. Allow at least 14 days before starting initial sending warmups.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "SPF record is missing."
+    ]
+   },
+   "cold.com|cold": {
+    "domain": "cold.com",
+    "registrableDomain": "cold.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "cold",
+    "headline": "This domain is 21 days old",
+    "summary": "Registered 21 days ago. Transactional trickles (e.g. password resets) are acceptable, but mass marketing or cold outreach will trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-11-20T00:00:00.000Z",
+     "ageDays": 21,
+     "expiresAt": "2025-01-01T00:00:00.000Z",
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Start gradual warmup with Reloop",
+     "body": "Connect your domain to Reloop to gradually ramp up sending volume with automated reputation protection.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "warm.com|warming": {
+    "domain": "warm.com",
+    "registrableDomain": "warm.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "warming",
+    "headline": "This domain is 1 month, 11 days old",
+    "summary": "Registered 42 days ago (1 month). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-10-30T00:00:00.000Z",
+     "ageDays": 42,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Monitor deliverability with Reloop",
+     "body": "Authenticate your domain and monitor inbox placement across Gmail, Yahoo, and Outlook.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "warm2.com|warming": {
+    "domain": "warm2.com",
+    "registrableDomain": "warm2.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "warming",
+    "headline": "This domain is 2 months, 21 days old",
+    "summary": "Registered 82 days ago (2 months). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-09-20T00:00:00.000Z",
+     "ageDays": 82,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Monitor deliverability with Reloop",
+     "body": "Authenticate your domain and monitor inbox placement across Gmail, Yahoo, and Outlook.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "est.com|established": {
+    "domain": "est.com",
+    "registrableDomain": "est.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 10 months, 10 days old",
+    "summary": "Registered 313 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2026-01-31T12:00:00.000Z",
+     "ageDays": 313,
+     "expiresAt": null,
+     "updatedAt": "2026-02-01T00:00:00.000Z",
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "google.com|mature": {
+    "domain": "www.google.com",
+    "registrableDomain": "google.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "mature",
+    "headline": "This domain is 29 years, 2 months, 26 days old",
+    "summary": "Registered 29 years, 2 months, 26 days ago (10,679 days). Domain age is completely mature and will not impact email deliverability.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "1997-09-15T04:00:00.000Z",
+     "ageDays": 10679,
+     "expiresAt": "2028-09-14T04:00:00.000Z",
+     "updatedAt": "2019-09-09T15:39:04.000Z",
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": "MarkMonitor Inc.",
+     "status": [
+      "client delete prohibited"
+     ],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "ns1.google.com"
+     ],
+     "provider": "Google Cloud DNS",
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": "reject",
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Send high-volume email with Reloop",
+     "body": "Scale your transactional and marketing emails with Reloop's developer API and SMTP infrastructure.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": [
+     "Age is measured for google.com (the registered domain). www.google.com does not have a separate registration date."
+    ]
+   },
+   "edge.co.uk|established": {
+    "domain": "edge.co.uk",
+    "registrableDomain": "edge.co.uk",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 1 year old",
+    "summary": "Registered 365 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2025-12-11T10:30:00.000Z",
+     "ageDays": 365,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "co.uk"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   },
+   "edge2.com|established": {
+    "domain": "edge2.com",
+    "registrableDomain": "edge2.com",
+    "resolvedAt": "2026-12-11T10:30:00.000Z",
+    "responseTimeMs": 12,
+    "verdict": "established",
+    "headline": "This domain is 1 year old",
+    "summary": "Registered 364 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement.",
+    "disclaimer": "Gmail and Outlook do not publish an exact age threshold. This evaluation provides Reloop’s sending guidance based on newly registered domain filters.",
+    "age": {
+     "createdAt": "2025-12-11T10:30:00.001Z",
+     "ageDays": 364,
+     "expiresAt": null,
+     "updatedAt": null,
+     "source": "rdap"
+    },
+    "registry": {
+     "registrar": null,
+     "status": [],
+     "tld": "com"
+    },
+    "nameservers": {
+     "hosts": [
+      "n"
+     ],
+     "provider": null,
+     "kind": "production"
+    },
+    "emailSetup": {
+     "spf": true,
+     "dmarc": true,
+     "dmarcPolicy": null,
+     "mx": true
+    },
+    "nextStep": {
+     "title": "Optimize deliverability with Reloop",
+     "body": "Ensure 100% SPF/DKIM/DMARC alignment and monitor spam rates directly in your dashboard.",
+     "href": "/dashboard/signup"
+    },
+    "warnings": []
+   }
+  }
+ },
+ "scenarios": [
+  {
+   "scenario": {
+    "name": "strong-mature-clean",
+    "domain": "strong.example",
+    "auth": "strong.example",
+    "age": "google.com|mature",
+    "lists": {},
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": [
+     "a.ns",
+     "b.ns"
+    ],
+    "ptr": true,
+    "ssl": {
+     "days": 90,
+     "issuer": {
+      "O": "Let's Encrypt",
+      "CN": "R11"
+     }
+    }
+   },
+   "result": {
+    "domain": "strong.example",
+    "score": 97,
+    "grade": "A+",
+    "verdict": "excellent",
+    "verdictLabel": "Outstanding reputation. Maximum deliverability confidence.",
+    "breakdown": {
+     "authentication": {
+      "score": 100,
+      "weight": 35,
+      "status": "pass",
+      "summary": "SPF pass, DKIM pass, DMARC pass"
+     },
+     "blocklist": {
+      "score": 100,
+      "weight": 30,
+      "status": "pass",
+      "summary": "7/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 100,
+      "weight": 20,
+      "status": "pass",
+      "summary": "10679 days old (mature)"
+     },
+     "dnsHealth": {
+      "score": 80,
+      "weight": 15,
+      "status": "pass",
+      "summary": "3 MX, 1 NS, SSL active"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+       "qualifier": "-all",
+       "status": "pass",
+       "detail": "SPF record published with qualifier '-all' (2/10 lookups)."
+      },
+      "dkim": {
+       "detected": true,
+       "selector": "google",
+       "record": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "status": "pass",
+       "detail": "DKIM active on selector 'google' (2048-bit rsa)."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+       "policy": "reject",
+       "pct": 100,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'reject' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 7,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 10679,
+      "createdDate": "1997-09-15T04:00:00.000Z",
+      "expiryDate": "2028-09-14T04:00:00.000Z",
+      "registrar": "MarkMonitor Inc.",
+      "tier": "mature",
+      "detail": "Registered 29 years, 2 months, 26 days ago (10,679 days). Domain age is completely mature and will not impact email deliverability."
+     },
+     "dnsHealth": {
+      "mxRecords": [
+       {
+        "exchange": "aspmx.l.google.com",
+        "priority": 1
+       },
+       {
+        "exchange": "alt1.aspmx.l.google.com",
+        "priority": 5
+       },
+       {
+        "exchange": "alt2.aspmx.l.google.com",
+        "priority": 5
+       }
+      ],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "ns1.google.com"
+      ],
+      "hasPtr": true,
+      "sslValid": true,
+      "sslDaysRemaining": 90,
+      "sslIssuer": "Let's Encrypt"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "pass",
+      "detail": "SPF record published with qualifier '-all' (2/10 lookups).",
+      "record": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "pass",
+      "detail": "DKIM active on selector 'google' (2048-bit rsa).",
+      "record": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'reject' (pct=100%).",
+      "record": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "pass",
+      "detail": "Clean across all 7 monitored domain DNS blocklist zones."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "pass",
+      "detail": "Registered 29 years, 2 months, 26 days ago (10,679 days). Domain age is completely mature and will not impact email deliverability."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "pass",
+      "detail": "3 MX server(s) configured (Google Workspace)."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected (Google Cloud DNS)."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "pass",
+      "detail": "Valid TLS certificate (90 days remaining, issued by Let's Encrypt)."
+     }
+    ],
+    "recommendations": [
+     "Age is measured for google.com (the registered domain). www.google.com does not have a separate registration date."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "no-auth-no-age",
+    "domain": "nothing.example",
+    "auth": null,
+    "age": null,
+    "lists": {
+     "spamhaus-dbl": [
+      "error"
+     ]
+    },
+    "a": [],
+    "ns": [],
+    "ptr": false,
+    "ssl": null
+   },
+   "result": {
+    "domain": "nothing.example",
+    "score": 33,
+    "grade": "F",
+    "verdict": "critical",
+    "verdictLabel": "Critical issues detected. High risk of inbox rejection.",
+    "breakdown": {
+     "authentication": {
+      "score": 0,
+      "weight": 35,
+      "status": "fail",
+      "summary": "SPF fail, DKIM fail, DMARC fail"
+     },
+     "blocklist": {
+      "score": 75,
+      "weight": 30,
+      "status": "warn",
+      "summary": "6/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 50,
+      "weight": 20,
+      "status": "warn",
+      "summary": "Stage: unknown"
+     },
+     "dnsHealth": {
+      "score": 0,
+      "weight": 15,
+      "status": "fail",
+      "summary": "0 MX, 0 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": false,
+       "status": "fail",
+       "detail": "No SPF record published."
+      },
+      "dkim": {
+       "detected": false,
+       "status": "fail",
+       "detail": "No DKIM record found."
+      },
+      "dmarc": {
+       "exists": false,
+       "status": "fail",
+       "detail": "No DMARC record detected at _dmarc.nothing.example"
+      }
+     },
+     "blocklist": {
+      "cleanCount": 6,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "tier": "unknown",
+      "detail": "Domain age evaluation."
+     },
+     "dnsHealth": {
+      "mxRecords": [],
+      "aRecords": [],
+      "nsRecords": [],
+      "hasPtr": false,
+      "sslValid": false
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "fail",
+      "detail": "No SPF record published."
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "fail",
+      "detail": "No DKIM record found."
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "fail",
+      "detail": "No DMARC record detected at _dmarc.nothing.example"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "warn",
+      "detail": "Not listed on 6 of 7 domain blocklists; 1 could not be queried, so the result is incomplete."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "warn",
+      "detail": "Domain age could not be verified."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "fail",
+      "detail": "No MX records found for receiving reply mail."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "fail",
+      "detail": "Domain does not resolve to an IPv4 (A) record."
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "0 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "Publish an SPF record with 'v=spf1 ... ~all' to authorize sending servers.",
+     "Add a DMARC policy at '_dmarc.nothing.example' to protect against email spoofing."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "weak-new-dbl-listed",
+    "domain": "weak.example",
+    "auth": "weak.example",
+    "age": "new.com|too_new",
+    "lists": {
+     "spamhaus-dbl": [
+      "listed",
+      "127.0.1.2"
+     ],
+     "sem-fresh": [
+      "listed",
+      "127.0.0.2"
+     ]
+    },
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": [
+     "only.ns"
+    ],
+    "ptr": false,
+    "ssl": {
+     "days": 10,
+     "issuer": {
+      "CN": "Only CN"
+     }
+    }
+   },
+   "result": {
+    "domain": "weak.example",
+    "score": 26,
+    "grade": "F",
+    "verdict": "critical",
+    "verdictLabel": "Listed on Spamhaus DBL, Spam Eating Monkey Fresh. Mail mentioning this domain is likely to be rejected or junked until it is delisted.",
+    "breakdown": {
+     "authentication": {
+      "score": 45,
+      "weight": 35,
+      "status": "warn",
+      "summary": "SPF warn, DKIM warn, DMARC warn"
+     },
+     "blocklist": {
+      "score": 0,
+      "weight": 30,
+      "status": "fail",
+      "summary": "5/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 15,
+      "weight": 20,
+      "status": "fail",
+      "summary": "0 days old (new)"
+     },
+     "dnsHealth": {
+      "score": 47,
+      "weight": 15,
+      "status": "fail",
+      "summary": "0 MX, 1 NS, SSL active"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 a mx ptr all +all",
+       "qualifier": "+all",
+       "status": "warn",
+       "detail": "SPF record published with qualifier '+all' (4/10 lookups)."
+      },
+      "dkim": {
+       "detected": false,
+       "status": "warn",
+       "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=none",
+       "policy": "none",
+       "pct": 100,
+       "status": "warn",
+       "detail": "DMARC policy is set to 'none' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 5,
+      "listedCount": 2,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": true,
+        "returnCode": "127.0.1.2"
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": true,
+        "returnCode": "127.0.0.2"
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 0,
+      "createdDate": "2026-12-11T01:00:00.000Z",
+      "expiryDate": "2026-12-30T00:00:00.000Z",
+      "tier": "new",
+      "detail": "Registered only today. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts."
+     },
+     "dnsHealth": {
+      "mxRecords": [],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "ns1.sedoparking.com"
+      ],
+      "hasPtr": false,
+      "sslValid": true,
+      "sslDaysRemaining": 10,
+      "sslIssuer": "Only CN"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "warn",
+      "detail": "SPF record published with qualifier '+all' (4/10 lookups).",
+      "record": "v=spf1 a mx ptr all +all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "info",
+      "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "warn",
+      "detail": "DMARC policy is set to 'none' (pct=100%).",
+      "record": "v=DMARC1; p=none"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "fail",
+      "detail": "Flagged on 2 of 7 domain blocklists: Spamhaus DBL, Spam Eating Monkey Fresh."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "fail",
+      "detail": "Registered only today. Major mailbox filters treat brand-new domains as high-risk cold senders. Do not send cold campaigns or newsletter blasts."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "fail",
+      "detail": "No MX records found for receiving reply mail."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "pass",
+      "detail": "Valid TLS certificate (10 days remaining, issued by Only CN)."
+     }
+    ],
+    "recommendations": [
+     "The 'ptr' mechanism is deprecated in RFC 7208 and slows down mail delivery.",
+     "The '+all' qualifier allows ANY IP on the internet to spoof email for your domain.",
+     "DMARC policy is set to 'p=none' (monitoring only). Spoofed messages will still reach inboxes.",
+     "No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports.",
+     "Request delisting from Spamhaus DBL (dbl.spamhaus.org) after investigating recent outbound sending.",
+     "Request delisting from Spam Eating Monkey Fresh (fresh.spameatingmonkey.net) after investigating recent outbound sending.",
+     "Domain expires in 18 days. Renew your domain registration to protect sender reputation.",
+     "Nameservers point to a domain parking service rather than production email DNS.",
+     "No SPF or DMARC records published."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "medium-single-listing",
+    "domain": "nested.example",
+    "auth": "nested.example",
+    "age": "est.com|established",
+    "lists": {
+     "sem-uribl": [
+      "listed",
+      "127.0.0.2"
+     ]
+    },
+    "a": [
+     "93.184.216.34",
+     "1.1.1.1"
+    ],
+    "ns": [
+     "n1",
+     "n2",
+     "n3"
+    ],
+    "ptr": true,
+    "ssl": {
+     "days": 0,
+     "issuer": {}
+    }
+   },
+   "result": {
+    "domain": "nested.example",
+    "score": 69,
+    "grade": "C",
+    "verdict": "fair",
+    "verdictLabel": "Fair reputation. Vulnerable to deliverability degradation or impersonation.",
+    "breakdown": {
+     "authentication": {
+      "score": 90,
+      "weight": 35,
+      "status": "pass",
+      "summary": "SPF pass, DKIM pass, DMARC pass"
+     },
+     "blocklist": {
+      "score": 50,
+      "weight": 30,
+      "status": "warn",
+      "summary": "6/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 80,
+      "weight": 20,
+      "status": "pass",
+      "summary": "313 days old (established)"
+     },
+     "dnsHealth": {
+      "score": 60,
+      "weight": 15,
+      "status": "warn",
+      "summary": "1 MX, 1 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all",
+       "qualifier": "~all",
+       "status": "pass",
+       "detail": "SPF record published with qualifier '~all' (4/10 lookups)."
+      },
+      "dkim": {
+       "detected": true,
+       "selector": "k1",
+       "record": "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "status": "pass",
+       "detail": "DKIM active on selector 'k1' (1024-bit rsa)."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example",
+       "policy": "quarantine",
+       "pct": 50,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'quarantine' (pct=50%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 6,
+      "listedCount": 1,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": true,
+        "returnCode": "127.0.0.2"
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 313,
+      "createdDate": "2026-01-31T12:00:00.000Z",
+      "tier": "established",
+      "detail": "Registered 313 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement."
+     },
+     "dnsHealth": {
+      "mxRecords": [
+       {
+        "exchange": "nested-example.mail.protection.outlook.com",
+        "priority": 0
+       }
+      ],
+      "aRecords": [
+       "93.184.216.34",
+       "1.1.1.1"
+      ],
+      "nsRecords": [
+       "n"
+      ],
+      "hasPtr": true,
+      "sslValid": false,
+      "sslDaysRemaining": 0,
+      "sslIssuer": "Unknown"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "pass",
+      "detail": "SPF record published with qualifier '~all' (4/10 lookups).",
+      "record": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "pass",
+      "detail": "DKIM active on selector 'k1' (1024-bit rsa).",
+      "record": "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'quarantine' (pct=50%).",
+      "record": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "warn",
+      "detail": "Flagged on 1 of 7 domain blocklists: Spam Eating Monkey URIBL."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "pass",
+      "detail": "Registered 313 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "pass",
+      "detail": "1 MX server(s) configured (Microsoft 365 / Outlook)."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34, 1.1.1.1"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "DMARC policy applies to only 50% of outbound messages.",
+     "Request delisting from Spam Eating Monkey URIBL (uribl.spameatingmonkey.net) after investigating recent outbound sending."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "two-medium-listings",
+    "domain": "crowded.example",
+    "auth": "crowded.example",
+    "age": "cold.com|cold",
+    "lists": {
+     "sem-uribl": [
+      "listed",
+      "127.0.0.2"
+     ],
+     "nordspam-dbl": [
+      "listed",
+      "127.0.0.3"
+     ]
+    },
+    "a": [],
+    "ns": [
+     "n1",
+     "n2"
+    ],
+    "ptr": false,
+    "ssl": null
+   },
+   "result": {
+    "domain": "crowded.example",
+    "score": 31,
+    "grade": "F",
+    "verdict": "critical",
+    "verdictLabel": "Critical issues detected. High risk of inbox rejection.",
+    "breakdown": {
+     "authentication": {
+      "score": 55,
+      "weight": 35,
+      "status": "warn",
+      "summary": "SPF fail, DKIM warn, DMARC pass"
+     },
+     "blocklist": {
+      "score": 0,
+      "weight": 30,
+      "status": "fail",
+      "summary": "5/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 35,
+      "weight": 20,
+      "status": "fail",
+      "summary": "21 days old (young)"
+     },
+     "dnsHealth": {
+      "score": 33,
+      "weight": 15,
+      "status": "fail",
+      "summary": "1 MX, 1 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all",
+       "qualifier": "?all",
+       "status": "fail",
+       "detail": "SPF record published with qualifier '?all' (13/10 lookups)."
+      },
+      "dkim": {
+       "detected": true,
+       "selector": "selector1",
+       "record": "v=DKIM1; k=; p=",
+       "status": "warn",
+       "detail": "DKIM active on selector 'selector1'."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject; pct=abc; sp=reject",
+       "policy": "reject",
+       "pct": 100,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'reject' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 5,
+      "listedCount": 2,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": true,
+        "returnCode": "127.0.0.2"
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": true,
+        "returnCode": "127.0.0.3"
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 21,
+      "createdDate": "2026-11-20T00:00:00.000Z",
+      "expiryDate": "2025-01-01T00:00:00.000Z",
+      "tier": "young",
+      "detail": "Registered 21 days ago. Transactional trickles (e.g. password resets) are acceptable, but mass marketing or cold outreach will trigger spam filters."
+     },
+     "dnsHealth": {
+      "mxRecords": [
+       {
+        "exchange": "mx.zoho.eu",
+        "priority": 10
+       }
+      ],
+      "aRecords": [],
+      "nsRecords": [
+       "n"
+      ],
+      "hasPtr": false,
+      "sslValid": false
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "fail",
+      "detail": "SPF record published with qualifier '?all' (13/10 lookups).",
+      "record": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "warn",
+      "detail": "DKIM active on selector 'selector1'.",
+      "record": "v=DKIM1; k=; p="
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'reject' (pct=100%).",
+      "record": "v=DMARC1; p=reject; pct=abc; sp=reject"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "fail",
+      "detail": "Flagged on 2 of 7 domain blocklists: Spam Eating Monkey URIBL, NordSpam DBL."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "fail",
+      "detail": "Registered 21 days ago. Transactional trickles (e.g. password resets) are acceptable, but mass marketing or cold outreach will trigger spam filters."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "pass",
+      "detail": "1 MX server(s) configured (Zoho Mail)."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "fail",
+      "detail": "Domain does not resolve to an IPv4 (A) record."
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "SPF contains 13 DNS lookup mechanisms, exceeding the RFC 7208 limit of 10 (PermError).",
+     "No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports.",
+     "Request delisting from Spam Eating Monkey URIBL (uribl.spameatingmonkey.net) after investigating recent outbound sending.",
+     "Request delisting from NordSpam DBL (dbl.nordspam.com) after investigating recent outbound sending."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "inconclusive",
+    "domain": "multi.example",
+    "auth": "multi.example",
+    "age": "warm.com|warming",
+    "lists": {
+     "uribl-multi": [
+      "error"
+     ],
+     "sem-fresh": [
+      "error"
+     ]
+    },
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": null,
+    "ptr": false,
+    "ssl": {
+     "days": 300,
+     "issuer": {
+      "O": "DigiCert Inc"
+     }
+    }
+   },
+   "result": {
+    "domain": "multi.example",
+    "score": 48,
+    "grade": "D",
+    "verdict": "poor",
+    "verdictLabel": "This domain is set up to send and receive no email (null MX). The score reflects its anti-spoofing protection, not sending reputation.",
+    "breakdown": {
+     "authentication": {
+      "score": 15,
+      "weight": 35,
+      "status": "fail",
+      "summary": "SPF fail, DKIM warn, DMARC fail"
+     },
+     "blocklist": {
+      "score": 75,
+      "weight": 30,
+      "status": "warn",
+      "summary": "5/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 65,
+      "weight": 20,
+      "status": "warn",
+      "summary": "42 days old (warming)"
+     },
+     "dnsHealth": {
+      "score": 47,
+      "weight": 15,
+      "status": "fail",
+      "summary": "0 MX, 1 NS, SSL active"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 -all",
+       "status": "fail",
+       "detail": "SPF record published with qualifier '~all' (0/10 lookups)."
+      },
+      "dkim": {
+       "detected": false,
+       "status": "warn",
+       "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject",
+       "status": "fail",
+       "detail": "DMARC policy is set to 'none' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 5,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 42,
+      "createdDate": "2026-10-30T00:00:00.000Z",
+      "tier": "warming",
+      "detail": "Registered 42 days ago (1 month). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters."
+     },
+     "dnsHealth": {
+      "mxRecords": [],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "n"
+      ],
+      "hasPtr": false,
+      "sslValid": true,
+      "sslDaysRemaining": 300,
+      "sslIssuer": "DigiCert Inc"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "fail",
+      "detail": "SPF record published with qualifier '~all' (0/10 lookups).",
+      "record": "v=spf1 -all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "info",
+      "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "fail",
+      "detail": "DMARC policy is set to 'none' (pct=100%).",
+      "record": "v=DMARC1; p=reject"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "warn",
+      "detail": "Not listed on 5 of 7 domain blocklists; 2 could not be queried, so the result is incomplete."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "warn",
+      "detail": "Registered 42 days ago (1 month). The domain is exiting the initial cold phase, but sudden volume spikes will still trigger spam filters."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "info",
+      "detail": "Null MX published (RFC 7505): this domain explicitly accepts no email."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "pass",
+      "detail": "Valid TLS certificate (300 days remaining, issued by DigiCert Inc)."
+     }
+    ],
+    "recommendations": [
+     "Multiple SPF records found (2). RFC 7208 Section 3.2 specifies that multiple SPF records cause a PermError.",
+     "Multiple DMARC records found. Only one DMARC record is permitted."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "null-mx",
+    "domain": "sendonly.example",
+    "auth": "sendonly.example",
+    "age": "held.com|held",
+    "lists": {},
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": [
+     "n1",
+     "n2"
+    ],
+    "ptr": true,
+    "ssl": {
+     "days": 50,
+     "issuer": {
+      "O": "X"
+     }
+    }
+   },
+   "result": {
+    "domain": "sendonly.example",
+    "score": 79,
+    "grade": "B",
+    "verdict": "good",
+    "verdictLabel": "Good reputation with minor authentication or policy recommendations.",
+    "breakdown": {
+     "authentication": {
+      "score": 90,
+      "weight": 35,
+      "status": "pass",
+      "summary": "SPF pass, DKIM pass, DMARC pass"
+     },
+     "blocklist": {
+      "score": 100,
+      "weight": 30,
+      "status": "pass",
+      "summary": "7/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 50,
+      "weight": 20,
+      "status": "warn",
+      "summary": "2477 days old (unknown)"
+     },
+     "dnsHealth": {
+      "score": 47,
+      "weight": 15,
+      "status": "fail",
+      "summary": "0 MX, 1 NS, SSL active"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 include:amazonses.com ~all",
+       "qualifier": "~all",
+       "status": "pass",
+       "detail": "SPF record published with qualifier '~all' (1/10 lookups)."
+      },
+      "dkim": {
+       "detected": true,
+       "selector": "ses",
+       "record": "v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "status": "pass",
+       "detail": "DKIM active on selector 'ses' (2048-bit rsa)."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example",
+       "policy": "reject",
+       "pct": 100,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'reject' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 7,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 2477,
+      "createdDate": "2020-02-29T00:00:00.000Z",
+      "registrar": "GoDaddy",
+      "tier": "unknown",
+      "detail": "The domain status indicates registry hold or pending deletion (client hold, serverHold). Outbound emails will fail until the hold is resolved."
+     },
+     "dnsHealth": {
+      "mxRecords": [],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "ns1.bodis.com"
+      ],
+      "hasPtr": true,
+      "sslValid": true,
+      "sslDaysRemaining": 50,
+      "sslIssuer": "X"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "pass",
+      "detail": "SPF record published with qualifier '~all' (1/10 lookups).",
+      "record": "v=spf1 include:amazonses.com ~all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "pass",
+      "detail": "DKIM active on selector 'ses' (2048-bit rsa).",
+      "record": "v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'reject' (pct=100%).",
+      "record": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "pass",
+      "detail": "Clean across all 7 monitored domain DNS blocklist zones."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "warn",
+      "detail": "The domain status indicates registry hold or pending deletion (client hold, serverHold). Outbound emails will fail until the hold is resolved."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "fail",
+      "detail": "No MX records found for receiving reply mail."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "pass",
+      "detail": "Valid TLS certificate (50 days remaining, issued by X)."
+     }
+    ],
+    "recommendations": [
+     "All domain reputation checks passed. Maintain high sender reputation by monitoring engagement and spam complaint rates below 0.1%."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "ips-unknown-age",
+    "domain": "ips.example",
+    "auth": "ips.example",
+    "age": "x.sh|unknown_age",
+    "lists": {
+     "spamhaus-dbl": [
+      "skipped"
+     ]
+    },
+    "a": [],
+    "ns": [],
+    "ptr": false,
+    "ssl": null
+   },
+   "result": {
+    "domain": "ips.example",
+    "score": 76,
+    "grade": "B",
+    "verdict": "good",
+    "verdictLabel": "Good reputation with minor authentication or policy recommendations.",
+    "breakdown": {
+     "authentication": {
+      "score": 90,
+      "weight": 35,
+      "status": "pass",
+      "summary": "SPF pass, DKIM warn, DMARC pass"
+     },
+     "blocklist": {
+      "score": 100,
+      "weight": 30,
+      "status": "pass",
+      "summary": "6/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 50,
+      "weight": 20,
+      "status": "warn",
+      "summary": "Stage: unknown"
+     },
+     "dnsHealth": {
+      "score": 33,
+      "weight": 15,
+      "status": "fail",
+      "summary": "1 MX, 1 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all",
+       "qualifier": "-all",
+       "status": "pass",
+       "detail": "SPF record published with qualifier '-all' (0/10 lookups)."
+      },
+      "dkim": {
+       "detected": false,
+       "status": "warn",
+       "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example",
+       "policy": "reject",
+       "pct": 100,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'reject' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 6,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "registrar": "R",
+      "tier": "unknown",
+      "detail": "The public RDAP bootstrap does not list an age service for this TLD, but DNS shows x.sh is registered. We cannot display a creation date from rdap.org alone."
+     },
+     "dnsHealth": {
+      "mxRecords": [
+       {
+        "exchange": "mail.ips.example",
+        "priority": 10
+       }
+      ],
+      "aRecords": [],
+      "nsRecords": [
+       "a.ns.cloudflare.com"
+      ],
+      "hasPtr": false,
+      "sslValid": false
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "pass",
+      "detail": "SPF record published with qualifier '-all' (0/10 lookups).",
+      "record": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "info",
+      "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'reject' (pct=100%).",
+      "record": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "pass",
+      "detail": "Clean across all 6 monitored domain DNS blocklist zones."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "warn",
+      "detail": "The public RDAP bootstrap does not list an age service for this TLD, but DNS shows x.sh is registered. We cannot display a creation date from rdap.org alone."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "pass",
+      "detail": "1 MX server(s) configured."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "fail",
+      "detail": "Domain does not resolve to an IPv4 (A) record."
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected (Cloudflare)."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "Age is measured for x.sh (the registered domain). mail.x.sh does not have a separate registration date.",
+     "Authentication records (SPF/DMARC) are missing."
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "timeout-auth",
+    "domain": "timeout.example",
+    "auth": "timeout.example",
+    "age": "x.com|not_registered",
+    "lists": {},
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": [
+     "n1"
+    ],
+    "ptr": false,
+    "ssl": {
+     "days": -5,
+     "issuer": {
+      "O": "Expired"
+     }
+    }
+   },
+   "result": {
+    "domain": "timeout.example",
+    "score": 48,
+    "grade": "D",
+    "verdict": "poor",
+    "verdictLabel": "Poor reputation. Missing critical records or flagged on blocklists.",
+    "breakdown": {
+     "authentication": {
+      "score": 10,
+      "weight": 35,
+      "status": "fail",
+      "summary": "SPF fail, DKIM warn, DMARC fail"
+     },
+     "blocklist": {
+      "score": 100,
+      "weight": 30,
+      "status": "pass",
+      "summary": "7/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 50,
+      "weight": 20,
+      "status": "warn",
+      "summary": "Stage: unknown"
+     },
+     "dnsHealth": {
+      "score": 27,
+      "weight": 15,
+      "status": "fail",
+      "summary": "0 MX, 1 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": false,
+       "status": "fail",
+       "detail": "No SPF record published."
+      },
+      "dkim": {
+       "detected": false,
+       "status": "warn",
+       "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+      },
+      "dmarc": {
+       "exists": false,
+       "status": "fail",
+       "detail": "No DMARC record detected at _dmarc.timeout.example"
+      }
+     },
+     "blocklist": {
+      "cleanCount": 7,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "tier": "unknown",
+      "detail": "No active registration records were found for x.com. You cannot send emails until the domain is registered."
+     },
+     "dnsHealth": {
+      "mxRecords": [],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "n1"
+      ],
+      "hasPtr": false,
+      "sslValid": false,
+      "sslDaysRemaining": -5,
+      "sslIssuer": "Expired"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "fail",
+      "detail": "No SPF record published."
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "info",
+      "detail": "No DKIM key found on common selectors. Selectors can't be discovered from DNS, so DKIM may still be active under your provider's selector."
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "fail",
+      "detail": "No DMARC record detected at _dmarc.timeout.example"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "pass",
+      "detail": "Clean across all 7 monitored domain DNS blocklist zones."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "warn",
+      "detail": "No active registration records were found for x.com. You cannot send emails until the domain is registered."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "fail",
+      "detail": "No MX records found for receiving reply mail."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "Failed to query root domain TXT records.",
+     "No DMARC record found at _dmarc.timeout.example"
+    ]
+   }
+  },
+  {
+   "scenario": {
+    "name": "unauthorized-cert",
+    "domain": "strong.example",
+    "auth": "strong.example",
+    "age": "edge2.com|established",
+    "lists": {},
+    "a": [
+     "93.184.216.34"
+    ],
+    "ns": [
+     "n1",
+     "n2"
+    ],
+    "ptr": true,
+    "ssl": {
+     "days": 60,
+     "issuer": {
+      "O": "Self"
+     },
+     "authorized": false
+    }
+   },
+   "result": {
+    "domain": "strong.example",
+    "score": 90,
+    "grade": "A+",
+    "verdict": "excellent",
+    "verdictLabel": "Outstanding reputation. Maximum deliverability confidence.",
+    "breakdown": {
+     "authentication": {
+      "score": 100,
+      "weight": 35,
+      "status": "pass",
+      "summary": "SPF pass, DKIM pass, DMARC pass"
+     },
+     "blocklist": {
+      "score": 100,
+      "weight": 30,
+      "status": "pass",
+      "summary": "7/7 domain blocklists clean"
+     },
+     "domainAge": {
+      "score": 80,
+      "weight": 20,
+      "status": "pass",
+      "summary": "364 days old (established)"
+     },
+     "dnsHealth": {
+      "score": 60,
+      "weight": 15,
+      "status": "warn",
+      "summary": "3 MX, 1 NS, SSL inactive"
+     }
+    },
+    "details": {
+     "authentication": {
+      "spf": {
+       "exists": true,
+       "record": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+       "qualifier": "-all",
+       "status": "pass",
+       "detail": "SPF record published with qualifier '-all' (2/10 lookups)."
+      },
+      "dkim": {
+       "detected": true,
+       "selector": "google",
+       "record": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "status": "pass",
+       "detail": "DKIM active on selector 'google' (2048-bit rsa)."
+      },
+      "dmarc": {
+       "exists": true,
+       "record": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+       "policy": "reject",
+       "pct": 100,
+       "status": "pass",
+       "detail": "DMARC policy is set to 'reject' (pct=100%)."
+      }
+     },
+     "blocklist": {
+      "cleanCount": 7,
+      "listedCount": 0,
+      "totalChecked": 7,
+      "listings": [
+       {
+        "zone": "dbl.spamhaus.org",
+        "name": "Spamhaus DBL",
+        "listed": false
+       },
+       {
+        "zone": "multi.uribl.com",
+        "name": "URIBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "multi.surbl.org",
+        "name": "SURBL Multi",
+        "listed": false
+       },
+       {
+        "zone": "uribl.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIBL",
+        "listed": false
+       },
+       {
+        "zone": "fresh.spameatingmonkey.net",
+        "name": "Spam Eating Monkey Fresh",
+        "listed": false
+       },
+       {
+        "zone": "urired.spameatingmonkey.net",
+        "name": "Spam Eating Monkey URIRED",
+        "listed": false
+       },
+       {
+        "zone": "dbl.nordspam.com",
+        "name": "NordSpam DBL",
+        "listed": false
+       }
+      ]
+     },
+     "domainAge": {
+      "ageDays": 364,
+      "createdDate": "2025-12-11T10:30:00.001Z",
+      "tier": "established",
+      "detail": "Registered 364 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement."
+     },
+     "dnsHealth": {
+      "mxRecords": [
+       {
+        "exchange": "aspmx.l.google.com",
+        "priority": 1
+       },
+       {
+        "exchange": "alt1.aspmx.l.google.com",
+        "priority": 5
+       },
+       {
+        "exchange": "alt2.aspmx.l.google.com",
+        "priority": 5
+       }
+      ],
+      "aRecords": [
+       "93.184.216.34"
+      ],
+      "nsRecords": [
+       "n"
+      ],
+      "hasPtr": true,
+      "sslValid": false,
+      "sslDaysRemaining": 60,
+      "sslIssuer": "Self"
+     }
+    },
+    "checks": [
+     {
+      "id": "auth_spf",
+      "category": "authentication",
+      "label": "SPF Record",
+      "status": "pass",
+      "detail": "SPF record published with qualifier '-all' (2/10 lookups).",
+      "record": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+     },
+     {
+      "id": "auth_dkim",
+      "category": "authentication",
+      "label": "DKIM Signature",
+      "status": "pass",
+      "detail": "DKIM active on selector 'google' (2048-bit rsa).",
+      "record": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     },
+     {
+      "id": "auth_dmarc",
+      "category": "authentication",
+      "label": "DMARC Policy",
+      "status": "pass",
+      "detail": "DMARC policy is set to 'reject' (pct=100%).",
+      "record": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+     },
+     {
+      "id": "blocklist_domain",
+      "category": "blocklist",
+      "label": "Domain & URI Blocklists",
+      "status": "pass",
+      "detail": "Clean across all 7 monitored domain DNS blocklist zones."
+     },
+     {
+      "id": "age_maturity",
+      "category": "domain_age",
+      "label": "Domain Age & Warmup Stage",
+      "status": "pass",
+      "detail": "Registered 364 days ago. Mailbox providers will not reject your email purely for being newly registered. Inbox placement now depends on authentication and engagement."
+     },
+     {
+      "id": "dns_mx",
+      "category": "dns_health",
+      "label": "Mail Server Routing (MX)",
+      "status": "pass",
+      "detail": "3 MX server(s) configured (Google Workspace)."
+     },
+     {
+      "id": "dns_resolution",
+      "category": "dns_health",
+      "label": "A / AAAA Address Resolution",
+      "status": "pass",
+      "detail": "Resolves to IP: 93.184.216.34"
+     },
+     {
+      "id": "dns_ns",
+      "category": "dns_health",
+      "label": "Authoritative Nameservers",
+      "status": "warn",
+      "detail": "1 authoritative nameserver(s) detected."
+     },
+     {
+      "id": "infra_ssl",
+      "category": "dns_health",
+      "label": "Web TLS/SSL Certificate",
+      "status": "info",
+      "detail": "No active TLS certificate found on port 443."
+     }
+    ],
+    "recommendations": [
+     "All domain reputation checks passed. Maintain high sender reputation by monitoring engagement and spam complaint rates below 0.1%."
+    ]
+   }
+  }
+ ]
+}

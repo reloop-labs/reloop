@@ -1,0 +1,649 @@
+{
+ "scenarios": [
+  {
+   "name": "ready",
+   "domain": "brand.example.com",
+   "zone": {
+    "default._bimi.brand.example.com": [
+     "v=BIMI1; l=https://brand.example.com/logo.svg; a=https://brand.example.com/vmc.pem"
+    ],
+    "_dmarc.brand.example.com": [
+     "v=DMARC1; p=reject"
+    ]
+   },
+   "result": {
+    "domain": "brand.example.com",
+    "queryName": "default._bimi.brand.example.com",
+    "verdict": "pass",
+    "bimiRecord": "v=BIMI1; l=https://brand.example.com/logo.svg; a=https://brand.example.com/vmc.pem",
+    "logoUrl": "https://brand.example.com/logo.svg",
+    "authorityUrl": "https://brand.example.com/vmc.pem",
+    "dmarcRecord": "v=DMARC1; p=reject",
+    "dmarcPolicy": "reject",
+    "dmarcPct": 100,
+    "dmarcEnforced": true,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "pass",
+      "detail": "Found BIMI record at default._bimi.brand.example.com.",
+      "record": "v=BIMI1; l=https://brand.example.com/logo.svg; a=https://brand.example.com/vmc.pem"
+     },
+     {
+      "id": "bimi-version",
+      "label": "v=BIMI1",
+      "status": "pass",
+      "detail": "Version tag is BIMI1."
+     },
+     {
+      "id": "bimi-logo",
+      "label": "Logo URL (l=)",
+      "status": "pass",
+      "detail": "Logo URL is HTTPS. https://brand.example.com/logo.svg"
+     },
+     {
+      "id": "bimi-authority",
+      "label": "VMC / CMC (a=)",
+      "status": "pass",
+      "detail": "Authority certificate URL is HTTPS. https://brand.example.com/vmc.pem"
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "pass",
+      "detail": "DMARC is at enforcement (p=reject, pct=100).",
+      "record": "v=DMARC1; p=reject"
+     }
+    ],
+    "recommendations": [
+     "BIMI looks ready. Mailbox providers that support BIMI may show the logo on authenticated mail."
+    ]
+   }
+  },
+  {
+   "name": "inherited-bimi-and-dmarc",
+   "domain": "mail.brand.co.uk",
+   "zone": {
+    "default._bimi.brand.co.uk": [
+     "v=BIMI1; l=http://brand.co.uk/logo.svg"
+    ],
+    "_dmarc.brand.co.uk": [
+     "v=DMARC1; p=quarantine; sp=none; pct=100"
+    ]
+   },
+   "result": {
+    "domain": "mail.brand.co.uk",
+    "queryName": "default._bimi.brand.co.uk",
+    "verdict": "fail",
+    "bimiRecord": "v=BIMI1; l=http://brand.co.uk/logo.svg",
+    "logoUrl": "http://brand.co.uk/logo.svg",
+    "authorityUrl": null,
+    "dmarcRecord": "v=DMARC1; p=quarantine; sp=none; pct=100",
+    "dmarcPolicy": "none",
+    "dmarcPct": 100,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "pass",
+      "detail": "No record at default._bimi.mail.brand.co.uk, so inboxes use the one at default._bimi.brand.co.uk.",
+      "record": "v=BIMI1; l=http://brand.co.uk/logo.svg"
+     },
+     {
+      "id": "bimi-version",
+      "label": "v=BIMI1",
+      "status": "pass",
+      "detail": "Version tag is BIMI1."
+     },
+     {
+      "id": "bimi-logo",
+      "label": "Logo URL (l=)",
+      "status": "fail",
+      "detail": "Logo URL must use HTTPS (got http:). http://brand.co.uk/logo.svg",
+      "fix": "Serve the file over HTTPS with a valid certificate."
+     },
+     {
+      "id": "bimi-authority",
+      "label": "VMC / CMC (a=)",
+      "status": "warn",
+      "detail": "No a= certificate URL. Gmail and some other providers require a Verified Mark Certificate before they show the logo.",
+      "fix": "Add a=https://…/vmc.pem after you obtain a VMC or CMC from a BIMI certificate authority."
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "DMARC is present but not at BIMI enforcement (p=none, pct=100). BIMI needs p=quarantine or p=reject with pct=100.",
+      "record": "v=DMARC1; p=quarantine; sp=none; pct=100",
+      "fix": "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+     }
+    ],
+    "recommendations": [
+     "Serve the file over HTTPS with a valid certificate.",
+     "Add a=https://…/vmc.pem after you obtain a VMC or CMC from a BIMI certificate authority.",
+     "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+    ]
+   }
+  },
+  {
+   "name": "decline",
+   "domain": "x.com",
+   "zone": {
+    "default._bimi.x.com": [
+     "v=BIMI1; l=;"
+    ],
+    "_dmarc.x.com": [
+     "v=DMARC1; p=quarantine; pct=50"
+    ]
+   },
+   "result": {
+    "domain": "x.com",
+    "queryName": "default._bimi.x.com",
+    "verdict": "fail",
+    "bimiRecord": "v=BIMI1; l=;",
+    "logoUrl": "",
+    "authorityUrl": null,
+    "dmarcRecord": "v=DMARC1; p=quarantine; pct=50",
+    "dmarcPolicy": "quarantine",
+    "dmarcPct": 50,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "pass",
+      "detail": "Found BIMI record at default._bimi.x.com.",
+      "record": "v=BIMI1; l=;"
+     },
+     {
+      "id": "bimi-version",
+      "label": "v=BIMI1",
+      "status": "pass",
+      "detail": "Version tag is BIMI1."
+     },
+     {
+      "id": "bimi-logo",
+      "label": "Logo URL (l=)",
+      "status": "warn",
+      "detail": "l= is empty. That is a valid BIMI assertion that asks receivers not to show a logo.",
+      "fix": "Set l= to an HTTPS SVG Tiny PS logo if you want the brand mark in supporting inboxes."
+     },
+     {
+      "id": "bimi-authority",
+      "label": "VMC / CMC (a=)",
+      "status": "warn",
+      "detail": "No a= certificate URL. Gmail and some other providers require a Verified Mark Certificate before they show the logo.",
+      "fix": "Add a=https://…/vmc.pem after you obtain a VMC or CMC from a BIMI certificate authority."
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "DMARC is present but not at BIMI enforcement (p=quarantine, pct=50). BIMI needs p=quarantine or p=reject with pct=100.",
+      "record": "v=DMARC1; p=quarantine; pct=50",
+      "fix": "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+     }
+    ],
+    "recommendations": [
+     "Set l= to an HTTPS SVG Tiny PS logo if you want the brand mark in supporting inboxes.",
+     "Add a=https://…/vmc.pem after you obtain a VMC or CMC from a BIMI certificate authority.",
+     "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+    ]
+   }
+  },
+  {
+   "name": "duplicates",
+   "domain": "dup.com",
+   "zone": {
+    "default._bimi.dup.com": [
+     "v=BIMI1; l=not-a-url; a=ftp://x/vmc",
+     "v=bimi1; l="
+    ],
+    "_dmarc.dup.com": [
+     "v=DMARC1; p=reject",
+     "v=DMARC1; p=none"
+    ]
+   },
+   "result": {
+    "domain": "dup.com",
+    "queryName": "default._bimi.dup.com",
+    "verdict": "fail",
+    "bimiRecord": "v=BIMI1; l=not-a-url; a=ftp://x/vmc",
+    "logoUrl": "not-a-url",
+    "authorityUrl": "ftp://x/vmc",
+    "dmarcRecord": null,
+    "dmarcPolicy": null,
+    "dmarcPct": null,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "duplicate-bimi",
+      "label": "Single BIMI record",
+      "status": "fail",
+      "detail": "Found 2 BIMI TXT records at default._bimi.dup.com. Only one is valid.",
+      "fix": "Delete extra default._bimi TXT records so a single v=BIMI1 record remains."
+     },
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "pass",
+      "detail": "Found BIMI record at default._bimi.dup.com.",
+      "record": "v=BIMI1; l=not-a-url; a=ftp://x/vmc"
+     },
+     {
+      "id": "bimi-version",
+      "label": "v=BIMI1",
+      "status": "pass",
+      "detail": "Version tag is BIMI1."
+     },
+     {
+      "id": "bimi-logo",
+      "label": "Logo URL (l=)",
+      "status": "fail",
+      "detail": "Logo URL is not a valid URL. not-a-url",
+      "fix": "Publish an absolute HTTPS URL."
+     },
+     {
+      "id": "bimi-authority",
+      "label": "VMC / CMC (a=)",
+      "status": "fail",
+      "detail": "Authority certificate URL must use HTTPS (got ftp:). ftp://x/vmc",
+      "fix": "Serve the file over HTTPS with a valid certificate."
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "Found 2 DMARC TXT records at _dmarc.dup.com. Multiple DMARC records must be discarded.",
+      "fix": "Keep a single v=DMARC1 TXT record at that name."
+     }
+    ],
+    "recommendations": [
+     "Delete extra default._bimi TXT records so a single v=BIMI1 record remains.",
+     "Publish an absolute HTTPS URL.",
+     "Serve the file over HTTPS with a valid certificate.",
+     "Keep a single v=DMARC1 TXT record at that name."
+    ]
+   }
+  },
+  {
+   "name": "nothing",
+   "domain": "empty.org",
+   "zone": {},
+   "exists": true,
+   "result": {
+    "domain": "empty.org",
+    "queryName": "default._bimi.empty.org",
+    "verdict": "fail",
+    "bimiRecord": null,
+    "logoUrl": null,
+    "authorityUrl": null,
+    "dmarcRecord": null,
+    "dmarcPolicy": null,
+    "dmarcPct": null,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "fail",
+      "detail": "No BIMI record at default._bimi.empty.org.",
+      "fix": "Publish a TXT record at default._bimi.empty.org with v=BIMI1; l=https://…/logo.svg"
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "No DMARC record at _dmarc.empty.org or a parent domain. BIMI requires DMARC at enforcement.",
+      "fix": "Publish _dmarc.empty.org with v=DMARC1; p=quarantine or p=reject and pct=100 (or omit pct)."
+     }
+    ],
+    "recommendations": [
+     "Publish a TXT record at default._bimi.empty.org with v=BIMI1; l=https://…/logo.svg",
+     "Publish _dmarc.empty.org with v=DMARC1; p=quarantine or p=reject and pct=100 (or omit pct)."
+    ]
+   }
+  },
+  {
+   "name": "dmarc-failed",
+   "domain": "flaky.net",
+   "zone": {
+    "default._bimi.flaky.net": [
+     "v=BIMI2; l=https://flaky.net/a.svg"
+    ],
+    "_dmarc.flaky.net": "FAIL"
+   },
+   "result": {
+    "domain": "flaky.net",
+    "queryName": "default._bimi.flaky.net",
+    "verdict": "fail",
+    "bimiRecord": null,
+    "logoUrl": null,
+    "authorityUrl": null,
+    "dmarcRecord": null,
+    "dmarcPolicy": null,
+    "dmarcPct": null,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "fail",
+      "detail": "No BIMI record at default._bimi.flaky.net.",
+      "fix": "Publish a TXT record at default._bimi.flaky.net with v=BIMI1; l=https://…/logo.svg"
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "warn",
+      "detail": "The DNS lookup for _dmarc.flaky.net did not answer, so DMARC could not be checked.",
+      "fix": "Run the check again in a moment."
+     }
+    ],
+    "recommendations": [
+     "Publish a TXT record at default._bimi.flaky.net with v=BIMI1; l=https://…/logo.svg",
+     "Run the check again in a moment."
+    ]
+   }
+  },
+  {
+   "name": "bad-version-pct",
+   "domain": "a.b.c.example.io",
+   "zone": {
+    "default._bimi.a.b.c.example.io": [
+     "v=; a=https://x.io/vmc.pem"
+    ],
+    "_dmarc.c.example.io": [
+     "v=DMARC1; p=REJECT; pct=100x"
+    ]
+   },
+   "result": {
+    "domain": "a.b.c.example.io",
+    "queryName": "default._bimi.a.b.c.example.io",
+    "verdict": "fail",
+    "bimiRecord": null,
+    "logoUrl": null,
+    "authorityUrl": null,
+    "dmarcRecord": "v=DMARC1; p=REJECT; pct=100x",
+    "dmarcPolicy": "reject",
+    "dmarcPct": null,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "fail",
+      "detail": "No BIMI record at default._bimi.a.b.c.example.io or default._bimi.example.io.",
+      "fix": "Publish a TXT record at default._bimi.a.b.c.example.io with v=BIMI1; l=https://…/logo.svg"
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "DMARC is present but not at BIMI enforcement (p=reject, pct=invalid). BIMI needs p=quarantine or p=reject with pct=100.",
+      "record": "v=DMARC1; p=REJECT; pct=100x",
+      "fix": "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+     }
+    ],
+    "recommendations": [
+     "Publish a TXT record at default._bimi.a.b.c.example.io with v=BIMI1; l=https://…/logo.svg",
+     "Raise p= to quarantine or reject and set pct=100 (or remove pct so it defaults to 100)."
+    ]
+   }
+  },
+  {
+   "name": "unknown-exists",
+   "domain": "maybe.dev",
+   "zone": {},
+   "exists": null,
+   "result": {
+    "domain": "maybe.dev",
+    "queryName": "default._bimi.maybe.dev",
+    "verdict": "fail",
+    "bimiRecord": null,
+    "logoUrl": null,
+    "authorityUrl": null,
+    "dmarcRecord": null,
+    "dmarcPolicy": null,
+    "dmarcPct": null,
+    "dmarcEnforced": false,
+    "logo": {
+     "fetched": false,
+     "contentType": null,
+     "tinyPsOk": null,
+     "issues": []
+    },
+    "checks": [
+     {
+      "id": "bimi-present",
+      "label": "BIMI TXT",
+      "status": "fail",
+      "detail": "No BIMI record at default._bimi.maybe.dev.",
+      "fix": "Publish a TXT record at default._bimi.maybe.dev with v=BIMI1; l=https://…/logo.svg"
+     },
+     {
+      "id": "dmarc",
+      "label": "DMARC enforcement",
+      "status": "fail",
+      "detail": "No DMARC record at _dmarc.maybe.dev or a parent domain. BIMI requires DMARC at enforcement.",
+      "fix": "Publish _dmarc.maybe.dev with v=DMARC1; p=quarantine or p=reject and pct=100 (or omit pct)."
+     }
+    ],
+    "recommendations": [
+     "Publish a TXT record at default._bimi.maybe.dev with v=BIMI1; l=https://…/logo.svg",
+     "Publish _dmarc.maybe.dev with v=DMARC1; p=quarantine or p=reject and pct=100 (or omit pct)."
+    ]
+   }
+  },
+  {
+   "name": "bimi-failed",
+   "domain": "down.com",
+   "zone": {
+    "default._bimi.down.com": "FAIL"
+   },
+   "error": {
+    "status": 503,
+    "message": "DNS lookup failed",
+    "why": "The DNS servers did not answer the BIMI lookup in time, so we can't say whether a record exists."
+   }
+  },
+  {
+   "name": "nx",
+   "domain": "nx-domain.com",
+   "zone": {},
+   "exists": false,
+   "error": {
+    "status": 404,
+    "message": "Domain not found",
+    "why": "nx-domain.com does not exist in DNS, so it has no BIMI or DMARC records."
+   }
+  }
+ ],
+ "svgs": [
+  {
+   "svg": "<svg version=\"1.2\" baseProfile=\"tiny-ps\" viewBox=\"0 0 128 128\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"128\" height=\"128\" fill=\"#111\"/></svg>",
+   "result": {
+    "ok": true,
+    "issues": [
+     {
+      "status": "pass",
+      "code": "tiny-ps",
+      "detail": "SVG is square with no scripts, animation, or external references."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<svg viewBox=\"0 0 100 50\"><script>alert(1)</script></svg>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "script",
+      "detail": "SVG contains a <script> element.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     },
+     {
+      "status": "warn",
+      "code": "not-square",
+      "detail": "viewBox is 100×50; BIMI logos should be square.",
+      "fix": "Use a square viewBox (for example 0 0 128 128)."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<svg version=\"1.2\" baseProfile=\"tiny-ps\" viewBox=\"0 0 128 128\" href=\"//cdn.example/logo.png\"></svg>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "external-ref",
+      "detail": "SVG references an external resource.",
+      "fix": "Embed all graphics inline. BIMI logos may not load remote assets."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "  <?xml version=\"1.0\"?>\n<SVG VIEWBOX='0,0,1e3,  0x10' ONCLICK = \"x\"><use xlink:href=\"#a\"/><a href=\" #b \"/><animateMotion/>\n<set>\n</SVG>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "event-handler",
+      "detail": "SVG contains an event handler attribute.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     },
+     {
+      "status": "fail",
+      "code": "animation",
+      "detail": "SVG contains SMIL animation, which Tiny PS does not allow.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     },
+     {
+      "status": "warn",
+      "code": "not-square",
+      "detail": "viewBox is 1000×16; BIMI logos should be square.",
+      "fix": "Use a square viewBox (for example 0 0 128 128)."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<svg\tviewBox=\"0 0 abc 5\"><foreignObject\n/>javascript:void(0)</svg>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "foreignObject",
+      "detail": "SVG contains <foreignObject>, which BIMI Tiny PS forbids.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     },
+     {
+      "status": "fail",
+      "code": "javascript-url",
+      "detail": "SVG contains a javascript: URL.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<html>not svg</html>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "not-svg",
+      "detail": "Fetched body is not an SVG document.",
+      "fix": "Host an SVG Tiny PS logo at the l= URL, served as image/svg+xml."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<svg viewBox=\"0 0 Infinity 5\" onx=1></svg>",
+   "result": {
+    "ok": false,
+    "issues": [
+     {
+      "status": "fail",
+      "code": "event-handler",
+      "detail": "SVG contains an event handler attribute.",
+      "fix": "Export a static SVG Tiny PS logo with no scripts, animation, or external references."
+     },
+     {
+      "status": "warn",
+      "code": "not-square",
+      "detail": "viewBox is Infinity×5; BIMI logos should be square.",
+      "fix": "Use a square viewBox (for example 0 0 128 128)."
+     }
+    ]
+   }
+  },
+  {
+   "svg": "<svg viewBox=\" 0 0 0.1 0.30000000000000004 \"></svg>",
+   "result": {
+    "ok": true,
+    "issues": [
+     {
+      "status": "warn",
+      "code": "not-square",
+      "detail": "viewBox is 0.1×0.30000000000000004; BIMI logos should be square.",
+      "fix": "Use a square viewBox (for example 0 0 128 128)."
+     }
+    ]
+   }
+  }
+ ]
+}

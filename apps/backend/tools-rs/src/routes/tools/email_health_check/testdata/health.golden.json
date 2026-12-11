@@ -1,0 +1,1820 @@
+{
+ "alex.hunter@temp-mail.org": {
+  "input": "alex.hunter@temp-mail.org",
+  "kind": "email",
+  "domain": "temp-mail.org",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "temp-mail.org"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx1.temp-mail.org",
+   "mx2.temp-mail.org"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "alex.hunter",
+   "domain": "temp-mail.org",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 10,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx1.temp-mail.org",
+    "mxRecords": [
+     "mx1.temp-mail.org",
+     "mx2.temp-mail.org"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "info@acme.com": {
+  "input": "info@acme.com",
+  "kind": "email",
+  "domain": "acme.com",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": true,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.acme.com"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX"
+  ],
+  "health": {
+   "status": "warn",
+   "summary": "Role-based team mailbox (lower engagement rate).",
+   "state": "risky",
+   "score": 65,
+   "reason": "role_based",
+   "user": "info",
+   "domain": "acme.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": true,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mail.acme.com",
+    "mxRecords": [
+     "mail.acme.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "alex@reloop.sh": {
+  "input": "alex@reloop.sh",
+  "kind": "email",
+  "domain": "reloop.sh",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "aspmx.l.google.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "alex",
+   "domain": "reloop.sh",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": true
+   },
+   "mailServer": {
+    "smtpProvider": "Google Workspace",
+    "mxRecord": "aspmx.l.google.com",
+    "mxRecords": [
+     "aspmx.l.google.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "tempmail.com": {
+  "input": "tempmail.com",
+  "kind": "domain",
+  "domain": "tempmail.com",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "tempmail.com"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.tempmail.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "tempmail.com",
+   "domain": "tempmail.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 11,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.tempmail.com",
+    "mxRecords": [
+     "mx.tempmail.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "not-an-email": {
+  "input": "not-an-email",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-single-label",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "not-an-email",
+   "domain": null,
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 10,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "  User+Tag@Gmail.com ": {
+  "input": "user+tag@gmail.com",
+  "kind": "email",
+  "domain": "gmail.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": false,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "gmail-smtp-in.l.google.com"
+  ],
+  "confidence": 0.95,
+  "riskScore": 0.08,
+  "flags": [
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "User+Tag",
+   "domain": "gmail.com",
+   "tag": "Tag",
+   "attributes": {
+    "free": true,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": true,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 7,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": true
+   },
+   "mailServer": {
+    "smtpProvider": "Google Workspace",
+    "mxRecord": "gmail-smtp-in.l.google.com",
+    "mxRecords": [
+     "gmail-smtp-in.l.google.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "you@mailinator.com": {
+  "input": "you@mailinator.com",
+  "kind": "email",
+  "domain": "mailinator.com",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "mailinator.com"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.mailinator.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "you",
+   "domain": "mailinator.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 3,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mail.mailinator.com",
+    "mxRecords": [
+     "mail.mailinator.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "x@münchen.de": {
+  "input": "x@münchen.de",
+  "kind": "email",
+  "domain": "xn--mnchen-3ya.de",
+  "unicodeDomain": "münchen.de",
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.xn--mnchen-3ya.de"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "x",
+   "domain": "xn--mnchen-3ya.de",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.xn--mnchen-3ya.de",
+    "mxRecords": [
+     "mx.xn--mnchen-3ya.de"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "noreply123@company.com": {
+  "input": "noreply123@company.com",
+  "kind": "email",
+  "domain": "company.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.company.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "noreply123",
+   "domain": "company.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 3,
+    "alphabeticalCharacters": 7,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": true,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.company.com",
+    "mxRecords": [
+     "mx.company.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "bad-syntax@": {
+  "input": "bad-syntax@",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "no-domain",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "bad-syntax",
+   "domain": "",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 9,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "a@b": {
+  "input": "a@b",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-single-label",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "a",
+   "domain": "b",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "test@unknown-rotating-temp.xyz": {
+  "input": "test@unknown-rotating-temp.xyz",
+  "kind": "email",
+  "domain": "unknown-rotating-temp.xyz",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "unknown-rotating-temp.xyz"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.unknown-rotating-temp.xyz"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "test",
+   "domain": "unknown-rotating-temp.xyz",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.unknown-rotating-temp.xyz",
+    "mxRecords": [
+     "mx.unknown-rotating-temp.xyz"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "user@brand-new-stealth-domain.io": {
+  "input": "user@brand-new-stealth-domain.io",
+  "kind": "email",
+  "domain": "brand-new-stealth-domain.io",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "brand-new-stealth-domain.io"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx1.1secmail.com"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "user",
+   "domain": "brand-new-stealth-domain.io",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx1.1secmail.com",
+    "mxRecords": [
+     "mx1.1secmail.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "user@vanity-domain.xyz": {
+  "input": "user@vanity-domain.xyz",
+  "kind": "email",
+  "domain": "vanity-domain.xyz",
+  "unicodeDomain": null,
+  "verdict": "disposable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": true,
+  "disposableMatch": {
+   "kind": "exact",
+   "domain": "vanity-domain.xyz"
+  },
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "fail",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.vanity-domain.xyz"
+  ],
+  "confidence": 0.999,
+  "riskScore": 0.94,
+  "flags": [
+   "DISPOSABLE_DOMAIN",
+   "PUBLIC_INBOX_DETECTED"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Disposable / temporary throwaway mailbox provider.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "disposable_domain",
+   "user": "user",
+   "domain": "vanity-domain.xyz",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": true,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mail.vanity-domain.xyz",
+    "mxRecords": [
+     "mail.vanity-domain.xyz"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "support@acme.corp": {
+  "input": "support@acme.corp",
+  "kind": "email",
+  "domain": "acme.corp",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": true,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.acme.corp"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX"
+  ],
+  "health": {
+   "status": "warn",
+   "summary": "Role-based team mailbox (lower engagement rate).",
+   "state": "risky",
+   "score": 65,
+   "reason": "role_based",
+   "user": "support",
+   "domain": "acme.corp",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": true,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 7,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.acme.corp",
+    "mxRecords": [
+     "mx.acme.corp"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "user@nomx.com": {
+  "input": "user@nomx.com",
+  "kind": "email",
+  "domain": "nomx.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Domain does not accept mail (no dedicated MX records configured).",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "no_mx_records",
+   "user": "user",
+   "domain": "nomx.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "nomx.com",
+    "mxRecords": [],
+    "implicitMxRecord": true,
+    "hasMx": false
+   }
+  }
+ },
+ "user@nomx2.com": {
+  "input": "user@nomx2.com",
+  "kind": "email",
+  "domain": "nomx2.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Domain does not accept mail (no active MX records found).",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "no_mx_records",
+   "user": "user",
+   "domain": "nomx2.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "alex@mxerror.com": {
+  "input": "alex@mxerror.com",
+  "kind": "email",
+  "domain": "mxerror.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "fail",
+   "summary": "Domain does not accept mail (no active MX records found).",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "no_mx_records",
+   "user": "alex",
+   "domain": "mxerror.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "someone@zoho.com": {
+  "input": "someone@zoho.com",
+  "kind": "email",
+  "domain": "zoho.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": false,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "mx.zoho.com"
+  ],
+  "confidence": 0.95,
+  "riskScore": 0.08,
+  "flags": [
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "someone",
+   "domain": "zoho.com",
+   "tag": null,
+   "attributes": {
+    "free": true,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 7,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": true
+   },
+   "mailServer": {
+    "smtpProvider": "Zoho Mail",
+    "mxRecord": "mx.zoho.com",
+    "mxRecords": [
+     "mx.zoho.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "admin+x@outlook.com": {
+  "input": "admin+x@outlook.com",
+  "kind": "email",
+  "domain": "outlook.com",
+  "unicodeDomain": null,
+  "verdict": "risky",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": true,
+  "isRoleAddress": true,
+  "isFreeProvider": true,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "warn",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [
+   "outlook-com.olc.protection.outlook.com"
+  ],
+  "confidence": 0.85,
+  "riskScore": 0.45,
+  "flags": [
+   "ROLE_BASED_PREFIX",
+   "FREE_PROVIDER",
+   "ALLOWLISTED"
+  ],
+  "health": {
+   "status": "warn",
+   "summary": "Role-based team mailbox (lower engagement rate).",
+   "state": "risky",
+   "score": 65,
+   "reason": "role_based",
+   "user": "admin+x",
+   "domain": "outlook.com",
+   "tag": "x",
+   "attributes": {
+    "free": true,
+    "role": true,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": true,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 6,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": true
+   },
+   "mailServer": {
+    "smtpProvider": "Microsoft 365",
+    "mxRecord": "outlook-com.olc.protection.outlook.com",
+    "mxRecords": [
+     "outlook-com.olc.protection.outlook.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "<mailto:Foo@Bar.com>": {
+  "input": "mailto:foo@bar.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "<mailto:Foo",
+   "domain": "Bar.com>",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 9,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "Ünïcödé9@company.com": {
+  "input": "ünïcödé9@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "Ünïcödé9",
+   "domain": "company.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 1,
+    "alphabeticalCharacters": 3,
+    "unicodeSymbols": 4,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "donotreply@acme.corp": {
+  "input": "donotreply@acme.corp",
+  "kind": "email",
+  "domain": "acme.corp",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mx.acme.corp"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "donotreply",
+   "domain": "acme.corp",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 10,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": true,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mx.acme.corp",
+    "mxRecords": [
+     "mx.acme.corp"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "@acme.com": {
+  "input": "@acme.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-empty",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "",
+   "domain": "acme.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 0,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "a@@acme.com": {
+  "input": "a@@acme.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "multiple-at",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "a@",
+   "domain": "acme.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "x@-bad.com": {
+  "input": "x@-bad.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "domain-label-hyphen",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "x",
+   "domain": "-bad.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "x@acme.c": {
+  "input": "x@acme.c",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "tld-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "x",
+   "domain": "acme.c",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "user@acme.com.": {
+  "input": "user@acme.com.",
+  "kind": "email",
+  "domain": "acme.com",
+  "unicodeDomain": null,
+  "verdict": "deliverable",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [
+   "mail.acme.com"
+  ],
+  "confidence": 0.99,
+  "riskScore": 0.02,
+  "flags": [],
+  "health": {
+   "status": "pass",
+   "summary": "Address is deliverable with active MX mail records.",
+   "state": "deliverable",
+   "score": 100,
+   "reason": "accepted_email",
+   "user": "user",
+   "domain": "acme.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 4,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": "mail.acme.com",
+    "mxRecords": [
+     "mail.acme.com"
+    ],
+    "implicitMxRecord": false,
+    "hasMx": true
+   }
+  }
+ },
+ "﻿tab\t@company.com": {
+  "input": "tab\t@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "tab\t",
+   "domain": "company.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 3,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "Ω😀x@company.com": {
+  "input": "ω😀x@company.com",
+  "kind": null,
+  "domain": null,
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": false,
+  "syntaxFailure": "local-part-invalid",
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "fail",
+   "disposable": "neutral",
+   "role": "neutral",
+   "freeProvider": "neutral"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "INVALID_SYNTAX"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Failed standard RFC email syntax checks.",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "invalid_syntax",
+   "user": "Ω😀x",
+   "domain": "company.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 1,
+    "unicodeSymbols": 3,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ },
+ "first.last@sub.acme.com": {
+  "input": "first.last@sub.acme.com",
+  "kind": "email",
+  "domain": "sub.acme.com",
+  "unicodeDomain": null,
+  "verdict": "invalid",
+  "isValidSyntax": true,
+  "syntaxFailure": null,
+  "isDisposable": false,
+  "disposableMatch": null,
+  "isAllowlisted": false,
+  "isRoleAddress": false,
+  "isFreeProvider": false,
+  "signals": {
+   "syntax": "pass",
+   "disposable": "pass",
+   "role": "pass",
+   "freeProvider": "pass"
+  },
+  "mxRecords": [],
+  "confidence": 1,
+  "riskScore": 1,
+  "flags": [
+   "NO_MX_RECORDS"
+  ],
+  "health": {
+   "status": "fail",
+   "summary": "Domain does not accept mail (no active MX records found).",
+   "state": "undeliverable",
+   "score": 0,
+   "reason": "no_mx_records",
+   "user": "first.last",
+   "domain": "sub.acme.com",
+   "tag": null,
+   "attributes": {
+    "free": false,
+    "role": false,
+    "disposable": false,
+    "acceptAll": false,
+    "tag": false,
+    "numericalCharacters": 0,
+    "alphabeticalCharacters": 9,
+    "unicodeSymbols": 0,
+    "mailboxFull": false,
+    "noReply": false,
+    "secureEmailGateway": false
+   },
+   "mailServer": {
+    "smtpProvider": null,
+    "mxRecord": null,
+    "mxRecords": [],
+    "implicitMxRecord": false,
+    "hasMx": false
+   }
+  }
+ }
+}

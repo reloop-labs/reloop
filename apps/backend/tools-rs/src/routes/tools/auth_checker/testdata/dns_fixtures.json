@@ -1,0 +1,383 @@
+{
+	"txt": {
+		"strong.example": [
+			[
+				"google-site-verification=abc"
+			],
+			[
+				"v=spf1 include:_spf.google.com ",
+				"include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+			]
+		],
+		"_dmarc.strong.example": [
+			[
+				"v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+			]
+		],
+		"s1._domainkey.strong.example": "ENODATA",
+		"google._domainkey.strong.example": [
+			[
+				"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+			]
+		],
+		"default._domainkey.strong.example": [
+			[
+				"v=DKIM1; p=MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBACCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+			]
+		],
+		"default._bimi.strong.example": [
+			[
+				"v=BIMI1; l= https://strong.example/logo.svg ; a=https://strong.example/vmc.pem"
+			]
+		],
+		"_mta-sts.strong.example": [
+			[
+				"v=STSv1; id=20240101"
+			]
+		],
+		"weak.example": [
+			[
+				"v=spf1 a mx ptr all +all"
+			]
+		],
+		"_dmarc.weak.example": [
+			[
+				"v=DMARC1; p=none"
+			]
+		],
+		"default._bimi.weak.example": [
+			[
+				"v=BIMI1;"
+			]
+		],
+		"multi.example": [
+			[
+				"v=spf1 -all"
+			],
+			[
+				"v=spf1 include:mailgun.org ~all"
+			]
+		],
+		"_dmarc.multi.example": [
+			[
+				"v=DMARC1; p=reject"
+			],
+			[
+				"V=dmarc1; p=none"
+			]
+		],
+		"timeout.example": "ETIMEOUT",
+		"_dmarc.timeout.example": "ETIMEOUT",
+		"default._bimi.timeout.example": "ETIMEOUT",
+		"_mta-sts.timeout.example": "ETIMEOUT",
+		"nested.example": [
+			[
+				"v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+			]
+		],
+		"spf.nested.example": [
+			[
+				"v=spf1 include:servers.mcsv.net redirect=_spf.mailgun.org"
+			]
+		],
+		"unknown.vendor.example": [
+			[
+				"v=spf1 include:another.unknown.example ip4:198.51.100.1 -all"
+			]
+		],
+		"_dmarc.nested.example": [
+			[
+				"v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example"
+			]
+		],
+		"k1._domainkey.nested.example": [
+			[
+				"k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+			]
+		],
+		"s1._domainkey.nested.example": "ETIMEOUT",
+		"google._domainkey.nested.example": "ESERVFAIL",
+		"crowded.example": [
+			[
+				"v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+			]
+		],
+		"_dmarc.crowded.example": [
+			[
+				"v=DMARC1; p=reject; pct=abc; sp=reject"
+			]
+		],
+		"selector1._domainkey.crowded.example": [
+			[
+				"v=DKIM1; k=; p="
+			]
+		],
+		"odd.example": [
+			[
+				"v=spf1 include:reloop.sh ~all"
+			],
+			[
+				""
+			],
+			[
+				"V=SPF1 ignored -all"
+			]
+		],
+		"_dmarc.odd.example": [
+			[
+				"v=DMARC1; p=; pct=0; rua="
+			]
+		],
+		"s1._domainkey.odd.example": [
+			[
+				"v=DKIM1; k=ed25519; p=AAAA"
+			]
+		],
+		"custom._domainkey.odd.example": [
+			[
+				"v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+			]
+		],
+		"reject-nospf.example": [
+			[
+				"some-other=1"
+			]
+		],
+		"_dmarc.reject-nospf.example": [
+			[
+				"v=DMARC1; p=reject; pct=25"
+			]
+		],
+		"ses._domainkey.reject-nospf.example": [
+			[
+				"p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+			]
+		],
+		"sendonly.example": [
+			[
+				"v=spf1 include:amazonses.com ~all"
+			]
+		],
+		"_dmarc.sendonly.example": [
+			[
+				"v=DMARC1; p=reject; rua=mailto:x@sendonly.example"
+			]
+		],
+		"ses._domainkey.sendonly.example": [
+			[
+				"v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+			]
+		],
+		"ips.example": [
+			[
+				"v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+			]
+		],
+		"_dmarc.ips.example": [
+			[
+				"v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example"
+			]
+		],
+		"dns.example": [
+			[
+				"v=spf1 include:_spf.google.com ?all"
+			],
+			[
+				"  "
+			],
+			[
+				"hello ",
+				"world"
+			]
+		],
+		"_dmarc.dns.example": [
+			[
+				"v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example"
+			]
+		],
+		"_dmarc.soaonly.example": [
+			[
+				"v=DMARC1; p=Quarantine"
+			]
+		]
+	},
+	"mx": {
+		"strong.example": [
+			{
+				"exchange": "alt1.aspmx.l.google.com",
+				"priority": 5
+			},
+			{
+				"exchange": "aspmx.l.google.com",
+				"priority": 1
+			},
+			{
+				"exchange": "alt2.aspmx.l.google.com",
+				"priority": 5
+			}
+		],
+		"weak.example": "ENODATA",
+		"multi.example": [
+			{
+				"exchange": "",
+				"priority": 0
+			}
+		],
+		"timeout.example": "ESERVFAIL",
+		"nested.example": [
+			{
+				"exchange": "nested-example.mail.protection.outlook.com",
+				"priority": 0
+			}
+		],
+		"crowded.example": [
+			{
+				"exchange": "mx.zoho.eu",
+				"priority": 10
+			}
+		],
+		"odd.example": [
+			{
+				"exchange": "mx1.reloop.sh",
+				"priority": 10
+			},
+			{
+				"exchange": "MX2.Reloop.SH",
+				"priority": 20
+			}
+		],
+		"reject-nospf.example": "ENOTFOUND",
+		"sendonly.example": "ENODATA",
+		"ips.example": [
+			{
+				"exchange": "mail.ips.example",
+				"priority": 10
+			}
+		],
+		"dns.example": [
+			{
+				"exchange": "mx2.dns.example",
+				"priority": 20
+			},
+			{
+				"exchange": "mx1.dns.example",
+				"priority": 10
+			}
+		]
+	},
+	"ns": {
+		"dns.example": [
+			"ns1.cloudflare.com",
+			"ns2.cloudflare.com"
+		],
+		"sub.awsdns.example": [
+			"ns-12.awsdns-01.co.uk"
+		],
+		"soaonly.example": "ENODATA"
+	},
+	"a": {
+		"dns.example": [
+			"93.184.216.34",
+			"93.184.216.35"
+		]
+	},
+	"aaaa": {
+		"dns.example": [
+			"2606:2800:220:1:248:1893:25c8:1946"
+		]
+	},
+	"cname": {
+		"dns.example": "ENODATA",
+		"www.awsdns.example": [
+			"sub.awsdns.example"
+		]
+	},
+	"soa": {
+		"dns.example": [
+			{
+				"nsname": "ns1.cloudflare.com",
+				"hostmaster": "dns.cloudflare.com",
+				"serial": 2024010101,
+				"refresh": 10000,
+				"retry": 2400,
+				"expire": 604800,
+				"minttl": 1800
+			}
+		],
+		"sub.awsdns.example": [
+			{
+				"nsname": "ns-12.awsdns-01.co.uk",
+				"hostmaster": "awsdns-hostmaster.amazon.com",
+				"serial": 1,
+				"refresh": 7200,
+				"retry": 900,
+				"expire": 1209600,
+				"minttl": 86400
+			}
+		],
+		"soaonly.example": [
+			{
+				"nsname": "ns.soaonly.example",
+				"hostmaster": "admin.soaonly.example",
+				"serial": 7,
+				"refresh": 3600,
+				"retry": 600,
+				"expire": 86400,
+				"minttl": 300
+			}
+		]
+	},
+	"caa": {
+		"dns.example": [
+			{
+				"critical": 0,
+				"tag": "issue",
+				"value": "letsencrypt.org"
+			},
+			{
+				"critical": 128,
+				"tag": "iodef",
+				"value": "mailto:sec@dns.example"
+			},
+			{
+				"critical": 0,
+				"tag": "issuewild",
+				"value": ""
+			},
+			{
+				"critical": 0,
+				"tag": "contactemail",
+				"value": "a\"b@dns.example"
+			}
+		]
+	},
+	"srv": {
+		"_sip._tcp.dns.example": [
+			{
+				"name": "sip.dns.example",
+				"port": 5060,
+				"priority": 10,
+				"weight": 60
+			},
+			{
+				"name": "sip2.dns.example",
+				"port": 5061,
+				"priority": 20,
+				"weight": 0
+			}
+		]
+	},
+	"ptr": {
+		"1.1.1.1": [
+			"one.one.one.one"
+		],
+		"2606:4700:4700::1111": [
+			"one.one.one.one",
+			"alt.one.one.one"
+		],
+		"192.0.2.1": "ENOTFOUND",
+		"192.0.2.2": "HANG",
+		"192.0.2.3": "EREFUSED",
+		"192.0.2.4": "ESERVFAIL"
+	}
+}

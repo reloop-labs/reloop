@@ -1,0 +1,169 @@
+{
+ "csv": [
+  {
+   "input": "email,name\njohn@example.com,John\n  jane@example.com  ,Jane\n",
+   "ok": {
+    "emails": [
+     "john@example.com",
+     "jane@example.com"
+    ],
+    "totalUploaded": 2,
+    "totalUnique": 2,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "alice@domain.com,Alice\nbob@domain.com,Bob",
+   "ok": {
+    "emails": [
+     "alice@domain.com",
+     "bob@domain.com"
+    ],
+    "totalUploaded": 2,
+    "totalUnique": 2,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "email\nuser@gmail.com\nUSER@gmail.com\nuser@gmail.com\nother@gmail.com",
+   "ok": {
+    "emails": [
+     "user@gmail.com",
+     "other@gmail.com"
+    ],
+    "totalUploaded": 4,
+    "totalUnique": 2,
+    "duplicatesRemoved": 2
+   }
+  },
+  {
+   "input": "one@test.com\r\ntwo@test.com\nthree@test.com\n",
+   "ok": {
+    "emails": [
+     "one@test.com",
+     "two@test.com",
+     "three@test.com"
+    ],
+    "totalUploaded": 3,
+    "totalUnique": 3,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "﻿Name;E-Mail Address;x\nA;\"a@x.com\";1\nB;'b@x.com'\nC\n",
+   "ok": {
+    "emails": [
+     "Name",
+     "A",
+     "B",
+     "C"
+    ],
+    "totalUploaded": 4,
+    "totalUnique": 4,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "name\tRecipient\nq\t q@x.com \nr\t\"\"\n",
+   "ok": {
+    "emails": [
+     "q@x.com"
+    ],
+    "totalUploaded": 1,
+    "totalUnique": 1,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "Contact\n\"\n'x@y.com'\n",
+   "ok": {
+    "emails": [
+     "x@y.com"
+    ],
+    "totalUploaded": 1,
+    "totalUnique": 1,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "id,mail\n1\n2,two@x.com\n",
+   "ok": {
+    "emails": [
+     "1",
+     "two@x.com"
+    ],
+    "totalUploaded": 2,
+    "totalUnique": 2,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "a@x.com\rb@x.com\n",
+   "ok": {
+    "emails": [
+     "a@x.com\rb@x.com"
+    ],
+    "totalUploaded": 1,
+    "totalUnique": 1,
+    "duplicatesRemoved": 0
+   }
+  },
+  {
+   "input": "   \n\r\n  ",
+   "err": "Empty file",
+   "why": "The uploaded file contains no content or email addresses."
+  },
+  {
+   "input": "email\n\n\"\"\n",
+   "err": "No email addresses found",
+   "why": "Could not extract any email addresses from the uploaded file."
+  }
+ ],
+ "json": [
+  {
+   "input": [
+    "a@test.com",
+    "b@test.com",
+    "A@test.com"
+   ],
+   "ok": {
+    "emails": [
+     "a@test.com",
+     "b@test.com"
+    ],
+    "totalUploaded": 3,
+    "totalUnique": 2,
+    "duplicatesRemoved": 1
+   }
+  },
+  {
+   "input": [],
+   "err": "Invalid email list",
+   "why": "The request body must include a non-empty array of email strings."
+  },
+  {
+   "input": [
+    "  ",
+    ""
+   ],
+   "err": "No valid email addresses provided",
+   "why": "All elements in the 'emails' array were empty or non-string."
+  },
+  {
+   "input": [
+    " x@y.com ",
+    "X@Y.COM",
+    "z@y.com"
+   ],
+   "ok": {
+    "emails": [
+     "x@y.com",
+     "z@y.com"
+    ],
+    "totalUploaded": 3,
+    "totalUnique": 2,
+    "duplicatesRemoved": 1
+   }
+  }
+ ]
+}

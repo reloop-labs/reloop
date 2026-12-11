@@ -1,0 +1,6396 @@
+[
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "strong.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 100,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"mechanisms": [
+					"include:_spf.google.com",
+					"include:sendgrid.net",
+					"ip4:192.0.2.0/24",
+					"ip6:2001:db8::/32",
+					"-all"
+				],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "google",
+				"rawRecord": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+				"policy": "reject",
+				"subdomainPolicy": "none",
+				"percentage": 100,
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
+				"dkimAlignment": "strict (s)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": []
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Google Workspace",
+				"records": [
+					{
+						"exchange": "aspmx.l.google.com",
+						"priority": 1
+					},
+					{
+						"exchange": "alt1.aspmx.l.google.com",
+						"priority": 5
+					},
+					{
+						"exchange": "alt2.aspmx.l.google.com",
+						"priority": 5
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=BIMI1; l= https://strong.example/logo.svg ; a=https://strong.example/vmc.pem",
+				"svgUrl": "https://strong.example/logo.svg",
+				"vmcUrl": "https://strong.example/vmc.pem"
+			},
+			"mtaSts": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=STSv1; id=20240101",
+				"mode": "enforce"
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 3 mail exchange server(s) via Google Workspace",
+					"details": "aspmx.l.google.com (priority 1), alt1.aspmx.l.google.com (priority 5), alt2.aspmx.l.google.com (priority 5)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 2/10 DNS lookups and '-all' qualifier",
+					"details": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject' and reports to mailto:a@strong.example",
+					"details": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'google' (2048-bit RSA)",
+					"details": "google._domainkey.strong.example"
+				},
+				{
+					"id": "bimi-record",
+					"name": "Brand Indicators (BIMI)",
+					"category": "security",
+					"status": "pass",
+					"message": "BIMI record published — avatar logo displayed in supporting inboxes",
+					"details": "https://strong.example/logo.svg"
+				},
+				{
+					"id": "mta-sts",
+					"name": "Mail Transport Security (MTA-STS)",
+					"category": "security",
+					"status": "pass",
+					"message": "MTA-STS policy record published for encrypted TLS transmission"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "HTTPS://Strong.Example./path"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 100,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"mechanisms": [
+					"include:_spf.google.com",
+					"include:sendgrid.net",
+					"ip4:192.0.2.0/24",
+					"ip6:2001:db8::/32",
+					"-all"
+				],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "google",
+				"rawRecord": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+				"policy": "reject",
+				"subdomainPolicy": "none",
+				"percentage": 100,
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
+				"dkimAlignment": "strict (s)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": []
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Google Workspace",
+				"records": [
+					{
+						"exchange": "aspmx.l.google.com",
+						"priority": 1
+					},
+					{
+						"exchange": "alt1.aspmx.l.google.com",
+						"priority": 5
+					},
+					{
+						"exchange": "alt2.aspmx.l.google.com",
+						"priority": 5
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=BIMI1; l= https://strong.example/logo.svg ; a=https://strong.example/vmc.pem",
+				"svgUrl": "https://strong.example/logo.svg",
+				"vmcUrl": "https://strong.example/vmc.pem"
+			},
+			"mtaSts": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=STSv1; id=20240101",
+				"mode": "enforce"
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 3 mail exchange server(s) via Google Workspace",
+					"details": "aspmx.l.google.com (priority 1), alt1.aspmx.l.google.com (priority 5), alt2.aspmx.l.google.com (priority 5)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 2/10 DNS lookups and '-all' qualifier",
+					"details": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject' and reports to mailto:a@strong.example",
+					"details": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'google' (2048-bit RSA)",
+					"details": "google._domainkey.strong.example"
+				},
+				{
+					"id": "bimi-record",
+					"name": "Brand Indicators (BIMI)",
+					"category": "security",
+					"status": "pass",
+					"message": "BIMI record published — avatar logo displayed in supporting inboxes",
+					"details": "https://strong.example/logo.svg"
+				},
+				{
+					"id": "mta-sts",
+					"name": "Mail Transport Security (MTA-STS)",
+					"category": "security",
+					"status": "pass",
+					"message": "MTA-STS policy record published for encrypted TLS transmission"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "weak.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "weak.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 45,
+			"grade": "C",
+			"verdict": "misconfigured",
+			"verdictLabel": "Misconfigured — Policy Gaps Detected",
+			"spf": {
+				"status": "warn",
+				"published": true,
+				"rawRecord": "v=spf1 a mx ptr all +all",
+				"qualifier": "+all",
+				"lookupCount": 4,
+				"mechanisms": [
+					"a",
+					"mx",
+					"ptr",
+					"all",
+					"+all"
+				],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"The 'ptr' mechanism is deprecated in RFC 7208 and slows down mail delivery.",
+					"The '+all' qualifier allows ANY IP on the internet to spoof email for your domain."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "warn",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=none",
+				"policy": "none",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC policy is set to 'p=none' (monitoring only). Spoofed messages will still reach inboxes.",
+					"No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports."
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=BIMI1;",
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "warn",
+					"message": "SPF published with 4/10 DNS lookups and '+all' qualifier",
+					"details": "v=spf1 a mx ptr all +all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "warn",
+					"message": "DMARC published with policy 'p=none'",
+					"details": "v=DMARC1; p=none"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				},
+				{
+					"id": "bimi-record",
+					"name": "Brand Indicators (BIMI)",
+					"category": "security",
+					"status": "pass",
+					"message": "BIMI record published — avatar logo displayed in supporting inboxes"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "multi.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "multi.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 15,
+			"grade": "F",
+			"verdict": "vulnerable",
+			"verdictLabel": "Vulnerable to Email Spoofing",
+			"spf": {
+				"status": "fail",
+				"published": true,
+				"rawRecord": "v=spf1 -all",
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"Multiple SPF records found (2). RFC 7208 Section 3.2 specifies that multiple SPF records cause a PermError."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "fail",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject",
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": null,
+				"spfAlignment": null,
+				"warnings": [
+					"Multiple DMARC records found. Only one DMARC record is permitted."
+				]
+			},
+			"mx": {
+				"status": "info",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"Null MX published (RFC 7505). This domain explicitly accepts no email."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "info",
+					"message": "Null MX published — domain does not accept email",
+					"details": "0 ."
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Multiple SPF records found (2) — causes PermError",
+					"details": "v=spf1 -all | v=spf1 include:mailgun.org ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "fail",
+					"message": "Multiple DMARC records found — invalid configuration"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "timeout.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "timeout.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 10,
+			"grade": "F",
+			"verdict": "vulnerable",
+			"verdictLabel": "Vulnerable to Email Spoofing",
+			"spf": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": null,
+				"spfAlignment": null,
+				"warnings": [
+					"No DMARC record found at _dmarc.timeout.example"
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Missing SPF record"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "fail",
+					"message": "Missing DMARC record"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "nested.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "nested.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 90,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all",
+				"qualifier": "~all",
+				"lookupCount": 4,
+				"mechanisms": [
+					"include:spf.nested.example",
+					"include:unknown.vendor.example",
+					"include:spf.nested.example",
+					"include:spf.protection.outlook.com",
+					"ip4:203.0.113.10",
+					"~all"
+				],
+				"includes": [
+					"spf.nested.example",
+					"unknown.vendor.example",
+					"spf.nested.example",
+					"spf.protection.outlook.com"
+				],
+				"ip4": [
+					"203.0.113.10"
+				],
+				"ip6": [],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "k1",
+				"rawRecord": "k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+				"publicKey": "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+				"keyLength": 1024,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"1024-bit DKIM key detected. Upgrading to a 2048-bit RSA key is recommended by NIST."
+				]
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example",
+				"policy": "quarantine",
+				"subdomainPolicy": null,
+				"percentage": 50,
+				"rua": [
+					"mailto:d@nested.example"
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC policy applies to only 50% of outbound messages."
+				]
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Microsoft 365 / Outlook",
+				"records": [
+					{
+						"exchange": "nested-example.mail.protection.outlook.com",
+						"priority": 0
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 1 mail exchange server(s) via Microsoft 365 / Outlook",
+					"details": "nested-example.mail.protection.outlook.com (priority 0)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 4/10 DNS lookups and '~all' qualifier",
+					"details": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=quarantine' and reports to mailto:d@nested.example",
+					"details": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'k1' (1024-bit RSA)",
+					"details": "k1._domainkey.nested.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "crowded.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "crowded.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 55,
+			"grade": "C",
+			"verdict": "misconfigured",
+			"verdictLabel": "Misconfigured — Policy Gaps Detected",
+			"spf": {
+				"status": "fail",
+				"published": true,
+				"rawRecord": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all",
+				"qualifier": "?all",
+				"lookupCount": 13,
+				"mechanisms": [
+					"include:_spf.google.com",
+					"include:amazonses.com",
+					"include:sendgrid.net",
+					"include:servers.mcsv.net",
+					"include:mail.zendesk.com",
+					"include:hubspotemail.net",
+					"include:mailgun.org",
+					"include:spf.mtasv.net",
+					"include:_spf.salesforce.com",
+					"include:sparkpostmail.com",
+					"include:customer.io",
+					"exists:%{i}.x.example",
+					"redirect=_spf.crowded.example",
+					"?all"
+				],
+				"includes": [
+					"_spf.google.com",
+					"amazonses.com",
+					"sendgrid.net",
+					"servers.mcsv.net",
+					"mail.zendesk.com",
+					"hubspotemail.net",
+					"mailgun.org",
+					"spf.mtasv.net",
+					"_spf.salesforce.com",
+					"sparkpostmail.com",
+					"customer.io"
+				],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"SPF contains 13 DNS lookup mechanisms, exceeding the RFC 7208 limit of 10 (PermError)."
+				]
+			},
+			"dkim": {
+				"status": "warn",
+				"published": true,
+				"selector": "selector1",
+				"rawRecord": "v=DKIM1; k=; p=",
+				"publicKey": "",
+				"keyLength": null,
+				"algorithm": "",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"DKIM record is missing the public key ('p=') tag."
+				]
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; pct=abc; sp=reject",
+				"policy": "reject",
+				"subdomainPolicy": "reject",
+				"percentage": 100,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports."
+				]
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Zoho Mail",
+				"records": [
+					{
+						"exchange": "mx.zoho.eu",
+						"priority": 10
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 1 mail exchange server(s) via Zoho Mail",
+					"details": "mx.zoho.eu (priority 10)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "SPF published with 13/10 DNS lookups and '?all' qualifier",
+					"details": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject'",
+					"details": "v=DMARC1; p=reject; pct=abc; sp=reject"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "warn",
+					"message": "Found DKIM key for selector 'selector1' (RSA)",
+					"details": "selector1._domainkey.crowded.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "odd.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "odd.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 60,
+			"grade": "C",
+			"verdict": "misconfigured",
+			"verdictLabel": "Misconfigured — Policy Gaps Detected",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:reloop.sh ~all",
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
+				"ip4": [],
+				"ip6": [],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "s1",
+				"rawRecord": "v=DKIM1; k=ed25519; p=AAAA",
+				"publicKey": "AAAA",
+				"keyLength": 24,
+				"algorithm": "ed25519",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"DKIM public key is 24-bit, which is considered insecure and obsolete."
+				]
+			},
+			"dmarc": {
+				"status": "warn",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=; pct=0; rua=",
+				"policy": "",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rua": [
+					""
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Reloop Inbound",
+				"records": [
+					{
+						"exchange": "mx1.reloop.sh",
+						"priority": 10
+					},
+					{
+						"exchange": "MX2.Reloop.SH",
+						"priority": 20
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 2 mail exchange server(s) via Reloop Inbound",
+					"details": "mx1.reloop.sh (priority 10), MX2.Reloop.SH (priority 20)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 1/10 DNS lookups and '~all' qualifier",
+					"details": "v=spf1 include:reloop.sh ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "warn",
+					"message": "DMARC published with policy 'p=none' and reports to ",
+					"details": "v=DMARC1; p=; pct=0; rua="
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 's1' (24-bit ED25519)",
+					"details": "s1._domainkey.odd.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "odd.example",
+			"selector": " Custom "
+		},
+		"status": 200,
+		"body": {
+			"domain": "odd.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 60,
+			"grade": "C",
+			"verdict": "misconfigured",
+			"verdictLabel": "Misconfigured — Policy Gaps Detected",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:reloop.sh ~all",
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
+				"ip4": [],
+				"ip6": [],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "custom",
+				"rawRecord": "v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"custom"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "warn",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=; pct=0; rua=",
+				"policy": "",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rua": [
+					""
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Reloop Inbound",
+				"records": [
+					{
+						"exchange": "mx1.reloop.sh",
+						"priority": 10
+					},
+					{
+						"exchange": "MX2.Reloop.SH",
+						"priority": 20
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 2 mail exchange server(s) via Reloop Inbound",
+					"details": "mx1.reloop.sh (priority 10), MX2.Reloop.SH (priority 20)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 1/10 DNS lookups and '~all' qualifier",
+					"details": "v=spf1 include:reloop.sh ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "warn",
+					"message": "DMARC published with policy 'p=none' and reports to ",
+					"details": "v=DMARC1; p=; pct=0; rua="
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'custom' (2048-bit RSA)",
+					"details": "custom._domainkey.odd.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "odd.example",
+			"selector": "missing"
+		},
+		"status": 200,
+		"body": {
+			"domain": "odd.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 40,
+			"grade": "D",
+			"verdict": "vulnerable",
+			"verdictLabel": "High Risk — Weak or Missing Authentication",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:reloop.sh ~all",
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
+				"ip4": [],
+				"ip6": [],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "fail",
+				"published": false,
+				"selector": "missing",
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"missing"
+				],
+				"warnings": [
+					"No DKIM public key found for selector 'missing' at missing._domainkey.odd.example"
+				]
+			},
+			"dmarc": {
+				"status": "warn",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=; pct=0; rua=",
+				"policy": "",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rua": [
+					""
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Reloop Inbound",
+				"records": [
+					{
+						"exchange": "mx1.reloop.sh",
+						"priority": 10
+					},
+					{
+						"exchange": "MX2.Reloop.SH",
+						"priority": 20
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 2 mail exchange server(s) via Reloop Inbound",
+					"details": "mx1.reloop.sh (priority 10), MX2.Reloop.SH (priority 20)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 1/10 DNS lookups and '~all' qualifier",
+					"details": "v=spf1 include:reloop.sh ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "warn",
+					"message": "DMARC published with policy 'p=none' and reports to ",
+					"details": "v=DMARC1; p=; pct=0; rua="
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "fail",
+					"message": "No DKIM record at missing._domainkey.odd.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "reject-nospf.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "reject-nospf.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 60,
+			"grade": "C",
+			"verdict": "misconfigured",
+			"verdictLabel": "Misconfigured — Policy Gaps Detected",
+			"spf": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"No SPF TXT record published for this domain."
+				]
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "ses",
+				"rawRecord": "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; pct=25",
+				"policy": "reject",
+				"subdomainPolicy": null,
+				"percentage": 25,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": [
+					"DMARC policy applies to only 25% of outbound messages.",
+					"No aggregate reporting address ('rua=') configured. You will not receive DMARC delivery reports."
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Missing SPF record — domain can be easily spoofed"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject'",
+					"details": "v=DMARC1; p=reject; pct=25"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'ses' (2048-bit RSA)",
+					"details": "ses._domainkey.reject-nospf.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "sendonly.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "sendonly.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 90,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:amazonses.com ~all",
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"mechanisms": [
+					"include:amazonses.com",
+					"~all"
+				],
+				"includes": [
+					"amazonses.com"
+				],
+				"ip4": [],
+				"ip6": [],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "ses",
+				"rawRecord": "v=DKIM1; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example",
+				"policy": "reject",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rua": [
+					"mailto:x@sendonly.example"
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": []
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 1/10 DNS lookups and '~all' qualifier",
+					"details": "v=spf1 include:amazonses.com ~all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject' and reports to mailto:x@sendonly.example",
+					"details": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'ses' (2048-bit RSA)",
+					"details": "ses._domainkey.sendonly.example"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "ips.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "ips.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 90,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all",
+				"qualifier": "-all",
+				"lookupCount": 0,
+				"mechanisms": [
+					"ip4:203.0.113.10",
+					"ip4:203.0.113.11",
+					"ip6:2001:db8::1",
+					"-all"
+				],
+				"includes": [],
+				"ip4": [
+					"203.0.113.10",
+					"203.0.113.11"
+				],
+				"ip6": [
+					"2001:db8::1"
+				],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example",
+				"policy": "reject",
+				"subdomainPolicy": "reject",
+				"percentage": 100,
+				"rua": [
+					"mailto:r@ips.example"
+				],
+				"ruf": [],
+				"dkimAlignment": "relaxed (r)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": []
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": null,
+				"records": [
+					{
+						"exchange": "mail.ips.example",
+						"priority": 10
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 1 mail exchange server(s)",
+					"details": "mail.ips.example (priority 10)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 0/10 DNS lookups and '-all' qualifier",
+					"details": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject' and reports to mailto:r@ips.example",
+					"details": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "1.2.3.4"
+		},
+		"status": 400,
+		"body": {
+			"message": "Please enter a valid domain name (e.g. stripe.com).",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without extra protocols or paths.",
+			"link": "https://reloop.sh/tools/auth-checker"
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "   "
+		},
+		"status": 400,
+		"body": {
+			"message": "Domain parameter is required.",
+			"why": "Email authentication records require a sending domain name (e.g. stripe.com).",
+			"fix": "Provide a valid root or sending domain name.",
+			"link": "https://reloop.sh/tools/auth-checker"
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "user@strong.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "user@strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 10,
+			"grade": "F",
+			"verdict": "vulnerable",
+			"verdictLabel": "Vulnerable to Email Spoofing",
+			"spf": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": null,
+				"spfAlignment": null,
+				"warnings": [
+					"No DMARC record found at _dmarc.user@strong.example"
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Missing SPF record"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "fail",
+					"message": "Missing DMARC record"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "0x7f.1"
+		},
+		"status": 200,
+		"body": {
+			"domain": "0x7f.1",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 10,
+			"grade": "F",
+			"verdict": "vulnerable",
+			"verdictLabel": "Vulnerable to Email Spoofing",
+			"spf": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": null,
+				"spfAlignment": null,
+				"warnings": [
+					"No DMARC record found at _dmarc.0x7f.1"
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Missing SPF record"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "fail",
+					"message": "Missing DMARC record"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "strong.example",
+			"selector": ""
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 100,
+			"grade": "A+",
+			"verdict": "fully_aligned",
+			"verdictLabel": "Fully Protected & Aligned",
+			"spf": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all",
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"mechanisms": [
+					"include:_spf.google.com",
+					"include:sendgrid.net",
+					"ip4:192.0.2.0/24",
+					"ip6:2001:db8::/32",
+					"-all"
+				],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
+				"warnings": []
+			},
+			"dkim": {
+				"status": "pass",
+				"published": true,
+				"selector": "google",
+				"rawRecord": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+				"keyLength": 2048,
+				"algorithm": "rsa",
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": []
+			},
+			"dmarc": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r",
+				"policy": "reject",
+				"subdomainPolicy": "none",
+				"percentage": 100,
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
+				"dkimAlignment": "strict (s)",
+				"spfAlignment": "relaxed (r)",
+				"warnings": []
+			},
+			"mx": {
+				"status": "pass",
+				"published": true,
+				"provider": "Google Workspace",
+				"records": [
+					{
+						"exchange": "aspmx.l.google.com",
+						"priority": 1
+					},
+					{
+						"exchange": "alt1.aspmx.l.google.com",
+						"priority": 5
+					},
+					{
+						"exchange": "alt2.aspmx.l.google.com",
+						"priority": 5
+					}
+				],
+				"warnings": []
+			},
+			"bimi": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=BIMI1; l= https://strong.example/logo.svg ; a=https://strong.example/vmc.pem",
+				"svgUrl": "https://strong.example/logo.svg",
+				"vmcUrl": "https://strong.example/vmc.pem"
+			},
+			"mtaSts": {
+				"status": "pass",
+				"published": true,
+				"rawRecord": "v=STSv1; id=20240101",
+				"mode": "enforce"
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "pass",
+					"message": "Configured with 3 mail exchange server(s) via Google Workspace",
+					"details": "aspmx.l.google.com (priority 1), alt1.aspmx.l.google.com (priority 5), alt2.aspmx.l.google.com (priority 5)"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "pass",
+					"message": "SPF published with 2/10 DNS lookups and '-all' qualifier",
+					"details": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "pass",
+					"message": "DMARC published with policy 'p=reject' and reports to mailto:a@strong.example",
+					"details": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "pass",
+					"message": "Found DKIM key for selector 'google' (2048-bit RSA)",
+					"details": "google._domainkey.strong.example"
+				},
+				{
+					"id": "bimi-record",
+					"name": "Brand Indicators (BIMI)",
+					"category": "security",
+					"status": "pass",
+					"message": "BIMI record published — avatar logo displayed in supporting inboxes",
+					"details": "https://strong.example/logo.svg"
+				},
+				{
+					"id": "mta-sts",
+					"name": "Mail Transport Security (MTA-STS)",
+					"category": "security",
+					"status": "pass",
+					"message": "MTA-STS policy record published for encrypted TLS transmission"
+				}
+			]
+		}
+	},
+	{
+		"tool": "auth-checker",
+		"input": {
+			"domain": "strong.example.."
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example.",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"score": 10,
+			"grade": "F",
+			"verdict": "vulnerable",
+			"verdictLabel": "Vulnerable to Email Spoofing",
+			"spf": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"qualifier": null,
+				"lookupCount": 0,
+				"mechanisms": [],
+				"includes": [],
+				"ip4": [],
+				"ip6": [],
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
+			},
+			"dkim": {
+				"status": "info",
+				"published": false,
+				"selector": null,
+				"rawRecord": null,
+				"publicKey": null,
+				"keyLength": null,
+				"algorithm": null,
+				"testedSelectors": [
+					"s1",
+					"google",
+					"default",
+					"k1",
+					"mail",
+					"selector1",
+					"smtp",
+					"k2",
+					"mandrill",
+					"sendgrid",
+					"postmark",
+					"ses"
+				],
+				"warnings": [
+					"No DKIM public key found on standard selectors (s1, google, default, k1). Try entering your specific selector."
+				]
+			},
+			"dmarc": {
+				"status": "fail",
+				"published": false,
+				"rawRecord": null,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rua": [],
+				"ruf": [],
+				"dkimAlignment": null,
+				"spfAlignment": null,
+				"warnings": [
+					"No DMARC record found at _dmarc.strong.example."
+				]
+			},
+			"mx": {
+				"status": "fail",
+				"published": false,
+				"provider": null,
+				"records": [],
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
+			},
+			"bimi": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"svgUrl": null,
+				"vmcUrl": null
+			},
+			"mtaSts": {
+				"status": "info",
+				"published": false,
+				"rawRecord": null,
+				"mode": null
+			},
+			"diagnostics": [
+				{
+					"id": "mx-records",
+					"name": "Mail Routing (MX)",
+					"category": "mx",
+					"status": "warn",
+					"message": "No active MX records found"
+				},
+				{
+					"id": "spf-record",
+					"name": "Sender Policy Framework (SPF)",
+					"category": "spf",
+					"status": "fail",
+					"message": "Missing SPF record"
+				},
+				{
+					"id": "dmarc-record",
+					"name": "DMARC Policy Enforcement",
+					"category": "dmarc",
+					"status": "fail",
+					"message": "Missing DMARC record"
+				},
+				{
+					"id": "dkim-record",
+					"name": "DKIM Signature & Key",
+					"category": "dkim",
+					"status": "info",
+					"message": "No standard DKIM selector detected — enter your custom selector above to verify"
+				}
+			]
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "strong.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": false,
+			"verdict": "protected",
+			"headline": "No, receivers are told to reject fakes as you@strong.example",
+			"summary": "Your domain enforces strict DMARC ('p=reject') and SPF protection. Major mailbox providers like Gmail, Yahoo, and Outlook are instructed to immediately discard fraudulent emails.",
+			"inboxOutcome": "rejected",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": "none",
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "google",
+				"keyLength": 2048
+			},
+			"mx": {
+				"published": true,
+				"provider": "Google Workspace"
+			},
+			"reasons": [
+				{
+					"id": "dmarc-protected",
+					"severity": "success",
+					"title": "Strict DMARC Policy ('p=reject')",
+					"detail": "Mailbox providers will drop and reject any message pretending to come from your domain that fails authentication."
+				},
+				{
+					"id": "subdomain-hole",
+					"severity": "warning",
+					"title": "Subdomain Vulnerability ('sp=none')",
+					"detail": "An attacker can still impersonate your brand by sending from subdomains like mail.strong.example or billing.strong.example."
+				},
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('-all')",
+					"detail": "Legitimate sending servers are specified with 2/10 DNS lookups."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'google')",
+					"detail": "2048-bit RSA key"
+				}
+			],
+			"nextStep": {
+				"title": "Your domain is protected",
+				"body": "Send transactional and marketing emails through Reloop with full SPF, DKIM, and DMARC alignment without weakening your security policy.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": "Your root domain is locked, but your subdomains have 'sp=none' and are still spoofable (e.g. ceo@mail.strong.example)."
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "ceo@weak.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "weak.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "spoofable",
+			"headline": "Yes — anyone can send as you@weak.example",
+			"summary": "Your SPF record contains '+all', which explicitly tells mail servers that every IP on the internet is authorized to send email on your behalf.",
+			"inboxOutcome": "delivered",
+			"dmarc": {
+				"published": true,
+				"policy": "none",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=none"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "+all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 a mx ptr all +all"
+			},
+			"dkim": {
+				"published": false,
+				"selector": null,
+				"keyLength": null
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "spf-plus-all",
+					"severity": "critical",
+					"title": "SPF is set to '+all' (Open Door)",
+					"detail": "The '+all' directive authorizes the entire internet to send email for your domain. Attackers will pass SPF authentication."
+				},
+				{
+					"id": "dkim-note",
+					"severity": "info",
+					"title": "DKIM Selector Notice",
+					"detail": "We tested common standard selectors. Your ESP (Google, SendGrid, Reloop) may use a custom selector for signing."
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Lock your domain with Reloop",
+				"body": "Add your domain in Reloop. We'll automatically generate your SPF, DKIM, and DMARC records, walk you from 'p=none' to 'p=reject', and send instant alerts if records drift.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "multi.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "multi.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "spoofable",
+			"headline": "Yes — anyone can send as you@multi.example",
+			"summary": "Multiple DMARC records were found. Mailbox providers will treat multiple records as invalid and deliver unauthenticated fake emails.",
+			"inboxOutcome": "delivered",
+			"dmarc": {
+				"published": true,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rawRecord": "v=DMARC1; p=reject"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": "v=spf1 -all"
+			},
+			"dkim": {
+				"published": false,
+				"selector": null,
+				"keyLength": null
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "dmarc-multiple",
+					"severity": "critical",
+					"title": "Multiple DMARC records (Invalid)",
+					"detail": "RFC 7489 states that domains with more than one DMARC record must be treated as having no valid policy."
+				},
+				{
+					"id": "dkim-note",
+					"severity": "info",
+					"title": "DKIM Selector Notice",
+					"detail": "We tested common standard selectors. Your ESP (Google, SendGrid, Reloop) may use a custom selector for signing."
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Lock your domain with Reloop",
+				"body": "Add your domain in Reloop. We'll automatically generate your SPF, DKIM, and DMARC records, walk you from 'p=none' to 'p=reject', and send instant alerts if records drift.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "timeout.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "timeout.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "spoofable",
+			"headline": "Yes — anyone can send as you@timeout.example",
+			"summary": "No DMARC record is published. Receiving mail servers like Gmail and Outlook have no instruction to block fake emails using your domain.",
+			"inboxOutcome": "delivered",
+			"dmarc": {
+				"published": false,
+				"policy": null,
+				"subdomainPolicy": null,
+				"percentage": null,
+				"rawRecord": null
+			},
+			"spf": {
+				"published": false,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": null
+			},
+			"dkim": {
+				"published": false,
+				"selector": null,
+				"keyLength": null
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "dmarc-missing",
+					"severity": "critical",
+					"title": "Missing DMARC Record",
+					"detail": "Without a DMARC policy, email receivers cannot enforce SPF or DKIM failures and will deliver unauthorized messages."
+				},
+				{
+					"id": "dkim-note",
+					"severity": "info",
+					"title": "DKIM Selector Notice",
+					"detail": "We tested common standard selectors. Your ESP (Google, SendGrid, Reloop) may use a custom selector for signing."
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Lock your domain with Reloop",
+				"body": "Add your domain in Reloop. We'll automatically generate your SPF, DKIM, and DMARC records, walk you from 'p=none' to 'p=reject', and send instant alerts if records drift.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "nested.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "nested.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "partially_protected",
+			"headline": "Sometimes — fake mail can still get through as you@nested.example",
+			"summary": "Your DMARC policy is set to 'p=quarantine'. Mailbox providers are instructed to move unauthenticated emails to the Spam folder rather than rejecting them.",
+			"inboxOutcome": "spam",
+			"dmarc": {
+				"published": true,
+				"policy": "quarantine",
+				"subdomainPolicy": null,
+				"percentage": 50,
+				"rawRecord": "v=DMARC1; p=quarantine; pct=50; rua=mailto:d@nested.example"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "k1",
+				"keyLength": 1024
+			},
+			"mx": {
+				"published": true,
+				"provider": "Microsoft 365 / Outlook"
+			},
+			"reasons": [
+				{
+					"id": "dmarc-p-quarantine",
+					"severity": "warning",
+					"title": "DMARC Policy is 'p=quarantine'",
+					"detail": "Failing messages are marked as suspicious or sent to junk, but some mailbox providers may still deliver them if users check spam."
+				},
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('~all')",
+					"detail": "Legitimate sending servers are specified with 4/10 DNS lookups."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'k1')",
+					"detail": "1024-bit RSA key"
+				}
+			],
+			"nextStep": {
+				"title": "Upgrade to strict enforcement ('p=reject')",
+				"body": "Move your DMARC policy from 'p=quarantine' to 'p=reject' and ensure 'pct=100' so 100% of unauthorized spoof attempts are immediately dropped.",
+				"href": "/tools/auth-checker?domain=nested.example"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "crowded.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "crowded.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": false,
+			"verdict": "protected",
+			"headline": "No, receivers are told to reject fakes as you@crowded.example",
+			"summary": "Your domain enforces strict DMARC ('p=reject') and SPF protection. Major mailbox providers like Gmail, Yahoo, and Outlook are instructed to immediately discard fraudulent emails.",
+			"inboxOutcome": "rejected",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": "reject",
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=reject; pct=abc; sp=reject"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "?all",
+				"lookupCount": 13,
+				"rawRecord": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "selector1",
+				"keyLength": null
+			},
+			"mx": {
+				"published": true,
+				"provider": "Zoho Mail"
+			},
+			"reasons": [
+				{
+					"id": "dmarc-protected",
+					"severity": "success",
+					"title": "Strict DMARC Policy ('p=reject')",
+					"detail": "Mailbox providers will drop and reject any message pretending to come from your domain that fails authentication."
+				},
+				{
+					"id": "subdomain-locked",
+					"severity": "success",
+					"title": "Subdomains Locked ('sp=reject')",
+					"detail": "Subdomains inherit the strict rejection policy."
+				},
+				{
+					"id": "spf-neutral",
+					"severity": "warning",
+					"title": "SPF Qualifier is Neutral ('?all')",
+					"detail": "The '?all' mechanism does not tell mail servers to fail unauthorized senders. Upgrade to '~all' or '-all'."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'selector1')",
+					"detail": "Published in DNS"
+				}
+			],
+			"nextStep": {
+				"title": "Your domain is protected",
+				"body": "Send transactional and marketing emails through Reloop with full SPF, DKIM, and DMARC alignment without weakening your security policy.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "odd.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "odd.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "spoofable",
+			"headline": "Yes — anyone can send as you@odd.example",
+			"summary": "The domain does not have an active DMARC enforcement policy.",
+			"inboxOutcome": "delivered",
+			"dmarc": {
+				"published": true,
+				"policy": "",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=; pct=0; rua="
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"rawRecord": "v=spf1 include:reloop.sh ~all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "s1",
+				"keyLength": 24
+			},
+			"mx": {
+				"published": true,
+				"provider": "Reloop Inbound"
+			},
+			"reasons": [
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('~all')",
+					"detail": "Legitimate sending servers are specified with 1/10 DNS lookups."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 's1')",
+					"detail": "24-bit RSA key"
+				}
+			],
+			"nextStep": {
+				"title": "Lock your domain with Reloop",
+				"body": "Add your domain in Reloop. We'll automatically generate your SPF, DKIM, and DMARC records, walk you from 'p=none' to 'p=reject', and send instant alerts if records drift.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "reject-nospf.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "reject-nospf.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "partially_protected",
+			"headline": "Sometimes — fake mail can still get through as you@reject-nospf.example",
+			"summary": "Your DMARC policy is set to 'p=reject' but only applies to 25% of mail. The remaining 75% is subject to weaker enforcement.",
+			"inboxOutcome": "spam",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": null,
+				"percentage": 25,
+				"rawRecord": "v=DMARC1; p=reject; pct=25"
+			},
+			"spf": {
+				"published": false,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": null
+			},
+			"dkim": {
+				"published": true,
+				"selector": "ses",
+				"keyLength": 2048
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "dmarc-pct-low",
+					"severity": "warning",
+					"title": "Partial Enforcement ('pct=25')",
+					"detail": "Only 25% of unauthorized messages are rejected. Increase 'pct=100' to fully protect all outbound email."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'ses')",
+					"detail": "2048-bit RSA key"
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Upgrade to strict enforcement ('p=reject')",
+				"body": "Move your DMARC policy from 'p=quarantine' to 'p=reject' and ensure 'pct=100' so 100% of unauthorized spoof attempts are immediately dropped.",
+				"href": "/tools/auth-checker?domain=reject-nospf.example"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "sendonly.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "sendonly.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": false,
+			"verdict": "protected",
+			"headline": "No, receivers are told to reject fakes as you@sendonly.example",
+			"summary": "Your domain enforces strict DMARC ('p=reject') and SPF protection. Major mailbox providers like Gmail, Yahoo, and Outlook are instructed to immediately discard fraudulent emails.",
+			"inboxOutcome": "rejected",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=reject; rua=mailto:x@sendonly.example"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"rawRecord": "v=spf1 include:amazonses.com ~all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "ses",
+				"keyLength": 2048
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "dmarc-protected",
+					"severity": "success",
+					"title": "Strict DMARC Policy ('p=reject')",
+					"detail": "Mailbox providers will drop and reject any message pretending to come from your domain that fails authentication."
+				},
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('~all')",
+					"detail": "Legitimate sending servers are specified with 1/10 DNS lookups."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'ses')",
+					"detail": "2048-bit RSA key"
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Your domain is protected",
+				"body": "Send transactional and marketing emails through Reloop with full SPF, DKIM, and DMARC alignment without weakening your security policy.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "ips.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "ips.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": false,
+			"verdict": "protected",
+			"headline": "No, receivers are told to reject fakes as you@ips.example",
+			"summary": "Your domain enforces strict DMARC ('p=reject') and SPF protection. Major mailbox providers like Gmail, Yahoo, and Outlook are instructed to immediately discard fraudulent emails.",
+			"inboxOutcome": "rejected",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": "reject",
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=reject; sp=reject; rua=mailto:r@ips.example"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 0,
+				"rawRecord": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+			},
+			"dkim": {
+				"published": false,
+				"selector": null,
+				"keyLength": null
+			},
+			"mx": {
+				"published": true,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "dmarc-protected",
+					"severity": "success",
+					"title": "Strict DMARC Policy ('p=reject')",
+					"detail": "Mailbox providers will drop and reject any message pretending to come from your domain that fails authentication."
+				},
+				{
+					"id": "subdomain-locked",
+					"severity": "success",
+					"title": "Subdomains Locked ('sp=reject')",
+					"detail": "Subdomains inherit the strict rejection policy."
+				},
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('-all')",
+					"detail": "Legitimate sending servers are specified with 0/10 DNS lookups."
+				},
+				{
+					"id": "dkim-note",
+					"severity": "info",
+					"title": "DKIM Selector Notice",
+					"detail": "We tested common standard selectors. Your ESP (Google, SendGrid, Reloop) may use a custom selector for signing."
+				}
+			],
+			"nextStep": {
+				"title": "Your domain is protected",
+				"body": "Send transactional and marketing emails through Reloop with full SPF, DKIM, and DMARC alignment without weakening your security policy.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "1.2.3.4"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a domain name (e.g. stripe.com). An IP address cannot be spoofed as a From domain.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/spoof-checker"
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "@"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a domain name (e.g. stripe.com). An IP address cannot be spoofed as a From domain.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/spoof-checker"
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "  "
+		},
+		"status": 400,
+		"body": {
+			"message": "Domain parameter is required.",
+			"why": "Checking spoofability requires a valid domain name (e.g. stripe.com).",
+			"fix": "Provide a root domain or URL to analyze.",
+			"link": "https://reloop.sh/tools/spoof-checker"
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "https://Strong.Example/x"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": false,
+			"verdict": "protected",
+			"headline": "No, receivers are told to reject fakes as you@strong.example",
+			"summary": "Your domain enforces strict DMARC ('p=reject') and SPF protection. Major mailbox providers like Gmail, Yahoo, and Outlook are instructed to immediately discard fraudulent emails.",
+			"inboxOutcome": "rejected",
+			"dmarc": {
+				"published": true,
+				"policy": "reject",
+				"subdomainPolicy": "none",
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=reject; sp=none; pct=100; rua=mailto:a@strong.example, mailto:b@strong.example; ruf=mailto:f@strong.example; adkim=s; aspf=r"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+			},
+			"dkim": {
+				"published": true,
+				"selector": "google",
+				"keyLength": 2048
+			},
+			"mx": {
+				"published": true,
+				"provider": "Google Workspace"
+			},
+			"reasons": [
+				{
+					"id": "dmarc-protected",
+					"severity": "success",
+					"title": "Strict DMARC Policy ('p=reject')",
+					"detail": "Mailbox providers will drop and reject any message pretending to come from your domain that fails authentication."
+				},
+				{
+					"id": "subdomain-hole",
+					"severity": "warning",
+					"title": "Subdomain Vulnerability ('sp=none')",
+					"detail": "An attacker can still impersonate your brand by sending from subdomains like mail.strong.example or billing.strong.example."
+				},
+				{
+					"id": "spf-valid",
+					"severity": "success",
+					"title": "SPF Configured ('-all')",
+					"detail": "Legitimate sending servers are specified with 2/10 DNS lookups."
+				},
+				{
+					"id": "dkim-found",
+					"severity": "info",
+					"title": "DKIM Public Key Found (Selector: 'google')",
+					"detail": "2048-bit RSA key"
+				}
+			],
+			"nextStep": {
+				"title": "Your domain is protected",
+				"body": "Send transactional and marketing emails through Reloop with full SPF, DKIM, and DMARC alignment without weakening your security policy.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": "Your root domain is locked, but your subdomains have 'sp=none' and are still spoofable (e.g. ceo@mail.strong.example)."
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "x@1.2.3.4"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a domain name (e.g. stripe.com). An IP address cannot be spoofed as a From domain.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/spoof-checker"
+		}
+	},
+	{
+		"tool": "spoof-checker",
+		"input": {
+			"domain": "weak.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "weak.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"spoofable": true,
+			"verdict": "spoofable",
+			"headline": "Yes — anyone can send as you@weak.example",
+			"summary": "Your SPF record contains '+all', which explicitly tells mail servers that every IP on the internet is authorized to send email on your behalf.",
+			"inboxOutcome": "delivered",
+			"dmarc": {
+				"published": true,
+				"policy": "none",
+				"subdomainPolicy": null,
+				"percentage": 100,
+				"rawRecord": "v=DMARC1; p=none"
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "+all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 a mx ptr all +all"
+			},
+			"dkim": {
+				"published": false,
+				"selector": null,
+				"keyLength": null
+			},
+			"mx": {
+				"published": false,
+				"provider": null
+			},
+			"reasons": [
+				{
+					"id": "spf-plus-all",
+					"severity": "critical",
+					"title": "SPF is set to '+all' (Open Door)",
+					"detail": "The '+all' directive authorizes the entire internet to send email for your domain. Attackers will pass SPF authentication."
+				},
+				{
+					"id": "dkim-note",
+					"severity": "info",
+					"title": "DKIM Selector Notice",
+					"detail": "We tested common standard selectors. Your ESP (Google, SendGrid, Reloop) may use a custom selector for signing."
+				},
+				{
+					"id": "mx-missing",
+					"severity": "info",
+					"title": "No MX Records Published",
+					"detail": "This domain cannot receive inbound email. Fake emails sent as this domain can still be delivered, but return replies will bounce."
+				}
+			],
+			"nextStep": {
+				"title": "Lock your domain with Reloop",
+				"body": "Add your domain in Reloop. We'll automatically generate your SPF, DKIM, and DMARC records, walk you from 'p=none' to 'p=reject', and send instant alerts if records drift.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "strong.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "split_stack",
+			"headline": "Google Workspace inbox. Mail is sent via SendGrid.",
+			"summary": "2 provider(s) are authorized to send as strong.example. Inbound mail routing and outbound delivery operate across separate stacks.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": "Google Workspace",
+				"exchanges": [
+					"aspmx.l.google.com",
+					"alt1.aspmx.l.google.com",
+					"alt2.aspmx.l.google.com"
+				]
+			},
+			"senders": [
+				{
+					"vendor": "Google Workspace",
+					"role": "inbox_and_send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "_spf.google.com"
+						},
+						{
+							"type": "dkim_selector",
+							"value": "google"
+						}
+					]
+				},
+				{
+					"vendor": "SendGrid",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "sendgrid.net"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+			},
+			"nextStep": {
+				"title": "Clean up leftover sending vendors",
+				"body": "Consolidate unused third-party ESP includes into a single Reloop sending record to eliminate SPF lookup limit errors.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": "Note: Root domain has 'p=reject', but subdomains have 'sp=none' and can be spoofed by unauthorized senders."
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "ceo@weak.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "weak.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "wide_open",
+			"headline": "Anyone on the internet is authorized to send",
+			"summary": "Your SPF record contains '+all', explicitly permitting all IP addresses globally to send email pretending to be your domain.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "+all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 a mx ptr all +all"
+			},
+			"nextStep": {
+				"title": "Fix '+all' SPF open door",
+				"body": "Replace '+all' with '~all' or '-all' and configure a strict DMARC policy to protect your domain from impersonation.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "multi.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "multi.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "unpublished",
+			"headline": "No sending policy — we can’t see who is authorized",
+			"summary": "The SPF record does not specify any authorized sender mechanisms.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": "v=spf1 -all"
+			},
+			"nextStep": {
+				"title": "Consolidate sending infrastructure with Reloop",
+				"body": "Replace multiple sending vendors with Reloop's developer-first SMTP and API platform for 100% inbox placement.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "timeout.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "timeout.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "unpublished",
+			"headline": "No sending policy — we can’t see who is authorized",
+			"summary": "No SPF record is published. We cannot determine which email service providers are authorized to send on behalf of this domain.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": false,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": null
+			},
+			"nextStep": {
+				"title": "Consolidate sending infrastructure with Reloop",
+				"body": "Replace multiple sending vendors with Reloop's developer-first SMTP and API platform for 100% inbox placement.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "nested.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "nested.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "crowded",
+			"headline": "4 services can send as nested.example",
+			"summary": "4 distinct service providers are authorized to send email for nested.example. Multiple active includes increase SPF lookup limits and security surface area.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": "Microsoft 365 / Outlook",
+				"exchanges": [
+					"nested-example.mail.protection.outlook.com"
+				]
+			},
+			"senders": [
+				{
+					"vendor": "Microsoft 365",
+					"role": "inbox_and_send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "spf.protection.outlook.com"
+						}
+					]
+				},
+				{
+					"vendor": "Mailchimp",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "nested_spf_include",
+							"value": "spf.nested.example → servers.mcsv.net"
+						},
+						{
+							"type": "nested_spf_include",
+							"value": "spf.nested.example → servers.mcsv.net"
+						},
+						{
+							"type": "dkim_selector",
+							"value": "k1"
+						}
+					]
+				},
+				{
+					"vendor": "Mailgun",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "nested_spf_include",
+							"value": "spf.nested.example → _spf.mailgun.org"
+						},
+						{
+							"type": "nested_spf_include",
+							"value": "spf.nested.example → _spf.mailgun.org"
+						}
+					]
+				},
+				{
+					"vendor": "unknown.vendor.example",
+					"role": "send",
+					"confidence": "low",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "unknown.vendor.example"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [
+					"203.0.113.10"
+				],
+				"ip6": [],
+				"includes": [
+					"unknown.vendor.example"
+				]
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 include:spf.nested.example include:unknown.vendor.example include:spf.nested.example include:spf.protection.outlook.com ip4:203.0.113.10 ~all"
+			},
+			"nextStep": {
+				"title": "Clean up leftover sending vendors",
+				"body": "Consolidate unused third-party ESP includes into a single Reloop sending record to eliminate SPF lookup limit errors.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "crowded.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "crowded.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "crowded",
+			"headline": "12 services can send as crowded.example",
+			"summary": "12 distinct service providers are authorized to send email for crowded.example. Multiple active includes increase SPF lookup limits and security surface area.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": "Zoho Mail",
+				"exchanges": [
+					"mx.zoho.eu"
+				]
+			},
+			"senders": [
+				{
+					"vendor": "Google Workspace",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "_spf.google.com"
+						}
+					]
+				},
+				{
+					"vendor": "Amazon SES",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "amazonses.com"
+						}
+					]
+				},
+				{
+					"vendor": "SendGrid",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "sendgrid.net"
+						}
+					]
+				},
+				{
+					"vendor": "Mailchimp",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "servers.mcsv.net"
+						}
+					]
+				},
+				{
+					"vendor": "Zendesk",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "mail.zendesk.com"
+						}
+					]
+				},
+				{
+					"vendor": "HubSpot",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "hubspotemail.net"
+						}
+					]
+				},
+				{
+					"vendor": "Mailgun",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "mailgun.org"
+						}
+					]
+				},
+				{
+					"vendor": "Postmark",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "spf.mtasv.net"
+						}
+					]
+				},
+				{
+					"vendor": "Salesforce / Marketing Cloud",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "_spf.salesforce.com"
+						}
+					]
+				},
+				{
+					"vendor": "SparkPost / MessageBird",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "sparkpostmail.com"
+						}
+					]
+				},
+				{
+					"vendor": "Customer.io",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "customer.io"
+						}
+					]
+				},
+				{
+					"vendor": "Microsoft 365",
+					"role": "dkim_only",
+					"confidence": "medium",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "dkim_selector",
+							"value": "selector1"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "?all",
+				"lookupCount": 13,
+				"rawRecord": "v=spf1 include:_spf.google.com include:amazonses.com include:sendgrid.net include:servers.mcsv.net include:mail.zendesk.com include:hubspotemail.net include:mailgun.org include:spf.mtasv.net include:_spf.salesforce.com include:sparkpostmail.com include:customer.io exists:%{i}.x.example redirect=_spf.crowded.example ?all"
+			},
+			"nextStep": {
+				"title": "Clean up leftover sending vendors",
+				"body": "Consolidate unused third-party ESP includes into a single Reloop sending record to eliminate SPF lookup limit errors.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "odd.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "odd.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "single_stack",
+			"headline": "Reloop Inbound receives and sends this company’s mail",
+			"summary": "Both inbound mailbox routing and outbound sender authorization are consolidated entirely on Reloop Inbound.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": "Reloop Inbound",
+				"exchanges": [
+					"mx1.reloop.sh",
+					"MX2.Reloop.SH"
+				]
+			},
+			"senders": [
+				{
+					"vendor": "Reloop",
+					"role": "inbox_and_send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "reloop.sh"
+						},
+						{
+							"type": "dkim_selector",
+							"value": "s1"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"rawRecord": "v=spf1 include:reloop.sh ~all"
+			},
+			"nextStep": {
+				"title": "Reloop is authorized",
+				"body": "Reloop is already configured in your SPF records. Verify and monitor sending reputation in your dashboard.",
+				"href": "/dashboard"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "reject-nospf.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "reject-nospf.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "unpublished",
+			"headline": "No sending policy — we can’t see who is authorized",
+			"summary": "No SPF record is published. We cannot determine which email service providers are authorized to send on behalf of this domain.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [
+				{
+					"vendor": "Amazon SES",
+					"role": "dkim_only",
+					"confidence": "medium",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "dkim_selector",
+							"value": "ses"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": false,
+				"qualifier": null,
+				"lookupCount": 0,
+				"rawRecord": null
+			},
+			"nextStep": {
+				"title": "Consolidate sending infrastructure with Reloop",
+				"body": "Replace multiple sending vendors with Reloop's developer-first SMTP and API platform for 100% inbox placement.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "sendonly.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "sendonly.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "send_only",
+			"headline": "Mail is sent via Amazon SES. This domain does not receive mail.",
+			"summary": "No MX records were found. This domain is configured exclusively for outbound transactional or marketing email via Amazon SES.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [
+				{
+					"vendor": "Amazon SES",
+					"role": "send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "amazonses.com"
+						},
+						{
+							"type": "dkim_selector",
+							"value": "ses"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "~all",
+				"lookupCount": 1,
+				"rawRecord": "v=spf1 include:amazonses.com ~all"
+			},
+			"nextStep": {
+				"title": "Consolidate sending infrastructure with Reloop",
+				"body": "Replace multiple sending vendors with Reloop's developer-first SMTP and API platform for 100% inbox placement.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "ips.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "ips.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "opaque",
+			"headline": "Sending IPs are listed, but we can’t name the vendor",
+			"summary": "SPF authorizes 3 direct IP range(s) without named ESP includes. Sending is tied to dedicated IP infrastructure.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": [
+					"mail.ips.example"
+				]
+			},
+			"senders": [],
+			"unnamed": {
+				"ip4": [
+					"203.0.113.10",
+					"203.0.113.11"
+				],
+				"ip6": [
+					"2001:db8::1"
+				],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 0,
+				"rawRecord": "v=spf1 ip4:203.0.113.10 ip4:203.0.113.11 ip6:2001:db8::1 -all"
+			},
+			"nextStep": {
+				"title": "Consolidate sending infrastructure with Reloop",
+				"body": "Replace multiple sending vendors with Reloop's developer-first SMTP and API platform for 100% inbox placement.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "1.2.3.4"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a valid domain name (e.g. stripe.com). An IP address does not have sender records.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/who-sends"
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "@"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a valid domain name (e.g. stripe.com). An IP address does not have sender records.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/who-sends"
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "  "
+		},
+		"status": 400,
+		"body": {
+			"message": "Domain parameter is required.",
+			"why": "Identifying authorized senders requires a sending domain name (e.g. stripe.com).",
+			"fix": "Provide a root domain or URL to inspect.",
+			"link": "https://reloop.sh/tools/who-sends"
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "https://Strong.Example/x"
+		},
+		"status": 200,
+		"body": {
+			"domain": "strong.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "split_stack",
+			"headline": "Google Workspace inbox. Mail is sent via SendGrid.",
+			"summary": "2 provider(s) are authorized to send as strong.example. Inbound mail routing and outbound delivery operate across separate stacks.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": "Google Workspace",
+				"exchanges": [
+					"aspmx.l.google.com",
+					"alt1.aspmx.l.google.com",
+					"alt2.aspmx.l.google.com"
+				]
+			},
+			"senders": [
+				{
+					"vendor": "Google Workspace",
+					"role": "inbox_and_send",
+					"confidence": "high",
+					"leftover": false,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "_spf.google.com"
+						},
+						{
+							"type": "dkim_selector",
+							"value": "google"
+						}
+					]
+				},
+				{
+					"vendor": "SendGrid",
+					"role": "send",
+					"confidence": "high",
+					"leftover": true,
+					"evidence": [
+						{
+							"type": "spf_include",
+							"value": "sendgrid.net"
+						}
+					]
+				}
+			],
+			"unnamed": {
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "-all",
+				"lookupCount": 2,
+				"rawRecord": "v=spf1 include:_spf.google.com include:sendgrid.net ip4:192.0.2.0/24 ip6:2001:db8::/32 -all"
+			},
+			"nextStep": {
+				"title": "Clean up leftover sending vendors",
+				"body": "Consolidate unused third-party ESP includes into a single Reloop sending record to eliminate SPF lookup limit errors.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": "Note: Root domain has 'p=reject', but subdomains have 'sp=none' and can be spoofed by unauthorized senders."
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "x@1.2.3.4"
+		},
+		"status": 400,
+		"body": {
+			"message": "Enter a valid domain name (e.g. stripe.com). An IP address does not have sender records.",
+			"why": "Domain could not be resolved or input is invalid.",
+			"fix": "Check that the domain is spelled correctly without special characters.",
+			"link": "https://reloop.sh/tools/who-sends"
+		}
+	},
+	{
+		"tool": "who-sends",
+		"input": {
+			"domain": "weak.example"
+		},
+		"status": 200,
+		"body": {
+			"domain": "weak.example",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"verdict": "wide_open",
+			"headline": "Anyone on the internet is authorized to send",
+			"summary": "Your SPF record contains '+all', explicitly permitting all IP addresses globally to send email pretending to be your domain.",
+			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
+			"inbox": {
+				"provider": null,
+				"exchanges": []
+			},
+			"senders": [],
+			"unnamed": {
+				"ip4": [],
+				"ip6": [],
+				"includes": []
+			},
+			"spf": {
+				"published": true,
+				"qualifier": "+all",
+				"lookupCount": 4,
+				"rawRecord": "v=spf1 a mx ptr all +all"
+			},
+			"nextStep": {
+				"title": "Fix '+all' SPF open door",
+				"body": "Replace '+all' with '~all' or '-all' and configure a strict DMARC policy to protect your domain from impersonation.",
+				"href": "/dashboard/signup"
+			},
+			"subdomainNote": null
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "dns.example",
+			"domain": "dns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns2.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "v=spf1 include:_spf.google.com ?all",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "hello world",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.34",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.35",
+					"ttl": null
+				},
+				{
+					"type": "AAAA",
+					"name": "dns.example",
+					"value": "2606:2800:220:1:248:1893:25c8:1946",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com dns.cloudflare.com (Serial: 2024010101, Refresh: 10000, Retry: 2400, Expire: 604800, MinTTL: 1800)",
+					"ttl": 1800,
+					"details": {
+						"nsname": "ns1.cloudflare.com",
+						"hostmaster": "dns.cloudflare.com",
+						"serial": 2024010101,
+						"refresh": 10000,
+						"retry": 2400,
+						"expire": 604800,
+						"minttl": 1800
+					}
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 16 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "SPF record found but uses a permissive (+all/?all) policy",
+					"details": "v=spf1 include:_spf.google.com ?all"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 16,
+				"hasA": true,
+				"hasAaaa": true,
+				"hasMx": true,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": true,
+				"hasDmarc": true,
+				"hasSpf": true,
+				"dmarcPolicy": "none",
+				"spfRecord": "v=spf1 include:_spf.google.com ?all"
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dns.example",
+			"recordType": "MX"
+		},
+		"status": 200,
+		"body": {
+			"query": "dns.example",
+			"domain": "dns.example",
+			"recordType": "MX",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 4 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": true,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "mx:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "mx:dns.example",
+			"domain": "dns.example",
+			"recordType": "MX",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 4 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": true,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dmarc:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "dmarc:dns.example",
+			"domain": "_dmarc.dns.example",
+			"recordType": "TXT",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "txt:_dmarc.dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "txt:_dmarc.dns.example",
+			"domain": "_dmarc.dns.example",
+			"recordType": "TXT",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "caa:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "caa:dns.example",
+			"domain": "dns.example",
+			"recordType": "CAA",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 6 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 4,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dns.example",
+			"recordType": "CAA"
+		},
+		"status": 200,
+		"body": {
+			"query": "dns.example",
+			"domain": "dns.example",
+			"recordType": "CAA",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 6 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 4,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "srv:_sip._tcp.dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "srv:_sip._tcp.dns.example",
+			"domain": "_sip._tcp.dns.example",
+			"recordType": "SRV",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "SRV",
+					"name": "_sip._tcp.dns.example",
+					"value": "sip.dns.example:5060",
+					"priority": 10,
+					"ttl": null,
+					"details": {
+						"name": "sip.dns.example",
+						"port": 5060,
+						"priority": 10,
+						"weight": 60
+					}
+				},
+				{
+					"type": "SRV",
+					"name": "_sip._tcp.dns.example",
+					"value": "sip2.dns.example:5061",
+					"priority": 20,
+					"ttl": null,
+					"details": {
+						"name": "sip2.dns.example",
+						"port": 5061,
+						"priority": 20,
+						"weight": 0
+					}
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "https://www.awsdns.example/",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "https://www.awsdns.example/",
+			"domain": "www.awsdns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "CNAME",
+					"name": "www.awsdns.example",
+					"value": "sub.awsdns.example",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 1 published DNS record"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No MX records found. Domain cannot receive incoming email."
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "Missing SPF record. Senders might suffer spoofing or delivery issues."
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No DMARC policy published. Domain lacks spoof protection."
+				}
+			],
+			"summary": {
+				"totalRecords": 1,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": true,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "cname:www.awsdns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "cname:www.awsdns.example",
+			"domain": "www.awsdns.example",
+			"recordType": "CNAME",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "CNAME",
+					"name": "www.awsdns.example",
+					"value": "sub.awsdns.example",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 1 published DNS record"
+				}
+			],
+			"summary": {
+				"totalRecords": 1,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": true,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "sub.awsdns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "sub.awsdns.example",
+			"domain": "sub.awsdns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns-12.awsdns-01.co.uk",
+			"provider": {
+				"id": "aws-route53",
+				"name": "AWS Route 53",
+				"website": "https://aws.amazon.com/route53/",
+				"category": "cloud",
+				"description": "Amazon Web Services scalable authoritative cloud Domain Name System (DNS) web service."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "sub.awsdns.example",
+					"value": "ns-12.awsdns-01.co.uk",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "sub.awsdns.example",
+					"value": "ns-12.awsdns-01.co.uk awsdns-hostmaster.amazon.com (Serial: 1, Refresh: 7200, Retry: 900, Expire: 1209600, MinTTL: 86400)",
+					"ttl": 86400,
+					"details": {
+						"nsname": "ns-12.awsdns-01.co.uk",
+						"hostmaster": "awsdns-hostmaster.amazon.com",
+						"serial": 1,
+						"refresh": 7200,
+						"retry": 900,
+						"expire": 1209600,
+						"minttl": 86400
+					}
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on AWS Route 53 (cloud)",
+					"details": "Nameserver: ns-12.awsdns-01.co.uk"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No MX records found. Domain cannot receive incoming email."
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "Missing SPF record. Senders might suffer spoofing or delivery issues."
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No DMARC policy published. Domain lacks spoof protection."
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": true,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "soaonly.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "soaonly.example",
+			"domain": "soaonly.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns.soaonly.example",
+			"provider": null,
+			"records": [
+				{
+					"type": "TXT",
+					"name": "_dmarc.soaonly.example",
+					"value": "v=DMARC1; p=Quarantine",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "soaonly.example",
+					"value": "ns.soaonly.example admin.soaonly.example (Serial: 7, Refresh: 3600, Retry: 600, Expire: 86400, MinTTL: 300)",
+					"ttl": 300,
+					"details": {
+						"nsname": "ns.soaonly.example",
+						"hostmaster": "admin.soaonly.example",
+						"serial": 7,
+						"refresh": 3600,
+						"retry": 600,
+						"expire": 86400,
+						"minttl": 300
+					}
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No MX records found. Domain cannot receive incoming email."
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "Missing SPF record. Senders might suffer spoofing or delivery issues."
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "DMARC record published with policy p=quarantine",
+					"details": "Domain has strong protection against email spoofing"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": true,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "quarantine",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "nothing.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "nothing.example",
+			"domain": "nothing.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "fail",
+					"message": "No DNS records were found for this domain or query."
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No MX records found. Domain cannot receive incoming email."
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "Missing SPF record. Senders might suffer spoofing or delivery issues."
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No DMARC policy published. Domain lacks spoof protection."
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "1.1.1.1",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "1.1.1.1",
+			"domain": "1.1.1.1",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "PTR",
+					"name": "1.1.1.1",
+					"value": "one.one.one.one",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "pass",
+					"message": "Resolved 1 PTR hostnames for 1.1.1.1",
+					"details": "one.one.one.one"
+				}
+			],
+			"summary": {
+				"totalRecords": 1,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "2606:4700:4700::1111",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "2606:4700:4700::1111",
+			"domain": "2606:4700:4700::1111",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "PTR",
+					"name": "2606:4700:4700::1111",
+					"value": "one.one.one.one",
+					"ttl": null
+				},
+				{
+					"type": "PTR",
+					"name": "2606:4700:4700::1111",
+					"value": "alt.one.one.one",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "pass",
+					"message": "Resolved 2 PTR hostnames for 2606:4700:4700::1111",
+					"details": "one.one.one.one, alt.one.one.one"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "192.0.2.1",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "192.0.2.1",
+			"domain": "192.0.2.1",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "warn",
+					"message": "No PTR record found for this IP address"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "192.0.2.2",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "192.0.2.2",
+			"domain": "192.0.2.2",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "fail",
+					"message": "PTR lookup failed or no reverse hostname found",
+					"details": "PTR Lookup did not respond within 2500ms"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "192.0.2.3",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "192.0.2.3",
+			"domain": "192.0.2.3",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "fail",
+					"message": "PTR lookup failed or no reverse hostname found",
+					"details": "getHostByAddr EREFUSED 192.0.2.3"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "192.0.2.4",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "192.0.2.4",
+			"domain": "192.0.2.4",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "warn",
+					"message": "No PTR record found for this IP address"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "ptr:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "ptr:dns.example",
+			"domain": "dns.example",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "fail",
+					"message": "PTR lookup failed or no reverse hostname found",
+					"details": "getHostByAddr EINVAL dns.example"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "1.1.1.1",
+			"recordType": "MX"
+		},
+		"status": 200,
+		"body": {
+			"query": "1.1.1.1",
+			"domain": "1.1.1.1",
+			"recordType": "MX",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "PTR",
+					"name": "1.1.1.1",
+					"value": "one.one.one.one",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "pass",
+					"message": "Resolved 1 PTR hostnames for 1.1.1.1",
+					"details": "one.one.one.one"
+				}
+			],
+			"summary": {
+				"totalRecords": 1,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "spf:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "spf:dns.example",
+			"domain": "dns.example",
+			"recordType": "TXT",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "v=spf1 include:_spf.google.com ?all",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "hello world",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 5 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "SPF record found but uses a permissive (+all/?all) policy",
+					"details": "v=spf1 include:_spf.google.com ?all"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 3,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": true,
+				"dmarcPolicy": "none",
+				"spfRecord": "v=spf1 include:_spf.google.com ?all"
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "ANY:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "ANY:dns.example",
+			"domain": "dns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns2.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "v=spf1 include:_spf.google.com ?all",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "hello world",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.34",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.35",
+					"ttl": null
+				},
+				{
+					"type": "AAAA",
+					"name": "dns.example",
+					"value": "2606:2800:220:1:248:1893:25c8:1946",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com dns.cloudflare.com (Serial: 2024010101, Refresh: 10000, Retry: 2400, Expire: 604800, MinTTL: 1800)",
+					"ttl": 1800,
+					"details": {
+						"nsname": "ns1.cloudflare.com",
+						"hostmaster": "dns.cloudflare.com",
+						"serial": 2024010101,
+						"refresh": 10000,
+						"retry": 2400,
+						"expire": 604800,
+						"minttl": 1800
+					}
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 16 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "SPF record found but uses a permissive (+all/?all) policy",
+					"details": "v=spf1 include:_spf.google.com ?all"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 16,
+				"hasA": true,
+				"hasAaaa": true,
+				"hasMx": true,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": true,
+				"hasDmarc": true,
+				"hasSpf": true,
+				"dmarcPolicy": "none",
+				"spfRecord": "v=spf1 include:_spf.google.com ?all"
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "a:",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "a:",
+			"domain": "a:",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "fail",
+					"message": "No DNS records were found for this domain or query."
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No MX records found. Domain cannot receive incoming email."
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "Missing SPF record. Senders might suffer spoofing or delivery issues."
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "No DMARC policy published. Domain lacks spoof protection."
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "ns:dns.example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "ns:dns.example",
+			"domain": "dns.example",
+			"recordType": "NS",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns2.cloudflare.com",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 2 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 2,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": false,
+				"hasDmarc": true,
+				"hasSpf": false,
+				"dmarcPolicy": "none",
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dns.example",
+			"recordType": "ANY"
+		},
+		"status": 200,
+		"body": {
+			"query": "dns.example",
+			"domain": "dns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns2.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "v=spf1 include:_spf.google.com ?all",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "hello world",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.34",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.35",
+					"ttl": null
+				},
+				{
+					"type": "AAAA",
+					"name": "dns.example",
+					"value": "2606:2800:220:1:248:1893:25c8:1946",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com dns.cloudflare.com (Serial: 2024010101, Refresh: 10000, Retry: 2400, Expire: 604800, MinTTL: 1800)",
+					"ttl": 1800,
+					"details": {
+						"nsname": "ns1.cloudflare.com",
+						"hostmaster": "dns.cloudflare.com",
+						"serial": 2024010101,
+						"refresh": 10000,
+						"retry": 2400,
+						"expire": 604800,
+						"minttl": 1800
+					}
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 16 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "SPF record found but uses a permissive (+all/?all) policy",
+					"details": "v=spf1 include:_spf.google.com ?all"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 16,
+				"hasA": true,
+				"hasAaaa": true,
+				"hasMx": true,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": true,
+				"hasDmarc": true,
+				"hasSpf": true,
+				"dmarcPolicy": "none",
+				"spfRecord": "v=spf1 include:_spf.google.com ?all"
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "DKIM:Google._DomainKey.Strong.Example",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "DKIM:Google._DomainKey.Strong.Example",
+			"domain": "google._domainkey.strong.example",
+			"recordType": "TXT",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [
+				{
+					"type": "TXT",
+					"name": "google._domainkey.strong.example",
+					"value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 1 published DNS record"
+				}
+			],
+			"summary": {
+				"totalRecords": 1,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "dns.example",
+			"recordType": "PTR"
+		},
+		"status": 200,
+		"body": {
+			"query": "dns.example",
+			"domain": "dns.example",
+			"recordType": "PTR",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": null,
+			"provider": null,
+			"records": [],
+			"diagnostics": [
+				{
+					"id": "ptr-record",
+					"name": "Reverse DNS (PTR)",
+					"category": "dns",
+					"status": "fail",
+					"message": "PTR lookup failed or no reverse hostname found",
+					"details": "getHostByAddr EINVAL dns.example"
+				}
+			],
+			"summary": {
+				"totalRecords": 0,
+				"hasA": false,
+				"hasAaaa": false,
+				"hasMx": false,
+				"hasTxt": false,
+				"hasCname": false,
+				"hasNs": false,
+				"hasSoa": false,
+				"hasDmarc": false,
+				"hasSpf": false,
+				"dmarcPolicy": null,
+				"spfRecord": null
+			}
+		}
+	},
+	{
+		"tool": "dns-lookup",
+		"input": {
+			"domain": "  Dns.Example.  ",
+			"recordType": null
+		},
+		"status": 200,
+		"body": {
+			"query": "  Dns.Example.  ",
+			"domain": "dns.example",
+			"recordType": "ANY",
+			"resolvedAt": "<time>",
+			"responseTimeMs": 0,
+			"nameserver": "ns1.cloudflare.com",
+			"provider": {
+				"id": "cloudflare",
+				"name": "Cloudflare",
+				"website": "https://www.cloudflare.com",
+				"category": "cdn",
+				"description": "Global cloud network and authoritative DNS provider with built-in proxy and DDoS protection."
+			},
+			"records": [
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "NS",
+					"name": "dns.example",
+					"value": "ns2.cloudflare.com",
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx1.dns.example",
+					"priority": 10,
+					"ttl": null
+				},
+				{
+					"type": "MX",
+					"name": "dns.example",
+					"value": "mx2.dns.example",
+					"priority": 20,
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "v=spf1 include:_spf.google.com ?all",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "dns.example",
+					"value": "hello world",
+					"ttl": null
+				},
+				{
+					"type": "TXT",
+					"name": "_dmarc.dns.example",
+					"value": "v=DMARC1; sp=none; p=reject; rua=mailto:x@dns.example",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.34",
+					"ttl": null
+				},
+				{
+					"type": "A",
+					"name": "dns.example",
+					"value": "93.184.216.35",
+					"ttl": null
+				},
+				{
+					"type": "AAAA",
+					"name": "dns.example",
+					"value": "2606:2800:220:1:248:1893:25c8:1946",
+					"ttl": null
+				},
+				{
+					"type": "SOA",
+					"name": "dns.example",
+					"value": "ns1.cloudflare.com dns.cloudflare.com (Serial: 2024010101, Refresh: 10000, Retry: 2400, Expire: 604800, MinTTL: 1800)",
+					"ttl": 1800,
+					"details": {
+						"nsname": "ns1.cloudflare.com",
+						"hostmaster": "dns.cloudflare.com",
+						"serial": 2024010101,
+						"refresh": 10000,
+						"retry": 2400,
+						"expire": 604800,
+						"minttl": 1800
+					}
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "issue \"letsencrypt.org\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "iodef \"mailto:sec@dns.example\"",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"issuewild\":\"\"}",
+					"ttl": null
+				},
+				{
+					"type": "CAA",
+					"name": "dns.example",
+					"value": "{\"critical\":0,\"contactemail\":\"a\\\"b@dns.example\"}",
+					"ttl": null
+				}
+			],
+			"diagnostics": [
+				{
+					"id": "dns-record-published",
+					"name": "DNS Record Published",
+					"category": "dns",
+					"status": "pass",
+					"message": "Found 16 published DNS records"
+				},
+				{
+					"id": "dns-provider",
+					"name": "DNS Hosting Provider",
+					"category": "dns",
+					"status": "info",
+					"message": "Hosted on Cloudflare (cdn)",
+					"details": "Nameserver: ns1.cloudflare.com"
+				},
+				{
+					"id": "mx-records",
+					"name": "Mail Exchange (MX)",
+					"category": "email_auth",
+					"status": "pass",
+					"message": "Valid MX records configured for receiving email"
+				},
+				{
+					"id": "spf-record",
+					"name": "SPF Record",
+					"category": "email_auth",
+					"status": "warn",
+					"message": "SPF record found but uses a permissive (+all/?all) policy",
+					"details": "v=spf1 include:_spf.google.com ?all"
+				},
+				{
+					"id": "dmarc-policy",
+					"name": "DMARC Protection",
+					"category": "email_auth",
+					"status": "info",
+					"message": "DMARC record published with policy p=none",
+					"details": "Monitoring policy active (p=none); consider enforcing p=quarantine or p=reject"
+				}
+			],
+			"summary": {
+				"totalRecords": 16,
+				"hasA": true,
+				"hasAaaa": true,
+				"hasMx": true,
+				"hasTxt": true,
+				"hasCname": false,
+				"hasNs": true,
+				"hasSoa": true,
+				"hasDmarc": true,
+				"hasSpf": true,
+				"dmarcPolicy": "none",
+				"spfRecord": "v=spf1 include:_spf.google.com ?all"
+			}
+		}
+	}
+]
