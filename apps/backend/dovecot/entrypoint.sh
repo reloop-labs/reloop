@@ -146,6 +146,20 @@ install_cert() {
 		done
 	fi
 	if [ -z "$source" ]; then
+		# Caddy (Coolify's Caddy proxy) keeps <host>/<host>.crt and .key.
+		for root in /data/coolify/proxy/caddy/data/caddy/certificates \
+			/data/coolify/proxy/caddy/certificates /traefik/caddy/certificates; do
+			for dir in "$root"/*/"$IMAP_HOSTNAME"; do
+				if pair_ok "$dir/$IMAP_HOSTNAME.crt" "$dir/$IMAP_HOSTNAME.key"; then
+					cp "$dir/$IMAP_HOSTNAME.crt" "$work/cert.pem"
+					cp "$dir/$IMAP_HOSTNAME.key" "$work/key.pem"
+					source=$dir
+					break 2
+				fi
+			done
+		done
+	fi
+	if [ -z "$source" ]; then
 		local self="$STATE_DIR/selfsigned"
 		if ! pair_ok "$self/cert.pem" "$self/key.pem"; then
 			mkdir -p "$self"

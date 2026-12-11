@@ -44,9 +44,10 @@ The Postgres password stays in the environment (libpq reads it); it is never wri
 1. `IMAP_TLS_CERT` + `IMAP_TLS_KEY` (paths), or `IMAP_TLS_CERT_DATA` + `IMAP_TLS_KEY_DATA` (PEM)
 2. `/certs/fullchain.pem` + `/certs/privkey.pem`, or `/etc/letsencrypt/live/<IMAP_HOSTNAME>/`
 3. Traefik `acme.json`: `IMAP_TLS_ACME_JSON`, then `/data/coolify/proxy/acme.json`, `/traefik/acme.json` and the usual variants. Exact or wildcard name match; the latest-expiring certificate wins.
-4. Otherwise a self-signed certificate, with a warning in the log.
+4. Caddy's certificate store: `/data/coolify/proxy/caddy/data/caddy/certificates/*/<IMAP_HOSTNAME>/`.
+5. Otherwise a self-signed certificate, with a warning in the log.
 
-**On Coolify:** attach `imap.reloop.sh` as a domain on this service so Traefik issues and renews its certificate, and mount `/data/coolify/proxy:/data/coolify/proxy:ro`.
+**On Coolify:** attach `imap.reloop.sh` as a domain on this service so the proxy (Caddy or Traefik) issues and renews its certificate, and mount `/data/coolify/proxy:/data/coolify/proxy:ro`.
 
 ## Ports and volumes
 
