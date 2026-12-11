@@ -90,7 +90,7 @@ kumo.on('smtp_server_rcpt_to', function(recipient, conn_meta)
   end
 end)
 
--- Process received inbound email: RSpamD scan → NATS publish → discard (no egress)
+-- Process received inbound email: RSpamD scan → NATS publish → LMTP to the mail store
 kumo.on('smtp_server_message_received', function(msg)
   local msg_id = msg:id()
   print("[INBOUND] [" .. msg_id .. "] Processing inbound email")
@@ -177,31 +177,56 @@ kumo.on('smtp_server_message_received', function(msg)
   end)
 
   if not ok then
-    print("[INBOUND] [" .. msg_id .. "] FAILED to publish to NATS: " .. tostring(err))
+    -- The mail store (LMTP, below) is the source of truth; NATS only feeds
+    -- side consumers such as the deliverability tester, so never bounce for it.
+    print("[INBOUND] [" .. msg_id .. "] FAILED to publish to NATS (continuing): " .. tostring(err))
     nats_client = nil
-    kumo.reject(451, "4.3.0 Temporary failure processing inbound email")
-    return
   end
 
-  -- 3. CRITICAL: discard from scheduled queues — never attempt SMTP egress.
-  -- Without this, KumoMTA would try to deliver the message outbound to the
-  -- recipient MX (open-relay / delivery loop risk).
-  msg:set_meta('queue', 'null')
+  -- 3. Deliver to the mail store (Dovecot) over LMTP. Only this internal
+  -- routing domain has a real destination; every other queue is blackholed
+  -- below, so this MTA still never sends mail to the internet. The spool
+  -- keeps the message and retries while Dovecot is unreachable.
+  msg:set_meta('routing_domain', constants.mailstore_routing_domain)
 
-  print("[INBOUND] [" .. msg_id .. "] Successfully published to NATS (queued for discard, no outbound)")
+  print("[INBOUND] [" .. msg_id .. "] Queued for LMTP delivery to the mail store")
 end)
 
--- Defense in depth: if anything still hits a scheduled queue, do not deliver.
 kumo.on('get_queue_config', function(domain, tenant, campaign, routing_domain)
-  print("[INBOUND QUEUE] Refusing egress for domain=" .. tostring(domain))
+  if routing_domain == constants.mailstore_routing_domain then
+    return kumo.make_queue_config {
+      retry_interval = '1 minute',
+      max_retry_interval = '10 minutes',
+      max_age = '5 days',
+      protocol = {
+        smtp = {
+          mx_list = { constants.mailstore_lmtp },
+          ehlo_domain = constants.hostname,
+        },
+      },
+    }
+  end
+
+  -- Defense in depth: anything else must never leave this host.
+  print("[INBOUND QUEUE] Refusing egress for domain=" .. tostring(domain) .. " routing_domain=" .. tostring(routing_domain))
   return kumo.make_queue_config {
     max_age = '1 second',
     protocol = {
-      -- Route nowhere — messages should already be on the null queue.
       smtp = {
         mx_list = { '127.0.0.1:1' },
         ehlo_domain = constants.hostname,
       },
     },
   }
+end)
+
+kumo.on('get_egress_path_config', function(routing_domain, egress_source, site_name)
+  if routing_domain == constants.mailstore_routing_domain then
+    -- Internal network hop to Dovecot, which has no TLS on LMTP.
+    return kumo.make_egress_path {
+      use_lmtp = true,
+      enable_tls = 'Disabled',
+    }
+  end
+  return kumo.make_egress_path {}
 end)

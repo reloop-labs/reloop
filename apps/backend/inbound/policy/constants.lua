@@ -26,10 +26,16 @@ else
 end
 constants.check_recipient_url = os.getenv("KUMOMTA_CHECK_RECIPIENT_URL") or default_check_recipient_url
 
+-- 5. Mail store (Dovecot) LMTP address, host:port on the internal network.
+-- Accepted mail is queued under this routing domain and delivered there.
+constants.mailstore_lmtp = os.getenv("MAILSTORE_LMTP_ADDR") or "reloop-dovecot:24"
+constants.mailstore_routing_domain = "mailstore.reloop.internal"
+
 print("[INBOUND] constants.env = " .. constants.env)
 print("[INBOUND] constants.hostname = " .. constants.hostname)
 print("[INBOUND] constants.nats_url = " .. constants.nats_url)
 print("[INBOUND] constants.rspamd_url = " .. constants.rspamd_url)
+print("[INBOUND] constants.mailstore_lmtp = " .. constants.mailstore_lmtp)
 print("[INBOUND] constants.check_recipient_url = " .. constants.check_recipient_url)
 
 return constants
