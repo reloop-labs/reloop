@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 exclude = ["crates/vendor"]
-members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs", "apps/backend/webhook", "apps/backend/campaigns", "apps/backend/email-rs", "apps/backend/contacts", "apps/backend/tools", "apps/backend/template-rs", "apps/backend/workflow-rs"]
+members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs", "apps/backend/webhook", "apps/backend/campaigns", "apps/backend/email-rs", "apps/backend/contacts", "apps/backend/tools", "apps/backend/template-rs", "apps/backend/workflow"]
 
 [workspace.package]
 edition = "2024"

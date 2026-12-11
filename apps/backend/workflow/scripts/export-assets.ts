@@ -56,7 +56,7 @@ if (process.argv.includes("--check")) {
 	const committed = (await file.exists()) ? await file.text() : "";
 	if (committed !== generated) {
 		console.error(
-			"apps/backend/workflow-rs/assets/code-samples.json is out of date. Run `bun apps/backend/workflow-rs/scripts/export-assets.ts` and commit the result.",
+			"apps/backend/workflow/assets/code-samples.json is out of date. Run `bun apps/backend/workflow/scripts/export-assets.ts` and commit the result.",
 		);
 		process.exit(1);
 	}
