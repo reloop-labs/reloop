@@ -76,8 +76,13 @@ export function createDoveadmClient(config: {
 			);
 		}
 		if (!response.ok) {
+			// Dovecot's reason (e.g. a JSON parse error); never mail content.
+			const reason = (await response.text().catch(() => ""))
+				.replace(/\s+/g, " ")
+				.trim()
+				.slice(0, 200);
 			throw new DoveadmError(
-				`doveadm ${command} returned HTTP ${response.status}`,
+				`doveadm ${command} returned HTTP ${response.status}${reason ? `: ${reason}` : ""}`,
 			);
 		}
 		const [reply] = (await response.json()) as Reply[];

@@ -52,6 +52,7 @@ async function importMailbox(box: { id: string; email: string }) {
 	const known = new Set(index.map((m) => m.messageId).filter(Boolean));
 	let imported = 0;
 	let skipped = 0;
+	let failed = 0;
 	let cursor = "";
 
 	for (;;) {
@@ -109,7 +110,16 @@ async function importMailbox(box: { id: string; email: string }) {
 				...(row.isStarred ? ["\\Flagged"] : []),
 			];
 			if (apply) {
-				await mailstore.save(box.email, folder, row.rawMessage, flags);
+				try {
+					await mailstore.save(box.email, folder, row.rawMessage, flags);
+				} catch (err) {
+					// One bad message must not stop the rest; a re-run retries it.
+					failed++;
+					console.error(
+						`${box.email}: ${row.id} (${row.rawMessage.length} chars) not imported: ${String(err)}`,
+					);
+					continue;
+				}
 			}
 			if (row.messageId) known.add(row.messageId);
 			imported++;
@@ -117,8 +127,9 @@ async function importMailbox(box: { id: string; email: string }) {
 	}
 	const sent = await importSent(box, known);
 	console.log(
-		`${box.email}: ${apply ? "imported" : "would import"} ${imported} received, ${sent.imported} sent; skipped ${skipped + sent.skipped}`,
+		`${box.email}: ${apply ? "imported" : "would import"} ${imported} received, ${sent.imported} sent; skipped ${skipped + sent.skipped}; failed ${failed + sent.failed}`,
 	);
+	if (failed + sent.failed > 0) process.exitCode = 1;
 }
 
 type LegacySend = {
@@ -141,8 +152,9 @@ type LegacySend = {
 async function importSent(
 	box: { id: string; email: string },
 	known: Set<string | null>,
-): Promise<{ imported: number; skipped: number }> {
-	if (!(await hasLegacyThreads())) return { imported: 0, skipped: 0 };
+): Promise<{ imported: number; skipped: number; failed: number }> {
+	if (!(await hasLegacyThreads()))
+		return { imported: 0, skipped: 0, failed: 0 };
 	const { rows } = await db.execute<LegacySend>(sql`
 		select distinct on (e.id) e.id, e.from_email, e.from_name, e.to_emails,
 			e.cc_emails, e.bcc_emails, e.reply_to, e.subject, e.text_body,
@@ -156,6 +168,7 @@ async function importSent(
 
 	let imported = 0;
 	let skipped = 0;
+	let failed = 0;
 	const domain = box.email.split("@")[1] ?? "reloop.invalid";
 	for (const row of rows) {
 		// Stable across re-runs, so a second run skips what the first filed.
@@ -184,14 +197,22 @@ async function importSent(
 			// The sender's own copy keeps Bcc, as Sent copies do.
 			Object.assign(node, { keepBcc: true });
 			const source = await node.build();
-			await mailstore.save(box.email, FOLDER.sent, source.toString(), [
-				"\\Seen",
-			]);
+			try {
+				await mailstore.save(box.email, FOLDER.sent, source.toString(), [
+					"\\Seen",
+				]);
+			} catch (err) {
+				failed++;
+				console.error(
+					`${box.email}: sent ${row.id} (${source.length} bytes) not imported: ${String(err)}`,
+				);
+				continue;
+			}
 		}
 		known.add(messageId);
 		imported++;
 	}
-	return { imported, skipped };
+	return { imported, skipped, failed };
 }
 
 const boxes = await db
