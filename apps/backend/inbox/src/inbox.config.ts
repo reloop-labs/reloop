@@ -21,4 +21,8 @@ export const inboxConfig = {
 		(process.env.NODE_ENV === "production"
 			? ""
 			: "reloop_local_doveadm_api_key_000000001"),
+	// Saves go over IMAP on Dovecot's internal listener; its certificate is
+	// the public IMAP host's.
+	MAILSTORE_IMAP_SERVERNAME:
+		process.env.MAILSTORE_IMAP_SERVERNAME || "imap.reloop.sh",
 };

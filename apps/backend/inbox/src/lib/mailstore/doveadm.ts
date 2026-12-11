@@ -18,6 +18,11 @@ import { log } from "evlog";
 export const mailstore = createDoveadmClient({
 	url: inboxConfig.DOVEADM_URL,
 	apiKey: inboxConfig.DOVEADM_API_KEY,
+	imap: {
+		servername: inboxConfig.MAILSTORE_IMAP_SERVERNAME,
+		// Local Dovecot has a self-signed certificate.
+		insecureTls: inboxConfig.NODE_ENV !== "production",
+	},
 });
 
 export async function doveadm<T = Record<string, string>>(

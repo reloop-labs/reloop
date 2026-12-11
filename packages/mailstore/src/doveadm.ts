@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { type ImapAppendConfig, imapAppend } from "./imap-append";
 
 /**
  * Client for the Dovecot mail store's doveadm HTTP API (apps/backend/dovecot).
@@ -29,15 +29,16 @@ export type DoveadmClient = {
 		params: DoveadmParams,
 	): Promise<T[]>;
 	/**
-	 * Stores a message in a folder and returns the GUID it was saved with.
-	 * `flags` (e.g. \Seen) are set right after saving.
+	 * Stores a message in a folder with `flags` (e.g. \Seen) set, over IMAP
+	 * APPEND on Dovecot's internal listener: doveadm's HTTP API rejects
+	 * messages over 32 KiB.
 	 */
 	save(
 		user: string,
 		folder: string,
 		source: string,
 		flags?: string[],
-	): Promise<string>;
+	): Promise<void>;
 };
 
 type Reply =
@@ -48,6 +49,10 @@ export function createDoveadmClient(config: {
 	url: string;
 	apiKey: string;
 	timeoutMs?: number;
+	/** Internal IMAP listener for saves; host defaults to the doveadm host. */
+	imap?: Partial<Omit<ImapAppendConfig, "servername">> & {
+		servername: string;
+	};
 }): DoveadmClient {
 	const authorization = config.apiKey
 		? `X-Dovecot-API ${Buffer.from(config.apiKey).toString("base64")}`
@@ -96,22 +101,28 @@ export function createDoveadmClient(config: {
 		return Array.isArray(reply[1]) ? (reply[1] as T[]) : [];
 	}
 
+	const imap: ImapAppendConfig = {
+		host: config.imap?.host ?? new URL(config.url).hostname,
+		port: config.imap?.port ?? 1430,
+		servername: config.imap?.servername ?? "",
+		insecureTls: config.imap?.insecureTls,
+		timeoutMs: config.imap?.timeoutMs,
+	};
+
 	async function save(
 		user: string,
 		folder: string,
 		source: string,
 		flags: string[] = [],
-	): Promise<string> {
-		const guid = randomBytes(16).toString("hex");
-		await call("save", { user, mailbox: folder, guid, file: source });
-		if (flags.length) {
-			await call("flagsAdd", {
-				user,
-				flag: flags,
-				query: ["mailbox", folder, "guid", guid],
-			});
+	): Promise<void> {
+		if (!config.apiKey) throw new DoveadmError("doveadm API key is not set");
+		try {
+			await imapAppend(imap, config.apiKey, user, folder, source, flags);
+		} catch (err) {
+			throw new DoveadmError(
+				`save to ${folder} failed: ${err instanceof Error ? err.message : String(err)}`,
+			);
 		}
-		return guid;
 	}
 
 	return { call, save };

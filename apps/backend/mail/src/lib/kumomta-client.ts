@@ -419,6 +419,11 @@ async function fileInSentFolder(
 const mailstore = createDoveadmClient({
 	url: mailConfig.DOVEADM_URL,
 	apiKey: mailConfig.DOVEADM_API_KEY,
+	imap: {
+		servername: mailConfig.MAILSTORE_IMAP_SERVERNAME,
+		// Local Dovecot has a self-signed certificate.
+		insecureTls: mailConfig.NODE_ENV !== "production",
+	},
 });
 
 export const kumomtaClient = new KumomtaClient({
