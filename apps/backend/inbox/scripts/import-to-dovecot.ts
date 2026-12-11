@@ -71,8 +71,9 @@ async function importMailbox(box: { id: string; email: string }) {
 				and(
 					eq(inboundEmail.mailboxId, box.id),
 					isNotNull(inboundEmail.rawMessage),
-					// Delivery receipts written since Dovecot have no source.
-					not(sql`${inboundEmail.id} like 'inb\\_%'`),
+					// Skip delivery receipts written since Dovecot (inb_<mailbox>_<guid>);
+					// legacy rows are inb_<cuid>.
+					not(sql`${inboundEmail.id} ~ '^inb_[a-z0-9]+_[0-9a-f]{32}$'`),
 					gt(inboundEmail.id, cursor),
 				),
 			)
