@@ -1,6 +1,7 @@
 //! Global HTTP middleware matching the plugins every Bun service installs.
 
 pub mod client_ip;
+pub mod idempotency;
 pub mod rate_limit;
 pub mod request_log;
 pub mod route_limit;

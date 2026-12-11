@@ -1,0 +1,20 @@
+[package]
+name = "reloop-dns"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "DNS for Reloop's Rust services: hickory over public resolvers only, typed outcomes (answer / no data / NXDOMAIN / failed), private and reserved answers dropped, deadlines, and a global Redis query budget. Counterpart of @reloop/dns and the tools service's lib/dns-txt, lib/public-dns and lib/fanout budget."
+
+[dependencies]
+reloop-service.workspace = true
+reloop-webhook-delivery.workspace = true
+hickory-resolver.workspace = true
+idna.workspace = true
+redis.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+hex.workspace = true
+rand.workspace = true

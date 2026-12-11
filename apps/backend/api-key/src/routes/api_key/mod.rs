@@ -206,6 +206,7 @@ impl<'a> Call<'a> {
 		audit::publish(
 			&self.state.bus,
 			&AuditEntry {
+				resource: &audit::RESOURCE,
 				action,
 				success_status: success.as_u16(),
 				status: status.as_u16(),

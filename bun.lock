@@ -42,7 +42,7 @@
     },
     "apps/backend/api-key": {
       "name": "be-api-key",
-      "version": "2.0.1",
+      "version": "2.0.2",
     },
     "apps/backend/auth": {
       "name": "be-auth",
@@ -354,7 +354,7 @@
     },
     "apps/backend/logs": {
       "name": "be-logs",
-      "version": "2.0.0",
+      "version": "2.0.1",
     },
     "apps/backend/mail": {
       "name": "be-mail",
@@ -524,7 +524,7 @@
     },
     "apps/backend/upload": {
       "name": "be-upload",
-      "version": "2.0.3",
+      "version": "2.0.4",
     },
     "apps/backend/webhook": {
       "name": "be-webhook",

@@ -2,9 +2,13 @@
 //! publish and subscribe, subject = event name, body = the payload's JSON,
 //! and a `Nats-Msg-Id` header when a message id is given, so Bun and Rust
 //! services read each other's events unchanged. [`Bus::ensure_stream`]
-//! declares the JetStream streams some consumers read from.
+//! declares the JetStream streams some consumers read from, and
+//! [`Bus::subscribe_subject`] / [`Bus::first_message`] cover subjects only
+//! known at runtime.
 
 use std::{sync::Arc, time::Duration};
+
+mod dynamic;
 
 use anyhow::Context;
 use async_nats::jetstream::{
@@ -17,6 +21,8 @@ use tokio::{
 	sync::{OnceCell, Semaphore, oneshot},
 	task::JoinHandle,
 };
+
+pub use self::dynamic::{Subscription, is_valid_subject_token};
 
 /// Connecting, flushing and publishing are all bounded by this, so a NATS
 /// outage costs a request at most a couple of seconds.
@@ -32,6 +38,18 @@ pub mod events {
 	pub const API_KEY_ENABLED: &str = "api_key.enabled";
 	pub const API_KEY_ROTATED: &str = "api_key.rotated";
 	pub const API_KEY_UPDATED: &str = "api_key.updated";
+	pub const CONTACT_AUTO_CREATED: &str = "contact.auto_created";
+	pub const CONTACT_BLOCKED: &str = "contact.blocked";
+	pub const CONTACT_CREATED: &str = "contact.created";
+	pub const CONTACT_DELETED: &str = "contact.deleted";
+	pub const CONTACT_DELIVERABILITY_UPDATED: &str = "contact.deliverability_updated";
+	pub const CONTACT_EXPORT_READY: &str = "contact.export_ready";
+	pub const CONTACT_GROUP_CREATED: &str = "contact.group.created";
+	pub const CONTACT_GROUP_DELETED: &str = "contact.group.deleted";
+	pub const CONTACT_GROUP_UPDATED: &str = "contact.group.updated";
+	pub const CONTACT_SUBSCRIBED: &str = "contact.subscribed";
+	pub const CONTACT_UNSUBSCRIBED: &str = "contact.unsubscribed";
+	pub const CONTACT_UPDATED: &str = "contact.updated";
 	pub const EMAIL_CLICKED: &str = "email.clicked";
 	pub const EMAIL_FAILED: &str = "email.failed";
 	pub const EMAIL_OPENED: &str = "email.opened";
@@ -40,6 +58,8 @@ pub mod events {
 	pub const KUMOMTA_EVENT: &str = "kumomta.event";
 	pub const LOG_CREATED: &str = "log.created";
 	pub const REPUTATION_NOTICE: &str = "reputation.notice";
+	pub const WEBHOOK_DELIVERY_ENQUEUE: &str = "webhook.delivery.enqueue";
+	pub const WEBHOOK_TRIGGERED: &str = "webhook.triggered";
 }
 
 /// One lazily opened NATS connection shared by the service, like

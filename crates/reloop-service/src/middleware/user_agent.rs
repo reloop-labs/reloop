@@ -19,11 +19,19 @@ const EXCLUDED_SUFFIXES: &[&str] = &[
 	"/agent-card.json",
 ];
 
+/// RFC 8058 one-click unsubscribe POSTs come from mailbox providers, which
+/// need not send a User-Agent. The signed token in the path is the
+/// credential; rejecting them would silently drop unsubscribes.
+const EXCLUDED_SEGMENTS: &[&str] = &["/preferences/one-click/"];
+
 fn is_excluded(path: &str) -> bool {
 	path == "/"
 		|| EXCLUDED_SUFFIXES
 			.iter()
 			.any(|suffix| path.ends_with(suffix))
+		|| EXCLUDED_SEGMENTS
+			.iter()
+			.any(|segment| path.contains(segment))
 }
 
 pub async fn require_user_agent(request: Request, next: Next) -> Response {
@@ -48,5 +56,9 @@ mod tests {
 		assert!(is_excluded("/api/upload/health"));
 		assert!(is_excluded("/api/upload/agent-card.json"));
 		assert!(!is_excluded("/api/upload/v1/upload"));
+		assert!(is_excluded(
+			"/api/contacts/v1/preferences/one-click/abc.def"
+		));
+		assert!(!is_excluded("/api/contacts/v1/preferences/update"));
 	}
 }

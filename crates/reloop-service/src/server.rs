@@ -94,10 +94,16 @@ fn normalized(app: Router) -> MapRequest<NormalizePath<Router>, fn(Request) -> R
 /// and the request log see the upgrade request once, not the messages that
 /// follow, and `require_user_agent` applies to it (browsers always send one).
 /// On shutdown, graceful shutdown stops accepting connections but does not
-/// wait for upgraded sockets; they are dropped when `main` returns.
+/// wait for upgraded sockets; they are dropped when `main` returns. The
+/// signal also fires [`crate::shutdown`], which ends SSE streams.
 pub async fn serve(app: Router, port: u16) -> anyhow::Result<()> {
 	let listener = TcpListener::bind(("0.0.0.0", port)).await?;
-	serve_on(listener, app, shutdown_signal()).await
+	serve_on(listener, app, async {
+		shutdown_signal().await;
+		// Ends SSE streams, so the graceful shutdown below can finish.
+		crate::shutdown::trigger();
+	})
+	.await
 }
 
 async fn serve_on(

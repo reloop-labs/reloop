@@ -166,6 +166,74 @@ impl RedisCache {
 		}
 	}
 
+	/// `setIfAbsent`: `SET NX EX`, returning whether this call created the
+	/// key. Errors are returned so the caller picks fail open or closed.
+	pub async fn set_if_absent_strict(
+		&self,
+		key: &str,
+		value: &impl Serialize,
+		ttl_seconds: u64,
+	) -> anyhow::Result<bool> {
+		let encoded = encode(value)?;
+		let mut conn = self.redis.conn().await?;
+		let created: Option<String> = redis::cmd("SET")
+			.arg(self.key(key))
+			.arg(encoded)
+			.arg("NX")
+			.arg("EX")
+			.arg(ttl_seconds.max(1))
+			.query_async(&mut conn)
+			.await?;
+		Ok(created.is_some())
+	}
+
+	/// Atomically claims `key` (`SET NX EX` with the raw value `"1"`):
+	/// exactly one concurrent caller gets `true`. The value is written as is,
+	/// like the TypeScript `setIfAbsent(key, "1", ttl)`.
+	pub async fn claim(&self, key: &str, ttl_seconds: u64) -> anyhow::Result<bool> {
+		self.claim_with(key, "1", ttl_seconds).await
+	}
+
+	/// [`RedisCache::claim`] storing `value`. Strings are written raw by
+	/// [`RedisCache::set_if_absent_strict`], so this is byte-compatible
+	/// with the TypeScript writer.
+	pub async fn claim_with(
+		&self,
+		key: &str,
+		value: &str,
+		ttl_seconds: u64,
+	) -> anyhow::Result<bool> {
+		self.set_if_absent_strict(key, &value, ttl_seconds).await
+	}
+
+	/// The stored string exactly as written (no JSON decoding, so `"012345"`
+	/// stays `"012345"`).
+	pub async fn get_raw(&self, key: &str) -> anyhow::Result<Option<String>> {
+		Ok(self.redis.conn().await?.get(self.key(key)).await?)
+	}
+
+	/// Writes `value` as is, with `ttl_seconds` (0 = no expiry).
+	pub async fn set_raw(&self, key: &str, value: &str, ttl_seconds: u64) -> anyhow::Result<()> {
+		let mut conn = self.redis.conn().await?;
+		if ttl_seconds > 0 {
+			let _: () = conn.set_ex(self.key(key), value, ttl_seconds).await?;
+		} else {
+			let _: () = conn.set(self.key(key), value).await?;
+		}
+		Ok(())
+	}
+
+	/// `incrementWithTtl`: INCR, setting the expiry when the counter is new.
+	pub async fn increment_with_ttl(&self, key: &str, ttl_seconds: u64) -> anyhow::Result<i64> {
+		let key = self.key(key);
+		let mut conn = self.redis.conn().await?;
+		let value: i64 = conn.incr(&key, 1).await?;
+		if value == 1 && ttl_seconds > 0 {
+			let _: bool = conn.expire(&key, ttl_seconds as i64).await?;
+		}
+		Ok(value)
+	}
+
 	pub async fn delete_strict(&self, key: &str) -> anyhow::Result<()> {
 		let _: () = self.redis.conn().await?.del(self.key(key)).await?;
 		Ok(())

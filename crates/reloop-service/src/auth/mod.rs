@@ -4,6 +4,7 @@
 //! `ApiError` otherwise.
 
 pub mod apikey;
+pub mod collab;
 pub mod keys;
 pub mod oauth;
 pub mod session;

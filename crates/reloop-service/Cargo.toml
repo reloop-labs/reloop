@@ -8,18 +8,22 @@ description = "Shared runtime for Reloop's Rust backend services: auth, errors, 
 [dependencies]
 anyhow.workspace = true
 async-nats.workspace = true
+aws-sdk-s3 = { workspace = true, optional = true }
 axum.workspace = true
 base64.workspace = true
+bullmq-official.workspace = true
 chrono.workspace = true
 croner.workspace = true
 futures-util.workspace = true
 hex.workspace = true
 jsonwebtoken.workspace = true
+lettre.workspace = true
 percent-encoding.workspace = true
 rand.workspace = true
 redis.workspace = true
 regex.workspace = true
 reqwest.workspace = true
+ring.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
@@ -32,6 +36,10 @@ tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 utoipa.workspace = true
+
+[features]
+# `s3`: S3 storage from the S3_* env vars (pulls in the AWS SDK).
+s3 = ["dep:aws-sdk-s3"]
 
 [dev-dependencies]
 tokio-tungstenite.workspace = true

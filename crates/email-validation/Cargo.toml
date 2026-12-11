@@ -1,0 +1,13 @@
+[package]
+name = "email-validation"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "Disposable, role and free-provider detection for email addresses, a port of @reloop/email-validation. Reads the same vendored catalogue (packages/email-validation/data) at compile time."
+
+[dependencies]
+idna.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

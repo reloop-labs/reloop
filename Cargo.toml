@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs"]
+exclude = ["crates/vendor"]
+members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs", "apps/backend/webhook-rs", "apps/backend/campaigns-rs", "apps/backend/email-rs", "apps/backend/contacts-rs", "apps/backend/tools-rs", "apps/backend/template-rs", "apps/backend/workflow-rs"]
 
 [workspace.package]
 edition = "2024"
@@ -8,9 +9,16 @@ publish = false
 
 [workspace.dependencies]
 reloop-service = { path = "crates/reloop-service" }
+reloop-dns = { path = "crates/reloop-dns" }
+reloop-webhook-delivery = { path = "crates/reloop-webhook-delivery" }
+email-validation = { path = "crates/email-validation" }
 anyhow = "1"
 async-nats = "0.53"
 base64 = "0.23"
+# The official BullMQ client (crate import name `bullmq`). Pinned: wire
+# compatibility with Node bullmq is verified per version
+# (crates/reloop-service/tests/bullmq_interop.rs).
+bullmq-official = "=1.5.4"
 axum = { version = "0.8", features = ["multipart", "macros", "ws"] }
 aws-sdk-s3 = { version = "1", features = ["behavior-version-latest"] }
 bytes = "1"
@@ -18,29 +26,53 @@ chrono = { version = "0.4", features = ["serde"] }
 croner = "5"
 cuid2 = "0.1"
 dotenvy = "0.15"
+encoding_rs = "0.8"
 futures-util = "0.3"
 hex = "0.4"
+hickory-resolver = { version = "0.26", default-features = false, features = ["tokio", "system-config"] }
+html2text = "0.17"
+idna = "1"
 jsonwebtoken = "9"
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls-tls"] }
+minijinja = { version = "3", features = ["serde"] }
 percent-encoding = "2"
 rand = "0.10"
 redis = { version = "0.32", features = ["tokio-comp", "connection-manager"] }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serde_path_to_error = "0.1"
 sha2 = "0.10"
 sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "chrono", "macros"] }
 subtle = "2"
 thiserror = "2"
 tokio = { version = "1", features = ["full"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 tokio-tungstenite = "0.29"
 tower = "0.5"
 tower-http = { version = "0.6", features = ["normalize-path"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "5", features = ["axum_extras", "chrono"] }
+webpki-roots = "1"
+woothee = "0.13"
 
 [profile.release]
 lto = "thin"
 strip = true
+
+# Keep local and test builds small: full debug info for every dependency
+# made target/ grow past 25 GB with several services building in parallel.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+# bullmq-official 1.5.4 with only its yanked `serde =1.0.229` pin relaxed;
+# see crates/vendor/bullmq-official/VENDORED.md.
+[patch.crates-io]
+bullmq-official = { path = "crates/vendor/bullmq-official" }

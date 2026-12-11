@@ -85,6 +85,13 @@ impl ApiError {
 		}
 	}
 
+	/// Replaces the status-derived `code` with a more specific one, such as
+	/// `idempotency_key_reused`.
+	pub fn code(mut self, code: impl Into<String>) -> Self {
+		self.body.code = code.into();
+		self
+	}
+
 	pub fn why(mut self, why: impl Into<String>) -> Self {
 		self.body.why = Some(why.into());
 		self

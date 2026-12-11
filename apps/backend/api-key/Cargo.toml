@@ -1,6 +1,6 @@
 [package]
 name = "be-api-key"
-version = "2.0.1"
+version = "2.0.2"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop API key service: creates, lists, rotates, enables, disables and deletes an organization's API keys."

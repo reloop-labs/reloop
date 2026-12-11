@@ -13,6 +13,12 @@ use super::{AuthContext, AuthType, Authenticator};
 struct SessionUser {
 	id: Option<String>,
 	role: Option<String>,
+	#[serde(default)]
+	email: Option<String>,
+	#[serde(default)]
+	name: Option<String>,
+	#[serde(default)]
+	image: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -31,6 +37,16 @@ struct FetchedUser {
 	id: String,
 	role: Option<String>,
 	active_organization_id: Option<String>,
+	profile: SessionProfile,
+}
+
+/// The signed-in user's display details, from the auth service's
+/// `get-session` (`resolveSessionWithProfile`). Only sessions have one.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SessionProfile {
+	pub email: Option<String>,
+	pub name: Option<String>,
+	pub image: Option<String>,
 }
 
 /// Cached context as written by any service. Validated field by field the
@@ -90,6 +106,11 @@ impl Authenticator {
 			id,
 			role: user.role,
 			active_organization_id: body.session.and_then(|s| s.active_organization_id),
+			profile: SessionProfile {
+				email: user.email,
+				name: user.name,
+				image: user.image,
+			},
 		})
 	}
 
@@ -144,6 +165,38 @@ impl Authenticator {
 			.await;
 		self.add_token_to_user_index(&ctx.user_id, &token).await;
 		Some(ctx)
+	}
+
+	/// `resolveSessionWithProfile`: a session plus the user's email, name and
+	/// image. The shared cache holds no profile, so this always asks the auth
+	/// service; it then writes the lean cache entry like
+	/// [`Self::resolve_session`], so the next plain `auth` call is a hit.
+	pub async fn resolve_session_with_profile(
+		&self,
+		cookie: Option<&str>,
+		require_org: bool,
+	) -> Option<(AuthContext, SessionProfile)> {
+		let cookie = cookie?;
+		let token = extract_session_token(Some(cookie))?;
+		let fetched = self.fetch_get_session(cookie).await?;
+		if is_user_banned(&self.db, &fetched.id).await {
+			return None;
+		}
+		if require_org && fetched.active_organization_id.is_none() {
+			return None;
+		}
+		let ctx = AuthContext {
+			user_id: fetched.id,
+			organization_id: fetched.active_organization_id,
+			platform_role: fetched.role,
+			auth_type: AuthType::Session,
+			api_key_id: None,
+		};
+		self.session_cache
+			.set(&session_token_cache_key(&token), &ctx, Some(self.ttl))
+			.await;
+		self.add_token_to_user_index(&ctx.user_id, &token).await;
+		Some((ctx, fetched.profile))
 	}
 }
 
