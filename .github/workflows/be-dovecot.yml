@@ -1,0 +1,149 @@
+name: BE Dovecot Docker
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+    paths:
+      - 'apps/backend/dovecot/**'
+      - '.github/workflows/be-dovecot.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'apps/backend/dovecot/**'
+      - '.github/workflows/be-dovecot.yml'
+  workflow_dispatch:
+
+env:
+  REGISTRY: docker.io
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/be-dovecot
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: reloop
+          POSTGRES_USER: reloop
+          POSTGRES_PASSWORD: reloop
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reloop -d reloop"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: apps/backend/dovecot
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare database
+        env:
+          PG_URL: postgresql://reloop:reloop@localhost:5432/reloop
+        run: |
+          # The userdb only reads mailbox.email and mailbox.status; stub just those.
+          psql "$PG_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE mailbox (email varchar(255) PRIMARY KEY, status text NOT NULL);
+          INSERT INTO mailbox VALUES ('ci@ci.reloop.sh', 'active');
+          SQL
+
+      - name: Build image
+        run: docker build -t be-dovecot:ci .
+
+      - name: Start Dovecot
+        env:
+          # The domain service is stood in by test/fake_auth.py.
+          FAKE_AUTH_KEY: rl_ci_dovecot_smoke_key_000000
+          FAKE_AUTH_EMAIL: ci@ci.reloop.sh
+        run: |
+          python3 test/fake_auth.py &
+          docker run -d --name dovecot --network host \
+            -e IMAP_HOSTNAME=ci.reloop.sh -e IMAP_ALLOW_INSECURE_AUTH=true \
+            -e RELOOP_AUTH_URL=http://127.0.0.1:8011/api/domain \
+            -e PGHOST=127.0.0.1 -e PGUSER=reloop -e PGPASSWORD=reloop -e PGDATABASE=reloop -e PGSSLMODE=disable \
+            -e DOVEADM_API_KEY=ci_doveadm_api_key_00000000000000000 \
+            be-dovecot:ci
+          for i in $(seq 1 30); do
+            [ "$(docker inspect dovecot --format '{{.State.Health.Status}}')" = healthy ] && exit 0
+            sleep 1
+          done
+          docker logs dovecot
+          exit 1
+
+      - name: End-to-end smoke test
+        run: |
+          IMAP_TEST_USER=ci@ci.reloop.sh IMAP_TEST_PASSWORD=rl_ci_dovecot_smoke_key_000000 \
+          IMAP_TEST_PORT=143 IMAP_TEST_LMTP_PORT=24 python3 test/smoke.py
+
+      - name: Server log
+        if: always()
+        run: docker logs dovecot || true
+
+  build-and-push:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          flavor: latest=false
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=short
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v5
+        with:
+          context: ./apps/backend/dovecot
+          file: ./apps/backend/dovecot/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+
+      - name: Image digest
+        run: echo ${{ steps.build.outputs.digest }}
+
+      # Set the repo variable COOLIFY_DOVECOT_UUID once the Coolify app exists.
+      - name: Trigger Coolify Deploy
+        if: github.event_name != 'pull_request' && github.ref_type != 'tag' && vars.COOLIFY_DOVECOT_UUID != ''
+        run: |
+          curl --fail -i -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=${{ vars.COOLIFY_DOVECOT_UUID }}&force=false" \
+            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"

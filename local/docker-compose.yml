@@ -128,6 +128,7 @@ services:
       - KUMOMTA_MIN_FREE_INODES=${KUMOMTA_MIN_FREE_INODES:-0}
       - KUMOMTA_RSPAMD_URL=${KUMOMTA_RSPAMD_URL:-http://reloop-spam:11333/checkv2}
       - KUMOMTA_CHECK_RECIPIENT_URL=${KUMOMTA_CHECK_RECIPIENT_URL:-http://host.docker.internal:8011/api/domain}
+      - MAILSTORE_LMTP_ADDR=${MAILSTORE_LMTP_ADDR:-reloop-dovecot:24}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
@@ -135,6 +136,45 @@ services:
         condition: service_started
       reloop-spam:
         condition: service_started
+    restart: unless-stopped
+
+  # Mail store (Dovecot): IMAP for mail apps, LMTP delivery from `inbound`.
+  # Logins are API keys checked by the domain service on the host.
+  reloop-dovecot:
+    build:
+      context: ../apps/backend/dovecot
+      dockerfile: Dockerfile
+    container_name: reloop-dovecot
+    ports:
+      - "1143:143"             # IMAP (cleartext login allowed locally only)
+      - "1993:993"             # IMAPS (self-signed locally)
+      - "4190:4190"            # ManageSieve
+      - "127.0.0.1:2424:24"    # LMTP, for local tests only (never public)
+      - "127.0.0.1:2480:8080"  # doveadm HTTP API for the inbox service (never public)
+    # Named volumes, not bind mounts: Dovecot's file locking misbehaves on
+    # macOS bind mounts.
+    volumes:
+      - reloop-vmail:/srv/vmail
+      - reloop-dovecot-state:/var/lib/dovecot
+    environment:
+      - IMAP_HOSTNAME=local.reloop.sh
+      - IMAP_ALLOW_INSECURE_AUTH=true
+      - RELOOP_AUTH_URL=${RELOOP_AUTH_URL:-http://host.docker.internal:8011/api/domain}
+      - RELOOP_INTERNAL_SECRET=${RELOOP_INTERNAL_SECRET:-reloop_internal_secret_default_123}
+      - RELOOP_EVENTS_URL=${RELOOP_EVENTS_URL:-http://host.docker.internal:8028/api/inbox/internal/mail-events}
+      # Local-only key; the inbox service uses the same default.
+      - DOVEADM_API_KEY=${DOVEADM_API_KEY:-reloop_local_doveadm_api_key_000000001}
+      - PGHOST=reloop-postgres
+      - PGUSER=reloop
+      - PGPASSWORD=reloop123
+      - PGDATABASE=reloop
+      - PGSSLMODE=disable
+      - MAIL_QUOTA=5G
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      reloop-postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   # Runs natively with `bun dev` (be-imap). Use this container only without
@@ -207,4 +247,6 @@ services:
       reloop-redis:
         condition: service_started
 
-
+volumes:
+  reloop-vmail:
+  reloop-dovecot-state:

@@ -1,0 +1,10 @@
+{
+	"name": "be-dovecot",
+	"version": "1.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "docker compose -f ../../../local/docker-compose.yml up --build reloop-dovecot",
+		"build": "docker build -t reloop-dovecot .",
+		"test": "python3 test/smoke.py"
+	}
+}
