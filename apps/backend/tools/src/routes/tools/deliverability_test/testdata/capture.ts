@@ -1,8 +1,8 @@
 // Captures what the TypeScript inbox tester (apps/backend/tools, mailparser)
 // makes of a corpus of messages, for the Rust golden tests in `../tests.rs`.
 //
-//   bun apps/backend/tools-rs/src/routes/tools/deliverability_test/testdata/capture.ts
-//   bunx biome check --write apps/backend/tools-rs/src/routes/tools/deliverability_test/testdata
+//   bun apps/backend/tools/src/routes/tools/deliverability_test/testdata/capture.ts
+//   bunx biome check --write apps/backend/tools/src/routes/tools/deliverability_test/testdata
 //
 // Writes corpus.json (name -> raw MIME), dns.json (the DNS answers both
 // sides use) and goldens.json (name -> parse summary + analyzer output).

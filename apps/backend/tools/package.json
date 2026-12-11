@@ -1,44 +1,13 @@
 {
 	"name": "be-tools",
-	"version": "1.0.0",
-	"main": "src/index.ts",
-	"type": "module",
+	"version": "2.0.0",
+	"private": true,
 	"scripts": {
-		"dev": "bun run --hot src/index.ts",
-		"start": "bun run dist/index.js",
-		"build": "tsdown",
-		"check-types": "tsc --noEmit",
-		"compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
-		"lint": "biome check .",
-		"fix-lint": "biome check --fix .",
-		"format": "biome format .",
-		"test": "bun test test/"
-	},
-	"dependencies": {
-		"@elysia/opentelemetry": "catalog:backend",
-		"@elysiajs/cors": "catalog:backend",
-		"@elysiajs/openapi": "catalog:backend",
-		"@elysiajs/server-timing": "catalog:backend",
-		"@opentelemetry/exporter-trace-otlp-http": "catalog:backend",
-		"@opentelemetry/exporter-trace-otlp-proto": "catalog:backend",
-		"@opentelemetry/sdk-trace-node": "catalog:backend",
-		"@reloop/auth": "workspace:*",
-		"@reloop/bus": "workspace:*",
-		"@reloop/cache": "workspace:*",
-		"@reloop/code-samples": "workspace:*",
-		"@reloop/email-validation": "workspace:*",
-		"@reloop/webhook-delivery": "workspace:*",
-		"dotenv": "catalog:backend",
-		"elysia": "catalog:backend",
-		"evlog": "catalog:backend",
-		"mailparser": "catalog:backend",
-		"tldts": "^7.4.11"
-	},
-	"devDependencies": {
-		"@reloop/tsconfig": "workspace:*",
-		"@types/bun": "catalog:backend",
-		"@types/mailparser": "catalog:backend",
-		"tsdown": "catalog:backend",
-		"typescript": "catalog:"
+		"dev": "cargo run -p be-tools",
+		"build": "cargo build --release -p be-tools",
+		"start": "../../../target/release/be-tools",
+		"test": "cargo test -p be-tools",
+		"check-types": "cargo clippy -p be-tools -- -D warnings",
+		"lint": "cargo fmt -p be-tools --check"
 	}
 }
