@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { ChannelModel } from "@be/contacts/model/channel.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
@@ -30,6 +31,7 @@ export const updateChannelRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			rateLimit: true,
 			params: t.Object({ channel_id: t.String({ description: "Channel ID" }) }),
 			body: ChannelModel.updateChannelBody,
@@ -37,7 +39,7 @@ export const updateChannelRoute = new Elysia()
 				200: ChannelModel.channelResponse,
 				404: ChannelModel.channelNotFound,
 				409: ChannelModel.channelAlreadyExists,
-				403: ChannelModel.unauthorized,
+				403: restrictedKeyResponse,
 			},
 			detail: {
 				tags: ["Channels"],

@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { addContactToGroupXCodeSamples } from "@reloop/code-samples/contacts";
@@ -17,6 +18,7 @@ export const addContactToGroupRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			group_id: t.String({
 				description: "Group ID",
@@ -25,6 +27,7 @@ export const addContactToGroupRoute = new Elysia().use(authMiddleware).post(
 		}),
 		body: ContactModel.addContactToGroupBody,
 		response: {
+			403: restrictedKeyResponse,
 			200: ContactModel.addContactToGroupResponse,
 			400: t.Object({ message: t.String() }),
 			404: t.Object({ message: t.String() }),

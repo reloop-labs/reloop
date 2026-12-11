@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { removeContactFromGroupXCodeSamples } from "@reloop/code-samples/contacts";
@@ -19,6 +20,7 @@ export const removeContactFromGroupRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			params: t.Object({
 				group_id: t.String({
 					description: "Group ID",
@@ -27,6 +29,7 @@ export const removeContactFromGroupRoute = new Elysia()
 			}),
 			body: ContactModel.removeContactFromGroupBody,
 			response: {
+				403: restrictedKeyResponse,
 				200: ContactModel.removeContactFromGroupResponse,
 				400: t.Object({ message: t.String() }),
 				404: t.Object({ message: t.String() }),

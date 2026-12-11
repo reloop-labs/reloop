@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { GroupModel } from "@be/contacts/model/group.model";
 import { deleteGroupController } from "@be/contacts/routes/group/delete-group/delete-group.controllers";
@@ -21,12 +22,13 @@ export const deleteGroupRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			rateLimit: true,
 			params: t.Object({ group_id: t.String() }),
 			response: {
 				200: GroupModel.deleteResponse,
 				404: GroupModel.groupNotFound,
-				403: GroupModel.unauthorized,
+				403: restrictedKeyResponse,
 			},
 			detail: {
 				tags: ["Groups"],

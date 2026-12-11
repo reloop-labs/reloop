@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { getContactXCodeSamples } from "@reloop/code-samples/contacts";
 import { Elysia, t } from "elysia";
@@ -14,6 +15,7 @@ export const getContactRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			contact_id: t.String({
 				description: "Unique contact identifier",
@@ -23,7 +25,7 @@ export const getContactRoute = new Elysia().use(authMiddleware).get(
 		response: {
 			200: ContactModel.contactBaseResponse,
 			404: ContactModel.contactNotFound,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

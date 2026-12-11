@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { Elysia, t } from "elysia";
 import { subscriptionActivityController } from "./subscription-activity.controllers";
@@ -13,6 +14,7 @@ export const subscriptionActivityRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		query: t.Object({
 			days: t.Optional(
 				t.Numeric({
@@ -25,7 +27,7 @@ export const subscriptionActivityRoute = new Elysia().use(authMiddleware).get(
 		}),
 		response: {
 			200: ContactModel.subscriptionActivityResponse,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

@@ -26,7 +26,6 @@ export const deleteGroupController = async ({
 			event: string;
 	  }
 	| GroupModel.GroupNotFound
-	| GroupModel.Unauthorized
 > => {
 	const log = useLogger();
 	log.info("Deleting group", { group_id });

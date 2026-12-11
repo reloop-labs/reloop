@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { updateContactXCodeSamples } from "@reloop/code-samples/contacts";
@@ -20,6 +21,7 @@ export const updateContactRoute = new Elysia().use(authMiddleware).patch(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			contact_id: t.String({
 				description: "Unique contact identifier",
@@ -31,7 +33,7 @@ export const updateContactRoute = new Elysia().use(authMiddleware).patch(
 			200: ContactModel.contactResponse,
 			404: ContactModel.contactNotFound,
 			400: ContactModel.validationError,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

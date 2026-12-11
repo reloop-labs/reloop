@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { updateContactChannelXCodeSamples } from "@reloop/code-samples/contacts";
@@ -18,6 +19,7 @@ export const updateContactChannelRoute = new Elysia().use(authMiddleware).patch(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			channel_id: t.String({
 				description: "Channel ID",
@@ -26,6 +28,7 @@ export const updateContactChannelRoute = new Elysia().use(authMiddleware).patch(
 		}),
 		body: ContactModel.updateContactChannelBody,
 		response: {
+			403: restrictedKeyResponse,
 			200: ContactModel.updateContactChannelResponse,
 			400: t.Object({ message: t.String() }),
 			404: t.Object({ message: t.String() }),

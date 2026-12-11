@@ -38,9 +38,7 @@ export const listGroupContactsController = async ({
 		status?: string;
 	};
 }): Promise<
-	| ContactModel.GroupContactListResponse
-	| GroupModel.GroupNotFound
-	| GroupModel.Unauthorized
+	ContactModel.GroupContactListResponse | GroupModel.GroupNotFound
 > => {
 	const log = useLogger();
 	const page = query.page || 1;

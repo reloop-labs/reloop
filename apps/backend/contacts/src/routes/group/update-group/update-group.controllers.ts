@@ -20,10 +20,7 @@ export const updateGroupController = async ({
 	organizationId: string;
 	group_id: string;
 } & GroupModel.UpdateGroupBody): Promise<
-	| GroupResponse
-	| GroupModel.GroupNotFound
-	| GroupModel.GroupAlreadyExists
-	| GroupModel.Unauthorized
+	GroupResponse | GroupModel.GroupNotFound | GroupModel.GroupAlreadyExists
 > => {
 	const log = useLogger();
 

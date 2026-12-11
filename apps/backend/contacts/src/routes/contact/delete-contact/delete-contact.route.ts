@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { deleteContactXCodeSamples } from "@reloop/code-samples/contacts";
@@ -15,6 +16,7 @@ export const deleteContactRoute = new Elysia().use(authMiddleware).delete(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			contact_id: t.String({
 				description: "Unique contact identifier",
@@ -24,7 +26,7 @@ export const deleteContactRoute = new Elysia().use(authMiddleware).delete(
 		response: {
 			200: ContactModel.deleteResponse,
 			404: ContactModel.contactNotFound,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

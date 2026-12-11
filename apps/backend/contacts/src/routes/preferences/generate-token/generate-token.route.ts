@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { Elysia, t } from "elysia";
 import { generatePreferenceTokenController } from "./generate-token.controllers";
@@ -23,11 +24,15 @@ export const generateTokenRoute = new Elysia()
 		},
 		{
 			auth: true,
+			// A token unlocks the contact's preferences, and the lookup reveals
+			// whether an address is in the audience: no domain-scoped keys.
+			fullAccess: true,
 			rateLimit: true,
 			query: t.Object({
 				contactId: t.Optional(t.String({ description: "Contact ID" })),
 				email: t.Optional(t.String({ description: "Contact email" })),
 			}),
+			response: { 403: restrictedKeyResponse },
 			detail: {
 				tags: ["Preferences"],
 				summary: "Generate preference token",

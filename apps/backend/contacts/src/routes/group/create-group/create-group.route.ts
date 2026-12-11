@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { GroupModel } from "@be/contacts/model/group.model";
 import { createGroupController } from "@be/contacts/routes/group/create-group/create-group.controllers";
@@ -23,12 +24,13 @@ export const createGroupRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			rateLimit: true,
 			body: GroupModel.createGroupBody,
 			response: {
 				201: GroupModel.groupResponse,
 				409: GroupModel.groupAlreadyExists,
-				403: GroupModel.unauthorized,
+				403: restrictedKeyResponse,
 			},
 			detail: {
 				tags: ["Groups"],

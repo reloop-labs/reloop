@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { GroupModel } from "@be/contacts/model/group.model";
@@ -26,6 +27,7 @@ export const listGroupContactsRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			rateLimit: true,
 			params: t.Object({
 				group_id: t.String({ description: "ID of the group" }),
@@ -33,7 +35,7 @@ export const listGroupContactsRoute = new Elysia()
 			query: ContactModel.contactQuery,
 			response: {
 				200: ContactModel.groupContactListResponse,
-				403: ContactModel.unauthorized,
+				403: restrictedKeyResponse,
 				404: GroupModel.groupNotFound,
 			},
 			detail: {

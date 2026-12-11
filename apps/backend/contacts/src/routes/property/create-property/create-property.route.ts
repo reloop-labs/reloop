@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { rateLimitPlugin } from "@be/contacts/middleware/rate-limit";
 import { PropertyModel } from "@be/contacts/model/property.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
@@ -28,9 +29,11 @@ export const createPropertyRoute = new Elysia()
 		},
 		{
 			auth: true,
+			fullAccess: true,
 			rateLimit: true,
 			body: PropertyModel.createPropertyBody,
 			response: {
+				403: restrictedKeyResponse,
 				200: PropertyModel.propertyResponse,
 				409: PropertyModel.propertyAlreadyExists,
 				401: PropertyModel.unauthorized,

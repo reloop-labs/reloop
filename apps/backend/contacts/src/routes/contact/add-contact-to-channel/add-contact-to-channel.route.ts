@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ChannelSubscriptionModel } from "@be/contacts/model/channel-subscription.model";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
@@ -19,6 +20,7 @@ export const addContactToChannelRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		params: t.Object({
 			channel_id: t.String({
 				description: "Channel ID",
@@ -31,7 +33,7 @@ export const addContactToChannelRoute = new Elysia().use(authMiddleware).post(
 			404: ChannelSubscriptionModel.notFound,
 			409: ChannelSubscriptionModel.subscriptionAlreadyExists,
 			400: ContactModel.invalidEmail,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

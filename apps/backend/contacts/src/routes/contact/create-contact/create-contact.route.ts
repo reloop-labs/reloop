@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { createContactXCodeSamples } from "@reloop/code-samples/contacts";
@@ -31,12 +32,13 @@ export const createContactRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		body: ContactModel.createContactBody,
 		response: {
 			201: ContactModel.contactResponse,
 			409: ContactModel.contactAlreadyExists,
 			400: ContactModel.invalidEmail,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],

@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { auditLogHook } from "@be/contacts/utils/audit-log";
 import { Elysia } from "elysia";
@@ -16,11 +17,12 @@ export const addSuppressionRoute = new Elysia().use(authMiddleware).post(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		body: ContactModel.addSuppressionBody,
 		response: {
 			200: ContactModel.suppressionResponse,
 			400: ContactModel.invalidEmail,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 			409: ContactModel.alreadySuppressed,
 		},
 		detail: {

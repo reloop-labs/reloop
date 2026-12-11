@@ -1,4 +1,5 @@
 import { authMiddleware } from "@be/contacts/middleware/auth";
+import { restrictedKeyResponse } from "@be/contacts/middleware/full-access";
 import { ContactModel } from "@be/contacts/model/contact.model";
 import { listContactsXCodeSamples } from "@reloop/code-samples/contacts";
 import { Elysia } from "elysia";
@@ -14,10 +15,11 @@ export const listContactsRoute = new Elysia().use(authMiddleware).get(
 	},
 	{
 		auth: true,
+		fullAccess: true,
 		query: ContactModel.contactQuery,
 		response: {
 			200: ContactModel.contactListResponse,
-			403: ContactModel.unauthorized,
+			403: restrictedKeyResponse,
 		},
 		detail: {
 			tags: ["Contact"],
