@@ -7,10 +7,14 @@
  *   bun scripts/import-to-dovecot.ts            # dry run: counts only
  *   bun scripts/import-to-dovecot.ts --apply    # import
  *   bun scripts/import-to-dovecot.ts --apply --mailbox <mailbox id>
+ *   bun scripts/import-to-dovecot.ts --dedupe-sent [--apply]
+ *     removes duplicate imported Sent copies (Message-ID <eml_...>) left by
+ *     runs before Message-IDs were compared bracketed; keeps the oldest.
  *
  * Safe to re-run: a message whose Message-ID is already in the mailbox is
  * skipped (one without a Message-ID would be copied again). Imports are
- * appends, not deliveries, so no webhook, automation or credit fires again. Needs DATABASE_URL, DOVEADM_URL and DOVEADM_API_KEY.
+ * appends, not deliveries, so no webhook, automation or credit fires again.
+ * Needs PG_URL, DOVEADM_URL and DOVEADM_API_KEY.
  */
 import { db } from "@reloop/db/client";
 import { inboundEmail, mailbox } from "@reloop/db/schema";
@@ -20,6 +24,7 @@ import { mailstore } from "../src/lib/mailstore/doveadm";
 import { FOLDER, loadIndex } from "../src/lib/mailstore/message-index";
 
 const apply = process.argv.includes("--apply");
+const dedupeSent = process.argv.includes("--dedupe-sent");
 const mailboxArg = process.argv[process.argv.indexOf("--mailbox") + 1];
 const onlyMailbox = process.argv.includes("--mailbox") ? mailboxArg : undefined;
 const PAGE = 200;
@@ -172,7 +177,9 @@ async function importSent(
 	const domain = box.email.split("@")[1] ?? "reloop.invalid";
 	for (const row of rows) {
 		// Stable across re-runs, so a second run skips what the first filed.
-		const messageId = row.rfc822_message_id ?? `<${row.id}@${domain}>`;
+		// Bracketed as in the saved header (legacy rows store bare IDs).
+		const raw = row.rfc822_message_id ?? `${row.id}@${domain}`;
+		const messageId = raw.startsWith("<") ? raw : `<${raw}>`;
 		if (known.has(messageId)) {
 			skipped++;
 			continue;
@@ -220,13 +227,37 @@ const boxes = await db
 	.from(mailbox)
 	.where(onlyMailbox ? eq(mailbox.id, onlyMailbox) : undefined);
 
+/** Keeps one imported Sent copy per legacy Message-ID, the oldest. */
+async function removeDuplicateSent(box: { email: string }) {
+	const byId = new Map<string, number[]>();
+	for (const m of await loadIndex(box.email)) {
+		if (m.folder !== FOLDER.sent || !m.messageId?.startsWith("<eml_")) continue;
+		const uids = byId.get(m.messageId) ?? [];
+		uids.push(m.uid);
+		byId.set(m.messageId, uids);
+	}
+	const extra = [...byId.values()].flatMap((uids) =>
+		uids.sort((a, b) => a - b).slice(1),
+	);
+	if (apply && extra.length > 0) {
+		await mailstore.call("expunge", {
+			user: box.email,
+			query: ["mailbox", FOLDER.sent, "uid", extra.join(",")],
+		});
+	}
+	console.log(
+		`${box.email}: ${apply ? "removed" : "would remove"} ${extra.length} duplicate sent copies`,
+	);
+}
+
 for (const box of boxes) {
 	try {
-		await importMailbox(box);
+		if (dedupeSent) await removeDuplicateSent(box);
+		else await importMailbox(box);
 	} catch (err) {
 		console.error(`${box.email}: failed: ${String(err)}`);
 		process.exitCode = 1;
 	}
 }
-if (!apply) console.log("Dry run. Pass --apply to import.");
+if (!apply) console.log("Dry run. Pass --apply to change anything.");
 process.exit();
