@@ -1,36 +1,43 @@
-FROM oven/bun:1.4.4-alpine AS base
+# Build context is the repository root (see .github/workflows/be-email.yml (draft: scratch/be-email-rust.yml)).
+#
+# The builder runs on the build machine's own architecture and cross-compiles
+# for the target platform, so multi-arch builds never compile Rust under QEMU.
 
-# Stage 1: Install dependencies
-FROM base AS deps
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+
+# Stage 1: build the release binary
+FROM --platform=$BUILDPLATFORM rust:1-bookworm AS builder
+COPY --from=xx / /
+RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake \
+	&& rm -rf /var/lib/apt/lists/*
+
+ARG TARGETPLATFORM
+RUN xx-apt-get install -y --no-install-recommends gcc libc6-dev
+
 WORKDIR /app
+COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
+COPY crates ./crates
+# Includes apps/backend/email/assets (landing page, agent card, compiled
+# mail templates), which the binary embeds at compile time.
+COPY apps/backend ./apps/backend
 
-COPY . .
-RUN bun --filter=be-email install
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+	--mount=type=cache,target=/app/target,id=cargo-target-$TARGETPLATFORM \
+	xx-cargo build --release --locked -p be-email \
+	&& cp target/$(xx-cargo --print-target-triple)/release/be-email /usr/local/bin/be-email \
+	&& xx-verify /usr/local/bin/be-email
 
-# Stage 2: Build the application
-FROM base AS builder
-WORKDIR /app
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-# Note: email build might need specific setup depending on react-email
-RUN bun run --filter=be-email build
+# Stage 2: minimal runtime
+FROM debian:bookworm-slim AS runner
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --system --uid 10001 reloop
 
-# Stage 3: Production server
-FROM base AS runner
-WORKDIR /app
+COPY --from=builder /usr/local/bin/be-email /usr/local/bin/be-email
 
 ENV NODE_ENV=production
-ENV HOSTNAME=0.0.0.0
-
-COPY --from=builder /app/apps/backend/email ./apps/backend/email
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages ./packages
-COPY --from=builder /app/package.json ./package.json
-
-WORKDIR /app/apps/backend/email
-
+USER reloop
 EXPOSE 8022
 
-CMD ["bun", "run", "start"]
+CMD ["be-email"]

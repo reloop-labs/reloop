@@ -5,7 +5,7 @@
  * it was given, so the HTML the TypeScript service sends is unchanged.
  * `scripts/build-templates.ts` switches on build mode before importing the
  * templates; the helpers then emit `{{ expr }}`, `{% if %}` and `{% for %}` as
- * text, and the rendered markup becomes `email-rs/assets/templates/*.html.j2`.
+ * text, and the rendered markup becomes `assets/templates/*.html.j2`.
  *
  * Rules for template authors (the golden tests enforce them):
  * - Every value that depends on props goes through `jv` (or is a prop the
@@ -16,7 +16,7 @@
  * - The Rust renderer computes every derived value (first names, formatted
  *   numbers, labels) under the names used here.
  */
-import { appName as brandAppName, resolveAppName } from "@reloop/email/brand";
+import { appName as brandAppName, resolveAppName } from "@reloop/brand";
 import type * as React from "react";
 import { Preview } from "react-email";
 

@@ -1,4 +1,4 @@
-import { DEFAULT_APP_NAME } from "@reloop/email/brand";
+import { DEFAULT_APP_NAME } from "@reloop/brand";
 import { Link, Section, Text } from "react-email";
 import { defaultBaseUrl } from "./base-url";
 import { appName, JIf } from "./jinja";

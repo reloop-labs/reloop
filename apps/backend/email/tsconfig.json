@@ -13,13 +13,8 @@
 		"jsx": "react-jsx",
 		"declaration": false,
 		"declarationMap": false,
-		"baseUrl": ".",
-		"paths": {
-			"@reloop/email/*": ["./src/*"],
-			"@reloop/email/emails/*": ["./emails/*"],
-			"@reloop/email/render": ["./render.ts"]
-		}
+		"baseUrl": "."
 	},
-	"include": ["src/**/*", "emails/**/*", "components/**/*", "./**/*"],
+	"include": ["emails/**/*", "components/**/*", "scripts/**/*", "render.ts"],
 	"exclude": ["node_modules", "dist"]
 }

@@ -1,8 +1,8 @@
 /**
- * Fixed props for the golden tests of the Rust renderer (`email-rs`).
+ * Fixed props for the golden tests of the Rust renderer (`src/`).
  *
  * `build-templates.ts` renders every case with react-email and writes the
- * HTML next to the props under `email-rs/tests/golden/`; the Rust test renders
+ * HTML next to the props under `tests/golden/`; the Rust test renders
  * the same props through MiniJinja and must produce the same bytes. Add a case
  * whenever a template gains a branch. Props use the TSX names (camelCase), which
  * are also the serde names of the Rust context structs.

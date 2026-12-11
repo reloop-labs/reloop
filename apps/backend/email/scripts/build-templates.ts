@@ -6,10 +6,10 @@
  *   bun scripts/build-templates.ts --only=otp,invite   rebuild some (no cleanup)
  *
  * Outputs (both committed):
- * - `email-rs/assets/templates/<name>.html.j2`: each template rendered once in
+ * - `assets/templates/<name>.html.j2`: each template rendered once in
  *   build mode (see `components/jinja.tsx`), so props become `{{ ... }}` and
  *   branches/loops become `{% ... %}`.
- * - `email-rs/tests/golden/<name>/<case>.{json,html}`: the props of every case
+ * - `tests/golden/<name>/<case>.{json,html}`: the props of every case
  *   in `template-cases.ts` and the HTML react-email renders for them. The Rust
  *   golden test renders the same props and must produce the same bytes.
  *
@@ -41,7 +41,7 @@ import { render } from "../render";
 import { templateCases } from "./template-cases";
 
 const EMAIL_DIR = join(import.meta.dir, "..");
-const RS_DIR = join(EMAIL_DIR, "..", "email-rs");
+const RS_DIR = EMAIL_DIR;
 const TEMPLATE_DIR = join(RS_DIR, "assets", "templates");
 const GOLDEN_DIR = join(RS_DIR, "tests", "golden");
 
@@ -331,7 +331,7 @@ if (process.argv.includes("--check")) {
 		);
 		process.exit(1);
 	}
-	console.log(`email-rs templates are up to date (${outputs.size} files)`);
+	console.log(`email templates are up to date (${outputs.size} files)`);
 } else {
 	for (const [p, c] of outputs) {
 		mkdirSync(join(p, ".."), { recursive: true });
