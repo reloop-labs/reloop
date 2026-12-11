@@ -1,0 +1,45 @@
+{
+  "cases": [
+    {
+      "name": "blocked-resources",
+      "width": 640,
+      "scale": 2
+    },
+    {
+      "name": "color-scheme",
+      "width": 640,
+      "scale": 2
+    },
+    {
+      "name": "data-image",
+      "width": 640,
+      "scale": 2
+    },
+    {
+      "name": "fragment",
+      "width": 640,
+      "scale": 2
+    },
+    {
+      "name": "narrow",
+      "width": 320,
+      "scale": 1
+    },
+    {
+      "name": "table-layout",
+      "width": 640,
+      "scale": 2
+    },
+    {
+      "name": "tall",
+      "width": 640,
+      "scale": 2,
+      "tsDefect": "The TS (Playwright) reference repeats the first 960 CSS px as tiles instead of the rest of the page: a stale compositor surface after the viewport grows. The Rust render is correct, so only the size is compared."
+    },
+    {
+      "name": "unicode",
+      "width": 640,
+      "scale": 2
+    }
+  ]
+}

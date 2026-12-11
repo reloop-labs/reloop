@@ -1,0 +1,41 @@
+[package]
+name = "be-template"
+version = "2.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Reloop template service: email templates, their versions, test sends, thumbnails and collaborative editing."
+
+[[bin]]
+name = "be-template"
+path = "src/main.rs"
+
+[dependencies]
+reloop-service = { workspace = true, features = ["s3"] }
+reloop-webhook-delivery.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+chromiumoxide = { version = "0.9.1", default-features = false }
+cuid2.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+redis.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+sqlx = { workspace = true, features = ["json"] }
+tokio.workspace = true
+tracing.workspace = true
+unicode-normalization = "0.1"
+utoipa.workspace = true
+# Yjs CRDT for /collab (src/collab); wire-compatible with the dashboard's yjs 13.
+yrs = "0.28.2"
+
+[dev-dependencies]
+png = "0.18"
+tokio = { workspace = true, features = ["test-util"] }
+tower.workspace = true
