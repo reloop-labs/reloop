@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -89,6 +89,10 @@ async function probe(env: Record<string, string>): Promise<ProbeOutput> {
 		logs: `${lines.slice(0, -1).join("\n")}\n${stderr}`,
 	};
 }
+
+// beforeAll runs two schema pushes and four probe processes: well past bun's
+// 5s default (which also bounds hooks) on CI runners.
+setDefaultTimeout(120_000);
 
 describe("self-host setup routes", () => {
 	let off: ProbeOutput;
