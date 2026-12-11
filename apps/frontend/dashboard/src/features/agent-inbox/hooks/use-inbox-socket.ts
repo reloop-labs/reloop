@@ -33,6 +33,11 @@ export type InboxServerEvent =
 				mailboxId: string;
 			};
 	  }
+	| {
+			// Mail moved, deleted or filed outside this view (another tab, a mail app).
+			type: "mailbox_changed";
+			data: { mailboxId: string };
+	  }
 	| { type: "mailbox_subscribed"; mailboxId: string }
 	| { type: "mailbox_unsubscribed"; mailboxId: string }
 	| { type: "pong" }

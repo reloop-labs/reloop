@@ -17,6 +17,7 @@ import { pendingOutboundCron } from "./cron/pending-outbound.cron";
 import { inboxConfig } from "./inbox.config";
 import { aiRoutes } from "./routes/ai/ai.routes";
 import { draftsRoutes } from "./routes/drafts/drafts.routes";
+import { mailEventsRoute } from "./routes/internal/mail-events.route";
 import { labelsRoutes } from "./routes/labels/labels.routes";
 import { healthRoute } from "./routes/landing/health.route";
 import { landingRoute } from "./routes/landing/landing.route";
@@ -104,6 +105,7 @@ const inboxService = new Elysia({
 	.use(draftsRoutes)
 	.use(aiRoutes)
 	.use(inboxWsRoute)
+	.use(mailEventsRoute)
 	.use(pendingOutboundCron)
 	.onStart(async () => {
 		await loader();

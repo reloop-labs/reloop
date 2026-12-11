@@ -3,7 +3,6 @@ import { RedisCache } from "@reloop/cache/redis-client";
 import { db } from "@reloop/db/client";
 import { log } from "evlog";
 import { inboxConfig } from "../inbox.config";
-import { initInboundSubscriber } from "../subscribers/inbound.subscriber";
 
 export const redis = new RedisCache("inbox");
 
@@ -20,7 +19,9 @@ export async function loader() {
 		await bus.ensureStream("kumomta-inbound", ["kumomta.inbound_received"]);
 		log.info("nats", "kumomta-inbound JetStream ready");
 
-		await initInboundSubscriber();
+		// Inbound mail is no longer ingested from NATS: the inbound KumoMTA
+		// delivers to Dovecot, which reports deliveries to
+		// /internal/mail-events (lib/mailstore/events.ts).
 
 		log.info("loader", "Inbox service loader initialized");
 	} catch (e) {

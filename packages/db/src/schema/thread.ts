@@ -139,9 +139,11 @@ export const threadNote = pgTable(
 		id: text("id")
 			.$defaultFn(() => createNoteId())
 			.primaryKey(),
-		threadId: text("thread_id")
-			.notNull()
-			.references(() => emailThread.id, { onDelete: "cascade" }),
+		/**
+		 * Conversation ID (thr_...). Mail lives in Dovecot, so there is no
+		 * thread row to reference; the inbox service checks the mailbox.
+		 */
+		threadId: text("thread_id").notNull(),
 		organizationId: text("organization_id")
 			.notNull()
 			.references(() => organization.id, { onDelete: "cascade" }),

@@ -1,11 +1,14 @@
+import { UNRESTRICTED_MAILBOX_SCOPE } from "@reloop/be-inbox/lib/api-key-mailbox-scope";
+import { parseMessageId } from "@reloop/be-inbox/lib/mailstore/ids";
+import {
+	getMessageAttachmentContent,
+	getMessageAttachmentInfo,
+} from "@reloop/be-inbox/lib/mailstore/service";
 import { db } from "@reloop/db/client";
-import { emailLog, inboundAttachment, inboundEmail } from "@reloop/db/schema";
+import { emailLog } from "@reloop/db/schema";
 import { and, eq } from "drizzle-orm";
 import { createError } from "evlog";
-import {
-	attachmentResponse,
-	extractInboundAttachmentContent,
-} from "../../../lib/inbound-attachment-content";
+import { attachmentResponse } from "../../../lib/inbound-attachment-content";
 import { mapEmailLogAttachments } from "../../../lib/outbound-attachments";
 
 export const attachmentDownloadUrl = (
@@ -14,48 +17,32 @@ export const attachmentDownloadUrl = (
 ) =>
 	`/api/inbox/v1/messages/${encodeURIComponent(messageId)}/attachments/${encodeURIComponent(attachmentId)}/content`;
 
+const attachmentNotFound = (messageId: string, attachmentId: string) =>
+	createError({
+		status: 404,
+		message: "Attachment not found",
+		why: `Attachment ${attachmentId} was not found on message ${messageId}`,
+		fix: "Verify the attachment ID",
+	});
+
 export async function getMessageAttachmentController(
 	messageId: string,
 	attachmentId: string,
 	organizationId: string,
 ) {
-	const inbound = await db.query.inboundEmail.findFirst({
-		where: and(
-			eq(inboundEmail.id, messageId),
-			eq(inboundEmail.organizationId, organizationId),
-		),
-	});
-
-	if (inbound) {
-		const attachment = await db.query.inboundAttachment.findFirst({
-			where: and(
-				eq(inboundAttachment.id, attachmentId),
-				eq(inboundAttachment.inboundEmailId, messageId),
-			),
-		});
-
-		if (!attachment) {
-			throw createError({
-				status: 404,
-				message: "Attachment not found",
-				why: `Attachment ${attachmentId} was not found on message ${messageId}`,
-				fix: "Verify the attachment ID",
-			});
-		}
-
-		return {
-			id: attachment.id,
-			filename: attachment.filename,
-			contentType: attachment.contentType,
-			size: attachment.size,
-			storagePath: attachment.storagePath,
-			contentDisposition: attachment.contentDisposition,
-			contentId: attachment.contentId,
-			downloadUrl: attachmentDownloadUrl(messageId, attachment.id),
-			createdAt: attachment.createdAt,
-		};
+	// Mail in the Dovecot store.
+	if (parseMessageId(messageId)) {
+		const info = await getMessageAttachmentInfo(
+			organizationId,
+			UNRESTRICTED_MAILBOX_SCOPE,
+			messageId,
+			attachmentId,
+		);
+		if (!info) throw attachmentNotFound(messageId, attachmentId);
+		return { ...info, downloadUrl: attachmentDownloadUrl(messageId, info.id) };
 	}
 
+	// Sent mail recorded in the email log (eml_ IDs).
 	const outbound = await db.query.emailLog.findFirst({
 		where: and(
 			eq(emailLog.id, messageId),
@@ -97,17 +84,9 @@ export async function getMessageAttachmentController(
 	};
 }
 
-const attachmentNotFound = (messageId: string, attachmentId: string) =>
-	createError({
-		status: 404,
-		message: "Attachment not found",
-		why: `Attachment ${attachmentId} was not found on message ${messageId}`,
-		fix: "Verify the attachment ID",
-	});
-
 /**
- * Stream an attachment's bytes. Inbound bytes are re-extracted from the
- * stored raw message; outbound ones redirect to where the upload lives.
+ * Stream an attachment's bytes. Mail in Dovecot is read from the message
+ * source; email-log attachments redirect to where the upload lives.
  */
 export async function getMessageAttachmentContentController(
 	messageId: string,
@@ -115,37 +94,13 @@ export async function getMessageAttachmentContentController(
 	organizationId: string,
 	inline: boolean,
 ): Promise<Response> {
-	const inbound = await db.query.inboundEmail.findFirst({
-		where: and(
-			eq(inboundEmail.id, messageId),
-			eq(inboundEmail.organizationId, organizationId),
-		),
-		columns: { id: true, rawMessage: true },
-	});
-
-	if (inbound) {
-		const attachment = await db.query.inboundAttachment.findFirst({
-			where: and(
-				eq(inboundAttachment.id, attachmentId),
-				eq(inboundAttachment.inboundEmailId, messageId),
-			),
-		});
-		if (!attachment) throw attachmentNotFound(messageId, attachmentId);
-		if (!inbound.rawMessage) {
-			throw createError({
-				status: 404,
-				message: "Attachment content not available",
-				why: "The raw message for this email was not stored, so the attachment bytes cannot be recovered",
-				fix: "Ask the sender to resend the email",
-			});
-		}
-		const file = await extractInboundAttachmentContent(inbound.rawMessage, {
-			filename: attachment.filename,
-			contentType: attachment.contentType,
-			size: attachment.size,
-			contentId: attachment.contentId,
-			checksum: attachment.checksum,
-		});
+	if (parseMessageId(messageId)) {
+		const file = await getMessageAttachmentContent(
+			organizationId,
+			UNRESTRICTED_MAILBOX_SCOPE,
+			messageId,
+			attachmentId,
+		);
 		if (!file) throw attachmentNotFound(messageId, attachmentId);
 		return attachmentResponse(file, inline);
 	}

@@ -18,7 +18,6 @@ import {
 	composeDraft,
 	emailLabel,
 	emailLog,
-	emailThread,
 	inboundEmail,
 	mailbox,
 	pendingOutboundEmail,
@@ -26,7 +25,7 @@ import {
 } from "@reloop/db/schema";
 import { and, eq } from "drizzle-orm";
 import { InboxErrors } from "./errors";
-import { resolveThreadIdForMessage } from "./thread-correlation";
+import { parseMessageId, parseThreadId } from "./mailstore/ids";
 
 export type MailboxScope =
 	| { restricted: false }
@@ -123,8 +122,7 @@ export function listMailboxFilter(
 
 /**
  * Throws 403 when the thread belongs to a mailbox outside the scope.
- * Thread routes also accept message IDs (inbound, email log, thread message)
- * and resolve them to a thread, so those are resolved and checked too.
+ * Thread routes also accept message IDs, so those are checked too.
  * Unknown IDs pass so the controller can return its usual 404.
  */
 export async function assertThreadAllowed(
@@ -133,20 +131,13 @@ export async function assertThreadAllowed(
 	threadId: string,
 ): Promise<void> {
 	if (!scope.restricted) return;
-	const resolvedId =
-		(await resolveThreadIdForMessage(threadId, organizationId)) ?? threadId;
-	const thread = await db.query.emailThread.findFirst({
-		where: and(
-			eq(emailThread.id, resolvedId),
-			eq(emailThread.organizationId, organizationId),
-		),
-		columns: { mailboxId: true },
-	});
-	if (thread) {
-		assertMailboxAllowed(scope, thread.mailboxId);
+	// Dovecot-backed IDs name their mailbox.
+	const ref = parseThreadId(threadId) ?? parseMessageId(threadId);
+	if (ref) {
+		assertMailboxAllowed(scope, ref.mailboxId);
 		return;
 	}
-	// Standalone messages with no thread row are served by thread routes too.
+	// Thread routes also take message IDs.
 	await assertMessageAllowed(scope, organizationId, threadId);
 }
 
@@ -171,6 +162,12 @@ export async function assertMessageAllowed(
 	messageId: string,
 ): Promise<void> {
 	if (!scope.restricted) return;
+
+	const ref = parseMessageId(messageId);
+	if (ref) {
+		assertMailboxAllowed(scope, ref.mailboxId);
+		return;
+	}
 
 	const inbound = await db.query.inboundEmail.findFirst({
 		where: and(

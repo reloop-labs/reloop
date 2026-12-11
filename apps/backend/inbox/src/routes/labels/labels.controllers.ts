@@ -1,11 +1,18 @@
-import { db } from "@reloop/db/client";
+import { UNRESTRICTED_MAILBOX_SCOPE } from "@reloop/be-inbox/lib/api-key-mailbox-scope";
+import { findMailbox } from "@reloop/be-inbox/lib/mailstore/access";
 import {
-	emailLabel,
-	emailThread,
-	mailbox,
-	threadLabel,
-} from "@reloop/db/schema";
-import { and, eq } from "drizzle-orm";
+	parseMessageId,
+	parseThreadId,
+} from "@reloop/be-inbox/lib/mailstore/ids";
+import {
+	clearLabel,
+	setThreadLabel,
+	threadIdsWithLabel,
+	threadLabelIds,
+} from "@reloop/be-inbox/lib/mailstore/service";
+import { db } from "@reloop/db/client";
+import { emailLabel, mailbox } from "@reloop/db/schema";
+import { and, eq, inArray } from "drizzle-orm";
 import { createError } from "evlog";
 import { useLogger } from "evlog/elysia";
 
@@ -136,42 +143,27 @@ export async function deleteLabelController(
 		});
 	}
 
+	if (existing.mailboxId) {
+		const box = await findMailbox(
+			organizationId,
+			existing.mailboxId,
+			UNRESTRICTED_MAILBOX_SCOPE,
+		);
+		if (box) await clearLabel(box, id);
+	}
 	await db.delete(emailLabel).where(eq(emailLabel.id, id));
 	log.info(`[LABEL] Deleted label ${id}`);
 	return { success: true, id };
 }
 
-export async function assignLabelController(
-	organizationId: string,
-	threadId: string,
-	labelId: string,
-) {
-	const log = useLogger();
-
-	const foundThread = await db.query.emailThread.findFirst({
-		where: and(
-			eq(emailThread.id, threadId),
-			eq(emailThread.organizationId, organizationId),
-		),
-	});
-
-	if (!foundThread) {
-		throw createError({
-			status: 404,
-			message: "Thread not found",
-			why: `Thread ${threadId} was not found`,
-			fix: "Verify the thread ID",
-		});
-	}
-
-	const foundLabel = await db.query.emailLabel.findFirst({
+async function findLabel(organizationId: string, labelId: string) {
+	const label = await db.query.emailLabel.findFirst({
 		where: and(
 			eq(emailLabel.id, labelId),
 			eq(emailLabel.organizationId, organizationId),
 		),
 	});
-
-	if (!foundLabel) {
+	if (!label) {
 		throw createError({
 			status: 404,
 			message: "Label not found",
@@ -179,12 +171,21 @@ export async function assignLabelController(
 			fix: "Verify the label ID",
 		});
 	}
+	return label;
+}
 
-	if (
-		foundLabel.mailboxId &&
-		foundThread.mailboxId &&
-		foundLabel.mailboxId !== foundThread.mailboxId
-	) {
+// Assignments are IMAP keywords on the conversation's messages in Dovecot
+// ($Label_<id>), so mail apps see them as tags too. Routes check the API key
+// scope; the mail store checks the organization.
+export async function assignLabelController(
+	organizationId: string,
+	threadId: string,
+	labelId: string,
+) {
+	const log = useLogger();
+	const label = await findLabel(organizationId, labelId);
+	const ref = parseThreadId(threadId) ?? parseMessageId(threadId);
+	if (label.mailboxId && ref && label.mailboxId !== ref.mailboxId) {
 		throw createError({
 			status: 400,
 			message: "Label belongs to another inbox",
@@ -192,12 +193,13 @@ export async function assignLabelController(
 			fix: "Use a label created for this thread's inbox",
 		});
 	}
-
-	await db
-		.insert(threadLabel)
-		.values({ threadId, labelId })
-		.onConflictDoNothing();
-
+	await setThreadLabel(
+		organizationId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+		threadId,
+		labelId,
+		true,
+	);
 	log.info(`[LABEL] Assigned ${labelId} to thread ${threadId}`);
 	return { success: true, threadId, labelId };
 }
@@ -208,29 +210,13 @@ export async function unassignLabelController(
 	labelId: string,
 ) {
 	const log = useLogger();
-
-	const foundThread = await db.query.emailThread.findFirst({
-		where: and(
-			eq(emailThread.id, threadId),
-			eq(emailThread.organizationId, organizationId),
-		),
-	});
-
-	if (!foundThread) {
-		throw createError({
-			status: 404,
-			message: "Thread not found",
-			why: `Thread ${threadId} was not found`,
-			fix: "Verify the thread ID",
-		});
-	}
-
-	await db
-		.delete(threadLabel)
-		.where(
-			and(eq(threadLabel.threadId, threadId), eq(threadLabel.labelId, labelId)),
-		);
-
+	await setThreadLabel(
+		organizationId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+		threadId,
+		labelId,
+		false,
+	);
 	log.info(`[LABEL] Unassigned ${labelId} from thread ${threadId}`);
 	return { success: true, threadId, labelId };
 }
@@ -239,53 +225,30 @@ export async function listThreadLabelsController(
 	organizationId: string,
 	threadId: string,
 ) {
-	const foundThread = await db.query.emailThread.findFirst({
+	const { labelIds } = await threadLabelIds(
+		organizationId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+		threadId,
+	);
+	if (labelIds.length === 0) return [];
+	return db.query.emailLabel.findMany({
 		where: and(
-			eq(emailThread.id, threadId),
-			eq(emailThread.organizationId, organizationId),
+			eq(emailLabel.organizationId, organizationId),
+			inArray(emailLabel.id, labelIds),
 		),
 	});
-
-	if (!foundThread) {
-		throw createError({
-			status: 404,
-			message: "Thread not found",
-			why: `Thread ${threadId} was not found`,
-			fix: "Verify the thread ID",
-		});
-	}
-
-	const links = await db.query.threadLabel.findMany({
-		where: eq(threadLabel.threadId, threadId),
-		with: { label: true },
-	});
-
-	return links.map((l) => l.label);
 }
 
 export async function listLabelThreadIdsController(
 	organizationId: string,
 	labelId: string,
 ) {
-	const foundLabel = await db.query.emailLabel.findFirst({
-		where: and(
-			eq(emailLabel.id, labelId),
-			eq(emailLabel.organizationId, organizationId),
-		),
-	});
-
-	if (!foundLabel) {
-		throw createError({
-			status: 404,
-			message: "Label not found",
-			why: `Label ${labelId} was not found`,
-			fix: "Verify the label ID",
-		});
-	}
-
-	const links = await db.query.threadLabel.findMany({
-		where: eq(threadLabel.labelId, labelId),
-	});
-
-	return { threadIds: links.map((l) => l.threadId) };
+	const label = await findLabel(organizationId, labelId);
+	if (!label.mailboxId) return { threadIds: [] };
+	const box = await findMailbox(
+		organizationId,
+		label.mailboxId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+	);
+	return { threadIds: box ? await threadIdsWithLabel(box, labelId) : [] };
 }

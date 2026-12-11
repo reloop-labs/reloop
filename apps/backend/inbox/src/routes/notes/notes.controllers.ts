@@ -1,27 +1,15 @@
+import { UNRESTRICTED_MAILBOX_SCOPE } from "@reloop/be-inbox/lib/api-key-mailbox-scope";
+import { requireThread } from "@reloop/be-inbox/lib/mailstore/service";
 import { db } from "@reloop/db/client";
-import { emailThread, threadNote } from "@reloop/db/schema";
+import { threadNote } from "@reloop/db/schema";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { createError } from "evlog";
 import { useLogger } from "evlog/elysia";
 
+// Routes check the API key scope; this checks the conversation exists in the
+// organization's Dovecot mailbox.
 async function assertThread(threadId: string, organizationId: string) {
-	const thread = await db.query.emailThread.findFirst({
-		where: and(
-			eq(emailThread.id, threadId),
-			eq(emailThread.organizationId, organizationId),
-		),
-	});
-
-	if (!thread) {
-		throw createError({
-			status: 404,
-			message: "Thread not found",
-			why: `Thread ${threadId} was not found`,
-			fix: "Verify the thread ID",
-		});
-	}
-
-	return thread;
+	await requireThread(organizationId, UNRESTRICTED_MAILBOX_SCOPE, threadId);
 }
 
 export async function listNotesController(

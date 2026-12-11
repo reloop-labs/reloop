@@ -43,6 +43,20 @@ export const InboxErrors = {
 			why: `The message with ID ${messageId} was not found`,
 			fix: "Verify the message ID and ensure it belongs to your organization",
 		}),
+	threadNotFound: (threadId: string) =>
+		createError({
+			status: 404,
+			message: "Thread not found",
+			why: `The thread with ID ${threadId} was not found`,
+			fix: "Verify the thread ID and ensure it belongs to your organization",
+		}),
+	mailstoreUnavailable: (why: string) =>
+		createError({
+			status: 503,
+			message: "Mail store unavailable",
+			why,
+			fix: "Retry in a few seconds; mailbox contents are not affected",
+		}),
 	databaseError: (message: string) =>
 		createError({
 			status: 500,

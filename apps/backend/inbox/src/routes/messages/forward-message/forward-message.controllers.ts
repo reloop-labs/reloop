@@ -1,3 +1,5 @@
+import { UNRESTRICTED_MAILBOX_SCOPE } from "@reloop/be-inbox/lib/api-key-mailbox-scope";
+import { originalMessage } from "@reloop/be-inbox/lib/mailstore/service";
 import { db } from "@reloop/db/client";
 import { emailLog, inboundAttachment, inboundEmail } from "@reloop/db/schema";
 import { and, eq, inArray } from "drizzle-orm";
@@ -34,6 +36,50 @@ export async function forwardMessageController(
 	cookie?: string,
 ) {
 	const log = useLogger();
+
+	// Mail in Dovecot (the route already checked the API key scope).
+	const original = await originalMessage(
+		organizationId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+		messageId,
+	);
+	if (original) {
+		const forwarded = forwardBodies({
+			fromName: original.fromName,
+			fromEmail: original.fromEmail,
+			date: original.date,
+			subject: original.subject || "(No Subject)",
+			to: original.to.join(", "),
+			cc: original.cc.length ? original.cc.join(", ") : null,
+			text: original.text ?? "",
+			html: original.html ?? undefined,
+			body,
+		});
+		const attachments = await original.forwardAttachments(
+			body.include_attachments ?? true,
+		);
+		log.info(
+			`[INBOX] Forwarding message ${messageId} → ${JSON.stringify(body.to)}`,
+		);
+		return proxySendToMailService(
+			{
+				mailboxId: original.mailboxId,
+				organizationId,
+				to: body.to,
+				subject: forwardSubject(original.subject || "(No Subject)"),
+				text: forwarded.text,
+				html: forwarded.html,
+				cc: body.cc,
+				bcc: body.bcc,
+				attachments:
+					attachments.length > 0 || body.attachments
+						? [...attachments, ...(body.attachments ?? [])]
+						: undefined,
+			},
+			apiKey,
+			cookie,
+		);
+	}
 
 	// Fetch original message (inbound or outbound log)
 	const originalInbound = await db.query.inboundEmail.findFirst({
@@ -130,38 +176,17 @@ export async function forwardMessageController(
 	// Build forward
 	const fwdSubject = forwardSubject(originalSubject);
 
-	const forwardHeader = [
-		"---------- Forwarded message ----------",
-		`From: ${fromName ? `${fromName} <${fromEmail}>` : fromEmail}`,
-		`Date: ${originalDate?.toISOString() || "Unknown"}`,
-		`Subject: ${originalSubject}`,
-		`To: ${toEmailsStr}`,
-		ccEmailsStr ? `Cc: ${ccEmailsStr}` : null,
-		"",
-	]
-		.filter(Boolean)
-		.join("\n");
-
-	const forwardHeaderHtml = `
-<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; color: #4b5563; line-height: 1.5; padding: 16px 0; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; background-color: transparent;">
-	<div style="font-weight: 600; color: #111827; margin-bottom: 8px;">---------- Forwarded message ----------</div>
-	<div><strong>From:</strong> ${fromName ? `${fromName} &lt;${fromEmail || ""}&gt;` : fromEmail || ""}</div>
-	<div><strong>Date:</strong> ${originalDate?.toISOString() || "Unknown"}</div>
-	<div><strong>Subject:</strong> ${originalSubject}</div>
-	<div><strong>To:</strong> ${toEmailsStr}</div>
-	${ccEmailsStr ? `<div><strong>Cc:</strong> ${ccEmailsStr}</div>` : ""}
-</div>
-`.trim();
-
-	const forwardedText = body.text
-		? `${body.text}\n\n${forwardHeader}\n${textBody}`
-		: `${forwardHeader}\n${textBody}`;
-
-	const forwardedHtml = body.html
-		? `${body.html}<br><br>${forwardHeaderHtml}<br>${htmlBody || textBody}`
-		: htmlBody
-			? `${forwardHeaderHtml}<br>${htmlBody}`
-			: undefined;
+	const { text: forwardedText, html: forwardedHtml } = forwardBodies({
+		fromName: fromName ?? null,
+		fromEmail: fromEmail ?? "",
+		date: originalDate ?? null,
+		subject: originalSubject,
+		to: toEmailsStr,
+		cc: ccEmailsStr,
+		text: textBody,
+		html: htmlBody,
+		body,
+	});
 
 	log.info(
 		`[INBOX] Forwarding message ${messageId} → ${JSON.stringify(body.to)}`,
@@ -185,4 +210,66 @@ export async function forwardMessageController(
 		apiKey,
 		cookie,
 	);
+}
+
+const escapeHtml = (value: string): string =>
+	value
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;");
+
+/**
+ * The forwarded text and HTML: the user's note, a "Forwarded message" block,
+ * then the original. Header values come from the original sender, so they
+ * are escaped before going into HTML.
+ */
+function forwardBodies(input: {
+	fromName: string | null;
+	fromEmail: string;
+	date: Date | null;
+	subject: string;
+	to: string;
+	cc: string | null;
+	text: string;
+	html: string | undefined;
+	body: { text?: string; html?: string };
+}): { text: string; html: string | undefined } {
+	const from = input.fromName
+		? `${input.fromName} <${input.fromEmail}>`
+		: input.fromEmail;
+	const date = input.date?.toISOString() || "Unknown";
+	const header = [
+		"---------- Forwarded message ----------",
+		`From: ${from}`,
+		`Date: ${date}`,
+		`Subject: ${input.subject}`,
+		`To: ${input.to}`,
+		input.cc ? `Cc: ${input.cc}` : null,
+		"",
+	]
+		.filter(Boolean)
+		.join("\n");
+
+	const headerHtml = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; color: #4b5563; line-height: 1.5; padding: 16px 0; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px; background-color: transparent;">
+	<div style="font-weight: 600; color: #111827; margin-bottom: 8px;">---------- Forwarded message ----------</div>
+	<div><strong>From:</strong> ${escapeHtml(from)}</div>
+	<div><strong>Date:</strong> ${escapeHtml(date)}</div>
+	<div><strong>Subject:</strong> ${escapeHtml(input.subject)}</div>
+	<div><strong>To:</strong> ${escapeHtml(input.to)}</div>
+	${input.cc ? `<div><strong>Cc:</strong> ${escapeHtml(input.cc)}</div>` : ""}
+</div>
+`.trim();
+
+	const text = input.body.text
+		? `${input.body.text}\n\n${header}\n${input.text}`
+		: `${header}\n${input.text}`;
+	const original = input.html || escapeHtml(input.text).replace(/\n/g, "<br>");
+	const html = input.body.html
+		? `${input.body.html}<br><br>${headerHtml}<br>${original}`
+		: input.html
+			? `${headerHtml}<br>${input.html}`
+			: undefined;
+	return { text, html };
 }

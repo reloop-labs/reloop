@@ -13,4 +13,12 @@ export const inboxConfig = {
 	OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS || "",
 	OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || "",
 	OPENROUTER_MODEL: process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini",
+	// Dovecot mail store (apps/backend/dovecot): its doveadm HTTP API, on the
+	// internal network only.
+	DOVEADM_URL: process.env.DOVEADM_URL || "http://127.0.0.1:2480",
+	DOVEADM_API_KEY:
+		process.env.DOVEADM_API_KEY ||
+		(process.env.NODE_ENV === "production"
+			? ""
+			: "reloop_local_doveadm_api_key_000000001"),
 };

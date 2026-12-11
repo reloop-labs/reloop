@@ -565,6 +565,11 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 				queryClient.invalidateQueries({
 					predicate: (query) => query.queryKey[0] === "agent-inbox",
 				});
+			} else if (event.type === "mailbox_changed") {
+				void Promise.all([mutateMessages(), mutateThreads()]);
+				queryClient.invalidateQueries({
+					predicate: (query) => query.queryKey[0] === "agent-inbox",
+				});
 			} else if (event.type === "thread_updated") {
 				const { thread } = event.data;
 				if (thread) {

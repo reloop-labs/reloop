@@ -9,6 +9,7 @@
 		"dev": "bun run --hot src/index.ts",
 		"fix-lint": "biome check --fix .",
 		"format": "biome format .",
+		"import:dovecot": "bun scripts/import-to-dovecot.ts",
 		"test": "bun test test/",
 		"lint": "biome check .",
 		"start": "bun run dist/index.js"
@@ -38,11 +39,13 @@
 		"redis": "catalog:db",
 		"zod": "catalog:ui",
 		"@reloop/db": "workspace:*",
+		"@reloop/mailstore": "workspace:*",
 		"@reloop/cache": "workspace:*",
 		"@reloop/auth": "workspace:*",
 		"@reloop/bus": "workspace:*",
 		"@elysiajs/openapi": "catalog:backend",
 		"mailparser": "catalog:backend",
+		"nodemailer": "catalog:backend",
 		"ai": "catalog:backend",
 		"@openrouter/ai-sdk-provider": "catalog:backend",
 		"@reloop/code-samples": "workspace:*"
@@ -55,6 +58,7 @@
 		"drizzle-kit": "catalog:db",
 		"@types/pg": "catalog:db",
 		"@better-auth/cli": "catalog:backend",
-		"@types/mailparser": "catalog:backend"
+		"@types/mailparser": "catalog:backend",
+		"@types/nodemailer": "catalog:backend"
 	}
 }

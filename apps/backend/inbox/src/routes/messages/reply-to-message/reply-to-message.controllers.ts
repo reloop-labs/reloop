@@ -1,9 +1,10 @@
+import { UNRESTRICTED_MAILBOX_SCOPE } from "@reloop/be-inbox/lib/api-key-mailbox-scope";
+import { originalMessage } from "@reloop/be-inbox/lib/mailstore/service";
 import { db } from "@reloop/db/client";
-import { emailLog, inboundEmail, threadMessage } from "@reloop/db/schema";
+import { emailLog, inboundEmail } from "@reloop/db/schema";
 import { and, eq } from "drizzle-orm";
 import { createError } from "evlog";
 import { useLogger } from "evlog/elysia";
-import { resolveThreadIdForMessage } from "../../../lib/thread-correlation";
 import {
 	mailboxForSender,
 	proxySendToMailService,
@@ -34,6 +35,40 @@ export async function replyToMessageController(
 ) {
 	const log = useLogger();
 
+	// Mail in Dovecot (the route already checked the API key scope).
+	const original = await originalMessage(
+		organizationId,
+		UNRESTRICTED_MAILBOX_SCOPE,
+		messageId,
+	);
+	if (original) {
+		const replyTo =
+			body.to ??
+			(original.outbound
+				? (original.to[0] ?? original.fromEmail)
+				: (original.replyTo ?? original.fromEmail));
+		log.info(
+			`[INBOX] Replying to message ${messageId} (thread: ${original.threadId})`,
+		);
+		return proxySendToMailService(
+			{
+				mailboxId: original.mailboxId,
+				organizationId,
+				to: replyTo,
+				subject: replySubject(original.subject ?? ""),
+				text: body.text,
+				html: body.html,
+				cc: body.cc,
+				bcc: body.bcc,
+				attachments: body.attachments,
+				threadId: body.threadId || original.threadId,
+				headers: replyThreadingHeaders(original.messageId, original.references),
+			},
+			apiKey,
+			cookie,
+		);
+	}
+
 	// Fetch original message (inbound or outbound log)
 	const originalInbound = await db.query.inboundEmail.findFirst({
 		where: and(
@@ -47,7 +82,7 @@ export async function replyToMessageController(
 		originalInbound?.replyTo ?? originalInbound?.fromEmail ?? "";
 	let originalSubject = originalInbound?.subject ?? "";
 	let headerMsgId = originalInbound?.messageId ?? null;
-	let headerRefs: unknown = originalInbound?.references;
+	const headerRefs: unknown = originalInbound?.references;
 
 	if (!originalInbound) {
 		const outboundLog = await db.query.emailLog.findFirst({
@@ -58,51 +93,23 @@ export async function replyToMessageController(
 		});
 
 		if (!outboundLog) {
-			const fallbackThreadId =
-				body.threadId ||
-				(await resolveThreadIdForMessage(messageId, organizationId));
-			const lastInbound = fallbackThreadId
-				? await db.query.threadMessage.findFirst({
-						where: and(
-							eq(threadMessage.threadId, fallbackThreadId),
-							eq(threadMessage.direction, "inbound"),
-						),
-						orderBy: (m, { desc }) => [desc(m.messageAt)],
-					})
-				: null;
-			const inb = lastInbound?.inboundEmailId
-				? await db.query.inboundEmail.findFirst({
-						where: eq(inboundEmail.id, lastInbound.inboundEmailId),
-					})
-				: null;
-			if (!inb) {
-				throw createError({
-					status: 404,
-					message: "Message not found",
-					why: `Message ${messageId} was not found in your organization`,
-					fix: "Verify the message ID",
-				});
-			}
-			mailboxId = inb.mailboxId;
-			defaultReplyTo = inb.replyTo ?? inb.fromEmail ?? "";
-			originalSubject = inb.subject || lastInbound?.subject || "";
-			headerMsgId = inb.messageId ?? lastInbound?.rfc822MessageId ?? null;
-			headerRefs = inb.references;
-		} else {
-			mailboxId = await mailboxForSender(organizationId, outboundLog.fromEmail);
-			const toArray = Array.isArray(outboundLog.toEmails)
-				? (outboundLog.toEmails as string[])
-				: [];
-			defaultReplyTo =
-				toArray[0] || outboundLog.replyTo || outboundLog.fromEmail;
-			originalSubject = outboundLog.subject || "";
-			headerMsgId = outboundLog.messageId || null;
+			throw createError({
+				status: 404,
+				message: "Message not found",
+				why: `Message ${messageId} was not found in your organization`,
+				fix: "Verify the message ID",
+			});
 		}
+		mailboxId = await mailboxForSender(organizationId, outboundLog.fromEmail);
+		const toArray = Array.isArray(outboundLog.toEmails)
+			? (outboundLog.toEmails as string[])
+			: [];
+		defaultReplyTo = toArray[0] || outboundLog.replyTo || outboundLog.fromEmail;
+		originalSubject = outboundLog.subject || "";
+		headerMsgId = outboundLog.messageId || null;
 	}
 
-	const resolvedThreadId =
-		body.threadId ||
-		(await resolveThreadIdForMessage(messageId, organizationId));
+	const resolvedThreadId = body.threadId;
 
 	// Build reply
 	const replyTo = body.to ?? defaultReplyTo;

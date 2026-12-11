@@ -3,7 +3,6 @@ import { mailbox, pendingOutboundEmail } from "@reloop/db/schema";
 import { and, eq } from "drizzle-orm";
 import { createError } from "evlog";
 import { useLogger } from "evlog/elysia";
-import { ensureOutboundThreadForEmailLog } from "../../../lib/thread-correlation";
 import { proxySendToMailService } from "../messages.helper";
 
 export async function sendMessageController(
@@ -129,30 +128,7 @@ export async function sendMessageController(
 		cookie,
 	);
 
-	// Compose creates an email_log without a thr_ — link one so Sent can
-	// star / open a conversation immediately.
-	const emailLogId =
-		result &&
-		typeof result === "object" &&
-		"id" in result &&
-		typeof (result as { id?: unknown }).id === "string"
-			? (result as { id: string }).id
-			: null;
-	if (emailLogId?.startsWith("eml_")) {
-		try {
-			await ensureOutboundThreadForEmailLog({
-				emailLogId,
-				organizationId,
-				mailboxId: body.mailboxId,
-			});
-		} catch (err) {
-			log.warn(
-				`[INBOX] Sent ok but failed to create thread for ${emailLogId}: ${
-					err instanceof Error ? err.message : String(err)
-				}`,
-			);
-		}
-	}
-
+	// The mail service files the sender's copy in the mailbox's Sent folder
+	// (Dovecot), which is where the conversation lives now.
 	return result;
 }
