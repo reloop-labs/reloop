@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "reloop",
@@ -253,6 +254,10 @@
         "tsdown": "catalog:backend",
         "typescript": "catalog:",
       },
+    },
+    "apps/backend/dovecot": {
+      "name": "be-dovecot",
+      "version": "1.0.0",
     },
     "apps/backend/email": {
       "name": "be-email",
@@ -2820,6 +2825,8 @@
     "be-credits": ["be-credits@workspace:apps/backend/credits"],
 
     "be-domain": ["be-domain@workspace:apps/backend/domain"],
+
+    "be-dovecot": ["be-dovecot@workspace:apps/backend/dovecot"],
 
     "be-email": ["be-email@workspace:apps/backend/email"],
 
