@@ -57,7 +57,7 @@ for (const [name, generated] of Object.entries(files)) {
 		const committed = (await file.exists()) ? await file.text() : "";
 		if (committed !== generated) {
 			console.error(
-				`apps/backend/webhook-rs/assets/${name} is out of date. Run \`bun apps/backend/webhook-rs/scripts/export-assets.ts\` and commit the result.`,
+				`apps/backend/webhook/assets/${name} is out of date. Run \`bun apps/backend/webhook/scripts/export-assets.ts\` and commit the result.`,
 			);
 			stale = true;
 		}
