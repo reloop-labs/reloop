@@ -1,0 +1,37 @@
+[package]
+name = "be-campaigns"
+version = "2.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Reloop campaigns service: broadcast campaigns (create, schedule, send, cancel), their recipients and engagement stats."
+
+[[bin]]
+name = "be-campaigns"
+path = "src/main.rs"
+
+[dependencies]
+reloop-service.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+chrono.workspace = true
+cuid2.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+redis.workspace = true
+regex.workspace = true
+reqwest = { workspace = true, features = ["stream"] }
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+
+[dev-dependencies]
+async-nats.workspace = true
+redis.workspace = true
+tower.workspace = true
