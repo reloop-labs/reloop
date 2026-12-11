@@ -169,7 +169,7 @@ fn node_platform() -> &'static str {
 }
 
 /// Every fixture rendered here matches the TS service's render of it
-/// (`fixtures/*.ts.png`, from `fixtures/generate.ts`). Fonts and
+/// (`fixtures/*.ts.png`, captured from the retired TS service). Fonts and
 /// rasterization differ between Chromium builds and platforms, so the
 /// comparison runs only on the browser and platform the references were
 /// drawn with; elsewhere only sizes are compared.

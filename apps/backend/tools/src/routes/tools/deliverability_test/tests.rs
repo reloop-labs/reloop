@@ -1,6 +1,6 @@
-//! Golden comparisons against the TS service (`testdata/`, captured by
-//! `testdata/capture.ts` from mailparser and the TS analyzers with fixed
-//! DNS answers and a stub link transport), the ports of
+//! Golden comparisons against the retired TS service (`testdata/`, captured
+//! from mailparser and the TS analyzers with fixed DNS answers and a stub
+//! link transport), the ports of
 //! `deliverability-test.test.ts`, and the abuse bounds.
 
 use std::{
@@ -50,7 +50,7 @@ fn fixture_dns() -> FixtureDns {
 	)
 }
 
-/// The fields `capture.ts` recorded from `parseMime`.
+/// The fields the TS service recorded from `parseMime`.
 fn parsed_json(email: &ParsedEmail) -> Value {
 	json!({
 		"from": { "address": email.from.address, "name": email.from.name, "domain": email.from.domain },

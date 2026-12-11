@@ -82,7 +82,7 @@ Never use `--privileged` or `seccomp=unconfined` for this. Without such a profil
 
 ### Differences from the TypeScript renderer
 
-- Pixel-identical to the Playwright renderer on the same Chromium for the fixtures in `src/render/fixtures` (`generate.ts` re-creates the TS references), including Playwright's per-platform generic font families (`Page.setFontFamilies`), with one exception: tall pages. Playwright repeats the first ~960 CSS px as tiles (a stale surface after the viewport grows), the Rust render shows the whole page.
+- Pixel-identical to the Playwright renderer on the same Chromium for the fixtures in `src/render/fixtures` (references captured from the retired TS service), including Playwright's per-platform generic font families (`Page.setFontFamilies`), with one exception: tall pages. Playwright repeats the first ~960 CSS px as tiles (a stale surface after the viewport grows), the Rust render shows the whole page.
 - `format: "webp"` returns a WebP. TS passed it to Playwright, which rejects it, so it was always a 500.
 - Failure `why` is a fixed sentence (`Render exceeded 15000ms`, `Chromium could not render the HTML.`); raw Chromium errors are only logged.
 - Thumbnail URLs are stored with `WHERE id AND organization_id`. Pending draft timers are bounded (10,000 templates, 64 MB of HTML).
