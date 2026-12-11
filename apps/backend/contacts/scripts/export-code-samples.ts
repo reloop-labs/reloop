@@ -65,12 +65,12 @@ if (process.argv.includes("--check")) {
 	const committed: string = (await file.exists()) ? await file.text() : "";
 	if (committed !== generated) {
 		console.error(
-			"apps/backend/contacts-rs/assets/code-samples.json is out of date with packages/code-samples/src/contacts.\n" +
-				"Run `bun apps/backend/contacts-rs/scripts/export-code-samples.ts` and commit the result.",
+			"apps/backend/contacts/assets/code-samples.json is out of date with packages/code-samples/src/contacts.\n" +
+				"Run `bun apps/backend/contacts/scripts/export-code-samples.ts` and commit the result.",
 		);
 		process.exit(1);
 	}
-	console.log("apps/backend/contacts-rs/assets/code-samples.json is up to date.");
+	console.log("apps/backend/contacts/assets/code-samples.json is up to date.");
 } else {
 	await Bun.write(outputPath, generated);
 	console.log(`Wrote ${outputPath}`);
