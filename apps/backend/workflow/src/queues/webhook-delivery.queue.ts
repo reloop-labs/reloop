@@ -36,4 +36,11 @@ export async function enqueueWebhookDelivery(
 	);
 }
 
+/** Whether BullMQ still holds a job (any state) for this delivery. */
+export async function webhookDeliveryJobExists(
+	deliveryId: string,
+): Promise<boolean> {
+	return Boolean(await webhookDeliveryQueue.getJob(deliveryId));
+}
+
 export { WEBHOOK_DELIVERY_QUEUE, WEBHOOK_DELIVERY_JOB };

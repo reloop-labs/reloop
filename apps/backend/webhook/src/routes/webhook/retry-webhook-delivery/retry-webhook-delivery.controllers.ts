@@ -1,26 +1,15 @@
 import { createId } from "@paralleldrive/cuid2";
+import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import * as schema from "@reloop/db/schema";
-import {
-	resolveWebhookMaxAttempts,
-	WEBHOOK_DELIVERY_JOB,
-	WEBHOOK_DELIVERY_QUEUE,
-	webhookDeliveryJobOptions,
-} from "@reloop/webhook-delivery";
-import { Queue } from "bullmq";
+import { resolveWebhookMaxAttempts } from "@reloop/webhook-delivery";
 import { eq } from "drizzle-orm";
-import { createError } from "evlog";
-import { webhookConfig } from "../../../webhook.config";
-
-const webhookDeliveryQueue = new Queue(WEBHOOK_DELIVERY_QUEUE, {
-	connection: {
-		url: webhookConfig.REDIS_URL,
-	},
-});
+import { createError, log } from "evlog";
 
 /**
- * Manual replay: creates a *new* delivery row (audit-friendly) and enqueues it.
- * Does not mutate the original delivery's status history.
+ * Manual replay: creates a *new* delivery row (audit-friendly) and asks
+ * workflow, which owns the delivery queue, to queue it. Does not mutate the
+ * original delivery's status history.
  */
 export async function retryWebhookDeliveryController({
 	deliveryId,
@@ -79,16 +68,23 @@ export async function retryWebhookDeliveryController({
 		maxAttempts,
 	});
 
-	const opts = webhookDeliveryJobOptions(newDeliveryId, {
-		attempts: maxAttempts,
-	});
-	await webhookDeliveryQueue.add(
-		WEBHOOK_DELIVERY_JOB,
-		{ deliveryId: newDeliveryId },
-		{
-			...opts,
-		},
-	);
+	// Same contract as the Rust webhook service. If NATS is down the row
+	// stays pending and workflow's sweeper queues it within a few minutes,
+	// so the replay is still accepted.
+	try {
+		await bus.publish(
+			BusEvent.WEBHOOK_DELIVERY_ENQUEUE,
+			{ deliveryId: newDeliveryId, attempts: maxAttempts },
+			{ msgId: newDeliveryId },
+		);
+	} catch (error) {
+		log.warn({
+			message:
+				"Couldn't publish webhook.delivery.enqueue; sweeper will queue it",
+			deliveryId: newDeliveryId,
+			error: error instanceof Error ? error.message : String(error),
+		});
+	}
 
 	return {
 		success: true,

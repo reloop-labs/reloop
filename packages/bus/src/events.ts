@@ -14,6 +14,8 @@ export enum BusEvent {
 
 	// Webhook Events
 	WEBHOOK_TRIGGERED = "webhook.triggered",
+	/** Queue an already-inserted `webhook_delivery` row for its first attempt. */
+	WEBHOOK_DELIVERY_ENQUEUE = "webhook.delivery.enqueue",
 
 	// Email Events
 	EMAIL_SENT = "email.sent",

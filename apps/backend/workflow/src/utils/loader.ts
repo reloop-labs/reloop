@@ -5,11 +5,13 @@ import {
 	DOMAIN_VERIFY_BACKOFF_TYPE,
 	DOMAIN_VERIFY_INITIAL_DELAY_MS,
 } from "@be/workflow/queues/domain-verify-schedule";
+import { startWebhookDeliverySweeper } from "@be/workflow/queues/webhook-delivery.sweeper";
 import { startWebhookDeliveryWorker } from "@be/workflow/queues/webhook-delivery.worker";
 import { workflowQueue } from "@be/workflow/queues/workflow.queue";
 import { startWorkflowWorker } from "@be/workflow/queues/workflow.worker";
 import { initAutomationSubscribers } from "@be/workflow/subscribers/automation.subscriber";
 import { initWebhookSubscribers } from "@be/workflow/subscribers/webhook.subscriber";
+import { initWebhookDeliveryEnqueueSubscriber } from "@be/workflow/subscribers/webhook-delivery-enqueue.subscriber";
 import { redis } from "@be/workflow/utils/redis";
 import { workflowConfig } from "@be/workflow/workflow.config";
 import { BusEvent, bus } from "@reloop/bus";
@@ -72,7 +74,11 @@ export const loader = async () => {
 
 		// Initialize webhook dispatcher (NATS queue group) + delivery worker
 		await initWebhookSubscribers();
+		// Other services' requests to queue a delivery row they inserted.
+		await initWebhookDeliveryEnqueueSubscriber();
 		startWebhookDeliveryWorker();
+		// Queues pending deliveries whose enqueue was lost.
+		startWebhookDeliverySweeper();
 
 		// Product automations (drip / lifecycle sequences)
 		await initAutomationSubscribers();

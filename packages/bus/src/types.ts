@@ -49,6 +49,19 @@ export interface WebhookTriggeredPayload {
 	userId?: string;
 }
 
+/**
+ * Asks workflow (the BullMQ owner) to queue a `webhook_delivery` row that the
+ * publisher already inserted as `pending`. Publish with
+ * `Nats-Msg-Id = deliveryId`. Workflow re-reads the row, so the payload can
+ * only point at a delivery, never choose what is sent or where.
+ */
+export interface WebhookDeliveryEnqueuePayload {
+	/** `whde_…` id of the pending delivery row. */
+	deliveryId: string;
+	/** Total attempts including the first; workflow clamps it to 1..7. */
+	attempts: number;
+}
+
 export interface EmailSentPayload {
 	organizationId: string;
 	emailLogId: string;
@@ -460,6 +473,7 @@ export interface EventPayloads {
 	[BusEvent.DOMAIN_UNDELETED]: DomainUndeletedPayload;
 	[BusEvent.DOMAIN_DNS_REVERIFICATION_REQUESTED]: DomainDnsReverificationRequestedPayload;
 	[BusEvent.WEBHOOK_TRIGGERED]: WebhookTriggeredPayload;
+	[BusEvent.WEBHOOK_DELIVERY_ENQUEUE]: WebhookDeliveryEnqueuePayload;
 	[BusEvent.EMAIL_SENT]: EmailSentPayload;
 	[BusEvent.ABUSE_SUSPECTED]: AbuseSuspectedPayload;
 	[BusEvent.EMAIL_SCHEDULED]: EmailScheduledPayload;
