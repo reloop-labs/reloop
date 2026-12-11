@@ -16,6 +16,13 @@ const DEFAULT_EXCLUDE_SUFFIXES = [
 	"/agent-card.json",
 ];
 
+/**
+ * RFC 8058 one-click unsubscribe POSTs come from mailbox providers, which need
+ * not send a User-Agent. The signed token in the path is the credential;
+ * rejecting them would silently drop unsubscribes.
+ */
+const ALWAYS_EXCLUDED_SEGMENTS = ["/preferences/one-click/"];
+
 function pathnameOf(request: Request): string {
 	try {
 		return new URL(request.url).pathname.replace(/\/+$/, "") || "/";
@@ -27,6 +34,8 @@ function pathnameOf(request: Request): string {
 function isExcluded(pathname: string, suffixes: string[]): boolean {
 	// Exact service root (landing)
 	if (pathname === "/" || pathname === "") return true;
+	if (ALWAYS_EXCLUDED_SEGMENTS.some((segment) => pathname.includes(segment)))
+		return true;
 
 	for (const suffix of suffixes) {
 		if (pathname === suffix || pathname.endsWith(suffix)) return true;
