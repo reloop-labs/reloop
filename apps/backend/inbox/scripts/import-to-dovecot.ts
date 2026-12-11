@@ -8,8 +8,8 @@
  *   bun scripts/import-to-dovecot.ts --apply    # import
  *   bun scripts/import-to-dovecot.ts --apply --mailbox <mailbox id>
  *   bun scripts/import-to-dovecot.ts --dedupe-sent [--apply]
- *     removes duplicate imported Sent copies (Message-ID <eml_...>) left by
- *     runs before Message-IDs were compared bracketed; keeps the oldest.
+ *     removes copies earlier runs left (Sent copies before Message-IDs were
+ *     compared bracketed; messages with no Message-ID); keeps the oldest.
  *
  * Safe to re-run: a message whose Message-ID is already in the mailbox is
  * skipped (one without a Message-ID would be copied again). Imports are
@@ -227,26 +227,48 @@ const boxes = await db
 	.from(mailbox)
 	.where(onlyMailbox ? eq(mailbox.id, onlyMailbox) : undefined);
 
-/** Keeps one imported Sent copy per legacy Message-ID, the oldest. */
+/**
+ * Removes copies left by earlier runs, keeping the oldest: imported Sent
+ * copies (Message-ID <eml_...>), and messages with no Message-ID, which a
+ * re-run could not recognise (same folder, date, sender, subject and size).
+ */
 async function removeDuplicateSent(box: { email: string }) {
-	const byId = new Map<string, number[]>();
+	const groups = new Map<string, { folder: string; uids: number[] }>();
 	for (const m of await loadIndex(box.email)) {
-		if (m.folder !== FOLDER.sent || !m.messageId?.startsWith("<eml_")) continue;
-		const uids = byId.get(m.messageId) ?? [];
-		uids.push(m.uid);
-		byId.set(m.messageId, uids);
+		let key: string | null = null;
+		if (m.folder === FOLDER.sent && m.messageId?.startsWith("<eml_")) {
+			key = `${m.folder}\n${m.messageId}`;
+		} else if (!m.messageId) {
+			key = [
+				m.folder,
+				m.date?.toISOString(),
+				m.from?.address,
+				m.subject,
+				m.size,
+			].join("\n");
+		}
+		if (!key) continue;
+		const group = groups.get(key) ?? { folder: m.folder, uids: [] };
+		group.uids.push(m.uid);
+		groups.set(key, group);
 	}
-	const extra = [...byId.values()].flatMap((uids) =>
-		uids.sort((a, b) => a - b).slice(1),
-	);
-	if (apply && extra.length > 0) {
-		await mailstore.call("expunge", {
-			user: box.email,
-			query: ["mailbox", FOLDER.sent, "uid", extra.join(",")],
-		});
+	const extra = new Map<string, number[]>();
+	for (const { folder, uids } of groups.values()) {
+		const rest = uids.sort((a, b) => a - b).slice(1);
+		if (rest.length) extra.set(folder, [...(extra.get(folder) ?? []), ...rest]);
+	}
+	let removed = 0;
+	for (const [folder, uids] of extra) {
+		if (apply) {
+			await mailstore.call("expunge", {
+				user: box.email,
+				query: ["mailbox", folder, "uid", uids.join(",")],
+			});
+		}
+		removed += uids.length;
 	}
 	console.log(
-		`${box.email}: ${apply ? "removed" : "would remove"} ${extra.length} duplicate sent copies`,
+		`${box.email}: ${apply ? "removed" : "would remove"} ${removed} duplicate copies`,
 	);
 }
 
