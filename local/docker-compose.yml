@@ -151,6 +151,7 @@ services:
       - "4190:4190"            # ManageSieve
       - "127.0.0.1:2424:24"    # LMTP, for local tests only (never public)
       - "127.0.0.1:2480:8080"  # doveadm HTTP API for the inbox service (never public)
+      - "127.0.0.1:1430:1430"  # internal IMAP for Sent copies and imports (never public)
     # Named volumes, not bind mounts: Dovecot's file locking misbehaves on
     # macOS bind mounts.
     volumes:

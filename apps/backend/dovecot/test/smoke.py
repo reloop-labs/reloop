@@ -154,6 +154,32 @@ typ, data = idle.noop()
 fetches = idle.untagged_responses.get("FETCH", [])
 check("flag change pushed to other session", any(b"\\Flagged" in (x if isinstance(x, bytes) else b"") for x in fetches), fetches)
 
+# ── internal listener (1430): services' key, large APPEND, never on public ports ──
+INTERNAL_KEY = os.environ.get("IMAP_TEST_INTERNAL_KEY")
+if INTERNAL_KEY:
+    import ssl
+    ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    internal = imaplib.IMAP4_SSL(HOST, int(os.environ.get("IMAP_TEST_INTERNAL_PORT", "1430")), ssl_context=ctx)
+    check("internal listener accepts the services' key", internal.login(USER, INTERNAL_KEY)[0] == "OK")
+    big = raw_msg("Large sent copy", body="x" * 200 + "\r\n" + ("y" * 76 + "\r\n") * 2000)
+    typ, _ = internal.append("Sent", "(\\Seen)", None, big.encode())
+    check("APPEND over 32 KiB on internal listener", typ == "OK", typ)
+    internal.logout()
+    try:
+        bad = imaplib.IMAP4_SSL(HOST, int(os.environ.get("IMAP_TEST_INTERNAL_PORT", "1430")), ssl_context=ctx)
+        bad.login(USER, PW)
+        check("internal listener refuses API keys", False)
+    except imaplib.IMAP4.error:
+        check("internal listener refuses API keys", True)
+    try:
+        pub = imaplib.IMAP4(HOST, PORT)
+        pub.login(USER, INTERNAL_KEY)
+        check("services' key refused on public port (even when cached)", False)
+    except imaplib.IMAP4.error:
+        check("services' key refused on public port (even when cached)", True)
+    typ, data = m.status("Sent", "(MESSAGES)")
+    check("large APPEND visible in Sent", b"MESSAGES 1" in data[0], data)
+
 # ── cleanup folders ──
 check("DELETE Work/Q4", m.delete("Work/Q4")[0] == "OK")
 check("DELETE Work", m.delete("Work")[0] == "OK")

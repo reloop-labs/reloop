@@ -8,8 +8,12 @@
 local MAX_KEY_LENGTH = 128
 local MIN_KEY_LENGTH = 16
 
+-- Port of the internal IMAP listener (dovecot.conf `imap_internal`).
+local INTERNAL_PORT = "1430"
+
 local auth_url
 local internal_secret
+local internal_key
 local http_client
 
 local function json_string(s)
@@ -25,6 +29,7 @@ function script_init()
   end
   auth_url = base:gsub("/+$", "") .. "/v1/imap-auth"
   internal_secret = os.getenv("RELOOP_INTERNAL_SECRET") or ""
+  internal_key = os.getenv("MAILSTORE_IMAP_KEY") or ""
   return 0
 end
 
@@ -44,11 +49,34 @@ end
 -- Enables Dovecot's auth cache for this passdb. Entries are per mailbox and
 -- hold a hash of the key that worked, so another key is checked again.
 function auth_passdb_get_cache_key()
-  return "%{user}"
+  -- The port is part of the key, so a login on the internal listener never
+  -- satisfies one on a public port.
+  return "%{user}\t%{local_port}"
+end
+
+-- Constant-time comparison of two strings.
+local function same_secret(a, b)
+  if #a ~= #b then
+    return false
+  end
+  local same = true
+  for i = 1, #a do
+    if a:byte(i) ~= b:byte(i) then
+      same = false
+    end
+  end
+  return same
 end
 
 function auth_password_verify(req, password)
   local result = dovecot.auth
+  -- Internal listener: only the services' key, never an API key.
+  if req:var_expand("%{local_port}") == INTERNAL_PORT then
+    if internal_key ~= "" and type(password) == "string" and same_secret(password, internal_key) then
+      return result.PASSDB_RESULT_OK, {}
+    end
+    return result.PASSDB_RESULT_PASSWORD_MISMATCH, "invalid credentials"
+  end
   -- Cheap local rejects, so guessing non-keys never reaches the API.
   if
     type(password) ~= "string"

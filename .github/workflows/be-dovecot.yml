@@ -83,6 +83,7 @@ jobs:
       - name: End-to-end smoke test
         run: |
           IMAP_TEST_USER=ci@ci.reloop.sh IMAP_TEST_PASSWORD=rl_ci_dovecot_smoke_key_000000 \
+          IMAP_TEST_INTERNAL_KEY=ci_doveadm_api_key_00000000000000000 \
           IMAP_TEST_PORT=143 IMAP_TEST_LMTP_PORT=24 python3 test/smoke.py
 
       - name: Server log

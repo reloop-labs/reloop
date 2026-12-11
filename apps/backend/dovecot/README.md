@@ -16,7 +16,7 @@ sender ──SMTP 25──► inbound KumoMTA ──Rspamd──► LMTP 24 ─�
 - **Delivery:** the inbound KumoMTA (`apps/backend/inbound`) queues each accepted message under the routing domain `mailstore.reloop.internal` and delivers it here over LMTP. The KumoMTA spool retries while Dovecot is unreachable (up to 5 days). `user+tag@` delivers to `user@`. A global Sieve script (`sieve/before.sieve`) files `X-Spam-Flag: YES` mail into Junk, then each user's own Sieve rules run.
 - **Mailboxes:** the userdb reads the `mailbox` table in Postgres, every row regardless of status, so the inbox service can still read a disabled or suspended mailbox. New mail for those is refused by the inbound recipient check, and logins by `/v1/imap-auth`. Folders are created on first use.
 - **Login (mail apps):** the username is the mailbox address and the password is a Reloop **API key**. `conf/reloop-auth.lua` asks the domain service (`POST /v1/imap-auth`), which requires the key to be live, to belong to the organization that owns the active mailbox, and to have it in its address scope. Successes are cached for 1 minute, so a revoked key stops working within a minute. If the domain service is down, clients get `[UNAVAILABLE]` and retry instead of asking for a new password.
-- **The inbox service** reads and changes mail through the doveadm HTTP API (`DOVEADM_API_KEY`), never through IMAP.
+- **The inbox and mail services** read and change mail through the doveadm HTTP API (`DOVEADM_API_KEY`), and save messages (Sent copies, imports) over IMAP APPEND on the internal port 1430 with the same key.
 - **Events:** `conf/reloop-events.lua` (push_notification) POSTs every change (deliveries, flags, moves, deletes, folder changes) to the inbox service's `/api/inbox/internal/mail-events` with the internal secret. Deliveries become a receipt row in `inbound_email` (metadata only, no body) and the `inbox.inbound_received` bus event, which drives webhooks, automations and receive credits. Best effort: a failed POST is logged.
 - **Folders:** INBOX, Sent, Drafts, Archive, Junk and Trash, with SPECIAL-USE attributes so mail apps map them automatically. Junk and Trash are emptied after 30 days.
 - **Features:** IMAP4rev1 + IMAP4rev2, IDLE, CONDSTORE/QRESYNC, MOVE, UIDPLUS, SPECIAL-USE, THREAD, SORT, QUOTA, full-text search (`fts-flatcurve`), and Sieve over ManageSieve.
@@ -59,6 +59,7 @@ The Postgres password stays in the environment (libpq reads it); it is never wri
 | 4190 | ManageSieve (public) |
 | 24 | LMTP, **internal network only**: it has no authentication |
 | 8080 | doveadm HTTP API, **internal network only**: its key can read and change every mailbox |
+| 1430 | IMAPS for Reloop services, **internal network only**: the inbox and mail services APPEND Sent copies and imports here with the doveadm key (the doveadm API rejects messages over 32 KiB). The key is refused on every other port |
 
 Volumes: `/srv/vmail` (mail, back it up) and `/var/lib/dovecot` (state, self-signed certificate). Use a Linux volume, not a macOS bind mount: Dovecot's file locking misbehaves on those.
 
@@ -68,7 +69,7 @@ The inbound KumoMTA finds LMTP at `MAILSTORE_LMTP_ADDR` (default `reloop-dovecot
 
 `bun dev` starts it with the other services (`docker compose -f local/docker-compose.yml up --build reloop-dovecot`). Alone: `bun run be:dovecot:dev`.
 
-- IMAP `localhost:1143` (cleartext login allowed), IMAPS `localhost:1993` (self-signed), ManageSieve `localhost:4190`, LMTP `127.0.0.1:2424`, doveadm API `127.0.0.1:2480`.
+- IMAP `localhost:1143` (cleartext login allowed), IMAPS `localhost:1993` (self-signed), ManageSieve `localhost:4190`, LMTP `127.0.0.1:2424`, doveadm API `127.0.0.1:2480`, internal IMAPS `127.0.0.1:1430`.
 - The inbox service must listen on port 8028 (the default in `.env.dev`) to receive events.
 - Log in with a mailbox address from the dashboard and an API key from the same organization.
 

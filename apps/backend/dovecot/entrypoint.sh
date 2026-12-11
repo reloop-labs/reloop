@@ -79,6 +79,8 @@ pgsql $PGHOST {
 doveadm_api_key = $DOVEADM_API_KEY
 EOF
 chmod 600 /etc/dovecot/local.d/00-runtime.conf
+# The same key logs services in on the internal IMAP listener (reloop-auth.lua).
+export MAILSTORE_IMAP_KEY=$DOVEADM_API_KEY
 unset DOVEADM_API_KEY
 
 # Local development only: allow LOGIN without TLS on port 143.
