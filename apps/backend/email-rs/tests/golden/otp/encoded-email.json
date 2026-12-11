@@ -1,0 +1,8 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"otp": "999999",
+		"email": "o'brien+test/é&\"<x>\"@exämple.com",
+		"baseUrl": "https://reloop.sh"
+	}
+}

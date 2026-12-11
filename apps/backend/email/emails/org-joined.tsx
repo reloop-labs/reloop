@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface OrgJoinedEmailProps {
@@ -34,7 +33,10 @@ export const OrgJoinedEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: OrgJoinedEmailProps) => {
-	const firstName = memberName ? memberName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		memberName ? memberName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 
 	// Full class strings — must be static so Tailwind JIT can detect them
@@ -85,9 +87,9 @@ export const OrgJoinedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				You&apos;ve joined {orgName} on {appName} — welcome to the team.
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

@@ -1,0 +1,11 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"planName": "Pro",
+		"amount": "$29.00",
+		"failureReason": "Your card was declined.",
+		"nextRetryDate": "May 13, 2026",
+		"updateBillingUrl": "https://reloop.sh/dashboard/settings/billing",
+		"baseUrl": "https://reloop.sh"
+	}
+}

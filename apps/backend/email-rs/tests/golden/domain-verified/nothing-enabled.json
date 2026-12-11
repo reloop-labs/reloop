@@ -1,0 +1,11 @@
+{
+	"props": {
+		"fullName": "User",
+		"domain": "bare.acme.com",
+		"dashboardUrl": "https://reloop.sh/dashboard/domain",
+		"baseUrl": "https://reloop.sh",
+		"isSendingEmailEnabled": false,
+		"isReceivingEmailEnabled": false,
+		"isTrackingEnabled": false
+	}
+}

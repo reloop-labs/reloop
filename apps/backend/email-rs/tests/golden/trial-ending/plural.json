@@ -1,0 +1,10 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"daysLeft": 3,
+		"trialEndDate": "May 9, 2026",
+		"currentPlan": "Pro Trial",
+		"upgradeUrl": "https://reloop.sh/dashboard/settings/billing/plans",
+		"baseUrl": "https://reloop.sh"
+	}
+}

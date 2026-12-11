@@ -1,0 +1,13 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "",
+		"percentUsed": 120,
+		"emailsSent": 12000,
+		"emailsLimit": 10000,
+		"resetDate": "January 1, 2027",
+		"upgradeUrl": "https://reloop.sh/dashboard/settings/billing/plans",
+		"dashboardUrl": "https://reloop.sh/dashboard",
+		"baseUrl": "https://reloop.sh"
+	}
+}

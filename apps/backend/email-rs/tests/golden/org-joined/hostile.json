@@ -1,0 +1,11 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"memberName": "",
+		"orgName": "<script>alert(\"x\")</script> & 'o'/",
+		"role": "<script>alert(\"x\")</script> & 'o'/",
+		"inviterName": "<script>alert(\"x\")</script> & 'o'/",
+		"dashboardUrl": "https://reloop.sh/dashboard",
+		"baseUrl": "https://reloop.sh"
+	}
+}

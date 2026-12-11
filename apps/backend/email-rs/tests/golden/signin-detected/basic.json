@@ -1,0 +1,12 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"email": "dana@acme.com",
+		"location": "San Francisco, CA, US",
+		"time": "Dec 11, 2026, 15:27 UTC",
+		"browser": "Chrome 124 on macOS 15.4",
+		"device": "Desktop",
+		"ipAddress": "203.0.113.7",
+		"baseUrl": "https://reloop.sh"
+	}
+}

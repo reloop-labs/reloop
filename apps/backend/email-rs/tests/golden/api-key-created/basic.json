@@ -1,0 +1,12 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"keyName": "Production Key",
+		"keyPrefix": "rl_live_abc1",
+		"createdAt": "12/11/2026, 3:27:00 PM",
+		"ipAddress": "Unknown",
+		"location": "Unknown",
+		"manageKeysUrl": "https://reloop.sh/dashboard/api-keys",
+		"baseUrl": "https://reloop.sh"
+	}
+}

@@ -1,6 +1,7 @@
-import { appName, DEFAULT_APP_NAME } from "@reloop/email/brand";
+import { DEFAULT_APP_NAME } from "@reloop/email/brand";
 import { Link, Section, Text } from "react-email";
 import { defaultBaseUrl } from "./base-url";
+import { appName, JIf } from "./jinja";
 
 interface FooterProps {
 	baseUrl?: string;
@@ -27,12 +28,10 @@ export const Footer = ({ baseUrl = defaultBaseUrl }: FooterProps) => {
 			</Text>
 
 			<Text className="m-0 mt-4 text-[12px] leading-[24px]">
-				{appName !== DEFAULT_APP_NAME && (
-					<>
-						{appName}
-						<br />
-					</>
-				)}
+				<JIf test="custom_brand" when={appName !== DEFAULT_APP_NAME}>
+					{appName}
+					<br />
+				</JIf>
 				Copyright © 2026 Reloop Inc. All rights reserved.
 				<br />
 				440 N Barranca Ave #4133 Covina, CA 91723

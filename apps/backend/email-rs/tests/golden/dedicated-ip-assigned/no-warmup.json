@@ -1,0 +1,12 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "",
+		"organizationName": "Acme",
+		"address": "2001:db8::1",
+		"hostname": "smtp1.reloop.sh",
+		"warmup": null,
+		"dashboardUrl": "https://reloop.sh/dashboard/settings/dedicated-ip",
+		"baseUrl": "https://reloop.sh"
+	}
+}

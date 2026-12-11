@@ -1,0 +1,11 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"totalRows": 0,
+		"fileName": "<script>alert(\"x\")</script> & 'o'/",
+		"downloadUrl": "https://reloop.sh/dashboard/contacts",
+		"expiresAt": "",
+		"dashboardUrl": "https://reloop.sh/dashboard/contacts",
+		"baseUrl": "https://reloop.sh"
+	}
+}

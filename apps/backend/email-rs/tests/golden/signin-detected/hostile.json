@@ -1,0 +1,13 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "",
+		"email": "<script>alert(\"x\")</script> & 'o'/",
+		"location": "<script>alert(\"x\")</script> & 'o'/",
+		"time": "<script>alert(\"x\")</script> & 'o'/",
+		"browser": "<script>alert(\"x\")</script> & 'o'/",
+		"device": "<script>alert(\"x\")</script> & 'o'/",
+		"ipAddress": "<script>alert(\"x\")</script> & 'o'/",
+		"baseUrl": "https://reloop.sh"
+	}
+}

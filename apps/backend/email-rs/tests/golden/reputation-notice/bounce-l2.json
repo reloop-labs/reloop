@@ -1,0 +1,19 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"organizationName": "Acme",
+		"domain": "mail.acme.com",
+		"sent": 1240,
+		"bounced": 48,
+		"complaint": 3,
+		"bounceRate": 0.0387,
+		"complaintRate": 0.0024,
+		"bounceBlockRate": 0.05,
+		"complaintBlockRate": 0.003,
+		"pausedUntil": null,
+		"dashboardUrl": "https://reloop.sh/dashboard/emails?status=bounced",
+		"baseUrl": "https://reloop.sh",
+		"level": 2,
+		"reason": "bounce_rate"
+	}
+}

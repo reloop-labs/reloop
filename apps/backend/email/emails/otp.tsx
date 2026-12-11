@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface OTPTokenEmailProps {
@@ -28,9 +27,10 @@ export const OTPTokenEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: OTPTokenEmailProps) => {
-	const url = `${baseUrl}/dashboard/verify?otpSent=${encodeURIComponent(
-		email,
-	)}&otp=${otp}`;
+	const url = jv(
+		"otp_url",
+		`${baseUrl}/dashboard/verify?otpSent=${encodeURIComponent(email)}&otp=${otp}`,
+	);
 
 	const isDark = theme === "dark";
 
@@ -66,9 +66,9 @@ export const OTPTokenEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				Your login code for {appName} is {otp}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

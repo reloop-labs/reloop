@@ -1,0 +1,13 @@
+{
+	"props": {
+		"fullName": "",
+		"domain": "empty.example",
+		"dkimRecords": [],
+		"sendingRecords": [],
+		"dmarcRecords": [],
+		"receivingRecords": [],
+		"trackingRecords": [],
+		"dashboardUrl": "https://reloop.sh/dashboard/domain",
+		"baseUrl": "https://reloop.sh"
+	}
+}

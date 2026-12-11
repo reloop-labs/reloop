@@ -5,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface ExportReadyEmailProps {
@@ -63,21 +63,24 @@ export const ExportReadyEmail = ({
 		footerHr: isDark ? "my-10 border-[#222222]" : "my-10 border-[#e0e0e0]",
 	};
 
-	const expiryLabel = expiresAt
-		? new Date(expiresAt).toLocaleDateString("en-US", {
-				month: "long",
-				day: "numeric",
-				year: "numeric",
-			})
-		: "in 7 days";
+	const rows = jv("total_rows", totalRows.toLocaleString());
+	const expiryLabel = jv(
+		"expiry_label",
+		expiresAt
+			? new Date(expiresAt).toLocaleDateString("en-US", {
+					month: "long",
+					day: "numeric",
+					year: "numeric",
+				})
+			: "in 7 days",
+	);
 
 	return (
 		<Html>
 			<Head />
-			<Preview>
-				Your contacts export ({totalRows.toLocaleString()} rows) is ready to
-				download.
-			</Preview>
+			<JPreview>
+				Your contacts export ({rows} rows) is ready to download.
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -105,9 +108,7 @@ export const ExportReadyEmail = ({
 								<tr>
 									<td style={{ verticalAlign: "top" }}>
 										<Text className={cls.statLabel}>Rows</Text>
-										<Text className={cls.statValue}>
-											{totalRows.toLocaleString()}
-										</Text>
+										<Text className={cls.statValue}>{rows}</Text>
 									</td>
 									<td
 										style={{

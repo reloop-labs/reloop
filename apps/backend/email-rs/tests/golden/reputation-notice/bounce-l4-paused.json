@@ -1,0 +1,20 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": null,
+		"organizationName": "<script>alert(\"x\")</script> & 'o'/",
+		"domain": "<script>alert(\"x\")</script> & 'o'/",
+		"sent": 2000000,
+		"bounced": 123456,
+		"complaint": 3,
+		"bounceRate": 0.061728,
+		"complaintRate": 0.0024,
+		"bounceBlockRate": 0.05,
+		"complaintBlockRate": 0.003,
+		"pausedUntil": "Dec 12, 2026, 15:00 UTC",
+		"dashboardUrl": "https://reloop.sh/dashboard/emails?status=bounced",
+		"baseUrl": "https://reloop.sh",
+		"level": 4,
+		"reason": "bounce_rate"
+	}
+}

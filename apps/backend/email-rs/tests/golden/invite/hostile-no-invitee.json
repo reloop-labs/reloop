@@ -1,0 +1,11 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"inviteeName": "",
+		"inviterName": "<script>alert(\"x\")</script> & 'o'/",
+		"inviterEmail": "<script>alert(\"x\")</script> & 'o'/",
+		"teamName": "<script>alert(\"x\")</script> & 'o'/",
+		"inviteUrl": "https://reloop.sh/dashboard/signup?inviteId=\"><script>",
+		"baseUrl": "https://reloop.sh"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "<script>alert(\"x\")</script> & 'o'/",
+		"planName": "<script>alert(\"x\")</script> & 'o'/",
+		"amount": "<script>alert(\"x\")</script> & 'o'/",
+		"failureReason": "<script>alert(\"x\")</script> & 'o'/",
+		"nextRetryDate": "<script>alert(\"x\")</script> & 'o'/",
+		"updateBillingUrl": "https://reloop.sh/dashboard/settings/billing",
+		"baseUrl": "https://reloop.sh"
+	}
+}

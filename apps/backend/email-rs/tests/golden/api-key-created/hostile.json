@@ -1,0 +1,13 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "<script>alert(\"x\")</script> & 'o'/",
+		"keyName": "<script>alert(\"x\")</script> & 'o'/",
+		"keyPrefix": "rl_<b>",
+		"createdAt": "<script>alert(\"x\")</script> & 'o'/",
+		"ipAddress": "<script>alert(\"x\")</script> & 'o'/",
+		"location": "<script>alert(\"x\")</script> & 'o'/",
+		"manageKeysUrl": "https://reloop.sh/dashboard/api-keys?a=1&b=\"2\"",
+		"baseUrl": "https://reloop.sh"
+	}
+}

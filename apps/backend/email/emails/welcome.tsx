@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview } from "../components/jinja";
 import SocialLinks from "../components/social-links";
 import { Wrapper } from "../components/wrapper";
 
@@ -89,7 +88,7 @@ export const WelcomeEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>{previewText}</Preview>
+			<JPreview>{previewText}</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

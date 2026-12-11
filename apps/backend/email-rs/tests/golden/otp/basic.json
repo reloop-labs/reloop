@@ -1,0 +1,7 @@
+{
+	"props": {
+		"otp": "012345",
+		"email": "dana@acme.com",
+		"baseUrl": "https://reloop.sh"
+	}
+}

@@ -1,0 +1,66 @@
+{
+	"props": {
+		"fullName": "User",
+		"domain": "mail.acme.com",
+		"dkimRecords": [
+			{
+				"recordType": "TXT",
+				"recordTypeName": "DKIM",
+				"name": "reloop._domainkey",
+				"value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"sendingRecords": [
+			{
+				"recordType": "TXT",
+				"recordTypeName": "SPF",
+				"name": "@",
+				"value": "v=spf1 include:reloop.sh -all",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"dmarcRecords": [
+			{
+				"recordType": "TXT",
+				"recordTypeName": "DMARC",
+				"name": "_dmarc",
+				"value": "v=DMARC1; p=reject;",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"receivingRecords": [
+			{
+				"recordType": "MX",
+				"recordTypeName": "MX",
+				"name": "@",
+				"value": "inbound.reloop.sh",
+				"ttl": "3600",
+				"priority": 10
+			},
+			{
+				"recordType": "MX",
+				"recordTypeName": "MX",
+				"name": "@",
+				"value": "inbound2.reloop.sh",
+				"ttl": "3600",
+				"priority": 20
+			}
+		],
+		"trackingRecords": [
+			{
+				"recordType": "CNAME",
+				"recordTypeName": "CNAME",
+				"name": "tracking",
+				"value": "track.reloop.sh",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"dashboardUrl": "https://reloop.sh/dashboard/domain",
+		"baseUrl": "https://reloop.sh"
+	}
+}

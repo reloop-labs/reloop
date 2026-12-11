@@ -1,0 +1,10 @@
+{
+	"props": {
+		"memberName": "Alex Krycek",
+		"orgName": "Contoso",
+		"role": "admin",
+		"inviterName": "Dana",
+		"dashboardUrl": "https://reloop.sh/dashboard",
+		"baseUrl": "https://reloop.sh"
+	}
+}

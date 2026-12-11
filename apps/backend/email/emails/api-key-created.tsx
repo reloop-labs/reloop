@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface ApiKeyCreatedEmailProps {
@@ -38,7 +37,10 @@ export const ApiKeyCreatedEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: ApiKeyCreatedEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 
 	const cls = {
@@ -87,7 +89,7 @@ export const ApiKeyCreatedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>A new API key was created on your {appName} account.</Preview>
+			<JPreview>A new API key was created on your {appName} account.</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

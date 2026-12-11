@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JIf, JPreview } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface InviteEmailProps {
@@ -63,9 +62,9 @@ export const InviteEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				Join {teamName} on {appName}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -84,11 +83,11 @@ export const InviteEmail = ({
 						<Hr className={cls.hr} />
 
 						{/* Salutation */}
-						{inviteeName && (
+						<JIf test="invitee_name" when={Boolean(inviteeName)}>
 							<Text className={cls.bodyText}>
 								Hello, <strong>{inviteeName}.</strong>
 							</Text>
-						)}
+						</JIf>
 
 						{/* Body Text */}
 						<Text className={cls.bodyText}>

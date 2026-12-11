@@ -1,0 +1,49 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "Fox Mulder",
+		"domain": "<script>alert(\"x\")</script> & 'o'/",
+		"dkimRecords": [
+			{
+				"recordType": "TXT",
+				"recordTypeName": "DKIM",
+				"name": "reloop._domainkey",
+				"value": "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A",
+				"ttl": "Auto",
+				"priority": null
+			},
+			{
+				"recordType": "TXT",
+				"recordTypeName": "",
+				"name": "<script>alert(\"x\")</script> & 'o'/",
+				"value": "<script>alert(\"x\")</script> & 'o'/",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"sendingRecords": [],
+		"dmarcRecords": [],
+		"receivingRecords": [
+			{
+				"recordType": "mx",
+				"recordTypeName": "MX",
+				"name": "@",
+				"value": "inbound.reloop.sh",
+				"ttl": "3600",
+				"priority": 0
+			}
+		],
+		"trackingRecords": [
+			{
+				"recordType": "CNAME",
+				"recordTypeName": "Tracking",
+				"name": "tracking",
+				"value": "track.reloop.sh",
+				"ttl": "Auto",
+				"priority": null
+			}
+		],
+		"dashboardUrl": "https://reloop.sh/dashboard/domain?x=1&y=2",
+		"baseUrl": "https://reloop.sh"
+	}
+}

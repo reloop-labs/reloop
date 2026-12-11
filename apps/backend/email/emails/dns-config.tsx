@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JFor, JIf, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface DNSRecord {
@@ -112,7 +111,10 @@ export const DnsConfigEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: DnsConfigEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	// Prefer explicit sendingRecords; fall back to legacy spfRecords prop, then samples.
 	// Treat "passed empty array" as intentional (no sample fallback).
 	const resolvedSending =
@@ -177,6 +179,7 @@ export const DnsConfigEmail = ({
 	}) => {
 		const isLast = index === total - 1;
 		const typeLabel = record.recordTypeName || record.recordType;
+		const recordType = jv("record.record_type", record.recordType);
 		const showPriority =
 			record.priority !== null &&
 			record.priority !== undefined &&
@@ -229,9 +232,12 @@ export const DnsConfigEmail = ({
 									display: "inline-block",
 								}}
 							>
-								{record.recordType}
+								{recordType}
 							</span>
-							{typeLabel !== record.recordType && (
+							<JIf
+								test="record.show_type_label"
+								when={typeLabel !== record.recordType}
+							>
 								<span
 									style={{
 										fontFamily: "monospace",
@@ -240,9 +246,9 @@ export const DnsConfigEmail = ({
 										marginLeft: "8px",
 									}}
 								>
-									{typeLabel}
+									{jv("record.type_label", typeLabel)}
 								</span>
-							)}
+							</JIf>
 						</td>
 						<td
 							style={{
@@ -274,39 +280,37 @@ export const DnsConfigEmail = ({
 									padding: "4px 0",
 								}}
 							>
-								{record.ttl}
+								{jv("record.ttl", record.ttl)}
 							</span>
 						</td>
 						<td style={{ verticalAlign: "top", width: "100%" }}>
-							{showPriority && (
-								<>
-									<p
-										style={{
-											margin: "0 0 6px 0",
-											fontFamily: "monospace",
-											fontSize: "10px",
-											fontWeight: "600",
-											letterSpacing: "0.12em",
-											textTransform: "uppercase",
-											color: color.label,
-										}}
-									>
-										Priority
-									</p>
-									<span
-										style={{
-											fontFamily: "monospace",
-											fontSize: "13px",
-											fontWeight: "600",
-											color: color.mono,
-											display: "inline-block",
-											padding: "4px 0",
-										}}
-									>
-										{record.priority}
-									</span>
-								</>
-							)}
+							<JIf test="record.show_priority" when={showPriority}>
+								<p
+									style={{
+										margin: "0 0 6px 0",
+										fontFamily: "monospace",
+										fontSize: "10px",
+										fontWeight: "600",
+										letterSpacing: "0.12em",
+										textTransform: "uppercase",
+										color: color.label,
+									}}
+								>
+									Priority
+								</p>
+								<span
+									style={{
+										fontFamily: "monospace",
+										fontSize: "13px",
+										fontWeight: "600",
+										color: color.mono,
+										display: "inline-block",
+										padding: "4px 0",
+									}}
+								>
+									{jv("record.priority", record.priority)}
+								</span>
+							</JIf>
 						</td>
 					</tr>
 				</table>
@@ -345,7 +349,7 @@ export const DnsConfigEmail = ({
 								lineHeight: "1.5",
 							}}
 						>
-							{record.name}
+							{jv("record.name", record.name)}
 						</p>
 					</div>
 				</div>
@@ -384,7 +388,7 @@ export const DnsConfigEmail = ({
 								whiteSpace: "pre-wrap",
 							}}
 						>
-							{record.value}
+							{jv("record.value", record.value)}
 						</p>
 					</div>
 				</div>
@@ -436,7 +440,7 @@ export const DnsConfigEmail = ({
 						>
 							{title}
 						</p>
-						{description ? (
+						<JIf test="group.description" when={Boolean(description)}>
 							<p
 								style={{
 									margin: "4px 0 0 0",
@@ -447,7 +451,7 @@ export const DnsConfigEmail = ({
 							>
 								{description}
 							</p>
-						) : null}
+						</JIf>
 					</td>
 				</tr>
 			</table>
@@ -461,14 +465,16 @@ export const DnsConfigEmail = ({
 					overflow: "hidden",
 				}}
 			>
-				{records.map((record, i) => (
-					<RecordCard
-						key={`${record.recordType}-${record.name}-${record.value}-${i}`}
-						record={record}
-						index={i}
-						total={records.length}
-					/>
-				))}
+				<JFor each="group.records" as="record" items={records} positional>
+					{(record, i, total) => (
+						<RecordCard
+							key={`${record.recordType}-${record.name}-${record.value}-${i}`}
+							record={record}
+							index={i}
+							total={total}
+						/>
+					)}
+				</JFor>
 			</div>
 		</Section>
 	);
@@ -521,9 +527,9 @@ export const DnsConfigEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				Your DNS records for {domain} — add these to verify and start sending.
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -548,22 +554,27 @@ export const DnsConfigEmail = ({
 							listed apply to this domain&apos;s current settings.
 						</Text>
 
-						{groups.map((group, index) => (
-							<RecordGroup
-								key={group.title}
-								stepNum={String(index + 1).padStart(2, "0")}
-								title={group.title}
-								description={group.description}
-								records={group.records}
-							/>
-						))}
+						<JFor each="groups" as="group" items={groups}>
+							{(group, index) => (
+								<RecordGroup
+									key={group.title}
+									stepNum={jv(
+										"loop.index|pad2",
+										String(index + 1).padStart(2, "0"),
+									)}
+									title={jv("group.title", group.title)}
+									description={jv("group.description", group.description)}
+									records={group.records}
+								/>
+							)}
+						</JFor>
 
-						{groups.length === 0 && (
+						<JIf test="not groups" when={groups.length === 0}>
 							<Text className={cls.bodyText}>
 								No DNS records were found for this domain. Open the dashboard to
 								confirm the domain was set up correctly.
 							</Text>
-						)}
+						</JIf>
 
 						<Text className={cls.bodyText}>
 							DNS changes can take up to 48 hours to propagate. Once all records

@@ -1,0 +1,7 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "<script>alert(\"x\")</script> & 'o'/",
+		"baseUrl": "https://reloop.sh"
+	}
+}

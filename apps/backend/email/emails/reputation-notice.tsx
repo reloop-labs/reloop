@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JFor, JIf, JPreview, jif, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 type NoticeLevel = 1 | 2 | 3 | 4;
@@ -124,14 +123,24 @@ export const ReputationNoticeEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: ReputationNoticeEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 	const isComplaint = reason === "complaint_rate";
 	const isPaused = level === 4;
-	const metric = isComplaint ? "spam complaint rate" : "bounce rate";
+	const metric = jv(
+		"metric",
+		isComplaint ? "spam complaint rate" : "bounce rate",
+	);
 	const rate = isComplaint ? complaintRate : bounceRate;
 	const limit = isComplaint ? complaintBlockRate : bounceBlockRate;
+	const ratePct = jv("rate_pct", formatRate(rate));
+	const limitPct = jv("limit_pct", formatRate(limit));
 	const count = isComplaint ? complaint : bounced;
+	const countText = jv("count", count.toLocaleString("en-US"));
+	const sentText = jv("sent", sent.toLocaleString("en-US"));
 	const [headingLead, headingMuted] = (
 		isComplaint ? COMPLAINT_HEADINGS : HEADINGS
 	)[level];
@@ -180,26 +189,31 @@ export const ReputationNoticeEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				{isPaused
 					? `${domain}'s ${metric} reached ${formatRate(rate)}, so we paused sending from it.`
 					: `${domain}'s ${metric} is ${formatRate(rate)}. Sending from it pauses automatically at ${formatRate(limit)}.`}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
 						<Text className={cls.label}>
-							{isPaused
-								? "Sending paused"
-								: `Deliverability · Warning ${level} of 3`}
+							{jif(
+								"is_paused",
+								isPaused,
+								"Sending paused",
+								`Deliverability · Warning ${jv("level", level)} of 3`,
+							)}
 						</Text>
 
 						<Heading
 							className={cls.heading}
 							style={{ fontFamily: "Georgia, serif" }}
 						>
-							{headingLead}{" "}
-							<span className={cls.headingMuted}>{headingMuted}</span>
+							{jv("heading_lead", headingLead)}{" "}
+							<span className={cls.headingMuted}>
+								{jv("heading_muted", headingMuted)}
+							</span>
 						</Heading>
 
 						<Hr className={cls.hr} />
@@ -208,27 +222,43 @@ export const ReputationNoticeEmail = ({
 							Hey, <strong>{firstName}.</strong>
 						</Text>
 
+						{/* biome-ignore format: split text nodes must match the pre-marker render */}
 						<Text className={cls.bodyText}>
-							In the last 24 hours, {count.toLocaleString("en-US")} of the{" "}
-							{sent.toLocaleString("en-US")} emails{" "}
+							In the last 24 hours, {countText} of the{" "}
+							{sentText} emails{" "}
 							<strong>{organizationName}</strong> sent from{" "}
 							<strong>{domain}</strong>{" "}
-							{isComplaint ? "were reported as spam" : "bounced"}.{" "}
-							{isPaused
-								? `That's above our ${formatRate(limit)} limit, so we've paused sending from ${domain} to protect its reputation and the shared IPs other senders rely on. Your other domains are not affected.`
-								: `We pause a domain automatically at ${formatRate(limit)} to protect its reputation. You can still send right now, but please act before you reach the limit.`}
+							{jif(
+								"is_complaint",
+								isComplaint,
+								"were reported as spam",
+								"bounced",
+							)}
+							.{" "}
+							{jif(
+								"is_paused",
+								isPaused,
+								`That's above our ${limitPct} limit, so we've paused sending from ${domain} to protect its reputation and the shared IPs other senders rely on. Your other domains are not affected.`,
+								`We pause a domain automatically at ${limitPct} to protect its reputation. You can still send right now, but please act before you reach the limit.`,
+							)}
 						</Text>
 
 						<Section className={cls.rateBox}>
-							<Text className={cls.rateText}>{formatRate(rate)}</Text>
+							<Text className={cls.rateText}>{ratePct}</Text>
 							<Text className={cls.rateBadge}>
-								{isPaused
-									? `${metric} · limit ${formatRate(limit)}`
-									: `${metric} · pauses at ${formatRate(limit)}`}
+								{jif(
+									"is_paused",
+									isPaused,
+									`${metric} · limit ${limitPct}`,
+									`${metric} · pauses at ${limitPct}`,
+								)}
 							</Text>
 						</Section>
 
-						{isPaused && pausedUntil ? (
+						<JIf
+							test="is_paused and paused_until"
+							when={Boolean(isPaused && pausedUntil)}
+						>
 							<Text className={cls.bodyText}>
 								Sending from {domain} resumes automatically on{" "}
 								<strong>{pausedUntil}</strong>. Until then, API, SMTP, campaign
@@ -236,26 +266,34 @@ export const ReputationNoticeEmail = ({
 								pause lasts longer, so please clean up your list before sending
 								again.
 							</Text>
-						) : null}
+						</JIf>
 
-						{level === 3 ? (
+						<JIf test="level == 3" when={level === 3}>
+							{/* biome-ignore format: split text nodes must match the pre-marker render */}
 							<Text className={cls.bodyText}>
 								This is our last warning. If your {metric} reaches{" "}
-								{formatRate(limit)}, all sending from {domain} stops until the
-								pause expires.
+								{limitPct}, all sending from {domain} stops until the pause
+								expires.
 							</Text>
-						) : null}
+						</JIf>
 
 						<Text className={cls.subheading}>How to bring it down</Text>
-						{fixes.map((fix) => (
-							<Text key={fix} className={cls.listItem}>
-								• {fix}
-							</Text>
-						))}
+						<JFor each="fixes" as="fix" items={fixes}>
+							{(fix) => (
+								<Text key={fix} className={cls.listItem}>
+									• {jv("fix", fix)}
+								</Text>
+							)}
+						</JFor>
 
 						<Section className="mt-10">
 							<Button className={cls.btn} href={dashboardUrl}>
-								{isComplaint ? "View Metrics" : "Review Bounces"}
+								{jif(
+									"is_complaint",
+									isComplaint,
+									"View Metrics",
+									"Review Bounces",
+								)}
 							</Button>
 						</Section>
 

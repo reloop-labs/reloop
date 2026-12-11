@@ -5,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { JIf, JPreview, jif, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface QuotaWarningEmailProps {
@@ -37,7 +37,10 @@ export const QuotaWarningEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: QuotaWarningEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 	const isOver = percentUsed >= 100;
 
@@ -68,11 +71,10 @@ export const QuotaWarningEmail = ({
 			? "m-0 mt-1 font-bold font-mono text-white text-[24px]"
 			: "m-0 mt-1 font-bold font-mono text-[#0e0e0e] text-[24px]",
 		progressTrack: isDark ? "#222222" : "#e0e0e0",
-		progressFill: isOver
-			? "#ef4444"
-			: percentUsed >= 80
-				? "#f59e0b"
-				: "#22c55e",
+		progressFill: jv(
+			"progress_fill",
+			isOver ? "#ef4444" : percentUsed >= 80 ? "#f59e0b" : "#22c55e",
+		),
 		btn: isDark
 			? "rounded-xl bg-[#edece1] px-6 py-3 text-center font-bold font-mono text-[12px] text-black uppercase tracking-wider no-underline"
 			: "rounded-xl bg-[#0e0e0e] px-6 py-3 text-center font-bold font-mono text-[12px] text-white uppercase tracking-wider no-underline",
@@ -82,22 +84,28 @@ export const QuotaWarningEmail = ({
 			: "mt-8 text-[#888888] text-[13px] leading-[1.6]",
 	};
 
-	const remaining = emailsLimit - emailsSent;
+	const remaining = jv(
+		"remaining",
+		(emailsLimit - emailsSent).toLocaleString(),
+	);
+	const sentText = jv("emails_sent", emailsSent.toLocaleString());
+	const limitText = jv("emails_limit", emailsLimit.toLocaleString());
+	const percent = jv("percent_used", percentUsed);
 
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				{isOver
 					? "You've reached your sending limit — upgrade to keep sending."
 					: `You've used ${percentUsed}% of your monthly sending quota.`}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
 						{/* Small Label */}
 						<Text className={cls.label}>
-							{isOver ? "Limit Reached" : "Quota Warning"}
+							{jif("is_over", isOver, "Limit Reached", "Quota Warning")}
 						</Text>
 
 						{/* Main Headline */}
@@ -105,17 +113,19 @@ export const QuotaWarningEmail = ({
 							className={cls.heading}
 							style={{ fontFamily: "Georgia, serif" }}
 						>
-							{isOver ? (
-								<>
-									You&apos;ve hit your{" "}
-									<span className={cls.headingMuted}>sending limit.</span>
-								</>
-							) : (
-								<>
-									{percentUsed}% of your quota{" "}
-									<span className={cls.headingMuted}>has been used.</span>
-								</>
-							)}
+							<JIf
+								test="is_over"
+								when={isOver}
+								otherwise={
+									<>
+										{percent}% of your quota{" "}
+										<span className={cls.headingMuted}>has been used.</span>
+									</>
+								}
+							>
+								You&apos;ve hit your{" "}
+								<span className={cls.headingMuted}>sending limit.</span>
+							</JIf>
 						</Heading>
 
 						<Hr className={cls.hr} />
@@ -125,9 +135,12 @@ export const QuotaWarningEmail = ({
 						</Text>
 
 						<Text className={cls.bodyText}>
-							{isOver
-								? `Your account has reached its monthly sending limit of ${emailsLimit.toLocaleString()} emails. Sending is currently paused. Upgrade your plan to resume immediately, or wait until your quota resets on ${resetDate}.`
-								: `You've sent ${emailsSent.toLocaleString()} of your ${emailsLimit.toLocaleString()} monthly emails. You have ${remaining.toLocaleString()} emails remaining before your quota resets on ${resetDate}.`}
+							{jif(
+								"is_over",
+								isOver,
+								`Your account has reached its monthly sending limit of ${limitText} emails. Sending is currently paused. Upgrade your plan to resume immediately, or wait until your quota resets on ${resetDate}.`,
+								`You've sent ${sentText} of your ${limitText} monthly emails. You have ${remaining} emails remaining before your quota resets on ${resetDate}.`,
+							)}
 						</Text>
 
 						{/* Stats Box */}
@@ -149,7 +162,10 @@ export const QuotaWarningEmail = ({
 											<div
 												style={{
 													height: "8px",
-													width: `${Math.min(percentUsed, 100)}%`,
+													width: jv(
+														"progress_width",
+														`${Math.min(percentUsed, 100)}%`,
+													),
 													borderRadius: "9999px",
 													backgroundColor: cls.progressFill,
 												}}
@@ -169,15 +185,11 @@ export const QuotaWarningEmail = ({
 								<tr>
 									<td style={{ verticalAlign: "top" }}>
 										<Text className={cls.statLabel}>Sent</Text>
-										<Text className={cls.statValue}>
-											{emailsSent.toLocaleString()}
-										</Text>
+										<Text className={cls.statValue}>{sentText}</Text>
 									</td>
 									<td style={{ verticalAlign: "top", textAlign: "center" }}>
 										<Text className={cls.statLabel}>Limit</Text>
-										<Text className={cls.statValue}>
-											{emailsLimit.toLocaleString()}
-										</Text>
+										<Text className={cls.statValue}>{limitText}</Text>
 									</td>
 									<td style={{ verticalAlign: "top", textAlign: "right" }}>
 										<Text className={cls.statLabel}>Resets</Text>
@@ -190,7 +202,7 @@ export const QuotaWarningEmail = ({
 						{/* CTA */}
 						<Section className="mt-10">
 							<Button className={cls.btn} href={upgradeUrl}>
-								{isOver ? "Upgrade Now" : "View Plans"}
+								{jif("is_over", isOver, "Upgrade Now", "View Plans")}
 							</Button>
 						</Section>
 

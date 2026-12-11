@@ -1,0 +1,8 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"company": "Acme",
+		"email": "dana@acme.com",
+		"baseUrl": "https://reloop.sh"
+	}
+}

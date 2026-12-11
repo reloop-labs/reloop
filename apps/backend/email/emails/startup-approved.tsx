@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface StartupApprovedEmailProps {
@@ -30,7 +29,10 @@ export const StartupApprovedEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: StartupApprovedEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 
 	const cls = {
@@ -69,9 +71,12 @@ export const StartupApprovedEmail = ({
 	const steps = [
 		{
 			title: "Create your account",
-			desc: email
-				? `Sign up with ${email} so we can match your workspace to this approval.`
-				: "Sign up with the same email you applied with so we can match your workspace.",
+			desc: jv(
+				"signup_step",
+				email
+					? `Sign up with ${email} so we can match your workspace to this approval.`
+					: "Sign up with the same email you applied with so we can match your workspace.",
+			),
 		},
 		{
 			title: "Send your first email",
@@ -86,7 +91,7 @@ export const StartupApprovedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>Your {appName} for Startups application is approved.</Preview>
+			<JPreview>Your {appName} for Startups application is approved.</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

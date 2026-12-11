@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JIf, JPreview, jif, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface DedicatedIpAssignedEmailProps {
@@ -41,7 +40,19 @@ export const DedicatedIpAssignedEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: DedicatedIpAssignedEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
+	// Read up front: JSX children are evaluated even when the branch is off.
+	const warmupDays = jv("warmup.total_days", warmup?.totalDays);
+	const warmupDay = jv("warmup.day", Math.max(warmup?.day ?? 1, 1));
+	const warmupOverflow = jif(
+		"warmup.shared",
+		warmup?.overflow === "shared",
+		"anything above the day's limit is sent through our shared pool, so nothing is delayed.",
+		"anything above the day's limit is queued and sent as capacity frees up.",
+	);
 	const isDark = theme === "dark";
 
 	const cls = {
@@ -81,9 +92,9 @@ export const DedicatedIpAssignedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				{`${organizationName} now sends from its own dedicated IP, ${address}.`}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -114,16 +125,15 @@ export const DedicatedIpAssignedEmail = ({
 							<Text className={cls.ipBadge}>{hostname}</Text>
 						</Section>
 
-						{warmup ? (
+						{/* biome-ignore format: split text nodes must match the pre-marker render */}
+						<JIf test="warmup" when={Boolean(warmup)}>
 							<Text className={cls.bodyText}>
-								We&apos;re warming the IP up gradually over {warmup.totalDays}{" "}
-								days (today is day {Math.max(warmup.day, 1)}) so inbox providers
+								We&apos;re warming the IP up gradually over {warmupDays}{" "}
+								days (today is day {warmupDay}) so inbox providers
 								learn to trust it. Daily volume on the IP ramps up step by step;{" "}
-								{warmup.overflow === "shared"
-									? "anything above the day's limit is sent through our shared pool, so nothing is delayed."
-									: "anything above the day's limit is queued and sent as capacity frees up."}
+								{warmupOverflow}
 							</Text>
-						) : null}
+						</JIf>
 
 						<Text className={cls.bodyText}>
 							There&apos;s nothing you need to do. You can follow the progress

@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jif, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface TrialEndingEmailProps {
@@ -34,7 +33,10 @@ export const TrialEndingEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: TrialEndingEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 
 	const cls = {
@@ -77,14 +79,17 @@ export const TrialEndingEmail = ({
 		footerHr: isDark ? "my-10 border-[#222222]" : "my-10 border-[#e0e0e0]",
 	};
 
+	const days = jv("days_left", daysLeft);
+	const plural = jif("plural", daysLeft !== 1, "s");
+
 	const tdBorder = isDark ? "1px solid #222222" : "1px solid #e0e0e0";
 
 	return (
 		<Html>
 			<Head />
-			<Preview>
+			<JPreview>
 				{`Your ${appName} trial ends in ${daysLeft} day${daysLeft !== 1 ? "s" : ""} — upgrade to keep access.`}
-			</Preview>
+			</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -96,7 +101,7 @@ export const TrialEndingEmail = ({
 						>
 							Your trial ends{" "}
 							<span className={cls.headingMuted}>
-								in {daysLeft} day{daysLeft !== 1 ? "s" : ""}.
+								in {days} day{plural}.
 							</span>
 						</Heading>
 
@@ -115,10 +120,8 @@ export const TrialEndingEmail = ({
 
 						{/* Countdown */}
 						<Section className={cls.countdownBox}>
-							<Text className={cls.countdownNum}>{daysLeft}</Text>
-							<Text className={cls.countdownLabel}>
-								Day{daysLeft !== 1 ? "s" : ""} Remaining
-							</Text>
+							<Text className={cls.countdownNum}>{days}</Text>
+							<Text className={cls.countdownLabel}>Day{plural} Remaining</Text>
 						</Section>
 
 						{/* What you'll lose */}

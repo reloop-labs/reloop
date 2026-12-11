@@ -1,0 +1,45 @@
+{
+	"name": "Email Service",
+	"version": "2.0.0",
+	"description": "Service for sending platform email (sign-in codes, invites, security, domain and billing notices) for the Reloop platform.",
+	"url": "https://reloop.sh",
+	"defaultInputModes": [
+		"application/json"
+	],
+	"defaultOutputModes": [
+		"application/json"
+	],
+	"supportsStreaming": false,
+	"skills": [
+		{
+			"id": "health_check",
+			"name": "Health Check",
+			"description": "Check the health of the email service: subscribed to every bus subject and connected to NATS.",
+			"method": "GET",
+			"path": "/api/email/health",
+			"tags": [
+				"monitoring"
+			],
+			"inputSchema": {},
+			"outputSchema": {
+				"status": {
+					"type": "string"
+				},
+				"success": {
+					"type": "boolean"
+				}
+			},
+			"errorCodes": [],
+			"examples": []
+		}
+	],
+	"usage_guidelines": "This service has no public API. It consumes platform events from the internal bus and sends platform email.",
+	"authentication": {
+		"schemes": [],
+		"notes": "No authenticated endpoints."
+	},
+	"provider": {
+		"organization": "Reloop labs",
+		"contact": "https://reloop.sh/support"
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"organizationName": "Acme",
+		"address": "203.0.113.10",
+		"hostname": "smtp1.reloop.sh",
+		"warmup": {
+			"day": 3,
+			"totalDays": 42,
+			"overflow": "shared"
+		},
+		"dashboardUrl": "https://reloop.sh/dashboard/settings/dedicated-ip",
+		"baseUrl": "https://reloop.sh"
+	}
+}

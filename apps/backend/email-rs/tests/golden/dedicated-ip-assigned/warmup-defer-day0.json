@@ -1,0 +1,15 @@
+{
+	"props": {
+		"fullName": null,
+		"organizationName": "<script>alert(\"x\")</script> & 'o'/",
+		"address": "203.0.113.10",
+		"hostname": "<script>alert(\"x\")</script> & 'o'/",
+		"warmup": {
+			"day": 0,
+			"totalDays": 30,
+			"overflow": "defer"
+		},
+		"dashboardUrl": "https://reloop.sh/dashboard/settings/dedicated-ip",
+		"baseUrl": "https://reloop.sh"
+	}
+}

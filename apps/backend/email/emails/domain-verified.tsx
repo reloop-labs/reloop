@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -6,13 +5,13 @@ import {
 	Heading,
 	Hr,
 	Html,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JFor, JIf, JPreview, jif, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface DomainVerifiedEmailProps {
@@ -39,7 +38,10 @@ export const DomainVerifiedEmail = ({
 	isReceivingEmailEnabled = false,
 	isTrackingEnabled = false,
 }: DomainVerifiedEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "there";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "there",
+	);
 	const isDark = theme === "dark";
 
 	const unlocked: { title: string; desc: string }[] = [];
@@ -124,6 +126,11 @@ export const DomainVerifiedEmail = ({
 		.filter(Boolean)
 		.join(", ");
 
+	const capabilitySuffix = jv(
+		"capability_suffix",
+		capabilitySummary ? ` for ${capabilitySummary}` : "",
+	);
+
 	const previewLine = isSendingEmailEnabled
 		? `${domain} is verified you can now send emails through ${appName}.`
 		: `${domain} is verified on ${appName}.`;
@@ -131,7 +138,7 @@ export const DomainVerifiedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>{previewLine}</Preview>
+			<JPreview>{previewLine}</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>
@@ -145,9 +152,12 @@ export const DomainVerifiedEmail = ({
 						>
 							Your domain is live{" "}
 							<span className={cls.headingMuted}>
-								{isSendingEmailEnabled
-									? "and ready to send."
-									: "and ready to use."}
+								{jif(
+									"is_sending",
+									isSendingEmailEnabled,
+									"and ready to send.",
+									"and ready to use.",
+								)}
 							</span>
 						</Heading>
 
@@ -160,18 +170,20 @@ export const DomainVerifiedEmail = ({
 						<Text className={cls.bodyText}>
 							Your domain has passed all required DNS checks and is now fully
 							verified on {appName}
-							{capabilitySummary ? ` for ${capabilitySummary}` : ""}.{" "}
-							{isSendingEmailEnabled ? (
-								<>
-									You can start sending emails from <strong>{domain}</strong>{" "}
-									right now.
-								</>
-							) : (
-								<>
-									<strong>{domain}</strong> is ready for the features you
-									enabled.
-								</>
-							)}
+							{capabilitySuffix}.{" "}
+							<JIf
+								test="is_sending"
+								when={isSendingEmailEnabled}
+								otherwise={
+									<>
+										<strong>{domain}</strong> is ready for the features you
+										enabled.
+									</>
+								}
+							>
+								You can start sending emails from <strong>{domain}</strong>{" "}
+								right now.
+							</JIf>
 						</Text>
 
 						{/* Domain Display */}
@@ -190,41 +202,55 @@ export const DomainVerifiedEmail = ({
 								cellSpacing="0"
 								style={{ marginTop: "24px" }}
 							>
-								{unlocked.map((item, index) => {
-									const isLast = index === unlocked.length - 1;
-									const num = String(index + 1).padStart(2, "0");
-									return (
-										<tr key={item.title}>
-											<td
-												style={{
-													verticalAlign: "top",
-													width: "32px",
-													paddingTop: index === 0 ? 0 : "20px",
-												}}
-											>
-												<Text className={cls.rowNum}>{num}</Text>
-											</td>
-											<td
-												style={{
-													borderBottom: isLast ? undefined : tdBorder,
-													paddingTop: index === 0 ? 0 : "20px",
-													paddingBottom: isLast ? 0 : "20px",
-													verticalAlign: "top",
-												}}
-											>
-												<Text className={cls.rowTitle}>{item.title}</Text>
-												<Text className={cls.rowDesc}>{item.desc}</Text>
-											</td>
-										</tr>
-									);
-								})}
+								<JFor each="unlocked" as="item" items={unlocked} positional>
+									{(item, index, total) => {
+										const isLast = index === total - 1;
+										const num = jv(
+											"loop.index|pad2",
+											String(index + 1).padStart(2, "0"),
+										);
+										return (
+											<tr key={item.title}>
+												<td
+													style={{
+														verticalAlign: "top",
+														width: "32px",
+														paddingTop: index === 0 ? 0 : "20px",
+													}}
+												>
+													<Text className={cls.rowNum}>{num}</Text>
+												</td>
+												<td
+													style={{
+														borderBottom: isLast ? undefined : tdBorder,
+														paddingTop: index === 0 ? 0 : "20px",
+														paddingBottom: isLast ? 0 : "20px",
+														verticalAlign: "top",
+													}}
+												>
+													<Text className={cls.rowTitle}>
+														{jv("item.title", item.title)}
+													</Text>
+													<Text className={cls.rowDesc}>
+														{jv("item.desc", item.desc)}
+													</Text>
+												</td>
+											</tr>
+										);
+									}}
+								</JFor>
 							</table>
 						</Section>
 
 						{/* CTA */}
 						<Section className="mt-10">
 							<Button className={cls.btn} href={dashboardUrl}>
-								{isSendingEmailEnabled ? "Start Sending" : "Open Dashboard"}
+								{jif(
+									"is_sending",
+									isSendingEmailEnabled,
+									"Start Sending",
+									"Open Dashboard",
+								)}
 							</Button>
 						</Section>
 

@@ -1,0 +1,11 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"domain": "mail.acme.com",
+		"dashboardUrl": "https://reloop.sh/dashboard/domain",
+		"baseUrl": "https://reloop.sh",
+		"isSendingEmailEnabled": true,
+		"isReceivingEmailEnabled": false,
+		"isTrackingEnabled": false
+	}
+}

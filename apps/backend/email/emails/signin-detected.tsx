@@ -1,4 +1,3 @@
-import { appName } from "@reloop/email/brand";
 import {
 	Body,
 	Button,
@@ -7,13 +6,13 @@ import {
 	Hr,
 	Html,
 	Link,
-	Preview,
 	Section,
 	Tailwind,
 	Text,
 } from "react-email";
 import { defaultBaseUrl } from "../components/base-url";
 import { Footer } from "../components/footer";
+import { appName, JPreview, jv } from "../components/jinja";
 import { Wrapper } from "../components/wrapper";
 
 interface SignInDetectedEmailProps {
@@ -39,7 +38,10 @@ export const SignInDetectedEmail = ({
 	baseUrl = defaultBaseUrl,
 	theme = "light",
 }: SignInDetectedEmailProps) => {
-	const firstName = fullName ? fullName.split(" ").at(0) : "User";
+	const firstName = jv(
+		"first_name",
+		fullName ? fullName.split(" ").at(0) : "User",
+	);
 
 	const isDark = theme === "dark";
 
@@ -94,7 +96,7 @@ export const SignInDetectedEmail = ({
 	return (
 		<Html>
 			<Head />
-			<Preview>New sign-in detected on your {appName} account</Preview>
+			<JPreview>New sign-in detected on your {appName} account</JPreview>
 			<Tailwind>
 				<Body className={cls.body}>
 					<Wrapper baseUrl={baseUrl} theme={theme}>

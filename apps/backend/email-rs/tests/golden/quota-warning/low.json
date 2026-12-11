@@ -1,0 +1,12 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"percentUsed": 50,
+		"emailsSent": 1500000,
+		"emailsLimit": 3000000,
+		"resetDate": "<script>alert(\"x\")</script> & 'o'/",
+		"upgradeUrl": "https://reloop.sh/dashboard/settings/billing/plans",
+		"dashboardUrl": "https://reloop.sh/dashboard",
+		"baseUrl": "https://reloop.sh"
+	}
+}

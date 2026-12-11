@@ -1,0 +1,10 @@
+{
+	"props": {
+		"inviteeName": "dana",
+		"inviterName": "Pranav Patel",
+		"inviterEmail": "pranav@reloop.sh",
+		"teamName": "Contoso",
+		"inviteUrl": "https://reloop.sh/dashboard/signup?inviteId=abc123&x=1",
+		"baseUrl": "https://reloop.sh"
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"props": {
+		"totalRows": 1234567,
+		"fileName": "contacts-2026-12-11.csv",
+		"downloadUrl": "https://reloop.sh/dashboard/contacts/exports/exp_1?download=1&x=2",
+		"expiresAt": "2026-12-18T23:30:00.000Z",
+		"dashboardUrl": "https://reloop.sh/dashboard/contacts",
+		"baseUrl": "https://reloop.sh"
+	}
+}

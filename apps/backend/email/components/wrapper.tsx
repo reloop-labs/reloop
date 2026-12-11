@@ -1,7 +1,7 @@
-import { appName } from "@reloop/email/brand";
 import type * as React from "react";
 import { Img, Link, Section } from "react-email";
 import { defaultBaseUrl } from "./base-url";
+import { appName } from "./jinja";
 
 interface WrapperProps {
 	children: React.ReactNode;

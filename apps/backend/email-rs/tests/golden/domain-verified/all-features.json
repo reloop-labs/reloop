@@ -1,0 +1,12 @@
+{
+	"appName": "Acme Mail",
+	"props": {
+		"fullName": "<script>alert(\"x\")</script> & 'o'/",
+		"domain": "<script>alert(\"x\")</script> & 'o'/",
+		"dashboardUrl": "https://reloop.sh/dashboard/domain",
+		"baseUrl": "https://reloop.sh",
+		"isSendingEmailEnabled": true,
+		"isReceivingEmailEnabled": true,
+		"isTrackingEnabled": true
+	}
+}

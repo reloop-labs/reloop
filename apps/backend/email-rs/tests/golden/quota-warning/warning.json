@@ -1,0 +1,12 @@
+{
+	"props": {
+		"fullName": "User",
+		"percentUsed": 80,
+		"emailsSent": 8000,
+		"emailsLimit": 10000,
+		"resetDate": "Next Month",
+		"upgradeUrl": "https://reloop.sh/dashboard/settings/billing/plans",
+		"dashboardUrl": "https://reloop.sh/dashboard",
+		"baseUrl": "https://reloop.sh"
+	}
+}
