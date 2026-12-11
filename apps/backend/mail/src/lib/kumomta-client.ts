@@ -1,3 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { db } from "@reloop/db/client";
+import { emailLog, mailbox } from "@reloop/db/schema";
+import { createDoveadmClient } from "@reloop/mailstore/doveadm";
+import { eq } from "drizzle-orm";
 import { log } from "evlog";
 import MailComposer from "nodemailer/lib/mail-composer";
 import { mailConfig } from "../mail.config";
@@ -45,6 +50,11 @@ export interface SendEmailOptions {
 		content_id?: string;
 	}>;
 	tags?: Array<{ name: string; value: string }>;
+	/**
+	 * File a copy in the sender's Sent folder when the sender is a Reloop
+	 * mailbox. `html`/`text` are the untracked bodies the sender wrote.
+	 */
+	sentCopy?: { html?: string; text?: string };
 	template?: {
 		id?: string;
 		slug?: string;
@@ -132,7 +142,7 @@ export class KumomtaClient {
 			maxAttachmentBytes = limit.maxAttachmentBytes;
 			planId = limit.planId;
 		}
-		const content = await buildRfcMessage(options, {
+		const { content, sentCopy, rfcMessageId } = await buildRfcMessage(options, {
 			maxAttachmentBytes,
 			planId,
 		});
@@ -266,6 +276,11 @@ export class KumomtaClient {
 			success_count: result.success_count,
 		});
 
+		if (messageId) await recordRfcMessageId(messageId, rfcMessageId);
+		if (sentCopy) {
+			await fileInSentFolder(toBareEmail(options.from), sentCopy, messageId);
+		}
+
 		return { id: messageId, messageId };
 	}
 
@@ -279,10 +294,14 @@ export class KumomtaClient {
  * Tracking injection is handled upstream in step-5b — this function
  * only handles MIME composition.
  */
-async function buildRfcMessage(
+/** Internal routing headers: read by the outbound MTA, never kept in Sent. */
+const INTERNAL_HEADER_RE =
+	/^x-(api-key|org-id|domain-id|email-log-id|reloop-)/i;
+
+export async function buildRfcMessage(
 	options: SendEmailOptions,
 	limits?: { maxAttachmentBytes?: number; planId?: string },
-): Promise<string> {
+): Promise<{ content: string; sentCopy: string | null; rfcMessageId: string }> {
 	const attachments = options.attachments?.length
 		? await materializeAttachments(
 				options.attachments,
@@ -299,6 +318,11 @@ async function buildRfcMessage(
 			)
 		: undefined;
 
+	// One Message-ID for the sent message and its Sent-folder copy, so
+	// replies thread against both.
+	const senderDomain = toBareEmail(options.from).split("@")[1] || "reloop.sh";
+	const rfcMessageId = `<${randomUUID()}@${senderDomain}>`;
+
 	const mailOptions: import("nodemailer/lib/mailer").Options = {
 		from: options.fromName
 			? `${options.fromName} <${options.from}>`
@@ -312,12 +336,90 @@ async function buildRfcMessage(
 		bcc: options.bcc,
 		headers: options.customHeaders,
 		attachments,
+		messageId: rfcMessageId,
 	};
 
-	const composer = new MailComposer(mailOptions);
-	const message = await composer.compile().build();
-	return message.toString();
+	const content = (
+		await new MailComposer(mailOptions).compile().build()
+	).toString();
+
+	let sentCopy: string | null = null;
+	const streamed = attachments?.some(
+		(a) =>
+			a.content !== undefined &&
+			typeof a.content === "object" &&
+			!Buffer.isBuffer(a.content),
+	);
+	if (options.sentCopy && !streamed) {
+		const node = new MailComposer({
+			...mailOptions,
+			html: options.sentCopy.html ?? mailOptions.html,
+			text: options.sentCopy.text ?? mailOptions.text,
+			headers: Object.fromEntries(
+				Object.entries(options.customHeaders ?? {}).filter(
+					([name]) => !INTERNAL_HEADER_RE.test(name),
+				),
+			),
+		}).compile();
+		// The sender's copy keeps Bcc, like every mail client's Sent folder.
+		// (MimeNode supports keepBcc; @types/nodemailer omits it.)
+		Object.assign(node, { keepBcc: true });
+		sentCopy = (await node.build()).toString();
+	}
+
+	return { content, sentCopy, rfcMessageId };
 }
+
+/** Lets delivery status be matched to the message in the mailbox later. */
+async function recordRfcMessageId(
+	emailLogId: string,
+	rfcMessageId: string,
+): Promise<void> {
+	try {
+		await db
+			.update(emailLog)
+			.set({ rfcMessageId })
+			.where(eq(emailLog.id, emailLogId));
+	} catch (err) {
+		log.warn({
+			message: "Failed to record RFC Message-ID",
+			emailLogId,
+			error: err instanceof Error ? err.message : String(err),
+		});
+	}
+}
+
+/**
+ * Saves the sender's copy in their mailbox's Sent folder (Dovecot). Best
+ * effort: the message is already on its way, so a failure is logged only.
+ */
+async function fileInSentFolder(
+	senderEmail: string,
+	source: string,
+	emailLogId: string,
+): Promise<void> {
+	// No mail store configured (yet): nothing to file into.
+	if (!mailConfig.DOVEADM_API_KEY) return;
+	try {
+		const box = await db.query.mailbox.findFirst({
+			where: eq(mailbox.email, senderEmail.toLowerCase()),
+			columns: { email: true },
+		});
+		if (!box) return;
+		await mailstore.save(box.email, "Sent", source, ["\\Seen"]);
+	} catch (err) {
+		log.warn({
+			message: "Failed to file sent message in the Sent folder",
+			emailLogId,
+			error: err instanceof Error ? err.message : String(err),
+		});
+	}
+}
+
+const mailstore = createDoveadmClient({
+	url: mailConfig.DOVEADM_URL,
+	apiKey: mailConfig.DOVEADM_API_KEY,
+});
 
 export const kumomtaClient = new KumomtaClient({
 	baseUrl: mailConfig.KUMOMTA_HTTP_URL,

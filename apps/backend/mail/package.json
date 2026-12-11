@@ -33,6 +33,7 @@
 		"@reloop/cache": "workspace:*",
 		"@reloop/code-samples": "workspace:*",
 		"@reloop/db": "workspace:*",
+		"@reloop/mailstore": "workspace:*",
 		"@reloop/webhook-delivery": "workspace:*",
 		"@types/nodemailer": "catalog:backend",
 		"better-auth": "catalog:",

@@ -375,6 +375,7 @@
         "@reloop/cache": "workspace:*",
         "@reloop/code-samples": "workspace:*",
         "@reloop/db": "workspace:*",
+        "@reloop/mailstore": "workspace:*",
         "@reloop/webhook-delivery": "workspace:*",
         "@types/nodemailer": "catalog:backend",
         "better-auth": "catalog:",
@@ -1030,6 +1031,10 @@
         "@types/node": "catalog:",
         "typescript": "catalog:",
       },
+    },
+    "packages/mailstore": {
+      "name": "@reloop/mailstore",
+      "version": "0.0.1",
     },
     "packages/pricing": {
       "name": "@reloop/pricing",
@@ -2269,6 +2274,8 @@
     "@reloop/email-templates": ["@reloop/email-templates@workspace:packages/email-templates"],
 
     "@reloop/email-validation": ["@reloop/email-validation@workspace:packages/email-validation"],
+
+    "@reloop/mailstore": ["@reloop/mailstore@workspace:packages/mailstore"],
 
     "@reloop/pricing": ["@reloop/pricing@workspace:packages/pricing"],
 

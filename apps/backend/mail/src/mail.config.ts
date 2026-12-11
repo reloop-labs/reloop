@@ -18,6 +18,14 @@ export const mailConfig = {
 			: process.env.BASE_URL || "https://local.reloop.sh")
 	).replace(/\/+$/, ""),
 	KUMOMTA_HTTP_URL: process.env.KUMOMTA_HTTP_URL || "http://localhost:8020",
+	// Dovecot mail store's doveadm API (internal network only), for filing
+	// sent messages in the sender mailbox's Sent folder.
+	DOVEADM_URL: process.env.DOVEADM_URL || "http://127.0.0.1:2480",
+	DOVEADM_API_KEY:
+		process.env.DOVEADM_API_KEY ||
+		(process.env.NODE_ENV === "production"
+			? ""
+			: "reloop_local_doveadm_api_key_000000001"),
 	NODE_ENV: process.env.NODE_ENV || "development",
 	NATS_URL: process.env.NATS_URL || "nats://localhost:4222",
 	TRACKING_SECRET:

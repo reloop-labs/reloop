@@ -21,6 +21,7 @@ export async function sendEmail_step6({
 	useInternalInject = false,
 	maxAttachmentBytes,
 	planId,
+	sentCopy,
 }: {
 	body: MailModel.SendEmailBody;
 	finalSubject: string;
@@ -37,6 +38,8 @@ export async function sendEmail_step6({
 	useInternalInject?: boolean;
 	maxAttachmentBytes?: number;
 	planId?: string;
+	/** Untracked HTML for the sender's Sent-folder copy. */
+	sentCopy?: { html?: string };
 }) {
 	try {
 		return await kumomtaClient.sendEmail({
@@ -66,6 +69,7 @@ export async function sendEmail_step6({
 			organizationId,
 			maxAttachmentBytes,
 			planId,
+			sentCopy: sentCopy ? { html: sentCopy.html, text: finalText } : undefined,
 			customHeaders: {
 				"X-Org-ID": organizationId,
 				"X-Domain-ID": domainId,

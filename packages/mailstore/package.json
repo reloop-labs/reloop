@@ -1,0 +1,9 @@
+{
+	"name": "@reloop/mailstore",
+	"version": "0.0.1",
+	"private": true,
+	"exports": {
+		"./doveadm": "./src/doveadm.ts",
+		"./ids": "./src/ids.ts"
+	}
+}

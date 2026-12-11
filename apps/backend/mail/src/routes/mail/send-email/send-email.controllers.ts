@@ -17,10 +17,11 @@ import type { MailModel } from "@reloop/be-mail/model/mail.model";
 import { BusEvent, bus } from "@reloop/bus";
 import { db } from "@reloop/db/client";
 import { checkDomainAgeDailyCap } from "@reloop/db/domain-age-cap";
-import { emailLog, emailThread, threadMessage } from "@reloop/db/schema";
+import { emailLog } from "@reloop/db/schema";
 import { findSenderBlock } from "@reloop/db/sender-gate";
 import { checkOutboundSpam } from "@reloop/db/spam-check";
-import { and, eq, sql } from "drizzle-orm";
+import { threadRootMessageId } from "@reloop/mailstore/ids";
+import { and, eq } from "drizzle-orm";
 import { log } from "evlog";
 import { useLogger } from "evlog/elysia";
 import {
@@ -36,14 +37,6 @@ import {
 	sendEmail_step6,
 	verifyDomainAuth_step2,
 } from "./steps";
-
-function parseFromName(from: string): string {
-	const displayNameMatch = from.match(/^(.+?)\s*<[^>]+>$/);
-	if (displayNameMatch?.[1]) {
-		return displayNameMatch[1].trim();
-	}
-	return from.split("@")[0] ?? from;
-}
 
 function normalizeIdempotencyKey(value?: string | null): string | undefined {
 	const key = value?.trim().slice(0, 500);
@@ -495,20 +488,17 @@ async function sendReservedEmail({
 	prepaidCharged: number;
 	onInjected?: () => void;
 }): Promise<MailModel.SendEmailResponse> {
-	// ── Resolve In-Reply-To header if replying to a thread ────────
+	// ── Reply threading ───────────────────────────────────────────
+	// Mail lives in Dovecot; a thread ID (thr_...) names the conversation's
+	// root Message-ID, which is enough for every client to thread the reply.
+	// Headers the caller sets explicitly win.
 	const threadHeaders: Record<string, string> = {};
-	if (body.thread_id) {
-		// Look up the most recent message in the thread to get its Message-ID
-		const lastMsg = await db.query.threadMessage.findFirst({
-			where: eq(threadMessage.threadId, body.thread_id),
-			orderBy: (m, { desc }) => [desc(m.messageAt)],
-			columns: { rfc822MessageId: true },
-		});
-
-		if (lastMsg?.rfc822MessageId) {
-			threadHeaders["In-Reply-To"] = lastMsg.rfc822MessageId;
-			threadHeaders["References"] = lastMsg.rfc822MessageId;
-		}
+	const rootMessageId = body.thread_id
+		? threadRootMessageId(body.thread_id)
+		: null;
+	if (rootMessageId) {
+		threadHeaders["In-Reply-To"] = rootMessageId;
+		threadHeaders.References = rootMessageId;
 	}
 
 	// Merge thread headers into body headers
@@ -573,6 +563,9 @@ async function sendReservedEmail({
 		finalSubject,
 		finalHtml: trackedHtml,
 		finalText,
+		// The sender's Sent-folder copy shows what they wrote, without the
+		// tracking pixel or rewritten links.
+		sentCopy: { html: finalHtml },
 		organizationId,
 		domainId: currentDomain.id,
 		emailLogId,
@@ -594,69 +587,6 @@ async function sendReservedEmail({
 		body,
 		prepaidCharged,
 	});
-
-	// ── Thread linking ────────────────────────────────────────────
-	// If a thread_id was provided, append this outbound email to the thread
-	if (body.thread_id) {
-		try {
-			const thread = await db.query.emailThread.findFirst({
-				where: eq(emailThread.id, body.thread_id),
-				columns: { id: true, organizationId: true },
-			});
-
-			if (thread && thread.organizationId === organizationId) {
-				const preview = (body.text || body.subject || "").substring(0, 200);
-				const fromName = parseFromName(body.from);
-
-				await db.insert(threadMessage).values({
-					threadId: body.thread_id,
-					direction: "outbound",
-					emailLogId,
-					fromEmail: body.from,
-					fromName,
-					subject: body.subject,
-					preview,
-					messageAt: new Date(),
-					rfc822MessageId: response.messageId || undefined,
-					inReplyTo: threadHeaders["In-Reply-To"] || undefined,
-				});
-
-				await db
-					.update(emailThread)
-					.set({
-						lastMessagePreview: preview,
-						lastMessageAt: new Date(),
-						messageCount: sql`${emailThread.messageCount} + 1`,
-						participants: sql`
-							CASE
-								WHEN ${emailThread.participants}::jsonb ? ${body.from}
-								THEN ${emailThread.participants}
-								ELSE ${emailThread.participants}::jsonb || to_jsonb(${body.from}::text)
-							END
-						`,
-					})
-					.where(eq(emailThread.id, body.thread_id));
-
-				log.info({
-					message: `Appended outbound email to thread ${body.thread_id}`,
-					emailLogId,
-					threadId: body.thread_id,
-				});
-			} else {
-				log.warn({
-					message: `Thread ${body.thread_id} not found or org mismatch, skipping thread link`,
-					emailLogId,
-				});
-			}
-		} catch (err) {
-			// Don't fail the send if threading fails
-			log.error({
-				message: `Failed to link email to thread: ${err instanceof Error ? err.message : String(err)}`,
-				emailLogId,
-				threadId: body.thread_id,
-			});
-		}
-	}
 
 	log.info({
 		...{
