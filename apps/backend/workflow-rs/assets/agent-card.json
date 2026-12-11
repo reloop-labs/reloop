@@ -1,0 +1,60 @@
+{
+	"name": "Workflow Service",
+	"version": "{version}",
+	"description": "Automations: custom-event triggered email sequences (delays, conditions, sends), their enrollments and metrics, and the custom events that start them.",
+	"url": "https://reloop.sh",
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
+	"supportsStreaming": false,
+	"skills": [
+		{
+			"id": "health_check",
+			"name": "Health Check",
+			"description": "Check the health of the workflow service.",
+			"method": "GET",
+			"path": "/api/workflow/health",
+			"tags": ["monitoring"],
+			"inputSchema": {},
+			"outputSchema": {
+				"status": { "type": "string" },
+				"success": { "type": "boolean" }
+			},
+			"errorCodes": [],
+			"examples": []
+		},
+		{
+			"id": "create_automation",
+			"name": "Create Automation",
+			"description": "Create an automation from steps and connections, as a draft or active.",
+			"method": "POST",
+			"path": "/api/workflow/v1/automations",
+			"tags": ["automations"],
+			"inputSchema": {},
+			"outputSchema": {},
+			"errorCodes": [400, 401, 403, 422],
+			"examples": []
+		},
+		{
+			"id": "track_event",
+			"name": "Track Event",
+			"description": "Fire a custom event for a contact; enrolls them in every active automation it triggers.",
+			"method": "POST",
+			"path": "/api/workflow/v1/events/track",
+			"tags": ["events"],
+			"inputSchema": {},
+			"outputSchema": {},
+			"errorCodes": [400, 401, 403, 404, 422],
+			"examples": []
+		}
+	],
+	"usage_guidelines": "1. Automations start on custom events: create the event, then an automation whose trigger names it, then activate it.\n2. Track the event (POST /v1/events/track) to enroll a contact; steps run in the background.\n3. Restricted API keys (limited to domains or addresses) get 403 on every workflow route.",
+	"authentication": {
+		"schemes": ["apiKey", "bearer", "cookie"],
+		"headerName": "x-api-key",
+		"notes": "API key, OAuth token or session with an active organization."
+	},
+	"provider": {
+		"organization": "Reloop labs",
+		"contact": "https://reloop.sh/support"
+	}
+}

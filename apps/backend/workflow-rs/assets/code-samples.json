@@ -1,0 +1,340 @@
+{
+	"postApiWorkflowV1AutomationsByAutomation_idActivate": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.activate(\"auto_123456789\");\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/automations/auto_123456789/activate \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/activate\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"postApiWorkflowV1Automations": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.create({\n  name: \"Welcome\",\n  status: \"active\",\n  steps: [\n    { key: \"start\", type: \"trigger\", config: { eventName: \"user.signed_up\" } },\n    { key: \"is_pro\", type: \"condition\", config: { type: \"rule\", field: \"trigger.plan\", operator: \"eq\", value: \"pro\" } },\n    { key: \"welcome_pro\", type: \"send_email\", config: { template: { id: \"tmpl_123456789\" } } },\n    { key: \"wait\", type: \"delay\", config: { amount: 1, unit: \"days\" } },\n    { key: \"welcome_free\", type: \"send_email\", config: { template: { id: \"tmpl_987654321\" } } },\n  ],\n  connections: [\n    { from: \"start\", to: \"is_pro\" },\n    { from: \"is_pro\", to: \"welcome_pro\", type: \"condition_met\" },\n    { from: \"is_pro\", to: \"wait\", type: \"condition_not_met\" },\n    { from: \"wait\", to: \"welcome_free\" },\n  ],\n});\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/automations \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Welcome\",\"status\":\"active\",\"steps\":[{\"key\":\"start\",\"type\":\"trigger\",\"config\":{\"eventName\":\"user.signed_up\"}},{\"key\":\"is_pro\",\"type\":\"condition\",\"config\":{\"type\":\"rule\",\"field\":\"trigger.plan\",\"operator\":\"eq\",\"value\":\"pro\"}},{\"key\":\"welcome_pro\",\"type\":\"send_email\",\"config\":{\"template\":{\"id\":\"tmpl_123456789\"}}},{\"key\":\"wait\",\"type\":\"delay\",\"config\":{\"amount\":1,\"unit\":\"days\"}},{\"key\":\"welcome_free\",\"type\":\"send_email\",\"config\":{\"template\":{\"id\":\"tmpl_987654321\"}}}],\"connections\":[{\"from\":\"start\",\"to\":\"is_pro\"},{\"from\":\"is_pro\",\"to\":\"welcome_pro\",\"type\":\"condition_met\"},{\"from\":\"is_pro\",\"to\":\"wait\",\"type\":\"condition_not_met\"},{\"from\":\"wait\",\"to\":\"welcome_free\"}]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/automations\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"name\": \"Welcome\",\n        \"status\": \"active\",\n        \"steps\": [\n            {\n                \"key\": \"start\",\n                \"type\": \"trigger\",\n                \"config\": {\n                    \"eventName\": \"user.signed_up\"\n                }\n            },\n            {\n                \"key\": \"is_pro\",\n                \"type\": \"condition\",\n                \"config\": {\n                    \"type\": \"rule\",\n                    \"field\": \"trigger.plan\",\n                    \"operator\": \"eq\",\n                    \"value\": \"pro\"\n                }\n            },\n            {\n                \"key\": \"welcome_pro\",\n                \"type\": \"send_email\",\n                \"config\": {\n                    \"template\": {\n                        \"id\": \"tmpl_123456789\"\n                    }\n                }\n            },\n            {\n                \"key\": \"wait\",\n                \"type\": \"delay\",\n                \"config\": {\n                    \"amount\": 1,\n                    \"unit\": \"days\"\n                }\n            },\n            {\n                \"key\": \"welcome_free\",\n                \"type\": \"send_email\",\n                \"config\": {\n                    \"template\": {\n                        \"id\": \"tmpl_987654321\"\n                    }\n                }\n            }\n        ],\n        \"connections\": [\n            {\n                \"from\": \"start\",\n                \"to\": \"is_pro\"\n            },\n            {\n                \"from\": \"is_pro\",\n                \"to\": \"welcome_pro\",\n                \"type\": \"condition_met\"\n            },\n            {\n                \"from\": \"is_pro\",\n                \"to\": \"wait\",\n                \"type\": \"condition_not_met\"\n            },\n            {\n                \"from\": \"wait\",\n                \"to\": \"welcome_free\"\n            }\n        ]\n    },\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"postApiWorkflowV1Events": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { trigger, triggerError } = await reloop.automations.triggers.create({\n  name: \"User signed up\",\n  key: \"user.signed_up\",\n  properties: [{ name: \"plan\", propertyType: \"string\", required: true }],\n});\nif (triggerError) throw triggerError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/events \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"User signed up\",\"key\":\"user.signed_up\",\"properties\":[{\"name\":\"plan\",\"propertyType\":\"string\",\"required\":true}]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/events\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"name\": \"User signed up\",\n        \"key\": \"user.signed_up\",\n        \"properties\": [\n            {\n                \"name\": \"plan\",\n                \"propertyType\": \"string\",\n                \"required\": True\n            }\n        ]\n    },\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"deleteApiWorkflowV1AutomationsByAutomation_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.delete(\"auto_123456789\");\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/workflow/v1/automations/auto_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.delete(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"deleteApiWorkflowV1EventsByEvent_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { trigger, triggerError } = await reloop.automations.triggers.delete(\"evt_123456789\");\nif (triggerError) throw triggerError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/workflow/v1/events/evt_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.delete(\n    \"https://reloop.sh/api/workflow/v1/events/evt_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"postApiWorkflowV1AutomationsByAutomation_idEnroll": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { enrollment, enrollmentError } = await reloop.automations.enroll(\"auto_123456789\", {\n  email: \"john.doe@example.com\",\n  firstName: \"John\",\n});\nif (enrollmentError) throw enrollmentError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/automations/auto_123456789/enroll \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\":\"john.doe@example.com\",\"firstName\":\"John\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/enroll\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"email\": \"john.doe@example.com\",\n        \"firstName\": \"John\"\n    },\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1AutomationsByAutomation_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.get(\"auto_123456789\");\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/workflow/v1/automations/auto_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1AutomationsByAutomation_idEnrollmentsByEnrollment_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { enrollment, enrollmentError } = await reloop.automations.enrollments.get(\n  \"auto_123456789\",\n  \"enr_123456789\",\n);\nif (enrollmentError) throw enrollmentError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/workflow/v1/automations/auto_123456789/enrollments/enr_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/enrollments/enr_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1EventsByEvent_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { trigger, triggerError } = await reloop.automations.triggers.get(\"evt_123456789\");\nif (triggerError) throw triggerError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/workflow/v1/events/evt_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/events/evt_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1Automations": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automations, automationError } = await reloop.automations.list({ page: 1, limit: 20 });\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/workflow/v1/automations?page=1&limit=20\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/automations?page=1&limit=20\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1AutomationsByAutomation_idEnrollments": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { enrollments, enrollmentError } = await reloop.automations.enrollments.list(\"auto_123456789\", {\n  status: \"active\",\n});\nif (enrollmentError) throw enrollmentError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/enrollments?status=active\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/enrollments?status=active\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"getApiWorkflowV1Events": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { triggers, triggerError } = await reloop.automations.triggers.list({ page: 1, limit: 20 });\nif (triggerError) throw triggerError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/workflow/v1/events?page=1&limit=20\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.get(\n    \"https://reloop.sh/api/workflow/v1/events?page=1&limit=20\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"postApiWorkflowV1AutomationsByAutomation_idPause": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.pause(\"auto_123456789\");\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/automations/auto_123456789/pause \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789/pause\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"postApiWorkflowV1EventsTrack": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.start({\n  event: \"user.signed_up\",\n  email: \"john.doe@example.com\",\n  properties: { plan: \"pro\" },\n});\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/workflow/v1/events/track\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"event\": \"user.signed_up\",\n        \"email\": \"john.doe@example.com\",\n        \"properties\": {\"plan\": \"pro\"},\n    },\n)\nres.raise_for_status()"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\n$ch = curl_init('https://reloop.sh/api/workflow/v1/events/track');\ncurl_setopt_array($ch, [\n    CURLOPT_POST => true,\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_HTTPHEADER => [\n        'x-api-key: rl_123456789',\n        'Content-Type: application/json',\n    ],\n    CURLOPT_POSTFIELDS => json_encode([\n        'event' => 'user.signed_up',\n        'email' => 'john.doe@example.com',\n        'properties' => ['plan' => 'pro'],\n    ]),\n]);\n$response = curl_exec($ch);"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "body := strings.NewReader(`{\n  \"event\": \"user.signed_up\",\n  \"email\": \"john.doe@example.com\",\n  \"properties\": {\"plan\": \"pro\"}\n}`)\n\nreq, _ := http.NewRequest(\"POST\", \"https://reloop.sh/api/workflow/v1/events/track\", body)\nreq.Header.Set(\"x-api-key\", \"rl_123456789\")\nreq.Header.Set(\"Content-Type\", \"application/json\")\n\nres, err := http.DefaultClient.Do(req)"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"net/http\"\nrequire \"json\"\n\nuri = URI(\"https://reloop.sh/api/workflow/v1/events/track\")\nres = Net::HTTP.post(\n  uri,\n  {\n    event: \"user.signed_up\",\n    email: \"john.doe@example.com\",\n    properties: { plan: \"pro\" },\n  }.to_json,\n  \"x-api-key\" => \"rl_123456789\",\n  \"Content-Type\" => \"application/json\",\n)"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/workflow/v1/events/track \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"event\": \"user.signed_up\",\"email\": \"john.doe@example.com\",\"properties\": {\"plan\": \"pro\"}}'"
+		}
+	],
+	"patchApiWorkflowV1AutomationsByAutomation_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { automation, automationError } = await reloop.automations.update(\"auto_123456789\", {\n  name: \"Welcome series\",\n  description: \"Greets new sign-ups\",\n});\nif (automationError) throw automationError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/workflow/v1/automations/auto_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\":\"Welcome series\",\"description\":\"Greets new sign-ups\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.patch(\n    \"https://reloop.sh/api/workflow/v1/automations/auto_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"name\": \"Welcome series\",\n        \"description\": \"Greets new sign-ups\"\n    },\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	],
+	"patchApiWorkflowV1EventsByEvent_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { trigger, triggerError } = await reloop.automations.triggers.update(\"evt_123456789\", {\n  description: \"Fired when an account is created\",\n  properties: [{ name: \"plan\", propertyType: \"string\", required: true }],\n});\nif (triggerError) throw triggerError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/workflow/v1/events/evt_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"description\":\"Fired when an account is created\",\"properties\":[{\"name\":\"plan\",\"propertyType\":\"string\",\"required\":true}]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.patch(\n    \"https://reloop.sh/api/workflow/v1/events/evt_123456789\",\n    headers={\"x-api-key\": \"rl_123456789\"},\n    json={\n        \"description\": \"Fired when an account is created\",\n        \"properties\": [\n            {\n                \"name\": \"plan\",\n                \"propertyType\": \"string\",\n                \"required\": True\n            }\n        ]\n    },\n)\nres.raise_for_status()\nprint(res.json())"
+		}
+	]
+}
