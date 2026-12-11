@@ -7,7 +7,7 @@
  * renderer or the fixtures change:
  *
  *   CHROMIUM_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
- *     bun apps/backend/template-rs/src/render/fixtures/generate.ts
+ *     bun apps/backend/template/src/render/fixtures/generate.ts
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

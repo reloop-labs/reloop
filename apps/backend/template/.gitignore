@@ -1,8 +1,0 @@
-# Local
-.turbo
-node_modules
-dist
-*.log
-.env*
-!.env.prod
-!.env.dev
