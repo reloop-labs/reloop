@@ -72,14 +72,12 @@ export async function createMailboxController({
 	organizationId,
 	domainId,
 	email,
-	password,
 	quota,
 	displayName,
 }: {
 	organizationId: string;
 	domainId: string;
 	email: string;
-	password?: string;
 	quota?: string;
 	displayName?: string;
 }) {
@@ -147,7 +145,6 @@ export async function createMailboxController({
 				organizationId,
 				domainId,
 				email,
-				password: password || "placeholder", // In a real app, hash this
 				quota: quota || "5 GB",
 				displayName,
 			})

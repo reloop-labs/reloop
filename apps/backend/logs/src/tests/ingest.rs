@@ -639,33 +639,15 @@ async fn reconcile_reaches_orphans_behind_many_deferred_emails() {
 // ── email retention ─────────────────────────────────────────────────────
 
 #[tokio::test]
-async fn retention_deletes_per_plan_and_keeps_threads_and_billing() {
+async fn retention_deletes_per_plan_and_keeps_billing() {
 	with_fixture(|f| async move {
 		let db = f.db();
 		let day = chrono::Duration::days(1);
 		// No plan row: 45 days.
 		let expired = f.email("delivered", day * 46).await;
 		let kept = f.email("delivered", day * 44).await;
-		let threaded = f.email("delivered", day * 100).await;
 		let billed = f.email("delivered", day * 50).await;
 
-		let thread = format!("thr_{}", cuid2::create_id());
-		sqlx::query("INSERT INTO email_thread (id, organization_id) VALUES ($1, $2)")
-			.bind(&thread)
-			.bind(&f.org)
-			.execute(db)
-			.await
-			.unwrap();
-		sqlx::query(
-			"INSERT INTO thread_message (id, thread_id, direction, from_email, email_log_id)
-			 VALUES ($1, $2, 'outbound', 'a@b.c', $3)",
-		)
-		.bind(format!("tm_{}", cuid2::create_id()))
-		.bind(&thread)
-		.bind(&threaded)
-		.execute(db)
-		.await
-		.unwrap();
 		let credits = format!("oc_{}", cuid2::create_id());
 		sqlx::query(
 			"INSERT INTO organization_credits (id, organization_id, current_period_end)
@@ -700,7 +682,7 @@ async fn retention_deletes_per_plan_and_keeps_threads_and_billing() {
 				.fetch_all(db)
 				.await
 				.unwrap();
-		assert!(left.contains(&kept) && left.contains(&threaded));
+		assert!(left.contains(&kept));
 		assert!(!left.contains(&expired) && !left.contains(&billed));
 		let link: Option<String> =
 			sqlx::query_scalar("SELECT email_log_id FROM email_send WHERE id = $1")
@@ -731,9 +713,7 @@ async fn retention_deletes_per_plan_and_keeps_threads_and_billing() {
 				.fetch_all(db)
 				.await
 				.unwrap();
-		let mut expected = vec![threaded.clone(), recent];
-		expected.sort();
-		assert_eq!(left, expected);
+		assert_eq!(left, vec![recent]);
 	})
 	.await;
 }

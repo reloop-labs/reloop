@@ -48,7 +48,6 @@ export const mailbox = pgTable(
 			.$defaultFn(() => createMailboxId())
 			.primaryKey(),
 		email: varchar("email", { length: 255 }).notNull(),
-		password: text("password").notNull(),
 		quota: text("quota").notNull().default("5 GB"),
 		status: mailboxStatusEnum("status").notNull().default("active"),
 		displayName: varchar("display_name", { length: 255 }),

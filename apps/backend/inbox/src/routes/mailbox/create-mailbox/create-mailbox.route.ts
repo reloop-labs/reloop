@@ -23,7 +23,6 @@ export const createMailboxRoute = new Elysia().use(authMiddleware).post(
 		body: t.Object({
 			domainId: t.String({ description: "Associated verified Domain ID" }),
 			email: t.String({ description: "Full email address for the mailbox" }),
-			password: t.Optional(t.String({ description: "Mailbox password" })),
 			quota: t.Optional(
 				t.String({ description: "Storage quota, defaults to 5 GB" }),
 			),

@@ -379,6 +379,13 @@
       "when": 1793700000000,
       "tag": "0053_thread_note_dovecot_threads",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1793800000000,
+      "tag": "0054_drop_legacy_mail_tables",
+      "breakpoints": true
     }
   ]
 }

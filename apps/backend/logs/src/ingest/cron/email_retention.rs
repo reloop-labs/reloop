@@ -5,7 +5,6 @@
 //! org has no plan row), daily at 02:00 UTC.
 //!
 //! Kept on purpose:
-//!  - Logs linked to inbox thread messages (mailbox conversations).
 //!  - `email_send` billing rows (their `email_log_id` is cleared, not deleted).
 //!  - Contacts and suppressions, which live in other tables.
 //!
@@ -50,8 +49,7 @@ fn expired_condition() -> String {
 		"e.created_at < now() - make_interval(days => coalesce(p.data_retention_days, {default}))
 		 AND e.created_at < now() - make_interval(days => (
 			SELECT least({default}, coalesce(min(data_retention_days), {default})) FROM organization_plan
-		 ))
-		 AND NOT EXISTS (SELECT 1 FROM thread_message tm WHERE tm.email_log_id = e.id)"
+		 ))"
 	)
 }
 
@@ -102,17 +100,13 @@ pub(crate) async fn delete_expired_in(
 		let selected = ids.len();
 
 		let mut tx = db.begin().await?;
-		// Lock the rows and re-check the thread link: a mailbox reply may have
-		// linked one since the select (thread_message cascades on delete).
-		let ids: Vec<String> = sqlx::query_scalar(
-			"SELECT e.id FROM email_log e
-			 WHERE e.id = ANY($1)
-			   AND NOT EXISTS (SELECT 1 FROM thread_message tm WHERE tm.email_log_id = e.id)
-			 FOR UPDATE",
-		)
-		.bind(&ids)
-		.fetch_all(&mut *tx)
-		.await?;
+		// Lock the rows. Mailbox replies need no exemption: their Sent copy is
+		// in the Dovecot mail store.
+		let ids: Vec<String> =
+			sqlx::query_scalar("SELECT e.id FROM email_log e WHERE e.id = ANY($1) FOR UPDATE")
+				.bind(&ids)
+				.fetch_all(&mut *tx)
+				.await?;
 		// email_send has no ON DELETE action; keep the billing row, drop the link.
 		sqlx::query("UPDATE email_send SET email_log_id = NULL WHERE email_log_id = ANY($1)")
 			.bind(&ids)
