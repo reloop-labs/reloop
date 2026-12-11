@@ -1,0 +1,1490 @@
+{
+	"postApiContactsV1ChannelsCreate": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.create({\n  name: \"Product Updates\",\n  description: \"Get the latest news about our products\",\n  defaultSubscription: \"opt_in\",\n  visibility: \"public\",\n});\n\nif (channelError) throw channelError;\n\nconsole.log(channel.id, channel.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/channels/create \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Product Updates\",\"description\": \"Get the latest news about our products\",\"defaultSubscription\": \"opt_in\",\"visibility\": \"public\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.create({\n  \"name\": \"Product Updates\",\n  \"description\": \"Get the latest news about our products\",\n  \"defaultSubscription\": \"opt_in\",\n  \"visibility\": \"public\",\n})\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"id\"], result.channel[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->create([\n    'name' => 'Product Updates',\n    'description' => 'Get the latest news about our products',\n    'defaultSubscription' => 'opt_in',\n    'visibility' => 'public',\n]);\necho $channel['id'] . ' ' . $channel['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateChannelParams params = new CreateChannelParams();\nparams.name = \"Product Updates\";\nparams.description = \"Get the latest news about our products\";\nparams.defaultSubscription = \"opt_in\";\nparams.visibility = \"public\";\nvar channel = reloop.contacts.channels.create(params);\nSystem.out.println(channel.id + \" \" + channel.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.CreateAsync(new Dictionary<string, object?>\n{\n    [\"name\"] = \"Product Updates\",\n    [\"description\"] = \"Get the latest news about our products\",\n    [\"defaultSubscription\"] = \"opt_in\",\n    [\"visibility\"] = \"public\",\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nchannel, _ := client.Contacts.Channels.Create(map[string]interface{}{\n    \"name\": \"Product Updates\",\n    \"description\": \"Get the latest news about our products\",\n    \"defaultSubscription\": \"opt_in\",\n    \"visibility\": \"public\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().create(CreateChannelParams {\n        name: \"Product Updates\".to_string(),\n        description: Some(\"Get the latest news about our products\".to_string()),\n        default_subscription: Some(\"opt_in\".to_string()),\n        visibility: Some(ChannelVisibility::Public),\n        ..Default::default()\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nchannel = reloop.contacts.channels.create(\n  name: \"Product Updates\",\n  description: \"Get the latest news about our products\",\n  default_subscription: \"opt_in\",\n  visibility: \"public\",\n)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, channel} = Reloop.Services.ContactChannels.create(client, %{\n  name: \"Product Updates\",\n  description: \"Get the latest news about our products\",\n  default_subscription: \"opt_in\",\n  visibility: \"public\"\n})"
+		}
+	],
+	"deleteApiContactsV1ChannelsByChannel_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.delete(\n  \"chn_123456789\",\n);\n\nif (channelError) throw channelError;\n\nconsole.log(channel.id, channel.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/contacts/v1/channels/chn_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.delete(\"chn_123456789\")\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"id\"], result.channel[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->delete('chn_123456789');\necho $channel['id'] . ' ' . $channel['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar channel = reloop.contacts.channels.delete(\"chn_123456789\");\nSystem.out.println(channel.id + \" \" + channel.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.DeleteAsync(\"chn_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Channels.Delete(\"chn_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().delete(\"chn_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.channels.delete(\"chn_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactChannels.delete(client, \"chn_123456789\")"
+		}
+	],
+	"getApiContactsV1ChannelsByChannel_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.get(\n  \"chn_123456789\",\n);\n\nif (channelError) throw channelError;\n\nconsole.log(channel.id, channel.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/channels/chn_123456789\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.get(\"chn_123456789\")\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"id\"], result.channel[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->get('chn_123456789');\necho $channel['id'] . ' ' . $channel['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar channel = reloop.contacts.channels.get(\"chn_123456789\");\nSystem.out.println(channel.id + \" \" + channel.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.GetAsync(\"chn_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nchannel, _ := client.Contacts.Channels.Get(\"chn_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().get(\"chn_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nchannel = reloop.contacts.channels.get(\"chn_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, channel} = Reloop.Services.ContactChannels.get(client, \"chn_123456789\")"
+		}
+	],
+	"getApiContactsV1ChannelsList": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channels, channelError } = await reloop.contacts.channels.list({\n  page: 1,\n  limit: 10,\n});\n\nif (channelError) throw channelError;\n\nconsole.log(channels.total, channels.channels);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/channels/list?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.list({\n  \"page\": 1,\n  \"limit\": 10,\n})\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channels[\"total\"], result.channels[\"channels\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channels = $reloop->contacts->channels->list([\n    'page' => 1,\n    'limit' => 10,\n]);\necho $channels['total'] . ' ' . $channels['channels'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListChannelsParams params = new ListChannelsParams();\nparams.page = 1;\nparams.limit = 10;\nvar channels = reloop.contacts.channels.list(params);\nSystem.out.println(channels.total + \" \" + channels.channels);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.ListAsync(new Dictionary<string, object?> { [\"page\"] = 1, [\"limit\"] = 10 });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nchannels, _ := client.Contacts.Channels.List(map[string]interface{}{\"page\": 1, \"limit\": 10})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().list(Some(ListChannelsParams { page: Some(1), limit: Some(10), ..Default::default() })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nchannels = reloop.contacts.channels.list(page: 1, limit: 10)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, channels} = Reloop.Services.ContactChannels.list(client, %{page: 1, limit: 10})"
+		}
+	],
+	"patchApiContactsV1ChannelsByChannel_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.update(\n  \"chn_123456789\",\n  { name: \"Marketing News\" },\n);\n\nif (channelError) throw channelError;\n\nconsole.log(channel.id, channel.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/contacts/v1/channels/chn_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Marketing News\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.update(\"chn_123456789\", {\n  \"name\": \"Marketing News\",\n})\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"id\"], result.channel[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->update('chn_123456789', [\n    'name' => 'Marketing News',\n]);\necho $channel['id'] . ' ' . $channel['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateChannelParams params = new UpdateChannelParams();\nparams.name = \"Marketing News\";\nvar channel = reloop.contacts.channels.update(\"chn_123456789\", params);\nSystem.out.println(channel.id + \" \" + channel.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.UpdateAsync(\"chn_123456789\", new Dictionary<string, object?> { [\"name\"] = \"Marketing News\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nchannel, _ := client.Contacts.Channels.Update(\"chn_123456789\", map[string]interface{\"name\": \"Marketing News\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().update(\"chn_123456789\", UpdateChannelParams { name: Some(\"Marketing News\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nchannel = reloop.contacts.channels.update(\"chn_123456789\", name: \"Marketing News\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, channel} = Reloop.Services.ContactChannels.update(client, \"chn_123456789\", %{name: \"Marketing News\"})"
+		}
+	],
+	"postApiContactsV1ChannelByChannel_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.addContact(\n  \"chn_123456789\",\n  { email: \"john.doe@example.com\", subscription: \"opt_in\" },\n);\n\nif (channelError) throw channelError;\n\nconsole.log(channel.subscriptionId, channel.contact.id);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/channel/chn_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"john.doe@example.com\",\"subscription\": \"opt_in\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.addContact(\"chn_123456789\", {\n  \"email\": \"john.doe@example.com\",\n  \"subscription\": \"opt_in\",\n})\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"subscriptionId\"], result.channel[\"contact\"].id)"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->addContact('chn_123456789', [\n    'email' => 'john.doe@example.com',\n    'subscription' => 'opt_in',\n]);\necho $channel['subscriptionId'] . ' ' . $channel['contact'].id . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nAddChannelContactParams params = new AddChannelContactParams();\nparams.email = \"john.doe@example.com\";\nparams.subscription = \"opt_in\";\nvar channel = reloop.contacts.channels.addContact(\"chn_123456789\", params);\nSystem.out.println(channel.subscriptionId + \" \" + channel.contact.id);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.AddContactAsync(\"chn_123456789\", new Dictionary<string, object?> { [\"email\"] = \"john.doe@example.com\", [\"subscription\"] = \"opt_in\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Channels.AddContact(\"chn_123456789\", map[string]interface{\"email\": \"john.doe@example.com\", \"subscription\": \"opt_in\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().add_contact(\"chn_123456789\", AddContactToChannelParams { email: Some(\"john.doe@example.com\".to_string()), subscription: Some(\"opt_in\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.channels.add_contact(\"chn_123456789\", email: \"john.doe@example.com\", subscription: \"opt_in\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactChannels.add_contact(client, \"chn_123456789\", %{email: \"john.doe@example.com\", subscription: \"opt_in\"})"
+		}
+	],
+	"postApiContactsV1GroupByGroup_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.addContact(\n  \"grp_123456789\",\n  { email: \"john.doe@example.com\" },\n);\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/group/grp_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"john.doe@example.com\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.addContact(\"grp_123456789\", {\n  \"email\": \"john.doe@example.com\",\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->addContact('grp_123456789', [\n    'email' => 'john.doe@example.com',\n]);\necho $group['id'] . ' ' . $group['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nAddGroupContactParams params = new AddGroupContactParams();\nparams.email = \"john.doe@example.com\";\nvar group = reloop.contacts.groups.addContact(\"grp_123456789\", params);\nSystem.out.println(group.id + \" \" + group.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Groups.AddContactAsync(\"grp_123456789\", new Dictionary<string, object?> { [\"email\"] = \"john.doe@example.com\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Groups.AddContact(\"grp_123456789\", map[string]interface{\"email\": \"john.doe@example.com\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().groups().add_contact(\"grp_123456789\", AddContactToGroupParams { email: Some(\"john.doe@example.com\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.groups.add_contact(\"grp_123456789\", email: \"john.doe@example.com\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactGroups.add_contact(client, \"grp_123456789\", %{email: \"john.doe@example.com\"})"
+		}
+	],
+	"postApiContactsV1Create": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contact, contactError } = await reloop.contacts.create({\n  email: \"john.doe@example.com\",\n  firstName: \"John\",\n  lastName: \"Doe\",\n  status: \"subscribed\",\n  properties: { company: \"Reloop\", role: \"Developer\" },\n  groupIds: [\"grp_123456789\"],\n  channels: [{ channelId: \"chn_123456789\", subscription: \"opt_in\" }],\n});\nif (contactError) throw contactError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/create \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"john.doe@example.com\",\"firstName\": \"John\",\"lastName\": \"Doe\",\"status\": \"subscribed\",\"properties\": {\"company\": \"Reloop\",\"role\": \"Developer\"},\"groupIds\": [\"grp_123456789\"],\"channels\": [{\"channelId\": \"chn_123456789\",\"subscription\": \"opt_in\"}]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.create({\n  \"email\": \"john.doe@example.com\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"status\": \"subscribed\",\n  \"properties\": {\n    \"company\": \"Reloop\",\n    \"role\": \"Developer\",\n  },\n  \"groupIds\": [\"grp_123456789\"],\n  \"channels\": [\n    {\n      \"channelId\": \"chn_123456789\",\n      \"subscription\": \"opt_in\",\n    },\n  ],\n})\nif result.contact_error:\n    raise result.contact_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contact = $reloop->contacts->create([\n    'email' => 'john.doe@example.com',\n    'firstName' => 'John',\n    'lastName' => 'Doe',\n    'status' => 'subscribed',\n    'properties' => [\n        'company' => 'Reloop',\n        'role' => 'Developer',\n    ],\n    'groupIds' => ['grp_123456789'],\n    'channels' => [\n        [\n            'channelId' => 'chn_123456789',\n            'subscription' => 'opt_in',\n        ],\n    ],\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateContactParams params = new CreateContactParams();\nparams.email = \"john.doe@example.com\";\nparams.firstName = \"John\";\nparams.lastName = \"Doe\";\nparams.status = \"subscribed\";\nparams.properties = Map.of(\"company\", \"Reloop\", \"role\", \"Developer\");\nparams.groupIds = List.of(\"grp_123456789\");\nparams.channels = List.of(Map.of(\"channelId\", \"chn_123456789\", \"subscription\", \"opt_in\"));\nvar contact = reloop.contacts.create(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar contact = await reloop.Contacts.CreateAsync(new Dictionary<string, object?>\n{\n    [\"email\"] = \"john.doe@example.com\",\n    [\"firstName\"] = \"John\",\n    [\"lastName\"] = \"Doe\",\n    [\"status\"] = \"subscribed\",\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ncontact, _ := client.Contacts.Create(map[string]interface{}{\n    \"email\": \"john.doe@example.com\",\n    \"firstName\": \"John\",\n    \"lastName\": \"Doe\",\n    \"status\": \"subscribed\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().create(CreateContactParams {\n        email: \"john.doe@example.com\".to_string(),\n        first_name: Some(\"John\".to_string()),\n        last_name: Some(\"Doe\".to_string()),\n        status: Some(ContactStatus::Subscribed),\n        ..Default::default()\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ncontact = reloop.contacts.create(\n  email: \"john.doe@example.com\",\n  first_name: \"John\",\n  last_name: \"Doe\",\n  status: \"subscribed\",\n  properties: { company: \"Reloop\", role: \"Developer\" },\n  group_ids: [\"grp_123456789\"],\n  channels: [{ channel_id: \"chn_123456789\", subscription: \"opt_in\" }],\n)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, contact} = Reloop.Services.Contacts.create(client, %{\n  email: \"john.doe@example.com\",\n  first_name: \"John\",\n  last_name: \"Doe\",\n  status: \"subscribed\",\n  properties: %{company: \"Reloop\", role: \"Developer\"},\n  group_ids: [\"grp_123456789\"],\n  channels: [%{channel_id: \"chn_123456789\", subscription: \"opt_in\"}]\n})"
+		}
+	],
+	"deleteApiContactsV1ByContact_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contact, contactError } = await reloop.contacts.delete(\"con_123456789\");\nif (contactError) throw contactError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/contacts/v1/con_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.delete(\"con_123456789\")\nif result.contact_error:\n    raise result.contact_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contact = $reloop->contacts->delete('con_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar contact = reloop.contacts.delete(\"con_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.DeleteAsync(\"con_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Delete(\"con_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().delete(\"con_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.delete(\"con_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Contacts.delete(client, \"con_123456789\")"
+		}
+	],
+	"getApiContactsV1RetrieveByContact_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contact, contactError } = await reloop.contacts.get(\"con_123456789\");\nif (contactError) throw contactError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/retrieve/con_123456789\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.get(\"con_123456789\")\nif result.contact_error:\n    raise result.contact_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contact = $reloop->contacts->get('con_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar contact = reloop.contacts.get(\"con_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.GetAsync(\"con_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Get(\"con_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().get(\"con_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.get(\"con_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Contacts.get(client, \"con_123456789\")"
+		}
+	],
+	"getApiContactsV1List": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contacts, contactError } = await reloop.contacts.list({\n  page: 1,\n  limit: 10,\n  status: \"subscribed\",\n});\nif (contactError) throw contactError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/list?page=1&limit=10&status=subscribed\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.list({\n  \"page\": 1,\n  \"limit\": 10,\n  \"status\": \"subscribed\",\n})\nif result.contact_error:\n    raise result.contact_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contacts = $reloop->contacts->list([\n    'page' => 1,\n    'limit' => 10,\n    'status' => 'subscribed',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListContactsParams params = new ListContactsParams();\nparams.page = 1;\nparams.limit = 10;\nparams.status = \"subscribed\";\nvar contacts = reloop.contacts.list(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar contacts = await reloop.Contacts.ListAsync(new Dictionary<string, object?>\n{\n    [\"page\"] = 1,\n    [\"limit\"] = 10,\n    [\"status\"] = \"subscribed\",\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ncontacts, _ := client.Contacts.List(map[string]interface{}{\n    \"page\": 1,\n    \"limit\": 10,\n    \"status\": \"subscribed\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().list(Some(ListContactsParams {\n        page: Some(1),\n        limit: Some(10),\n        status: Some(ContactStatus::Subscribed),\n        ..Default::default()\n    })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ncontacts = reloop.contacts.list(page: 1, limit: 10, status: \"subscribed\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, contacts} = Reloop.Services.Contacts.list(client, %{page: 1, limit: 10, status: \"subscribed\"})"
+		}
+	],
+	"deleteApiContactsV1GroupByGroup_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.removeContact(\n  \"grp_123456789\",\n  { email: \"john.doe@example.com\" },\n);\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/contacts/v1/group/grp_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"john.doe@example.com\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.removeContact(\"grp_123456789\", {\n  \"email\": \"john.doe@example.com\",\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->removeContact('grp_123456789', [\n    'email' => 'john.doe@example.com',\n]);\necho $group['id'] . ' ' . $group['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nRemoveGroupContactParams params = new RemoveGroupContactParams();\nparams.email = \"john.doe@example.com\";\nvar group = reloop.contacts.groups.removeContact(\"grp_123456789\", params);\nSystem.out.println(group.id + \" \" + group.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Groups.RemoveContactAsync(\"grp_123456789\", new Dictionary<string, object?> { [\"email\"] = \"john.doe@example.com\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Groups.RemoveContact(\"grp_123456789\", map[string]interface{\"email\": \"john.doe@example.com\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().groups().remove_contact(\"grp_123456789\", RemoveContactFromGroupParams { email: Some(\"john.doe@example.com\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.groups.remove_contact(\"grp_123456789\", email: \"john.doe@example.com\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactGroups.remove_contact(client, \"grp_123456789\", %{email: \"john.doe@example.com\"})"
+		}
+	],
+	"patchApiContactsV1ChannelByChannel_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { channel, channelError } = await reloop.contacts.channels.updateSubscription(\n  \"chn_123456789\",\n  { email: \"john.doe@example.com\", subscription: \"opt_out\" },\n);\n\nif (channelError) throw channelError;\n\nconsole.log(channel.status, channel.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/contacts/v1/channel/chn_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"email\": \"john.doe@example.com\",\"subscription\": \"opt_out\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.channels.updateSubscription(\"chn_123456789\", {\n  \"email\": \"john.doe@example.com\",\n  \"subscription\": \"opt_out\",\n})\n\nif result.channel_error:\n    raise result.channel_error\n\nprint(result.channel[\"status\"], result.channel[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$channel = $reloop->contacts->channels->updateSubscription('chn_123456789', [\n    'email' => 'john.doe@example.com',\n    'subscription' => 'opt_out',\n]);\necho $channel['status'] . ' ' . $channel['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateChannelSubscriptionParams params = new UpdateChannelSubscriptionParams();\nparams.email = \"john.doe@example.com\";\nparams.subscription = \"opt_out\";\nvar channel = reloop.contacts.channels.updateSubscription(\"chn_123456789\", params);\nSystem.out.println(channel.status + \" \" + channel.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Channels.UpdateSubscriptionAsync(\"chn_123456789\", new Dictionary<string, object?> { [\"email\"] = \"john.doe@example.com\", [\"subscription\"] = \"opt_out\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Channels.UpdateSubscription(\"chn_123456789\", map[string]interface{\"email\": \"john.doe@example.com\", \"subscription\": \"opt_out\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().channels().update_subscription(\"chn_123456789\", UpdateContactChannelParams { email: Some(\"john.doe@example.com\".to_string()), subscription: \"opt_out\".to_string(), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.channels.update_subscription(\"chn_123456789\", email: \"john.doe@example.com\", subscription: \"opt_out\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactChannels.update_subscription(client, \"chn_123456789\", %{email: \"john.doe@example.com\", subscription: \"opt_out\"})"
+		}
+	],
+	"patchApiContactsV1ByContact_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contact, contactError } = await reloop.contacts.update(\"con_123456789\", { firstName: \"Jane\" });\nif (contactError) throw contactError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/contacts/v1/con_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"firstName\": \"Jane\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.update(\"con_123456789\", {\n  \"firstName\": \"Jane\",\n})\nif result.contact_error:\n    raise result.contact_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contact = $reloop->contacts->update('con_123456789', [\n    'firstName' => 'Jane',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateContactParams params = new UpdateContactParams();\nparams.firstName = \"Jane\";\nvar contact = reloop.contacts.update(\"con_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.UpdateAsync(\"con_123456789\", new Dictionary<string, object?> { [\"firstName\"] = \"Jane\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ncontact, _ := client.Contacts.Update(\"con_123456789\", map[string]interface{\"firstName\": \"Jane\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().update(\"con_123456789\", UpdateContactParams { first_name: Some(\"Jane\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ncontact = reloop.contacts.update(\"con_123456789\", first_name: \"Jane\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, contact} = Reloop.Services.Contacts.update(client, \"con_123456789\", %{first_name: \"Jane\"})"
+		}
+	],
+	"postApiContactsV1GroupsCreate": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.create({\n  name: \"Beta Testers\",\n});\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/groups/create \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Beta Testers\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.create({\n  \"name\": \"Beta Testers\",\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->create([\n    'name' => 'Beta Testers',\n]);\necho $group['id'] . ' ' . $group['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateGroupParams params = new CreateGroupParams();\nparams.name = \"Beta Testers\";\nvar group = reloop.contacts.groups.create(params);\nSystem.out.println(group.id + \" \" + group.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.CreateGroupAsync(new Dictionary<string, object?> { [\"name\"] = \"Beta Testers\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ngroup, _ := client.Contacts.CreateGroup(map[string]interface{}{\"name\": \"Beta Testers\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().create_group(CreateGroupParams { name: \"Beta Testers\".to_string() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ngroup = reloop.contacts.create_group(name: \"Beta Testers\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, group} = Reloop.Services.Contacts.create_group(client, %{name: \"Beta Testers\"})"
+		}
+	],
+	"deleteApiContactsV1GroupsByGroup_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.delete(\"grp_123456789\");\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/contacts/v1/groups/grp_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.delete(\"grp_123456789\")\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->delete('grp_123456789');\necho $group['id'] . ' ' . $group['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar group = reloop.contacts.groups.delete(\"grp_123456789\");\nSystem.out.println(group.id + \" \" + group.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.DeleteGroupAsync(\"grp_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.DeleteGroup(\"grp_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().delete_group(\"grp_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.delete_group(\"grp_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Contacts.delete_group(client, \"grp_123456789\")"
+		}
+	],
+	"getApiContactsV1GroupsByGroup_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.get(\"grp_123456789\");\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/groups/grp_123456789\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.get(\"grp_123456789\")\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->get('grp_123456789');\necho $group['id'] . ' ' . $group['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar group = reloop.contacts.groups.get(\"grp_123456789\");\nSystem.out.println(group.id + \" \" + group.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.GetGroupAsync(\"grp_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ngroup, _ := client.Contacts.GetGroup(\"grp_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().get_group(\"grp_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ngroup = reloop.contacts.get_group(\"grp_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, group} = Reloop.Services.Contacts.get_group(client, \"grp_123456789\")"
+		}
+	],
+	"getApiContactsV1GroupsByGroup_idContacts": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { contacts, groupError } = await reloop.contacts.groups.listContacts(\n  \"grp_123456789\",\n  { page: 1, limit: 10 },\n);\n\nif (groupError) throw groupError;\n\nconsole.log(contacts.total, contacts.contacts);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/groups/grp_123456789/contacts?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.listContacts(\"grp_123456789\", {\n  \"page\": 1,\n  \"limit\": 10,\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.contacts[\"total\"], result.contacts[\"contacts\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$contacts = $reloop->contacts->groups->listContacts('grp_123456789', [\n    'page' => 1,\n    'limit' => 10,\n]);\necho $contacts['total'] . ' ' . $contacts['contacts'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListGroupContactsParams params = new ListGroupContactsParams();\nparams.page = 1;\nparams.limit = 10;\nvar contacts = reloop.contacts.groups.listContacts(\"grp_123456789\", params);\nSystem.out.println(contacts.total + \" \" + contacts.contacts);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.Groups.ListContactsAsync(\"grp_123456789\", new Dictionary<string, object?> { [\"page\"] = 1, [\"limit\"] = 10 });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.Groups.ListContacts(\"grp_123456789\", map[string]interface{\"page\": 1, \"limit\": 10})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().groups().list_contacts(\"grp_123456789\", Some(ListContactsParams { page: Some(1), limit: Some(10), ..Default::default() })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.groups.list_contacts(\"grp_123456789\", page: 1, limit: 10)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.ContactGroups.list_contacts(client, \"grp_123456789\", %{page: 1, limit: 10})"
+		}
+	],
+	"getApiContactsV1GroupsList": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { groups, groupError } = await reloop.contacts.groups.list({\n  page: 1,\n  limit: 10,\n});\n\nif (groupError) throw groupError;\n\nconsole.log(groups.total, groups.groups);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/groups/list?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.list({\n  \"page\": 1,\n  \"limit\": 10,\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.groups[\"total\"], result.groups[\"groups\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$groups = $reloop->contacts->groups->list([\n    'page' => 1,\n    'limit' => 10,\n]);\necho $groups['total'] . ' ' . $groups['groups'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListGroupsParams params = new ListGroupsParams();\nparams.page = 1;\nparams.limit = 10;\nvar groups = reloop.contacts.groups.list(params);\nSystem.out.println(groups.total + \" \" + groups.groups);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.ListGroupsAsync(new Dictionary<string, object?> { [\"page\"] = 1, [\"limit\"] = 10 });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ngroups, _ := client.Contacts.ListGroups(map[string]interface{}{\"page\": 1, \"limit\": 10})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().list_groups(Some(ListGroupsParams { page: Some(1), limit: Some(10), ..Default::default() })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ngroups = reloop.contacts.list_groups(page: 1, limit: 10)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, groups} = Reloop.Services.Contacts.list_groups(client, %{page: 1, limit: 10})"
+		}
+	],
+	"patchApiContactsV1GroupsByGroup_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { group, groupError } = await reloop.contacts.groups.update(\n  \"grp_123456789\",\n  { name: \"Loyal Customers\" },\n);\n\nif (groupError) throw groupError;\n\nconsole.log(group.id, group.name);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/contacts/v1/groups/grp_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"Loyal Customers\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.groups.update(\"grp_123456789\", {\n  \"name\": \"Loyal Customers\",\n})\n\nif result.group_error:\n    raise result.group_error\n\nprint(result.group[\"id\"], result.group[\"name\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$group = $reloop->contacts->groups->update('grp_123456789', [\n    'name' => 'Loyal Customers',\n]);\necho $group['id'] . ' ' . $group['name'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateGroupParams params = new UpdateGroupParams();\nparams.name = \"Loyal Customers\";\nvar group = reloop.contacts.groups.update(\"grp_123456789\", params);\nSystem.out.println(group.id + \" \" + group.name);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.UpdateGroupAsync(\"grp_123456789\", new Dictionary<string, object?> { [\"name\"] = \"Loyal Customers\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ngroup, _ := client.Contacts.UpdateGroup(\"grp_123456789\", map[string]interface{\"name\": \"Loyal Customers\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().update_group(\"grp_123456789\", UpdateGroupParams { name: \"Loyal Customers\".to_string() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ngroup = reloop.contacts.update_group(\"grp_123456789\", name: \"Loyal Customers\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, group} = Reloop.Services.Contacts.update_group(client, \"grp_123456789\", %{name: \"Loyal Customers\"})"
+		}
+	],
+	"postApiContactsV1PropertiesCreate": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { property, propertyError } = await reloop.contacts.properties.create({\n  name: \"company_name\",\n  type: \"string\",\n  fallbackValue: \"Unknown\",\n});\n\nif (propertyError) throw propertyError;\n\nconsole.log(property.id, property.propertyName);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/contacts/v1/properties/create \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"name\": \"company_name\",\"type\": \"string\",\"fallbackValue\": \"Unknown\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.properties.create({\n  \"name\": \"company_name\",\n  \"type\": \"string\",\n  \"fallbackValue\": \"Unknown\",\n})\n\nif result.property_error:\n    raise result.property_error\n\nprint(result.property[\"id\"], result.property[\"propertyName\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$property = $reloop->contacts->properties->create([\n    'name' => 'company_name',\n    'type' => 'string',\n    'fallbackValue' => 'Unknown',\n]);\necho $property['id'] . ' ' . $property['propertyName'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreatePropertyParams params = new CreatePropertyParams();\nparams.name = \"company_name\";\nparams.type = \"string\";\nparams.fallbackValue = \"Unknown\";\nvar property = reloop.contacts.properties.create(params);\nSystem.out.println(property.id + \" \" + property.propertyName);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.CreatePropertyAsync(new Dictionary<string, object?>\n{\n    [\"name\"] = \"company_name\",\n    [\"type\"] = \"string\",\n    [\"fallbackValue\"] = \"Unknown\",\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nproperty, _ := client.Contacts.CreateProperty(map[string]interface{}{\n    \"name\": \"company_name\",\n    \"type\": \"string\",\n    \"fallbackValue\": \"Unknown\",\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().create_property(CreatePropertyParams {\n        name: \"company_name\".to_string(),\n        property_type: PropertyType::String,\n        fallback_value: Some(\"Unknown\".to_string()),\n        ..Default::default()\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nproperty = reloop.contacts.create_property(\n  name: \"company_name\",\n  type: \"string\",\n  fallback_value: \"Unknown\",\n)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, property} = Reloop.Services.Contacts.create_property(client, %{\n  name: \"company_name\",\n  type: \"string\",\n  fallback_value: \"Unknown\"\n})"
+		}
+	],
+	"deleteApiContactsV1PropertiesByContact_property_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { property, propertyError } = await reloop.contacts.properties.delete(\n  \"prop_123456789\",\n);\n\nif (propertyError) throw propertyError;\n\nconsole.log(property.id, property.success);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/contacts/v1/properties/prop_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.properties.delete(\"prop_123456789\")\n\nif result.property_error:\n    raise result.property_error\n\nprint(result.property[\"id\"], result.property[\"success\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$property = $reloop->contacts->properties->delete('prop_123456789');\necho $property['id'] . ' ' . $property['success'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar property = reloop.contacts.properties.delete(\"prop_123456789\");\nSystem.out.println(property.id + \" \" + property.success);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.DeletePropertyAsync(\"prop_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\n_, _ = client.Contacts.DeleteProperty(\"prop_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().delete_property(\"prop_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nreloop.contacts.delete_property(\"prop_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Contacts.delete_property(client, \"prop_123456789\")"
+		}
+	],
+	"getApiContactsV1PropertiesList": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { properties, propertyError } = await reloop.contacts.properties.list({\n  page: 1,\n  limit: 10,\n});\n\nif (propertyError) throw propertyError;\n\nconsole.log(properties.total, properties.properties);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/contacts/v1/properties/list?page=1&limit=10\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.properties.list({\n  \"page\": 1,\n  \"limit\": 10,\n})\n\nif result.property_error:\n    raise result.property_error\n\nprint(result.properties[\"total\"], result.properties[\"properties\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$properties = $reloop->contacts->properties->list([\n    'page' => 1,\n    'limit' => 10,\n]);\necho $properties['total'] . ' ' . $properties['properties'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListPropertiesParams params = new ListPropertiesParams();\nparams.page = 1;\nparams.limit = 10;\nvar properties = reloop.contacts.properties.list(params);\nSystem.out.println(properties.total + \" \" + properties.properties);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.ListPropertiesAsync(new Dictionary<string, object?> { [\"page\"] = 1, [\"limit\"] = 10 });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nproperties, _ := client.Contacts.ListProperties(map[string]interface{}{\"page\": 1, \"limit\": 10})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().list_properties(Some(ListPropertiesParams { page: Some(1), limit: Some(10), ..Default::default() })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nproperties = reloop.contacts.list_properties(page: 1, limit: 10)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, properties} = Reloop.Services.Contacts.list_properties(client, %{page: 1, limit: 10})"
+		}
+	],
+	"patchApiContactsV1PropertiesByContact_property_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { property, propertyError } = await reloop.contacts.properties.update(\n  \"prop_123456789\",\n  { fallbackValue: \"N/A\" },\n);\n\nif (propertyError) throw propertyError;\n\nconsole.log(property.id, property.defaultValue);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/contacts/v1/properties/prop_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"fallbackValue\": \"N/A\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.contacts.properties.update(\"prop_123456789\", {\n  \"fallbackValue\": \"N/A\",\n})\n\nif result.property_error:\n    raise result.property_error\n\nprint(result.property[\"id\"], result.property[\"defaultValue\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$property = $reloop->contacts->properties->update('prop_123456789', [\n    'fallbackValue' => 'N/A',\n]);\necho $property['id'] . ' ' . $property['defaultValue'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdatePropertyParams params = new UpdatePropertyParams();\nparams.fallbackValue = \"N/A\";\nvar property = reloop.contacts.properties.update(\"prop_123456789\", params);\nSystem.out.println(property.id + \" \" + property.defaultValue);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nawait reloop.Contacts.UpdatePropertyAsync(\"prop_123456789\", new Dictionary<string, object?> { [\"fallbackValue\"] = \"N/A\" });"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nproperty, _ := client.Contacts.UpdateProperty(\"prop_123456789\", map[string]interface{\"fallbackValue\": \"N/A\"})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.contacts().update_property(\"prop_123456789\", UpdatePropertyParams { fallback_value: Some(\"N/A\".to_string()), ..Default::default() }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nproperty = reloop.contacts.update_property(\"prop_123456789\", fallback_value: \"N/A\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, property} = Reloop.Services.Contacts.update_property(client, \"prop_123456789\", %{fallback_value: \"N/A\"})"
+		}
+	]
+}
