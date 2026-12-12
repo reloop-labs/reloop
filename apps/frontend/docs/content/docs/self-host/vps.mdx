@@ -99,7 +99,29 @@ Answer yes to the storage prompt and supply the endpoint, access key, secret key
 Answer no and file uploads stay off. To turn them on later, set the `S3_*` values and `COMPOSE_PROFILES=storage` in `/opt/reloop/.env`, then run `reloop restart`.
 
 > [!NOTE]
-> The bucket must serve objects publicly over HTTP. Reloop hands out file URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}`, so anything the dashboard uploads has to be readable at that address.
+> The bucket must serve objects publicly over HTTP. Reloop hands out file URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}`, so anything the dashboard uploads has to be readable at that address. If your provider serves public files from a different address, set `S3_PUBLIC_URL` and the URLs become `{S3_PUBLIC_URL}/{path}`, without the bucket name.
+
+### Cloudflare R2
+
+R2 differs from other S3 providers in two ways. Its S3 endpoint only accepts signed requests, so public files need their own address. And public access applies to a whole bucket, so private files need a second bucket.
+
+1. Create two buckets, for example `reloop-uploads` and `reloop-private`.
+2. Connect a custom domain to `reloop-uploads`. Leave public access off on `reloop-private`. The `r2.dev` URL also works, but Cloudflare rate-limits it and means it for testing only.
+3. Create an R2 API token with **Object Read & Write** access to both buckets.
+4. Set the storage values:
+
+```bash
+S3_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+S3_REGION=auto
+S3_BUCKET=reloop-uploads
+S3_PUBLIC_URL=https://files.example.com   # custom domain of reloop-uploads
+S3_PRIVATE_BUCKET=reloop-private          # emailed contact exports
+```
+
+> [!WARNING]
+> Without `S3_PRIVATE_BUCKET`, emailed contact exports are stored in the public bucket, where anyone with the exact URL can read them.
+
+You can set `S3_PRIVATE_BUCKET` on a running installation. Exports already in `S3_BUCKET` can still be downloaded and are deleted when they expire.
 
 ---
 
@@ -462,6 +484,8 @@ curl -fsSL https://reloop.sh/install.sh | sudo \
 | `RELOOP_S3` | `yes` to configure object storage, `no` to disable file uploads |
 | `RELOOP_S3_ENDPOINT` / `RELOOP_S3_ACCESS_KEY` / `RELOOP_S3_SECRET_KEY` | Object storage credentials |
 | `RELOOP_S3_BUCKET` / `RELOOP_S3_REGION` | Bucket and region |
+| `RELOOP_S3_PUBLIC_URL` | Public base URL for files when the endpoint can't serve them, e.g. Cloudflare R2 (optional) |
+| `RELOOP_S3_PRIVATE_BUCKET` | Second, non-public bucket for emailed contact exports (optional) |
 | `RELOOP_PUBLIC_IP` | Skip public address detection |
 | `RELOOP_VERSION` | Image tag to deploy (default `latest`) |
 | `RELOOP_EXISTING` | `abort`, `reconfigure` or `continue` for a re-run |

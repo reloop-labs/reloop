@@ -92,7 +92,7 @@ pub async fn upload_file(
 	.map_err(ApiError::internal)?;
 
 	tracing::info!(id = %upload.id, filename, user_id = %ctx.user_id, "File uploaded successfully");
-	let url = state.config.s3.public_url(&upload.path);
+	let url = state.config.s3.public_object_url(&upload.path);
 	Ok(Json(UploadResponse::new(upload, url)))
 }
 

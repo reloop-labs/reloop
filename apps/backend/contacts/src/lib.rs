@@ -23,10 +23,9 @@ use reloop_service::{
 	auth::{AuthConfig, Authenticator},
 	bus::Bus,
 	cache::Redis,
-	s3::S3Storage,
 };
 
-use crate::{config::Config, state::AppState};
+use crate::{config::Config, export::storage::ExportStorage, state::AppState};
 
 /// Session cache TTL in seconds (the TS `createAuthPlugin({ ttl: 5 })`).
 pub const SESSION_TTL: u64 = 5;
@@ -48,7 +47,7 @@ pub fn build_state(config: Arc<Config>) -> anyhow::Result<AppState> {
 	Ok(AppState {
 		auth: Arc::new(auth),
 		bus: Bus::new(&config.nats_url),
-		storage: S3Storage::new(&config.s3),
+		storage: ExportStorage::new(&config.s3, config.s3_private_bucket.as_deref()),
 		health: health::new_cache(),
 		config,
 		db,

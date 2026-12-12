@@ -53,7 +53,7 @@ load_existing_values() {
 		POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD REDIS_PASSWORD \
 		BETTER_AUTH_SECRET RELOOP_INTERNAL_SECRET TRACKING_SECRET PREFERENCES_SECRET \
 		WEBHOOK_ENCRYPTION_KEY WORKBENCH_USER WORKBENCH_PASS S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY \
-		S3_BUCKET S3_REGION SETUP_MODE DEFAULT_OTP DNS_RESOLVERS \
+		S3_BUCKET S3_REGION S3_PUBLIC_URL S3_PRIVATE_BUCKET SETUP_MODE DEFAULT_OTP DNS_RESOLVERS \
 		AUTH_INTERNAL_BASE_URL DISABLE_SIGNUP DISABLE_ORG_CREATION \
 		RELOOP_API_KEY RELOOP_SENDER_DOMAIN \
 		SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_SECURE \
@@ -91,6 +91,8 @@ collect_storage() {
 		S3_SECRET_KEY=""
 		S3_BUCKET=""
 		S3_REGION=""
+		S3_PUBLIC_URL=""
+		S3_PRIVATE_BUCKET=""
 		return 0
 	fi
 
@@ -109,6 +111,13 @@ collect_storage() {
 		"${PRESERVED_S3_BUCKET:-reloop-uploads}" valid_any ""
 	ask S3_REGION "S3 region" "" \
 		"${PRESERVED_S3_REGION:-us-east-1}" valid_any ""
+	ask_optional S3_PUBLIC_URL "Public URL for files" \
+		"Leave empty if the endpoint serves files publicly; required for Cloudflare R2" \
+		"${PRESERVED_S3_PUBLIC_URL:-}" valid_url \
+		"Enter a full URL including https://"
+	ask_optional S3_PRIVATE_BUCKET "Private bucket for contact exports" \
+		"Leave empty to keep them in $S3_BUCKET; needed for Cloudflare R2, where that whole bucket is public" \
+		"${PRESERVED_S3_PRIVATE_BUCKET:-}" valid_any ""
 }
 
 collect_configuration() {
@@ -119,6 +128,8 @@ collect_configuration() {
 	S3_SECRET_KEY="${S3_SECRET_KEY:-}"
 	S3_BUCKET="${S3_BUCKET:-}"
 	S3_REGION="${S3_REGION:-}"
+	S3_PUBLIC_URL="${S3_PUBLIC_URL:-}"
+	S3_PRIVATE_BUCKET="${S3_PRIVATE_BUCKET:-}"
 
 	if [ "$EXISTING_INSTALL" = "1" ]; then
 		load_existing_values
@@ -129,7 +140,7 @@ collect_configuration() {
 		for key in RELOOP_DOMAIN RELOOP_ADMIN_EMAIL RELOOP_HTTPS RELOOP_PUBLIC_IP \
 			RELOOP_EXTERNAL_PROXY RELOOP_PROXY_PORT \
 			POSTGRES_DB POSTGRES_USER S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY \
-			S3_BUCKET S3_REGION; do
+			S3_BUCKET S3_REGION S3_PUBLIC_URL S3_PRIVATE_BUCKET; do
 			local ref="PRESERVED_$key"
 			[ -n "${!ref-}" ] && printf -v "$key" '%s' "${!ref}"
 		done
@@ -309,6 +320,8 @@ S3_ACCESS_KEY=$S3_ACCESS_KEY
 S3_SECRET_KEY=$S3_SECRET_KEY
 S3_BUCKET=$S3_BUCKET
 S3_REGION=$S3_REGION
+S3_PUBLIC_URL=$S3_PUBLIC_URL
+S3_PRIVATE_BUCKET=$S3_PRIVATE_BUCKET
 S3_FORCE_PATH_STYLE=true
 
 BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET

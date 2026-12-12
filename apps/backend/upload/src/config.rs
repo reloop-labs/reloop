@@ -1,6 +1,9 @@
 //! Environment configuration and upload limits.
 
-use reloop_service::config::{env_or, env_parse};
+use reloop_service::{
+	config::{env_or, env_parse},
+	s3::S3Config,
+};
 
 pub const MAX_FILE_SIZE: usize = 10 * 1024 * 1024;
 
@@ -23,15 +26,6 @@ pub const ALLOWED_MIME_TYPES: &[&str] = &[
 	"application/vnd.ms-excel",
 	"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
-
-pub struct S3Config {
-	pub endpoint: String,
-	pub access_key: String,
-	pub secret_key: String,
-	pub bucket: String,
-	pub region: String,
-	pub force_path_style: bool,
-}
 
 pub struct Config {
 	pub port: u16,
@@ -56,32 +50,8 @@ impl Config {
 				"RELOOP_INTERNAL_SECRET",
 				"reloop_internal_secret_default_123",
 			),
-			s3: S3Config {
-				endpoint: env_or("S3_ENDPOINT", "http://localhost:9010"),
-				access_key: env_or("S3_ACCESS_KEY", "reloop"),
-				secret_key: env_or("S3_SECRET_KEY", "reloop123"),
-				bucket: env_or("S3_BUCKET", "reloop-uploads"),
-				region: env_or("S3_REGION", "us-east-1"),
-				force_path_style: env_or("S3_FORCE_PATH_STYLE", "true") == "true",
-			},
+			s3: S3Config::from_env(),
 		}
-	}
-}
-
-impl S3Config {
-	/// The endpoint as an absolute URL. A scheme-less `S3_ENDPOINT` (e.g.
-	/// `s3.reloop.sh`) would otherwise resolve as a path under the app origin.
-	pub fn absolute_endpoint(&self) -> String {
-		let endpoint = self.endpoint.trim_end_matches('/');
-		if endpoint.starts_with("http://") || endpoint.starts_with("https://") {
-			endpoint.to_string()
-		} else {
-			format!("https://{endpoint}")
-		}
-	}
-
-	pub fn public_url(&self, key: &str) -> String {
-		format!("{}/{}/{key}", self.absolute_endpoint(), self.bucket)
 	}
 }
 
@@ -97,18 +67,44 @@ mod tests {
 			bucket: "b".into(),
 			region: "us-east-1".into(),
 			force_path_style: true,
+			public_url: None,
 		}
 	}
 
 	#[test]
 	fn public_urls_are_absolute() {
 		assert_eq!(
-			s3("s3.reloop.sh").public_url("k"),
+			s3("s3.reloop.sh").public_object_url("k"),
 			"https://s3.reloop.sh/b/k"
 		);
 		assert_eq!(
-			s3("http://localhost:9010/").public_url("k"),
+			s3("http://localhost:9010/").public_object_url("k"),
 			"http://localhost:9010/b/k"
+		);
+	}
+
+	#[test]
+	fn public_urls_use_s3_public_url_when_set() {
+		let url = |public_url: Option<&str>| {
+			S3Config {
+				public_url: public_url.map(Into::into),
+				..s3("https://s3.example.com")
+			}
+			.public_object_url("k")
+		};
+		assert_eq!(url(None), "https://s3.example.com/b/k");
+		assert_eq!(url(Some("")), "https://s3.example.com/b/k");
+		assert_eq!(
+			url(Some("https://files.example.com")),
+			"https://files.example.com/k"
+		);
+		assert_eq!(
+			url(Some("https://files.example.com/")),
+			"https://files.example.com/k"
+		);
+		assert_eq!(
+			url(Some("files.example.com")),
+			"https://files.example.com/k"
 		);
 	}
 }

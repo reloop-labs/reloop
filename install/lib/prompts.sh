@@ -63,6 +63,43 @@ ask() {
 	done
 }
 
+# Like `ask`, but the answer may be empty. Enter keeps an existing value;
+# `none` clears it.
+ask_optional() {
+	local var="$1" label="$2" hint="$3" default="$4" validator="$5" errhint="$6"
+	local answer
+
+	if [ -n "${!var-}" ]; then
+		ask "$@"
+		return 0
+	fi
+
+	if [ "$NONINTERACTIVE" = "1" ]; then
+		printf -v "$var" '%s' "$default"
+		[ -z "$default" ] || ok "$label: $default"
+		return 0
+	fi
+
+	while true; do
+		if [ -n "$default" ]; then
+			prompt_label "$label [$default] (type none to clear):" "$hint"
+		else
+			prompt_label "$label (optional):" "$hint"
+		fi
+		printf '> '
+		if ! read_line answer; then
+			die "Standard input closed while waiting for an answer."
+		fi
+		[ -z "$answer" ] && answer="$default"
+		[ "$answer" = "none" ] && answer=""
+		if [ -z "$answer" ] || "$validator" "$answer"; then
+			printf -v "$var" '%s' "$answer"
+			return 0
+		fi
+		warn "$errhint"
+	done
+}
+
 ask_yes_no() {
 	local var="$1" label="$2" default="$3" current answer suffix
 

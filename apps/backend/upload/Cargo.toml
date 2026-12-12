@@ -6,7 +6,7 @@ publish.workspace = true
 description = "Reloop upload service: stores images and attachments on S3-compatible storage."
 
 [dependencies]
-reloop-service.workspace = true
+reloop-service = { workspace = true, features = ["s3"] }
 anyhow.workspace = true
 aws-sdk-s3.workspace = true
 axum.workspace = true
