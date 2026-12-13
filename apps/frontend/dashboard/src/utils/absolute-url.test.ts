@@ -16,6 +16,23 @@ describe("ensureAbsoluteUrl", () => {
 		expect(ensureAbsoluteUrl(blobUrl)).toBe(blobUrl);
 	});
 
+	it("keeps the host when uploads/ is at its root", () => {
+		for (const url of [
+			"https://cdn-files.example.com/uploads/2026/12/a.png",
+			"http://files.example.com/uploads/a.png",
+			"https://pub-124e.r2.dev/uploads/a.png",
+			"https://s3.example.com/uploads/a.png",
+		]) {
+			expect(ensureAbsoluteUrl(url)).toBe(url);
+		}
+		expect(ensureAbsoluteUrl("files.example.com/uploads/a.png")).toBe(
+			"https://files.example.com/uploads/a.png",
+		);
+		expect(
+			ensureAbsoluteUrl("https://reloop.sh/files.example.com/uploads/a.png"),
+		).toBe("https://files.example.com/uploads/a.png");
+	});
+
 	it("preserves valid absolute http/https URLs", () => {
 		const validS3 =
 			"https://s3.reloop.sh/reloop/uploads/2026/07/kkspseorvxubr8jzgmz6m27f.svg";
