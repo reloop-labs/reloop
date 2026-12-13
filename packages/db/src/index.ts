@@ -41,7 +41,7 @@ export {
 	type WarmupProgressView,
 	type WarmupReservation,
 	type WarmupSnapshot,
-	warmupDayNumber,
+	warmupDay,
 	warmupProgressView,
 } from "./ip-warmup";
 export {
@@ -89,11 +89,13 @@ export {
 	getSendingIp,
 	listOrganizationSendingIps,
 	listSendingIps,
+	listSharedSendingIps,
 	type OrgEgress,
 	parseSendingHostname,
 	parseSendingIpAddress,
 	presentOrganizationSendingIps,
 	resolveOrgEgress,
+	type SharedSendingIp,
 	setWarmupAction,
 	unassignDedicatedIp,
 	updateSendingIp,

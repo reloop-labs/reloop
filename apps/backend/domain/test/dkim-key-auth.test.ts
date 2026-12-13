@@ -31,6 +31,7 @@ class MemoryRedis {
 
 const SECRET = domainConfig.RELOOP_INTERNAL_SECRET;
 const calls: string[] = [];
+const bindable: (string[] | undefined)[] = [];
 
 async function setup() {
 	const redis = new MemoryRedis();
@@ -51,8 +52,9 @@ async function setup() {
 	const app = new Elysia().use(apiErrorsPlugin()).use(
 		createDkimKeyRoute({
 			auth,
-			getDkimKey: async ({ organizationId }) => {
+			getDkimKey: async ({ organizationId, bindableIps }) => {
 				calls.push(organizationId);
+				bindable.push(bindableIps);
 				return {
 					selector: "reloop",
 					privateKey: "-----BEGIN PRIVATE KEY-----",
@@ -62,12 +64,12 @@ async function setup() {
 			},
 		}),
 	);
-	const call = (headers: Record<string, string>) =>
+	const call = (headers: Record<string, string>, body: object = {}) =>
 		app.handle(
 			new Request("http://localhost/dkim-key", {
 				method: "POST",
 				headers: { "content-type": "application/json", ...headers },
-				body: JSON.stringify({ domainName: "example.com" }),
+				body: JSON.stringify({ domainName: "example.com", ...body }),
 			}),
 		);
 	return { apiKey, call };
@@ -115,5 +117,19 @@ describe("POST /dkim-key auth", () => {
 		});
 		expect(res.status).toBe(200);
 		expect(calls).toEqual(["org_key"]);
+	});
+
+	test("passes on the bindable IPs, telling none apart from unknown", async () => {
+		bindable.length = 0;
+		const { call } = await setup();
+		const headers = {
+			"x-internal-secret": SECRET,
+			"x-organization-id": "org_internal",
+			"x-user-id": "system",
+		};
+		await call(headers, { bindableIps: "203.0.113.7,203.0.113.8" });
+		await call(headers, { bindableIps: "" });
+		await call(headers);
+		expect(bindable).toEqual([["203.0.113.7", "203.0.113.8"], [], undefined]);
 	});
 });

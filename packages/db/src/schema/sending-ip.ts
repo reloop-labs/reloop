@@ -4,6 +4,7 @@ import {
 	boolean,
 	foreignKey,
 	index,
+	integer,
 	jsonb,
 	pgEnum,
 	pgTable,
@@ -133,6 +134,8 @@ export const ipWarmup = pgTable(
 			.notNull()
 			.default(sql`'{}'::jsonb`),
 		dailyWindowStart: timestamp("daily_window_start").notNull().defaultNow(),
+		/** UTC days with at least one send, before the current daily window. */
+		daysSent: integer("days_sent").notNull().default(0),
 		createdAt: timestamp("created_at").notNull().defaultNow(),
 		updatedAt: timestamp("updated_at").notNull().defaultNow(),
 	},

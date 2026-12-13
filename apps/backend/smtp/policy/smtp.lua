@@ -404,7 +404,11 @@ local function apply_reloop_logic(msg, api_key, source)
         :header("x-api-key", api_key)
     end
     return req
-      :body(kumo.serde.json_encode({ domainName = domain, recipients = to_emails }))
+      :body(kumo.serde.json_encode({
+        domainName = domain,
+        recipients = to_emails,
+        bindableIps = egress.bindable_ips(egress_source_map),
+      }))
       :send()
   end)
 

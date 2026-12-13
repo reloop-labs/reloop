@@ -29,14 +29,40 @@ local get_relay = kumo.memoize(fetch_relay, {
   capacity = 1000,
 })
 
+local function fetch_shared_ips()
+  local client = kumo.http.build_client({})
+  local resp = client:get(constants.kumomta_url .. '/v1/shared-ips')
+    :header('User-Agent', 'ReloopSmtp/1.0')
+    :header('x-internal-secret', constants.internal_secret)
+    :send()
+  local code = resp:status_code()
+  if code ~= 200 then
+    error('shared-ips lookup failed: status=' .. tostring(code))
+  end
+  return kumo.serde.json_parse(resp:text()).items
+end
+
+local get_shared_ips = kumo.memoize(fetch_shared_ips, {
+  name = 'shared_sending_ips',
+  ttl = '60 seconds',
+  capacity = 1,
+})
+
 kumo.on('get_egress_pool', function(pool_name)
   local make = kumo.make_egress_pool or function(t) return t end
-  return make {
-    name = pool_name,
-    entries = {
-      { name = pool_name },
-    },
-  }
+  local _, address = egress.split(pool_name)
+  local entries = { { name = pool_name } }
+  -- Dedicated and relay pools have one source. So does the shared pool when no
+  -- extra IP is mapped, in which case there is nothing to look up.
+  if not address and pool_name ~= egress.RELAY_POOL and next(egress_source_map) then
+    local ok, shared_ips = pcall(get_shared_ips)
+    if ok then
+      entries = egress.shared_entries(pool_name, shared_ips, egress_source_map)
+    else
+      print("[EGRESS] " .. tostring(shared_ips) .. ", using host default address")
+    end
+  end
+  return make { name = pool_name, entries = entries }
 end)
 
 kumo.on('get_queue_config', function(domain, tenant, campaign, routing_domain)
@@ -56,6 +82,7 @@ kumo.on('get_queue_config', function(domain, tenant, campaign, routing_domain)
   local provider_id = byo.provider_id_from_routing_domain(routing_domain)
   if provider_id then
     local relay = get_relay(provider_id)
+    queue.egress_pool = egress.RELAY_POOL
     queue.protocol = {
       smtp = {
         mx_list = { byo.mx_entry(relay) },
@@ -113,7 +140,7 @@ end)
 
 kumo.on('get_egress_source', function(source_name)
   local make = kumo.make_egress_source or function(t) return t end
-  -- Dedicated IPs bind their mapped local address and EHLO as the IP's own
+  -- Dedicated and shared IPs bind their mapped local address and EHLO as the IP's own
   -- hostname (must match its PTR). An IP dropped from EGRESS_SOURCE_MAP while
   -- mail was queued falls back to the host default address.
   local source = egress.source(source_name, egress_source_map, constants.hostname)
