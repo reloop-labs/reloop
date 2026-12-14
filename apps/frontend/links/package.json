@@ -6,7 +6,8 @@
 		"dev": "next dev --turbopack --port=3005",
 		"build": "next build",
 		"start": "next start",
-		"lint": "next lint"
+		"lint": "next lint",
+		"test": "bun test test/"
 	},
 	"dependencies": {
 		"@reloop/auth": "workspace:*",
