@@ -121,7 +121,10 @@ S3_PRIVATE_BUCKET=reloop-private          # emailed contact exports
 > [!WARNING]
 > Without `S3_PRIVATE_BUCKET`, emailed contact exports are stored in the public bucket, where anyone with the exact URL can read them.
 
-You can set `S3_PRIVATE_BUCKET` on a running installation. Exports already in `S3_BUCKET` can still be downloaded and are deleted when they expire.
+You can set `S3_PRIVATE_BUCKET` on a running installation. Exports already in `S3_BUCKET` stay there, can still be downloaded and are deleted when they expire, within 8 days.
+
+> [!WARNING]
+> If `S3_BUCKET` already holds exports, don't make it public yet. Set `S3_PRIVATE_BUCKET` first, run `reloop restart`, and wait until the `exports/` folder in `S3_BUCKET` is empty. To go faster, delete that folder yourself. The download links in those export emails then stop working.
 
 ---
 
