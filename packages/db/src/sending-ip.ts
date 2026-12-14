@@ -259,6 +259,34 @@ export async function updateSendingIp(
 	return { ok: true, ip: updated };
 }
 
+type Transaction = Parameters<
+	Parameters<DatabaseInstance["transaction"]>[0]
+>[0];
+
+/**
+ * Lock an organization's active assignments, always in id order and before
+ * any sending_ip or ip_warmup row. Sending, assigning and unassigning all
+ * start here, so they queue up instead of deadlocking, and concurrent sends
+ * cannot both claim the same warmup budget.
+ */
+function lockActiveAssignments(
+	tx: Transaction,
+	organizationId: string,
+): Promise<(typeof organizationSendingIp.$inferSelect)[]> {
+	return tx
+		.select()
+		.from(organizationSendingIp)
+		.where(
+			and(
+				eq(organizationSendingIp.organizationId, organizationId),
+				isNull(organizationSendingIp.unassignedAt),
+			),
+		)
+		.orderBy(organizationSendingIp.id)
+		.for("update")
+		.execute();
+}
+
 export type AssignDedicatedIpInput = {
 	sendingIpId: string;
 	organizationId: string;
@@ -294,6 +322,11 @@ export async function assignDedicatedIp(
 ): Promise<AssignDedicatedIpResult> {
 	const now = input.now ?? new Date();
 	return outer.transaction(async (tx) => {
+		const orgAssignments = await lockActiveAssignments(
+			tx,
+			input.organizationId,
+		);
+
 		const [lockedIp] = await tx
 			.select()
 			.from(sendingIp)
@@ -318,16 +351,6 @@ export async function assignDedicatedIp(
 		const plan = await tx.query.organizationPlan.findFirst({
 			where: eq(organizationPlan.organizationId, input.organizationId),
 		});
-
-		const orgAssignments = await tx
-			.select({ id: organizationSendingIp.id })
-			.from(organizationSendingIp)
-			.where(
-				and(
-					eq(organizationSendingIp.organizationId, input.organizationId),
-					isNull(organizationSendingIp.unassignedAt),
-				),
-			);
 
 		const check = assertCanAssignDedicatedIp({
 			ip: lockedIp ? { kind: lockedIp.kind, status: lockedIp.status } : null,
@@ -406,16 +429,21 @@ export async function unassignDedicatedIp(
 		});
 		if (!ip) return { ok: false, code: "ip_not_found" as const };
 
-		const [assignment] = await tx
-			.select()
+		const [current] = await tx
+			.select({ organizationId: organizationSendingIp.organizationId })
 			.from(organizationSendingIp)
 			.where(
 				and(
 					eq(organizationSendingIp.sendingIpId, sendingIpId),
 					isNull(organizationSendingIp.unassignedAt),
 				),
-			)
-			.for("update");
+			);
+		const orgAssignments = current
+			? await lockActiveAssignments(tx, current.organizationId)
+			: [];
+		const assignment = orgAssignments.find(
+			(row) => row.sendingIpId === sendingIpId,
+		);
 		if (!assignment) return { ok: false, code: "not_assigned" as const };
 
 		await tx
@@ -441,17 +469,9 @@ export async function unassignDedicatedIp(
 			);
 
 		if (assignment.isPrimary) {
-			const [nextPrimary] = await tx
-				.select()
-				.from(organizationSendingIp)
-				.where(
-					and(
-						eq(organizationSendingIp.organizationId, assignment.organizationId),
-						isNull(organizationSendingIp.unassignedAt),
-					),
-				)
-				.orderBy(organizationSendingIp.assignedAt)
-				.limit(1);
+			const [nextPrimary] = orgAssignments
+				.filter((row) => row.id !== assignment.id)
+				.sort((a, b) => a.assignedAt.getTime() - b.assignedAt.getTime());
 			if (nextPrimary) {
 				await tx
 					.update(organizationSendingIp)
@@ -647,19 +667,7 @@ export async function resolveOrgEgress(
 ): Promise<OrgEgress> {
 	const now = args.now ?? new Date();
 	return outer.transaction(async (tx) => {
-		// Every row is locked in id order, so concurrent sends for one
-		// organization queue up and cannot both claim the same budget.
-		const assignments = await tx
-			.select()
-			.from(organizationSendingIp)
-			.where(
-				and(
-					eq(organizationSendingIp.organizationId, organizationId),
-					isNull(organizationSendingIp.unassignedAt),
-				),
-			)
-			.orderBy(organizationSendingIp.id)
-			.for("update");
+		const assignments = await lockActiveAssignments(tx, organizationId);
 
 		const ips =
 			assignments.length > 0
