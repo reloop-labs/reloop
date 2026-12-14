@@ -2,14 +2,14 @@
 
 import type { PreferencesData } from "@reloop/links/lib/preferences-data";
 import { Logo } from "@reloop/ui/logo";
-import { useCallback, useState } from "react";
+import { type ReactElement, useCallback, useState } from "react";
 
 /** The sender's own logo, or Reloop's when there is none or it fails to load. */
 export function SenderLogo({
 	organization,
 }: {
 	organization: PreferencesData["organization"];
-}) {
+}): ReactElement {
 	const [failed, setFailed] = useState(false);
 
 	// The server-rendered image can fail before React attaches onError.
