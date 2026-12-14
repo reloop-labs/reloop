@@ -20,6 +20,7 @@ import {
 	type ParsedCsvResult,
 	parseCsvContent,
 } from "../utils/csv-parser";
+import { importContacts } from "../utils/import-contacts";
 import {
 	hasEmailMapping,
 	type PropertyMappingRow,
@@ -35,7 +36,6 @@ interface CsvImportStepProps {
 }
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB Max Cap
-const BATCH_SIZE = 5; // Concurrency limit for client-side API requests
 
 export function CsvImportStep({ onBack, initialFile }: CsvImportStepProps) {
 	const router = useRouter();
@@ -209,126 +209,43 @@ export function CsvImportStep({ onBack, initialFile }: CsvImportStepProps) {
 		setIsImporting(true);
 		setProcessedCount(0);
 
-		const totalToProcess = parsedResult.contacts.length;
-		let successCount = 0;
-		let skippedCount = 0;
-		let unsubscribedCount = 0;
-
-		// One-way compliance update: if a contact already exists (409) and the
-		// CSV says unsubscribed, resolve by email and patch to unsubscribed.
-		// Never resubscribes via CSV and never touches blocked.
-		const applyUnsubscribedToExisting = async (
-			email: string,
-		): Promise<boolean> => {
-			try {
-				const listRes = await fetch(
-					`/api/contacts/list?search=${encodeURIComponent(email)}&limit=5`,
-				);
-				if (!listRes.ok) return false;
-				const data = (await listRes.json().catch(() => null)) as {
-					contacts?: Array<{ id: string; email: string; status: string }>;
-				} | null;
-				const match =
-					data?.contacts?.find(
-						(c) => c.email.toLowerCase() === email.toLowerCase(),
-					) ?? data?.contacts?.[0];
-				if (!match?.id) return false;
-				if (match.status === "unsubscribed" || match.status === "blocked")
-					return true;
-				const patchRes = await fetch(`/api/contacts/${match.id}`, {
-					method: "PATCH",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ status: "unsubscribed" }),
-				});
-				return patchRes.ok;
-			} catch {
-				return false;
-			}
-		};
+		const total = parsedResult.contacts.length;
+		let processed = 0;
 
 		try {
-			for (let i = 0; i < totalToProcess; i += BATCH_SIZE) {
-				const batch = parsedResult.contacts.slice(i, i + BATCH_SIZE);
+			const { created, updated, skipped, failed, firstError } =
+				await importContacts(parsedResult.contacts, {
+					groupIds: selectedGroupIds,
+					onProgress: (count) => {
+						processed = count;
+						setProcessedCount(count);
+					},
+				});
 
-				await Promise.all(
-					batch.map(async (contact) => {
-						const status = contact.status ?? "subscribed";
-						try {
-							const response = await fetch("/api/contacts/create", {
-								method: "POST",
-								headers: { "Content-Type": "application/json" },
-								body: JSON.stringify({
-									email: contact.email,
-									firstName: contact.firstName,
-									lastName: contact.lastName,
-									status,
-									properties: contact.properties,
-									groupIds: selectedGroupIds,
-								}),
-							});
-
-							if (response.ok) {
-								successCount++;
-								if (status === "unsubscribed") unsubscribedCount++;
-								if (selectedGroupIds.length > 0) {
-									for (const groupId of selectedGroupIds) {
-										await fetch(`/api/contacts/group/${groupId}`, {
-											method: "POST",
-											headers: { "Content-Type": "application/json" },
-											body: JSON.stringify({ email: contact.email }),
-										}).catch(() => {});
-									}
-								}
-							} else if (response.status === 409) {
-								// Never auto-resubscribe on conflict; only apply unsubscribed.
-								if (status === "unsubscribed") {
-									const updated = await applyUnsubscribedToExisting(
-										contact.email,
-									);
-									if (updated) {
-										successCount++;
-										unsubscribedCount++;
-									} else {
-										skippedCount++;
-									}
-								} else {
-									skippedCount++;
-								}
-							} else {
-								skippedCount++;
-							}
-						} catch (error) {
-							console.error(
-								`Failed to create contact for ${contact.email}:`,
-								error,
-							);
-							skippedCount++;
-						}
-					}),
+			if (failed > 0) {
+				toast.error(
+					`${failed} of ${total} contact(s) could not be imported. First problem: ${firstError}`,
 				);
-
-				setProcessedCount(Math.min(i + BATCH_SIZE, totalToProcess));
 			}
-
-			await invalidate();
-
-			if (successCount > 0) {
+			if (created + updated > 0) {
 				toast.success(
-					`Successfully imported ${successCount} contact(s)${unsubscribedCount > 0 ? ` (${unsubscribedCount} unsubscribed)` : ""}${
-						skippedCount > 0 ? ` (${skippedCount} skipped)` : ""
+					`Successfully imported ${created + updated} contact(s)${updated > 0 ? ` (${updated} existing unsubscribed)` : ""}${
+						skipped > 0 ? ` (${skipped} already existed)` : ""
 					}`,
 				);
-			} else {
-				toast.info(
-					`All ${totalToProcess} contacts were skipped or already exist.`,
-				);
+			} else if (failed === 0) {
+				toast.info(`All ${total} contacts already exist.`);
 			}
 
 			router.push("/contacts");
 		} catch (err) {
-			console.error("Batch import error:", err);
-			toast.error("An error occurred during import processing.");
+			console.error("Contact import stopped:", err);
+			const reason = err instanceof Error ? err.message : "Unknown error";
+			toast.error(
+				`Import stopped after ${processed} of ${total} contacts: ${reason}. Import the file again to continue; existing contacts are skipped.`,
+			);
 		} finally {
+			await invalidate();
 			setIsImporting(false);
 		}
 	};
