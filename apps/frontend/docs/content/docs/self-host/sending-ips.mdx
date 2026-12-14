@@ -223,6 +223,6 @@ Send an email to a mailbox you can inspect and look at the `Received` header add
 | The wrong hostname is used | The IP isn't mapped, so the mail server fell back to your Reloop domain, or it was registered with the wrong hostname. Correct that with `update sending_ip set hostname = 'mx2.example.com' where address = '203.0.113.20';` |
 | An IPv6 address gets no shared mail | Only IPv4 addresses are used for shared mail, because many receiving servers have no IPv6 |
 
-To stop using an IP, remove it from `EGRESS_SOURCE_MAP` and run `reloop restart smtp`. Its mail moves to the remaining IPs.
+To stop using an IP, unassign or disable it first so new mail moves to the remaining IPs. Mail already waiting for a retry keeps the IP it was accepted on, for up to seven days. Once that has been delivered, remove the IP from `EGRESS_SOURCE_MAP` and run `reloop restart smtp`. If you remove it earlier, the waiting mail leaves from the server's own IP instead.
 
 Domains that relay through a custom SMTP provider are not affected by any of this: their mail is relayed from the server's own IP.
