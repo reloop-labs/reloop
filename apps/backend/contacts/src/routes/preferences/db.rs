@@ -55,8 +55,18 @@ pub async fn contact_by_email(
 	.await
 }
 
-pub async fn organization_name(db: &PgPool, organization_id: &str) -> sqlx::Result<Option<String>> {
-	sqlx::query_scalar("SELECT name FROM organization WHERE id = $1 LIMIT 1")
+/// What the preference pages show of the sender.
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct OrganizationView {
+	pub name: String,
+	pub logo: Option<String>,
+}
+
+pub async fn organization(
+	db: &PgPool,
+	organization_id: &str,
+) -> sqlx::Result<Option<OrganizationView>> {
+	sqlx::query_as("SELECT name, logo FROM organization WHERE id = $1 LIMIT 1")
 		.bind(organization_id)
 		.fetch_optional(db)
 		.await
