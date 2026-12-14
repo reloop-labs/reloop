@@ -68,7 +68,7 @@ sysctl --system
 
 ## Connect it to the mail server
 
-The mail server runs in a container, so each additional IP gets its own Docker network that sends through that IP. In `/opt/reloop/docker-compose.yml`, change the `networks` of the `smtp` service and add the new network at the end of the file:
+The mail server runs in a container, so each additional IP gets its own Docker network that sends through that IP. In `/opt/reloop/docker-compose.yml`, change the `networks` of the `smtp` service, pin the `reloop` network to the server's own IP and add the new network at the end of the file:
 
 ```yaml
 services:
@@ -82,6 +82,8 @@ services:
 networks:
   reloop:
     name: reloop
+    driver_opts:
+      com.docker.network.host_ipv4: "203.0.113.10"
   ip2:
     name: reloop-ip2
     driver_opts:
@@ -91,6 +93,8 @@ networks:
         - subnet: 172.30.11.0/24
 ```
 
+Don't skip `host_ipv4` on the `reloop` network. Without it, Docker sends from the first address listed on the network interface, which can be the new IP instead of the server's own. This happens on Hetzner Cloud, for example, where a Floating IP can be listed before the primary IP.
+
 Keep the `reloop-` prefix in the network name. Docker picks the default route by name, and this keeps other traffic on the server's own IP.
 
 Next, tell the mail server which container address belongs to which public IP. In `/opt/reloop/.env`:
@@ -99,13 +103,23 @@ Next, tell the mail server which container address belongs to which public IP. I
 EGRESS_SOURCE_MAP=203.0.113.10=0.0.0.0,203.0.113.20=172.30.11.10
 ```
 
-`0.0.0.0` stands for the container's default address, so the server's own IP needs no extra network. Apply the changes:
+`0.0.0.0` stands for the container's default address, so the server's own IP needs no extra network.
+
+Changing the `reloop` network means recreating it, so stop the whole stack and start it again. Reloop is offline until it is back up:
 
 ```bash
-reloop restart smtp
+cd /opt/reloop
+docker compose down
+reloop start
 ```
 
-For a third IP, add another network, such as `reloop-ip3` with the subnet `172.30.12.0/24`, and another entry in the map.
+<Warning>
+Don't add `-v` to `docker compose down`. It deletes your data.
+</Warning>
+
+If you connected other containers to the `reloop` network yourself, stop them first. Docker can't recreate a network that is still in use.
+
+For a third IP, add another network, such as `reloop-ip3` with the subnet `172.30.12.0/24`, and another entry in the map. The `reloop` network stays the same this time, so `reloop restart smtp` is enough.
 
 <Warning>
 Re-running the installer replaces `docker-compose.yml` and can drop `EGRESS_SOURCE_MAP` from `.env`. Keep a copy of both changes and apply them again afterwards. `reloop update` leaves them alone.
@@ -120,7 +134,7 @@ docker exec reloop-smtp curl -s https://api.ipify.org
 docker exec reloop-smtp curl -s --interface 172.30.11.10 https://api.ipify.org
 ```
 
-Don't register the IP until this works. If the second command hangs, check `rp_filter` again.
+Don't register the IP until this works. If the first command prints the new IP, check `host_ipv4` on the `reloop` network and recreate it as above. If the second command hangs, check `rp_filter` again.
 
 ---
 
