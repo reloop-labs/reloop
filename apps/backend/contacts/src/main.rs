@@ -63,9 +63,9 @@ async fn startup_checks(state: AppState) {
 	if let Err(error) = result {
 		tracing::error!(error = %format!("{error:#}"), "Error during service initialization");
 	}
-	if state.config.s3.public_url.is_some() && state.config.s3_private_bucket.is_none() {
+	if state.config.s3.public_url.is_some() && state.storage.bucket() == state.config.s3.bucket {
 		tracing::warn!(
-			"S3_PUBLIC_URL is set without S3_PRIVATE_BUCKET; if S3_BUCKET is public as a whole (Cloudflare R2), so are emailed contact exports"
+			"S3_PUBLIC_URL is set without a separate S3_PRIVATE_BUCKET; if S3_BUCKET is public as a whole (Cloudflare R2), so are emailed contact exports"
 		);
 	}
 	// Only emailed exports need S3; report it without failing the rest.
