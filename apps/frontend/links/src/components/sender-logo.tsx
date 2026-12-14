@@ -30,17 +30,16 @@ export function SenderLogo({
 	}
 
 	return (
-		// The page is always dark, so the light tile keeps dark logos visible.
-		<div className="rounded-2xl bg-white p-3">
-			{/* The page URL holds the recipient's token, so send no referrer. */}
-			<img
-				ref={checkLoaded}
-				src={organization.logo}
-				alt={organization.name}
-				referrerPolicy="no-referrer"
-				onError={() => setFailed(true)}
-				className="h-14 max-w-60 object-contain"
-			/>
-		</div>
+		// Square and cropped like in the dashboard. White shows through
+		// transparent logos, because dark ones would vanish on the dark page.
+		// The page URL holds the recipient's token, so send no referrer.
+		<img
+			ref={checkLoaded}
+			src={organization.logo}
+			alt={organization.name}
+			referrerPolicy="no-referrer"
+			onError={() => setFailed(true)}
+			className="size-20 rounded-2xl bg-white object-cover"
+		/>
 	);
 }
