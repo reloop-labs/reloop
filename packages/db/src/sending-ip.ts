@@ -266,7 +266,7 @@ type Transaction = Parameters<
 /**
  * Lock an organization's active assignments, always in id order and before
  * any sending_ip or ip_warmup row. Sending, assigning and unassigning all
- * start here, so they queue up instead of deadlocking, and concurrent sends
+ * go through here, so they queue up instead of deadlocking, and concurrent sends
  * cannot both claim the same warmup budget.
  */
 function lockActiveAssignments(
@@ -284,6 +284,23 @@ function lockActiveAssignments(
 		)
 		.orderBy(organizationSendingIp.id)
 		.for("update")
+		.execute();
+}
+
+/**
+ * Lock an organization while its IPs are added or removed, so the assignments
+ * read next cannot miss one that is being added. Taken before
+ * `lockActiveAssignments`; sends don't need it.
+ */
+function lockOrganization(
+	tx: Transaction,
+	organizationId: string,
+): Promise<{ id: string }[]> {
+	return tx
+		.select({ id: organization.id })
+		.from(organization)
+		.where(eq(organization.id, organizationId))
+		.for("no key update")
 		.execute();
 }
 
@@ -322,6 +339,7 @@ export async function assignDedicatedIp(
 ): Promise<AssignDedicatedIpResult> {
 	const now = input.now ?? new Date();
 	return outer.transaction(async (tx) => {
+		const [org] = await lockOrganization(tx, input.organizationId);
 		const orgAssignments = await lockActiveAssignments(
 			tx,
 			input.organizationId,
@@ -343,10 +361,6 @@ export async function assignDedicatedIp(
 				),
 			)
 			.limit(1);
-
-		const org = await tx.query.organization.findFirst({
-			where: eq(organization.id, input.organizationId),
-		});
 
 		const plan = await tx.query.organizationPlan.findFirst({
 			where: eq(organizationPlan.organizationId, input.organizationId),
@@ -438,6 +452,7 @@ export async function unassignDedicatedIp(
 					isNull(organizationSendingIp.unassignedAt),
 				),
 			);
+		if (current) await lockOrganization(tx, current.organizationId);
 		const orgAssignments = current
 			? await lockActiveAssignments(tx, current.organizationId)
 			: [];
