@@ -260,7 +260,7 @@ services:
       - .env
     environment:
       HOSTNAME: ${RELOOP_DOMAIN}
-      # Extra sending IPs: "public=bind" pairs, see apps/backend/smtp/policy/egress.lua
+      # Extra sending IPs as "public=bind" pairs: https://reloop.sh/docs/self-host/sending-ips
       # Shared IPs registered in the console and listed here replace the host IP
       # for shared mail, so each needs its PTR and SPF records first.
       EGRESS_SOURCE_MAP: ${EGRESS_SOURCE_MAP:-}
