@@ -1,4 +1,7 @@
-import { getContactsOneClickUrl } from "@reloop/links/lib/contacts-api";
+import {
+	forwardedFor,
+	getContactsOneClickUrl,
+} from "@reloop/links/lib/contacts-api";
 import { redirectToPath } from "@reloop/links/lib/site";
 import { NextResponse } from "next/server";
 
@@ -54,6 +57,7 @@ export async function POST(
 			headers: {
 				"Content-Type": contentType,
 				"User-Agent": "ReloopLinks/1.0",
+				...forwardedFor(request.headers),
 			},
 			body: body.byteLength > 0 ? body : undefined,
 		});
