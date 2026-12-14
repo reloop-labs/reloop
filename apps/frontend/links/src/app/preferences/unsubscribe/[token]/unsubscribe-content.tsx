@@ -18,7 +18,7 @@ interface Props {
 		name: string;
 	};
 	preferencesHref: string | null;
-	initialState: "done" | "error";
+	initialState: "idle" | "done";
 }
 
 export function UnsubscribeContent({
@@ -28,7 +28,7 @@ export function UnsubscribeContent({
 	preferencesHref,
 	initialState,
 }: Props) {
-	const [state, setState] = useState<"loading" | "done" | "error">(
+	const [state, setState] = useState<"idle" | "loading" | "done" | "error">(
 		initialState,
 	);
 
@@ -46,14 +46,18 @@ export function UnsubscribeContent({
 						? "You've been unsubscribed"
 						: state === "error"
 							? "Couldn't unsubscribe"
-							: "Unsubscribing…"}
+							: state === "loading"
+								? "Unsubscribing…"
+								: "Unsubscribe?"}
 				</h1>
 				<p className="mt-3 text-[15px] text-white/50">
 					{state === "done"
 						? `You won't receive emails from ${organization.name} at ${contact.email}.`
 						: state === "error"
 							? "Something went wrong. You can try again."
-							: `Removing ${contact.email} from ${organization.name}.`}
+							: state === "loading"
+								? `Removing ${contact.email} from ${organization.name}.`
+								: `You'll stop receiving emails from ${organization.name} at ${contact.email}.`}
 				</p>
 			</div>
 
@@ -63,7 +67,7 @@ export function UnsubscribeContent({
 				</div>
 			) : null}
 
-			{state === "error" ? (
+			{state === "idle" || state === "error" ? (
 				<FancyButton.Root
 					type="button"
 					onClick={() => void unsubscribe()}
@@ -71,11 +75,11 @@ export function UnsubscribeContent({
 					size="medium"
 					className="w-full justify-center py-3 font-semibold"
 				>
-					Try again
+					{state === "error" ? "Try again" : "Unsubscribe"}
 				</FancyButton.Root>
 			) : null}
 
-			{state === "done" && preferencesHref ? (
+			{(state === "idle" || state === "done") && preferencesHref ? (
 				<p className="mt-6 text-center text-[13px] text-white/40">
 					Want to keep some topics?{" "}
 					<a
