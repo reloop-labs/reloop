@@ -198,10 +198,6 @@
         "typescript": "catalog:",
       },
     },
-    "apps/backend/imap": {
-      "name": "be-imap",
-      "version": "1.0.0",
-    },
     "apps/backend/inbound": {
       "name": "be-inbound",
       "version": "1.0.0",
@@ -2390,8 +2386,6 @@
     "be-dovecot": ["be-dovecot@workspace:apps/backend/dovecot"],
 
     "be-email": ["be-email@workspace:apps/backend/email"],
-
-    "be-imap": ["be-imap@workspace:apps/backend/imap"],
 
     "be-inbound": ["be-inbound@workspace:apps/backend/inbound"],
 
