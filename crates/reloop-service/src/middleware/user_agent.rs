@@ -17,6 +17,8 @@ const EXCLUDED_SUFFIXES: &[&str] = &[
 	"/openapi/json",
 	"/swagger",
 	"/agent-card.json",
+	// Polar's webhook deliveries (credits); the signature is the credential.
+	"/v1/webhooks/polar",
 ];
 
 /// RFC 8058 one-click unsubscribe POSTs come from mailbox providers, which
@@ -56,6 +58,7 @@ mod tests {
 		assert!(is_excluded("/api/upload/health"));
 		assert!(is_excluded("/api/upload/agent-card.json"));
 		assert!(!is_excluded("/api/upload/v1/upload"));
+		assert!(is_excluded("/api/credits/v1/webhooks/polar"));
 		assert!(is_excluded(
 			"/api/contacts/v1/preferences/one-click/abc.def"
 		));

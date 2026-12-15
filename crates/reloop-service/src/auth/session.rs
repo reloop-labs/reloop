@@ -53,7 +53,7 @@ pub struct SessionProfile {
 /// way `normalizeCachedContext` does, rather than trusted wholesale.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct CachedContext {
+pub(super) struct CachedContext {
 	user_id: Option<String>,
 	organization_id: Option<String>,
 	platform_role: Option<String>,
@@ -62,7 +62,7 @@ struct CachedContext {
 }
 
 impl CachedContext {
-	fn normalize(self) -> Option<AuthContext> {
+	pub(super) fn normalize(self) -> Option<AuthContext> {
 		let user_id = self.user_id.filter(|id| !id.is_empty())?;
 		let auth_type = match self.auth_type.as_deref() {
 			Some("session") => AuthType::Session,

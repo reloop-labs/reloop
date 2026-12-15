@@ -50,14 +50,25 @@ pub mod events {
 	pub const CONTACT_SUBSCRIBED: &str = "contact.subscribed";
 	pub const CONTACT_UNSUBSCRIBED: &str = "contact.unsubscribed";
 	pub const CONTACT_UPDATED: &str = "contact.updated";
+	pub const DEDICATED_IP_OWNER_NOTIFIED: &str = "sending_ip.dedicated.owner_notified";
+	pub const DOMAIN_CREATED: &str = "domain.created";
+	pub const DOMAIN_DNS_REVERIFICATION_REQUESTED: &str = "domain.dns_reverification.requested";
+	pub const DOMAIN_UNDELETED: &str = "domain.undelete";
 	pub const EMAIL_CLICKED: &str = "email.clicked";
 	pub const EMAIL_FAILED: &str = "email.failed";
 	pub const EMAIL_OPENED: &str = "email.opened";
 	pub const EMAIL_SCHEDULED: &str = "email.scheduled";
 	pub const EMAIL_SENT: &str = "email.sent";
+	pub const INBOUND_EMAIL_RECEIVED: &str = "inbox.inbound_received";
 	pub const KUMOMTA_EVENT: &str = "kumomta.event";
 	pub const LOG_CREATED: &str = "log.created";
+	pub const ORGANIZATION_CREATED: &str = "organization.created";
+	pub const QUOTA_EXCEEDED: &str = "quota.exceeded";
+	pub const QUOTA_WARNING: &str = "quota.warning";
 	pub const REPUTATION_NOTICE: &str = "reputation.notice";
+	pub const STARTUP_APPLICATION_APPROVED: &str = "startup.application.approved";
+	pub const USAGE_UPDATED: &str = "usage.updated";
+	pub const USER_CREATED: &str = "user.created";
 	pub const WEBHOOK_DELIVERY_ENQUEUE: &str = "webhook.delivery.enqueue";
 	pub const WEBHOOK_TRIGGERED: &str = "webhook.triggered";
 }

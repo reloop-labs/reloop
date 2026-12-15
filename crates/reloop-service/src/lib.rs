@@ -6,6 +6,7 @@
 
 pub mod audit;
 pub mod auth;
+pub mod billing;
 pub mod brand;
 pub mod bus;
 pub mod cache;
@@ -22,7 +23,9 @@ pub mod mail;
 pub mod membership;
 pub mod middleware;
 pub mod openapi;
+pub mod org_plan;
 pub mod pagination;
+pub mod pricing;
 pub mod redact;
 #[cfg(feature = "s3")]
 pub mod s3;

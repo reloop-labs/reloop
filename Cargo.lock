@@ -627,6 +627,34 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
+name = "be-admin"
+version = "2.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "cuid2",
+ "dotenvy",
+ "email-validation",
+ "encoding_rs",
+ "form_urlencoded",
+ "futures-util",
+ "percent-encoding",
+ "regex",
+ "reloop-service",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "serde_urlencoded",
+ "sqlx",
+ "tokio",
+ "tower",
+ "tracing",
+ "utoipa",
+]
+
+[[package]]
 name = "be-api-key"
 version = "2.0.2"
 dependencies = [
@@ -700,6 +728,32 @@ dependencies = [
  "serde_json",
  "serde_path_to_error",
  "sqlx",
+ "tokio",
+ "tower",
+ "tracing",
+ "utoipa",
+]
+
+[[package]]
+name = "be-credits"
+version = "2.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "cuid2",
+ "dotenvy",
+ "futures-util",
+ "reloop-service",
+ "reqwest 0.12.28",
+ "ring",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sqlx",
+ "subtle",
+ "thiserror",
  "tokio",
  "tower",
  "tracing",
@@ -3620,6 +3674,7 @@ dependencies = [
  "bullmq-official",
  "chrono",
  "croner",
+ "cuid2",
  "futures-util",
  "hex",
  "jsonwebtoken",

@@ -8,6 +8,7 @@ pub mod collab;
 pub mod keys;
 pub mod oauth;
 pub mod session;
+pub mod support;
 pub mod user;
 
 use std::sync::Arc;
