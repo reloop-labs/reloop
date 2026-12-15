@@ -38,6 +38,21 @@ function source(
 	return { name, source_address: bind, ehlo_domain: hostname };
 }
 
+function bindableIps(sourceMap: Record<string, string>): string {
+	return Object.keys(sourceMap).sort().join(",");
+}
+
+function sharedEntries(
+	poolName: string,
+	sharedIps: { address: string; hostname: string }[],
+	sourceMap: Record<string, string>,
+): { name: string }[] {
+	const entries = sharedIps
+		.filter((ip) => sourceMap[ip.address] && !ip.address.includes(":"))
+		.map((ip) => ({ name: tenant(poolName, ip.address, ip.hostname) }));
+	return entries.length > 0 ? entries : [{ name: poolName }];
+}
+
 const policyDir = join(process.cwd(), "policy");
 
 describe("egress source map", () => {
@@ -97,6 +112,44 @@ describe("egress source", () => {
 	});
 });
 
+describe("shared egress pool", () => {
+	const a = { address: "203.0.113.7", hostname: "mx1.example" };
+	const b = { address: "203.0.113.8", hostname: "mx2.example" };
+	const map = { [a.address]: "172.30.250.7", [b.address]: "172.30.250.8" };
+
+	test("has one source per shared IP this node can bind", () => {
+		const entries = sharedEntries("tls_enforced", [a, b], map);
+		expect(entries).toEqual([
+			{ name: "tls_enforced|203.0.113.7|mx1.example" },
+			{ name: "tls_enforced|203.0.113.8|mx2.example" },
+		]);
+		expect(
+			entries.map((e) => source(e.name, map, "reloop.sh")?.source_address),
+		).toEqual(["172.30.250.7", "172.30.250.8"]);
+	});
+
+	test("skips unmapped and IPv6 addresses", () => {
+		const v6 = { address: "2001:db8::1", hostname: "mx6.example" };
+		expect(
+			sharedEntries("tls_enforced", [a, b, v6], {
+				[a.address]: "172.30.250.7",
+				[v6.address]: "2001:db8::1",
+			}),
+		).toEqual([{ name: "tls_enforced|203.0.113.7|mx1.example" }]);
+	});
+
+	test("uses the host default address when there is no usable shared IP", () => {
+		const fallback = [{ name: "tls_opportunistic" }];
+		expect(sharedEntries("tls_opportunistic", [], map)).toEqual(fallback);
+		expect(sharedEntries("tls_opportunistic", [a], {})).toEqual(fallback);
+	});
+
+	test("bindable IPs are sent as a sorted list, empty when none", () => {
+		expect(bindableIps({ b: "2", a: "1" })).toBe("a,b");
+		expect(bindableIps({})).toBe("");
+	});
+});
+
 describe("egress Lua wiring", () => {
 	test("egress.lua exports the functions used by queue, smtp and utils", () => {
 		const lua = readFileSync(join(policyDir, "egress.lua"), "utf8");
@@ -105,6 +158,8 @@ describe("egress Lua wiring", () => {
 			"tenant",
 			"split",
 			"pool_name",
+			"bindable_ips",
+			"shared_entries",
 			"source",
 		]) {
 			expect(lua).toContain(`function egress.${fn}`);
@@ -123,5 +178,25 @@ describe("egress Lua wiring", () => {
 		const queueLua = readFileSync(join(policyDir, "queue.lua"), "utf8");
 		expect(queueLua).toContain("egress.source(source_name, egress_source_map");
 		expect(queueLua).toContain("egress.pool_name(");
+	});
+
+	test("queue.lua builds the shared pool, but keeps relays on the host IP", () => {
+		const queueLua = readFileSync(join(policyDir, "queue.lua"), "utf8");
+		expect(queueLua).toContain("/v1/shared-ips");
+		expect(queueLua).toContain("egress.shared_entries(pool_name, shared_ips");
+		expect(queueLua).toContain("queue.egress_pool = egress.RELAY_POOL");
+	});
+
+	test("egress.lua accepts the userdata lists kumo.memoize returns", () => {
+		const lua = readFileSync(join(policyDir, "egress.lua"), "utf8");
+		expect(lua).toContain("ipairs(shared_ips)");
+		expect(lua).not.toContain("type(shared_ips)");
+	});
+
+	test("smtp.lua tells the domain service which IPs it can bind", () => {
+		const smtpLua = readFileSync(join(policyDir, "smtp.lua"), "utf8");
+		expect(smtpLua).toContain(
+			"bindableIps = egress.bindable_ips(egress_source_map)",
+		);
 	});
 });

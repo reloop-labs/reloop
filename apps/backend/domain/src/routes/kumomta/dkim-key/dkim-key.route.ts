@@ -26,11 +26,12 @@ export const createDkimKeyRoute = ({
 			// (mail-service injects) or from the customer's API key that KumoMTA
 			// forwards next to the secret (customer SMTP AUTH).
 			assertInternalSecret(headers["x-internal-secret"]);
-			const { domainName, recipients } = body;
+			const { domainName, recipients, bindableIps } = body;
 			return await getDkimKey({
 				domainName,
 				organizationId,
 				recipients,
+				bindableIps: bindableIps?.split(",").filter(Boolean),
 			});
 		},
 		{
@@ -54,6 +55,11 @@ export const createDkimKeyRoute = ({
 				domainName: t.String(),
 				/** Envelope recipients; picks the sending IP and its warmup budget. */
 				recipients: t.Optional(t.Array(t.String(), { maxItems: 1000 })),
+				/**
+				 * Comma-separated public IPs KumoMTA can send from. A string because
+				 * Lua encodes an empty list as `{}`, which would fail validation.
+				 */
+				bindableIps: t.Optional(t.String()),
 			}),
 			detail: {
 				summary: "Get DKIM Key",

@@ -4,13 +4,15 @@ import {
 	assertCanAssignDedicatedIp,
 	DEFAULT_WARMUP_SCHEDULE,
 	dailyCapForDay,
+	type EgressCandidate,
 	emptyProviderCounts,
+	pickDedicatedEgress,
 	providerCapForDay,
 	resolveEgressDecision,
 	splitProviderCaps,
 	totalSentToday,
 	type WarmupSnapshot,
-	warmupDayNumber,
+	warmupDay,
 	warmupProgressView,
 } from "../src/ip-warmup";
 import { classifyMailboxProvider } from "../src/mailbox-provider";
@@ -29,6 +31,7 @@ function warmup(overrides: Partial<WarmupSnapshot> = {}): WarmupSnapshot {
 		pausedAt: null,
 		sentTodayByProvider: emptyProviderCounts(),
 		dailyWindowStart: utcDayStart(now),
+		daysSent: 0,
 		...overrides,
 	};
 }
@@ -70,21 +73,62 @@ describe("classifyMailboxProvider", () => {
 });
 
 describe("warmup schedule", () => {
-	const start = new Date("2026-09-01T08:00:00.000Z");
+	const now = new Date("2026-09-16T10:00:00.000Z");
+	const tomorrow = new Date("2026-09-17T00:00:00.000Z");
 
-	test("day 1 is the UTC day the warmup started", () => {
-		expect(warmupDayNumber(start, new Date("2026-09-01T23:00:00.000Z"))).toBe(
-			1,
+	test("an idle IP stays on day 1 however long ago warmup started", () => {
+		const idle = warmup({
+			startedAt: new Date("2026-01-01T08:00:00.000Z"),
+			dailyWindowStart: new Date("2026-01-01T08:00:00.000Z"),
+		});
+		expect(warmupDay(idle, now)).toBe(1);
+
+		const decision = applyWarmupReservation({
+			warmup: idle,
+			provider: "gmail",
+			recipientCount: 1,
+			now,
+		});
+		expect(decision.ok).toBe(true);
+		expect(decision.day).toBe(1);
+		expect(decision.dailyCap).toBe(80);
+	});
+
+	test("the day advances at UTC midnight only after a day with sends", () => {
+		const sent = warmup({
+			sentTodayByProvider: { ...emptyProviderCounts(), gmail: 1 },
+		});
+		expect(warmupDay(sent, now)).toBe(1);
+		expect(warmupDay(sent, tomorrow)).toBe(2);
+		expect(warmupDay(warmup(), tomorrow)).toBe(1);
+
+		// A gap of several idle days still counts the one day with sends.
+		expect(warmupDay(sent, new Date("2026-10-30T10:00:00.000Z"))).toBe(2);
+	});
+
+	test("reservations persist the advanced day", () => {
+		const decision = applyWarmupReservation({
+			warmup: warmup({
+				daysSent: 6,
+				sentTodayByProvider: { ...emptyProviderCounts(), apple: 3 },
+			}),
+			provider: "gmail",
+			recipientCount: 1,
+			now: tomorrow,
+		});
+		expect(decision.day).toBe(8);
+		expect(decision.dailyCap).toBe(200);
+		expect(decision.next.daysSent).toBe(7);
+		expect(warmupDay(decision.next, tomorrow)).toBe(8);
+	});
+
+	test("the progress view does not show yesterday's sends as today's", () => {
+		const view = warmupProgressView(
+			warmup({ sentTodayByProvider: { ...emptyProviderCounts(), gmail: 9 } }),
+			tomorrow,
 		);
-		expect(warmupDayNumber(start, new Date("2026-09-02T00:00:00.000Z"))).toBe(
-			2,
-		);
-		expect(warmupDayNumber(start, new Date("2026-10-12T12:00:00.000Z"))).toBe(
-			42,
-		);
-		expect(warmupDayNumber(start, new Date("2026-10-13T12:00:00.000Z"))).toBe(
-			43,
-		);
+		expect(view.day).toBe(2);
+		expect(view.sentToday).toBe(0);
 	});
 
 	test("splits each day's global total across mailbox providers", () => {
@@ -198,10 +242,9 @@ describe("applyWarmupReservation", () => {
 		expect(decision.dailyWindowStart).toEqual(utcDayStart(now));
 	});
 
-	test("marks warmup complete after day 42 for every provider", () => {
-		const startedAt = new Date("2026-08-04T10:00:00.000Z");
+	test("marks warmup complete after 42 sending days for every provider", () => {
 		const decision = applyWarmupReservation({
-			warmup: warmup({ startedAt }),
+			warmup: warmup({ daysSent: 42 }),
 			provider: "yahoo",
 			recipientCount: 5,
 			now,
@@ -274,6 +317,126 @@ describe("resolveEgressDecision", () => {
 		});
 		expect(decision.reason).toBe("ip_disabled");
 		expect(decision.pool).toBe("shared");
+	});
+});
+
+describe("pickDedicatedEgress", () => {
+	const now = new Date("2026-09-16T10:00:00.000Z");
+	const gmail = (n: number) => ({ ...emptyProviderCounts(), gmail: n });
+
+	function candidate(
+		address: string,
+		snapshot: Partial<WarmupSnapshot> = {},
+		ipStatus: EgressCandidate["ipStatus"] = "active",
+	): EgressCandidate {
+		return { address, ipStatus, warmup: warmup(snapshot) };
+	}
+
+	function pick(
+		candidates: EgressCandidate[],
+		options: { recipientCount?: number; bindableIps?: string[] } = {},
+	) {
+		const { index, decision } = pickDedicatedEgress({
+			candidates,
+			provider: "gmail",
+			recipientCount: options.recipientCount ?? 1,
+			bindableIps: options.bindableIps,
+			now,
+		});
+		return {
+			address: index === null ? null : candidates[index]?.address,
+			pool: decision.pool,
+			reason: decision.reason,
+		};
+	}
+
+	test("no assigned IPs stay on the shared pool", () => {
+		expect(pick([])).toEqual({
+			address: null,
+			pool: "shared",
+			reason: "no_assignment",
+		});
+	});
+
+	test("the first warming IP takes mail until its provider cap", () => {
+		const second = candidate("b");
+		expect(pick([candidate("a"), second]).address).toBe("a");
+		const full = candidate("a", { sentTodayByProvider: gmail(80) });
+		expect(pick([full, second])).toEqual({
+			address: "b",
+			pool: "dedicated",
+			reason: "assigned",
+		});
+	});
+
+	test("a message too big for one IP's remaining budget tries the next", () => {
+		const almost = candidate("a", { sentTodayByProvider: gmail(78) });
+		expect(pick([almost, candidate("b")], { recipientCount: 5 }).address).toBe(
+			"b",
+		);
+	});
+
+	test("falls back to the primary's overflow policy when every IP is full", () => {
+		const full = { sentTodayByProvider: gmail(80) };
+		expect(pick([candidate("a", full), candidate("b", full)])).toEqual({
+			address: null,
+			pool: "shared",
+			reason: "warmup_overflow",
+		});
+		expect(
+			pick([
+				candidate("a", { ...full, overflow: "defer" }),
+				candidate("b", full),
+			]).pool,
+		).toBe("defer");
+	});
+
+	test("skips paused and disabled IPs", () => {
+		expect(
+			pick([candidate("a", { status: "paused" }), candidate("b")]).address,
+		).toBe("b");
+		expect(pick([candidate("a", {}, "disabled"), candidate("b")]).address).toBe(
+			"b",
+		);
+	});
+
+	test("a warming IP gets mail before warmed ones, which take the rest", () => {
+		const warmed = candidate("a", { status: "completed" });
+		expect(pick([warmed, candidate("b")]).address).toBe("b");
+		expect(
+			pick([warmed, candidate("b", { sentTodayByProvider: gmail(80) })]),
+		).toEqual({ address: "a", pool: "dedicated", reason: "warmed" });
+	});
+
+	test("warmed IPs share mail evenly", () => {
+		const candidates = [
+			candidate("a", { status: "completed" }),
+			candidate("b", { status: "completed" }),
+		];
+		for (let i = 0; i < 100; i++) {
+			const { index, decision } = pickDedicatedEgress({
+				candidates,
+				provider: "gmail",
+				recipientCount: 1,
+				now,
+			});
+			const chosen = index === null ? undefined : candidates[index];
+			if (!chosen) throw new Error("expected a dedicated IP");
+			chosen.warmup = decision.warmupNext;
+		}
+		expect(candidates.map((c) => c.warmup?.sentTodayByProvider.gmail)).toEqual([
+			50, 50,
+		]);
+	});
+
+	test("never picks an IP the mail server cannot bind", () => {
+		const both = [candidate("a"), candidate("b")];
+		expect(pick(both, { bindableIps: ["b"] }).address).toBe("b");
+		expect(pick(both, { bindableIps: [] })).toEqual({
+			address: null,
+			pool: "shared",
+			reason: "ip_not_bindable",
+		});
 	});
 });
 

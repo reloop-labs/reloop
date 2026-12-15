@@ -1,0 +1,228 @@
+---
+title: Sending IPs
+description: Send from more than one IP address on a self-hosted server, with the right hostname for each.
+icon: globe
+---
+
+A new installation sends all mail from the server's own IP address. You can add more addresses and use them in two ways:
+
+| Kind | Used by | Warmup |
+| :--- | :--- | :--- |
+| **Shared** | Every organization without a dedicated IP. Mail is split evenly across all shared IPs | None, a new IP gets its full share immediately |
+| **Dedicated** | One organization | 42 sending days with a rising daily limit. Mail over the limit goes out through the shared IPs |
+
+<Tip>
+Mailbox providers distrust an address with no sending history. Unless your volume is low, add a new IP as **dedicated** first so that it warms up gradually.
+</Tip>
+
+These steps are for a server set up with the [VPS installer](/docs/self-host/vps). The examples use `203.0.113.10` as the server's own IP and `203.0.113.20` as the new one, with the hostname `mx2.example.com`. Run the commands as root.
+
+---
+
+## Before you start
+
+Run `reloop update` so the server has the current images and database schema.
+
+Buy an additional IPv4 address from your provider, then set up:
+
+| Record | Where | Value |
+| :--- | :--- | :--- |
+| **PTR** (reverse DNS) | Your provider's control panel | `203.0.113.20` → `mx2.example.com` |
+| **A** | Your DNS | `mx2.example.com` → `203.0.113.20` |
+| **SPF** | The existing TXT record on your Reloop domain | `v=spf1 ip4:203.0.113.10 ip4:203.0.113.20 -all` |
+
+Extend the existing SPF record. A domain with two SPF records fails SPF. The domains you send from include this record, so they need no change.
+
+Outbound port `25` must be open. Many providers block it until you ask.
+
+---
+
+## Add the address to the server
+
+Configure the IP on the server's network interface, as described by your provider. On Hetzner, see [Floating IPs](https://docs.hetzner.com/cloud/floating-ips/persistent-configuration/) for Cloud or [Netplan](https://docs.hetzner.com/robot/dedicated-server/network/network-configuration-with-netplan) for dedicated servers.
+
+<Warning>
+Applying network changes can drop your SSH session. Use your provider's web console.
+</Warning>
+
+Check that the address is listed:
+
+```bash
+ip -4 addr show
+```
+
+Then look at reverse path filtering:
+
+```bash
+sysctl net.ipv4.conf.all.rp_filter
+```
+
+If it prints `1`, the server drops mail sent from the new IP. Switch to the loose setting:
+
+```bash
+echo 'net.ipv4.conf.all.rp_filter = 2' > /etc/sysctl.d/90-reloop-sending-ips.conf
+sysctl --system
+```
+
+---
+
+## Connect it to the mail server
+
+The mail server runs in a container, so each additional IP gets its own Docker network that sends through that IP. In `/opt/reloop/docker-compose.yml`, change the `networks` of the `smtp` service, pin the `reloop` network to the server's own IP and add the new network at the end of the file:
+
+```yaml
+services:
+  smtp:
+    # keep the other settings
+    networks:
+      reloop:
+      ip2:
+        ipv4_address: 172.30.11.10
+
+networks:
+  reloop:
+    name: reloop
+    driver_opts:
+      com.docker.network.host_ipv4: "203.0.113.10"
+  ip2:
+    name: reloop-ip2
+    driver_opts:
+      com.docker.network.host_ipv4: "203.0.113.20"
+    ipam:
+      config:
+        - subnet: 172.30.11.0/24
+```
+
+Don't skip `host_ipv4` on the `reloop` network. Without it, Docker sends from the first address listed on the network interface, which can be the new IP instead of the server's own. This happens on Hetzner Cloud, for example, where a Floating IP can be listed before the primary IP.
+
+Keep the `reloop-` prefix in the network name. Docker picks the default route by name, and this keeps other traffic on the server's own IP.
+
+Next, tell the mail server which container address belongs to which public IP. In `/opt/reloop/.env`:
+
+```bash
+EGRESS_SOURCE_MAP=203.0.113.10=0.0.0.0,203.0.113.20=172.30.11.10
+```
+
+`0.0.0.0` stands for the container's default address, so the server's own IP needs no extra network.
+
+Changing the `reloop` network means recreating it, so stop the whole stack and start it again. Reloop is offline until it is back up:
+
+```bash
+cd /opt/reloop
+docker compose down
+reloop start
+```
+
+<Warning>
+Don't add `-v` to `docker compose down`. It deletes your data.
+</Warning>
+
+If you connected other containers to the `reloop` network yourself, stop them first. Docker can't recreate a network that is still in use.
+
+For a third IP, add another network, such as `reloop-ip3` with the subnet `172.30.12.0/24`, and another entry in the map. The `reloop` network stays the same this time, so `reloop restart smtp` is enough.
+
+<Warning>
+Re-running the installer replaces `docker-compose.yml` and can drop `EGRESS_SOURCE_MAP` from `.env`. Keep a copy of both changes and apply them again afterwards. `reloop update` leaves them alone.
+</Warning>
+
+### Check it
+
+The first command must print the server's own IP, and the second the new one:
+
+```bash
+docker exec reloop-smtp curl -s https://api.ipify.org
+docker exec reloop-smtp curl -s --interface 172.30.11.10 https://api.ipify.org
+```
+
+Don't register the IP until this works. If the first command prints the new IP, check `host_ipv4` on the `reloop` network and recreate it as above. If the second command hangs, check `rp_filter` again.
+
+---
+
+## Register it in Reloop
+
+Register each IP with its address, hostname and kind. The hostname is the name the mail server introduces itself with (EHLO), so it must match the IP's PTR record.
+
+<Warning>
+When you add a shared IP, register the server's own IP as shared too. As soon as one shared IP is registered and mapped, shared mail only uses registered IPs, so leaving it out moves all shared mail to the new address.
+</Warning>
+
+Changes take effect within a couple of minutes, without a restart.
+
+### In the operator console
+
+1. Open **Sending IPs** and register the IP. Choose **Shared pool** or **Dedicated**.
+2. For a dedicated IP, select **Assign** and pick the organization. Warmup starts immediately.
+
+To move a warmed dedicated IP into the shared pool later, select **Unassign** and then **Make shared**.
+
+### In the database
+
+The [VPS installer](/docs/self-host/vps) does not deploy the operator console. Without it, open a database prompt, replacing `reloop` if you changed the database user or name:
+
+```bash
+cd /opt/reloop
+docker compose exec postgres psql -U reloop -d reloop
+```
+
+For shared IPs:
+
+```sql
+insert into sending_ip (id, address, hostname, kind)
+values
+  ('sip_' || gen_random_uuid(), '203.0.113.10', 'reloop.example.com', 'shared'),
+  ('sip_' || gen_random_uuid(), '203.0.113.20', 'mx2.example.com', 'shared');
+```
+
+For a dedicated IP, replace `acme` with the organization's slug. This assigns the IP and starts its warmup:
+
+```sql
+with org as (
+  select id from organization where slug = 'acme'
+), ip as (
+  insert into sending_ip (id, address, hostname, kind)
+  select 'sip_' || gen_random_uuid(), '203.0.113.20', 'mx2.example.com', 'dedicated'
+  from org
+  returning id
+), assignment as (
+  insert into organization_sending_ip (id, organization_id, sending_ip_id, is_primary)
+  select 'osi_' || gen_random_uuid(), org.id, ip.id, not exists (
+    select 1 from organization_sending_ip o
+    where o.organization_id = org.id and o.unassigned_at is null and o.is_primary
+  )
+  from org, ip
+  returning id, organization_id, sending_ip_id
+)
+insert into ip_warmup
+  (id, organization_sending_ip_id, sending_ip_id, organization_id, status, started_at, schedule)
+select 'ipw_' || gen_random_uuid(), id, sending_ip_id, organization_id, 'active', now(), '[
+  {"startDay":1,"endDay":7,"dailyCap":200,"providers":{"gmail":80,"microsoft":60,"yahoo":30,"apple":16,"other":14}},
+  {"startDay":8,"endDay":14,"dailyCap":500,"providers":{"gmail":200,"microsoft":150,"yahoo":75,"apple":40,"other":35}},
+  {"startDay":15,"endDay":21,"dailyCap":1000,"providers":{"gmail":400,"microsoft":300,"yahoo":150,"apple":80,"other":70}},
+  {"startDay":22,"endDay":28,"dailyCap":2500,"providers":{"gmail":1000,"microsoft":750,"yahoo":375,"apple":200,"other":175}},
+  {"startDay":29,"endDay":35,"dailyCap":5000,"providers":{"gmail":2000,"microsoft":1500,"yahoo":750,"apple":400,"other":350}},
+  {"startDay":36,"endDay":42,"dailyCap":10000,"providers":{"gmail":4000,"microsoft":3000,"yahoo":1500,"apple":800,"other":700}}
+]'
+from assignment;
+```
+
+If it reports `INSERT 0 0`, no organization has that slug and nothing was added.
+
+### How dedicated IPs share mail
+
+With several dedicated IPs, the ones still warming up get mail first, up to their daily limit. Fully warmed IPs share the rest evenly. Only days on which an IP sent mail count towards its warmup.
+
+---
+
+## Confirm delivery
+
+Send an email to a mailbox you can inspect and look at the `Received` header added by the receiving server. It should show the IP together with its hostname, and SPF should pass.
+
+| Problem | Cause |
+| :--- | :--- |
+| Mail still leaves from the server's own IP | The IP is missing from `EGRESS_SOURCE_MAP` or isn't registered, or the two addresses differ. `reloop logs smtp` shows `not in EGRESS_SOURCE_MAP` for an unmapped dedicated IP |
+| The wrong hostname is used | The IP isn't mapped, so the mail server fell back to your Reloop domain, or it was registered with the wrong hostname. Correct that with `update sending_ip set hostname = 'mx2.example.com' where address = '203.0.113.20';` |
+| An IPv6 address gets no shared mail | Only IPv4 addresses are used for shared mail, because many receiving servers have no IPv6 |
+
+To stop using an IP, unassign or disable it first so new mail moves to the remaining IPs. Mail already waiting for a retry keeps the IP it was accepted on, for up to seven days. Once that has been delivered, remove the IP from `EGRESS_SOURCE_MAP` and run `reloop restart smtp`. If you remove it earlier, the waiting mail leaves from the server's own IP instead.
+
+Domains that relay through a custom SMTP provider are not affected by any of this: their mail is relayed from the server's own IP.

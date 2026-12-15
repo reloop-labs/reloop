@@ -1,12 +1,13 @@
 import { isIP } from "node:net";
-import { and, desc, eq, ilike, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { type DatabaseInstance, db } from "./client";
 import {
 	assertCanAssignDedicatedIp,
 	DEFAULT_WARMUP_SCHEDULE,
+	type EgressDecision,
 	emptyProviderCounts,
 	normalizeProviderCounts,
-	resolveEgressDecision,
+	pickDedicatedEgress,
 	type WarmupSnapshot,
 	warmupProgressView,
 } from "./ip-warmup";
@@ -54,6 +55,7 @@ function snapshotFromRow(row: typeof ipWarmup.$inferSelect): WarmupSnapshot {
 		pausedAt: row.pausedAt,
 		sentTodayByProvider: normalizeProviderCounts(row.sentTodayByProvider),
 		dailyWindowStart: row.dailyWindowStart,
+		daysSent: row.daysSent,
 	};
 }
 
@@ -257,6 +259,51 @@ export async function updateSendingIp(
 	return { ok: true, ip: updated };
 }
 
+type Transaction = Parameters<
+	Parameters<DatabaseInstance["transaction"]>[0]
+>[0];
+
+/**
+ * Lock an organization's active assignments, always in id order and before
+ * any sending_ip or ip_warmup row. Sending, assigning and unassigning all
+ * go through here, so they queue up instead of deadlocking, and concurrent sends
+ * cannot both claim the same warmup budget.
+ */
+function lockActiveAssignments(
+	tx: Transaction,
+	organizationId: string,
+): Promise<(typeof organizationSendingIp.$inferSelect)[]> {
+	return tx
+		.select()
+		.from(organizationSendingIp)
+		.where(
+			and(
+				eq(organizationSendingIp.organizationId, organizationId),
+				isNull(organizationSendingIp.unassignedAt),
+			),
+		)
+		.orderBy(organizationSendingIp.id)
+		.for("update")
+		.execute();
+}
+
+/**
+ * Lock an organization while its IPs are added or removed, so the assignments
+ * read next cannot miss one that is being added. Taken before
+ * `lockActiveAssignments`; sends don't need it.
+ */
+function lockOrganization(
+	tx: Transaction,
+	organizationId: string,
+): Promise<{ id: string }[]> {
+	return tx
+		.select({ id: organization.id })
+		.from(organization)
+		.where(eq(organization.id, organizationId))
+		.for("no key update")
+		.execute();
+}
+
 export type AssignDedicatedIpInput = {
 	sendingIpId: string;
 	organizationId: string;
@@ -292,6 +339,12 @@ export async function assignDedicatedIp(
 ): Promise<AssignDedicatedIpResult> {
 	const now = input.now ?? new Date();
 	return outer.transaction(async (tx) => {
+		const [org] = await lockOrganization(tx, input.organizationId);
+		const orgAssignments = await lockActiveAssignments(
+			tx,
+			input.organizationId,
+		);
+
 		const [lockedIp] = await tx
 			.select()
 			.from(sendingIp)
@@ -309,23 +362,9 @@ export async function assignDedicatedIp(
 			)
 			.limit(1);
 
-		const org = await tx.query.organization.findFirst({
-			where: eq(organization.id, input.organizationId),
-		});
-
 		const plan = await tx.query.organizationPlan.findFirst({
 			where: eq(organizationPlan.organizationId, input.organizationId),
 		});
-
-		const orgAssignments = await tx
-			.select({ id: organizationSendingIp.id })
-			.from(organizationSendingIp)
-			.where(
-				and(
-					eq(organizationSendingIp.organizationId, input.organizationId),
-					isNull(organizationSendingIp.unassignedAt),
-				),
-			);
 
 		const check = assertCanAssignDedicatedIp({
 			ip: lockedIp ? { kind: lockedIp.kind, status: lockedIp.status } : null,
@@ -404,16 +443,22 @@ export async function unassignDedicatedIp(
 		});
 		if (!ip) return { ok: false, code: "ip_not_found" as const };
 
-		const [assignment] = await tx
-			.select()
+		const [current] = await tx
+			.select({ organizationId: organizationSendingIp.organizationId })
 			.from(organizationSendingIp)
 			.where(
 				and(
 					eq(organizationSendingIp.sendingIpId, sendingIpId),
 					isNull(organizationSendingIp.unassignedAt),
 				),
-			)
-			.for("update");
+			);
+		if (current) await lockOrganization(tx, current.organizationId);
+		const orgAssignments = current
+			? await lockActiveAssignments(tx, current.organizationId)
+			: [];
+		const assignment = orgAssignments.find(
+			(row) => row.sendingIpId === sendingIpId,
+		);
 		if (!assignment) return { ok: false, code: "not_assigned" as const };
 
 		await tx
@@ -439,17 +484,9 @@ export async function unassignDedicatedIp(
 			);
 
 		if (assignment.isPrimary) {
-			const [nextPrimary] = await tx
-				.select()
-				.from(organizationSendingIp)
-				.where(
-					and(
-						eq(organizationSendingIp.organizationId, assignment.organizationId),
-						isNull(organizationSendingIp.unassignedAt),
-					),
-				)
-				.orderBy(organizationSendingIp.assignedAt)
-				.limit(1);
+			const [nextPrimary] = orgAssignments
+				.filter((row) => row.id !== assignment.id)
+				.sort((a, b) => a.assignedAt.getTime() - b.assignedAt.getTime());
 			if (nextPrimary) {
 				await tx
 					.update(organizationSendingIp)
@@ -540,6 +577,7 @@ export async function setWarmupAction(
 				pausedAt: null,
 				sentTodayByProvider: emptyProviderCounts(),
 				dailyWindowStart: now,
+				daysSent: 0,
 			};
 		}
 
@@ -618,7 +656,7 @@ export function presentOrganizationSendingIps(
 export type OrgEgress = {
 	pool: "dedicated" | "shared" | "defer";
 	provider: MailboxProvider;
-	reason: ReturnType<typeof resolveEgressDecision>["reason"];
+	reason: EgressDecision["reason"];
 	sendingIpId: string | null;
 	address: string | null;
 	hostname: string | null;
@@ -627,112 +665,121 @@ export type OrgEgress = {
 	sentToday: number;
 };
 
+/**
+ * Pick the dedicated IP for one accepted message and reserve its warmup
+ * budget. See `pickDedicatedEgress` for how an IP is chosen.
+ */
 export async function resolveOrgEgress(
 	organizationId: string,
 	args: {
 		provider: MailboxProvider;
 		recipientCount?: number;
+		/** Addresses the mail server can send from; undefined if unknown. */
+		bindableIps?: string[];
 		now?: Date;
 	},
 	outer: DatabaseInstance = db,
 ): Promise<OrgEgress> {
-	const recipientCount = args.recipientCount ?? 1;
 	const now = args.now ?? new Date();
-	const provider = args.provider;
 	return outer.transaction(async (tx) => {
-		const [assignment] = await tx
-			.select()
-			.from(organizationSendingIp)
-			.where(
-				and(
-					eq(organizationSendingIp.organizationId, organizationId),
-					isNull(organizationSendingIp.unassignedAt),
-					eq(organizationSendingIp.isPrimary, true),
-				),
-			)
-			.for("update");
+		const assignments = await lockActiveAssignments(tx, organizationId);
 
-		if (!assignment) {
-			const decision = resolveEgressDecision({
-				assignment: null,
-				provider,
-				recipientCount,
-				now,
-			});
-			return {
-				pool: decision.pool,
-				provider: decision.provider,
-				reason: decision.reason,
-				sendingIpId: null,
-				address: null,
-				hostname: null,
-				day: decision.day,
-				dailyCap: decision.dailyCap,
-				sentToday: decision.sentToday,
-			};
-		}
+		const ips =
+			assignments.length > 0
+				? await tx
+						.select()
+						.from(sendingIp)
+						.where(
+							inArray(
+								sendingIp.id,
+								assignments.map((row) => row.sendingIpId),
+							),
+						)
+						.orderBy(sendingIp.id)
+						.for("update")
+				: [];
 
-		const [ip] = await tx
-			.select()
-			.from(sendingIp)
-			.where(eq(sendingIp.id, assignment.sendingIpId))
-			.for("update");
+		const warmups =
+			assignments.length > 0
+				? await tx
+						.select()
+						.from(ipWarmup)
+						.where(
+							inArray(
+								ipWarmup.organizationSendingIpId,
+								assignments.map((row) => row.id),
+							),
+						)
+						.orderBy(ipWarmup.id)
+						.for("update")
+				: [];
 
-		const [lockedWarmup] = await tx
-			.select()
-			.from(ipWarmup)
-			.where(eq(ipWarmup.organizationSendingIpId, assignment.id))
-			.for("update");
+		const rows = assignments
+			.flatMap((assignment) => {
+				const ip = ips.find((row) => row.id === assignment.sendingIpId);
+				if (!ip) return [];
+				const warmup =
+					warmups.find(
+						(row) => row.organizationSendingIpId === assignment.id,
+					) ?? null;
+				return [{ assignment, ip, warmup }];
+			})
+			.sort(
+				(a, b) =>
+					Number(b.assignment.isPrimary) - Number(a.assignment.isPrimary) ||
+					a.assignment.assignedAt.getTime() - b.assignment.assignedAt.getTime(),
+			);
 
-		const decision = resolveEgressDecision({
-			assignment: ip
-				? {
-						ipStatus: ip.status,
-						warmup: lockedWarmup ? snapshotFromRow(lockedWarmup) : null,
-					}
-				: null,
-			provider,
-			recipientCount,
+		const { index, decision } = pickDedicatedEgress({
+			candidates: rows.map(({ ip, warmup }) => ({
+				address: ip.address,
+				ipStatus: ip.status,
+				warmup: warmup ? snapshotFromRow(warmup) : null,
+			})),
+			provider: args.provider,
+			recipientCount: args.recipientCount ?? 1,
+			bindableIps: args.bindableIps,
 			now,
 		});
+		const chosen = index === null ? undefined : rows[index];
 
-		if (lockedWarmup && decision.warmupNext && decision.pool === "dedicated") {
+		if (chosen?.warmup && decision.warmupNext) {
 			await tx
 				.update(ipWarmup)
 				.set({
 					status: decision.warmupNext.status,
 					sentTodayByProvider: decision.warmupNext.sentTodayByProvider,
 					dailyWindowStart: decision.warmupNext.dailyWindowStart,
+					daysSent: decision.warmupNext.daysSent,
 					completedAt: decision.warmupNext.completedAt,
 					updatedAt: now,
 				})
-				.where(eq(ipWarmup.id, lockedWarmup.id));
-		} else if (
-			lockedWarmup &&
-			decision.warmupNext &&
-			decision.warmupNext.dailyWindowStart.getTime() !==
-				lockedWarmup.dailyWindowStart.getTime()
-		) {
-			await tx
-				.update(ipWarmup)
-				.set({
-					sentTodayByProvider: decision.warmupNext.sentTodayByProvider,
-					dailyWindowStart: decision.warmupNext.dailyWindowStart,
-					updatedAt: now,
-				})
-				.where(eq(ipWarmup.id, lockedWarmup.id));
+				.where(eq(ipWarmup.id, chosen.warmup.id));
 		}
 
 		return {
 			pool: decision.pool,
 			provider: decision.provider,
 			reason: decision.reason,
-			sendingIpId: decision.pool === "dedicated" && ip ? ip.id : null,
-			address: decision.pool === "dedicated" && ip ? ip.address : null,
-			hostname: decision.pool === "dedicated" && ip ? ip.hostname : null,
+			sendingIpId: chosen?.ip.id ?? null,
+			address: chosen?.ip.address ?? null,
+			hostname: chosen?.ip.hostname ?? null,
 			day: decision.day,
 			dailyCap: decision.dailyCap,
 			sentToday: decision.sentToday,
 		};
 	});
+}
+
+export type SharedSendingIp = { address: string; hostname: string };
+
+/** Active IPs that mail without a dedicated IP is spread across. */
+export async function listSharedSendingIps(
+	client: DatabaseInstance = db,
+): Promise<SharedSendingIp[]> {
+	return client
+		.select({ address: sendingIp.address, hostname: sendingIp.hostname })
+		.from(sendingIp)
+		.where(and(eq(sendingIp.kind, "shared"), eq(sendingIp.status, "active")))
+		.orderBy(sendingIp.address);
 }

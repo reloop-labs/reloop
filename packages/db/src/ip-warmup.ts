@@ -74,8 +74,6 @@ export const DEFAULT_WARMUP_SCHEDULE: WarmupPhase[] = GLOBAL_PHASES.map(
 	([startDay, endDay, dailyCap]) => phase(startDay, endDay, dailyCap),
 );
 
-const MS_PER_DAY = 86_400_000;
-
 export function normalizeProviderCounts(
 	raw: Partial<ProviderSendCounts> | null | undefined,
 ): ProviderSendCounts {
@@ -92,12 +90,44 @@ export function totalSentToday(counts: ProviderSendCounts): number {
 	return MAILBOX_PROVIDERS.reduce((sum, provider) => sum + counts[provider], 0);
 }
 
-export function warmupDayNumber(startedAt: Date, now: Date): number {
-	const start = utcDayStart(startedAt);
+type WarmupWindow = {
+	sentTodayByProvider: Partial<ProviderSendCounts> | null;
+	dailyWindowStart: Date;
+	daysSent: number;
+};
+
+/** The warmup counters as of `now`, rolled over if the UTC day has changed. */
+function rollWindow(
+	warmup: WarmupWindow,
+	now: Date,
+): {
+	counts: ProviderSendCounts;
+	dailyWindowStart: Date;
+	daysSent: number;
+} {
 	const today = utcDayStart(now);
-	const elapsed = today.getTime() - start.getTime();
-	if (elapsed < 0) return 1;
-	return Math.floor(elapsed / MS_PER_DAY) + 1;
+	const counts = normalizeProviderCounts(warmup.sentTodayByProvider);
+	if (warmup.dailyWindowStart >= today) {
+		return {
+			counts,
+			dailyWindowStart: warmup.dailyWindowStart,
+			daysSent: warmup.daysSent,
+		};
+	}
+	return {
+		counts: emptyProviderCounts(),
+		dailyWindowStart: today,
+		daysSent: warmup.daysSent + (totalSentToday(counts) > 0 ? 1 : 0),
+	};
+}
+
+/**
+ * Warmup day, counting only UTC days on which the IP sent mail. Mailbox
+ * providers score traffic, not age, so an idle IP must not move up the
+ * schedule.
+ */
+export function warmupDay(warmup: WarmupWindow, now: Date): number {
+	return rollWindow(warmup, now).daysSent + 1;
 }
 
 export function phaseForDay(
@@ -153,14 +183,13 @@ export function warmupProgressView(
 		startedAt: Date | null;
 		completedAt: Date | null;
 		pausedAt: Date | null;
-		sentTodayByProvider: Partial<ProviderSendCounts> | null;
-	},
+	} & WarmupWindow,
 	now: Date,
 ): WarmupProgressView {
-	const day = warmup.startedAt ? warmupDayNumber(warmup.startedAt, now) : 0;
+	const { counts, daysSent } = rollWindow(warmup, now);
+	const day = warmup.startedAt ? daysSent + 1 : 0;
 	const scheduleDay = Math.max(day, 1);
 	const completed = warmup.status === "completed";
-	const counts = normalizeProviderCounts(warmup.sentTodayByProvider);
 	return {
 		status: warmup.status,
 		overflow: warmup.overflow,
@@ -189,6 +218,8 @@ export type WarmupSnapshot = {
 	pausedAt: Date | null;
 	sentTodayByProvider: ProviderSendCounts;
 	dailyWindowStart: Date;
+	/** UTC days with at least one send, before the current daily window. */
+	daysSent: number;
 };
 
 export type WarmupReservationAccepted = {
@@ -236,20 +267,6 @@ export type WarmupReservation =
 	| WarmupReservationOverflow
 	| WarmupReservationSkipped;
 
-function rolledCounts(
-	warmup: WarmupSnapshot,
-	now: Date,
-): { counts: ProviderSendCounts; dailyWindowStart: Date } {
-	const today = utcDayStart(now);
-	const rollsDaily = warmup.dailyWindowStart < today;
-	return {
-		counts: rollsDaily
-			? emptyProviderCounts()
-			: normalizeProviderCounts(warmup.sentTodayByProvider),
-		dailyWindowStart: rollsDaily ? today : warmup.dailyWindowStart,
-	};
-}
-
 /**
  * Decide whether `recipientCount` sends to one mailbox provider may leave
  * the dedicated IP today. Gmail volume does not consume Microsoft's cap.
@@ -262,13 +279,18 @@ export function applyWarmupReservation(args: {
 }): WarmupReservation {
 	const n = Math.max(0, args.recipientCount);
 	const provider = args.provider;
-	const { counts, dailyWindowStart } = rolledCounts(args.warmup, args.now);
+	const { counts, dailyWindowStart, daysSent } = rollWindow(
+		args.warmup,
+		args.now,
+	);
+	const currentDay = daysSent + 1;
 	const sentBefore = counts[provider];
 
 	const baseNext: WarmupSnapshot = {
 		...args.warmup,
 		sentTodayByProvider: counts,
 		dailyWindowStart,
+		daysSent,
 	};
 
 	const skipped = (
@@ -294,9 +316,7 @@ export function applyWarmupReservation(args: {
 			ok: true,
 			pool: "dedicated",
 			provider,
-			day: args.warmup.startedAt
-				? warmupDayNumber(args.warmup.startedAt, args.now)
-				: 0,
+			day: args.warmup.startedAt ? currentDay : 0,
 			dailyCap: null,
 			sentToday: sentBefore + n,
 			sentTodayByProvider: nextCounts,
@@ -312,9 +332,7 @@ export function applyWarmupReservation(args: {
 	}
 
 	if (args.warmup.status === "paused") {
-		const day = args.warmup.startedAt
-			? warmupDayNumber(args.warmup.startedAt, args.now)
-			: 0;
+		const day = args.warmup.startedAt ? currentDay : 0;
 		return skipped(
 			"paused",
 			day,
@@ -336,7 +354,7 @@ export function applyWarmupReservation(args: {
 		);
 	}
 
-	const day = warmupDayNumber(args.warmup.startedAt, args.now);
+	const day = currentDay;
 	const dailyCap = providerCapForDay(args.warmup.schedule, day, provider);
 
 	if (dailyCap == null) {
@@ -422,6 +440,7 @@ export type EgressDecision = {
 		| "warmed"
 		| "no_assignment"
 		| "ip_disabled"
+		| "ip_not_bindable"
 		| "warmup_overflow"
 		| "warmup_paused"
 		| "warmup_pending"
@@ -521,6 +540,78 @@ export function resolveEgressDecision(args: {
 		sentTodayByProvider: reservation.sentTodayByProvider,
 		warmupNext: reservation.next,
 	};
+}
+
+export type EgressCandidate = {
+	address: string;
+	ipStatus: "active" | "disabled" | "retired";
+	warmup: WarmupSnapshot | null;
+};
+
+/**
+ * Choose which of an organization's dedicated IPs sends one message.
+ * `candidates` are in order of preference, primary first.
+ *
+ * 1. The first IP still warming up with enough budget for this provider, so
+ *    every IP gets the steady traffic its warmup needs.
+ * 2. Otherwise the warmed IP that sent least to this provider today, so
+ *    warmed IPs share mail evenly and none goes cold.
+ * 3. Otherwise no IP: the first candidate's own decision says why, and
+ *    whether the message overflows to the shared pool or is deferred.
+ *
+ * `bindableIps` lists the addresses the mail server can send from; others are
+ * skipped so they never use up warmup budget. Undefined means unknown (a mail
+ * server that predates the field), and every IP is considered.
+ */
+export function pickDedicatedEgress(args: {
+	candidates: EgressCandidate[];
+	provider: MailboxProvider;
+	recipientCount: number;
+	bindableIps?: string[];
+	now: Date;
+}): { index: number | null; decision: EgressDecision } {
+	const { candidates, bindableIps, ...message } = args;
+	const usable = candidates.flatMap((candidate, index) =>
+		!bindableIps || bindableIps.includes(candidate.address)
+			? [
+					{
+						index,
+						tracked: candidate.warmup !== null,
+						decision: resolveEgressDecision({
+							assignment: candidate,
+							...message,
+						}),
+					},
+				]
+			: [],
+	);
+
+	const [first] = usable;
+	if (!first) {
+		const none = resolveEgressDecision({ assignment: null, ...message });
+		return {
+			index: null,
+			decision:
+				candidates.length > 0 ? { ...none, reason: "ip_not_bindable" } : none,
+		};
+	}
+
+	const dedicated = usable.filter(
+		({ decision }) => decision.pool === "dedicated",
+	);
+	const warming = dedicated.find(({ decision }) => decision.dailyCap !== null);
+	if (warming) return warming;
+
+	// An IP without a warmup row has no send count to balance on, so it is
+	// only used when no tracked IP is available.
+	const load = (option: (typeof dedicated)[number]) =>
+		option.tracked ? option.decision.sentToday : Number.POSITIVE_INFINITY;
+	const [leastUsed] = dedicated.sort((a, b) =>
+		load(a) === load(b) ? a.index - b.index : load(a) - load(b),
+	);
+	if (leastUsed) return leastUsed;
+
+	return { index: null, decision: first.decision };
 }
 
 export type AssignCheck =

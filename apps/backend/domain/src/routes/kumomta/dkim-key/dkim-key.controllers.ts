@@ -24,6 +24,7 @@ const SHARED_EGRESS: EgressResult = {
 async function resolveEgress(
 	organizationId: string,
 	recipients: string[],
+	bindableIps: string[] | undefined,
 ): Promise<EgressResult> {
 	const log = useLogger();
 	if (recipients.length === 0) return SHARED_EGRESS;
@@ -33,6 +34,7 @@ async function resolveEgress(
 			// provider's warmup budget the whole message draws from.
 			provider: classifyMailboxProvider(recipients[0] ?? ""),
 			recipientCount: recipients.length,
+			bindableIps,
 		});
 		if (egress.reason !== "no_assignment") {
 			log.info(
@@ -61,10 +63,13 @@ export async function getDkimKeyController({
 	domainName,
 	organizationId,
 	recipients = [],
+	bindableIps,
 }: {
 	domainName: string;
 	organizationId: string;
 	recipients?: string[];
+	/** Addresses KumoMTA can send from; undefined if it did not say. */
+	bindableIps?: string[];
 }): Promise<{
 	/** Null only for relay domains without a verified Reloop DKIM record. */
 	selector: string | null;
@@ -143,6 +148,6 @@ export async function getDkimKeyController({
 		smtpProviderId,
 		egress: smtpProviderId
 			? SHARED_EGRESS
-			: await resolveEgress(organizationId, recipients),
+			: await resolveEgress(organizationId, recipients, bindableIps),
 	};
 }
