@@ -1,0 +1,47 @@
+Content-Type: multipart/mixed; boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_1"
+From: "Doe, John" <me@mine.com>
+To: x@y.co
+Subject: Logo
+Message-ID: <id-4@mine.com>
+Date: Wed, 05 Aug 2026 11:52:01 +0000
+MIME-Version: 1.0
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: multipart/related; type="text/html";
+ boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_2"
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_2
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+<p><img src="cid:logo"></p>
+----_NmP-b0b0b0b0b0b0b0b0-Part_2
+Content-Type: image/png; name=logo.png
+Content-ID: <logo>
+Content-Transfer-Encoding: base64
+Content-Disposition: inline; filename=logo.png
+
+BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH
+BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH
+BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcH
+BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+----_NmP-b0b0b0b0b0b0b0b0-Part_2--
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: application/pdf;
+ name="=?UTF-8?Q?r=C3=A9sum=C3=A9_final_version_2026_with?=
+ =?UTF-8?Q?_a_very_long_name=2Epdf?="
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename*0*=utf-8''r%C3%A9sum%C3%A9%20final%20version%202026; filename*1="
+ with a very long name.pdf"
+
+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB
+AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: application/octet-stream; name=attachment-3.*
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=attachment-3.*
+
+cGxhaW4gdGV4dCBhdHRhY2htZW50IGJvZHk=
+----_NmP-b0b0b0b0b0b0b0b0-Part_1--

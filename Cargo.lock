@@ -761,8 +761,48 @@ dependencies = [
 ]
 
 [[package]]
+name = "be-domain"
+version = "2.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.23.1",
+ "chrono",
+ "cuid2",
+ "dotenvy",
+ "encoding_rs",
+ "form_urlencoded",
+ "futures-util",
+ "hex",
+ "idna",
+ "lettre",
+ "percent-encoding",
+ "rand 0.10.5",
+ "regex",
+ "reloop-dns",
+ "reloop-send",
+ "reloop-service",
+ "reloop-webhook-delivery",
+ "reqwest 0.12.28",
+ "rsa",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "serde_urlencoded",
+ "sha2 0.10.9",
+ "sqlx",
+ "subtle",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tracing",
+ "utoipa",
+ "uuid",
+]
+
+[[package]]
 name = "be-email"
-version = "2.0.2"
+version = "2.0.3"
 dependencies = [
  "anyhow",
  "axum",
@@ -783,6 +823,41 @@ dependencies = [
  "tracing",
  "utoipa",
  "woothee",
+]
+
+[[package]]
+name = "be-inbox"
+version = "2.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.23.1",
+ "bytes",
+ "chrono",
+ "cuid2",
+ "dotenvy",
+ "encoding_rs",
+ "form_urlencoded",
+ "futures-util",
+ "hex",
+ "md-5 0.10.6",
+ "percent-encoding",
+ "regex",
+ "reloop-mailstore",
+ "reloop-service",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "serde_urlencoded",
+ "sha2 0.10.9",
+ "sqlx",
+ "subtle",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tracing",
+ "utoipa",
 ]
 
 [[package]]
@@ -812,6 +887,42 @@ dependencies = [
  "tower",
  "tracing",
  "utoipa",
+]
+
+[[package]]
+name = "be-mail"
+version = "2.0.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "base64 0.23.1",
+ "bytes",
+ "chrono",
+ "cuid2",
+ "dotenvy",
+ "futures-util",
+ "hex",
+ "maxminddb",
+ "percent-encoding",
+ "rand 0.10.5",
+ "regex",
+ "reloop-mailstore",
+ "reloop-send",
+ "reloop-service",
+ "reloop-webhook-delivery",
+ "reqwest 0.12.28",
+ "ring",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sha2 0.10.9",
+ "sqlx",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tracing",
+ "utoipa",
+ "uuid",
 ]
 
 [[package]]
@@ -2453,6 +2564,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "ipnetwork"
+version = "0.21.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cf370abdafd54d13e54a620e8c3e1145f28e46cc9d704bc6d94414559df41763"
+
+[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2720,6 +2837,19 @@ name = "matchit"
 version = "0.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
+
+[[package]]
+name = "maxminddb"
+version = "0.27.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "76371bd37ce742f8954daabd0fde7f1594ee43ac2200e20c003ba5c3d65e2192"
+dependencies = [
+ "ipnetwork",
+ "log",
+ "memchr",
+ "serde",
+ "thiserror",
+]
 
 [[package]]
 name = "md-5"
@@ -3650,6 +3780,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 name = "reloop-dns"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "hex",
  "hickory-resolver",
  "idna",
@@ -3657,6 +3788,47 @@ dependencies = [
  "redis 0.32.7",
  "reloop-service",
  "reloop-webhook-delivery",
+ "thiserror",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "reloop-mailstore"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "regex",
+ "reqwest 0.12.28",
+ "rustls",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tokio-rustls",
+ "webpki-roots 1.0.12",
+]
+
+[[package]]
+name = "reloop-send"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.23.1",
+ "chrono",
+ "futures-util",
+ "hex",
+ "idna",
+ "percent-encoding",
+ "rand 0.10.5",
+ "regex",
+ "reloop-dns",
+ "reloop-service",
+ "reloop-webhook-delivery",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlx",
  "thiserror",
  "tokio",
  "tracing",
@@ -3848,6 +4020,7 @@ dependencies = [
  "pkcs1",
  "pkcs8 0.10.2",
  "rand_core 0.6.4",
+ "sha2 0.10.9",
  "signature 2.2.0",
  "spki 0.7.3",
  "subtle",

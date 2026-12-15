@@ -1,0 +1,45 @@
+[package]
+name = "be-mail"
+version = "2.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Reloop mail service: the send API (single, batch, resend), its guards, quota and KumoMTA injection, and open/click tracking."
+
+[[bin]]
+name = "be-mail"
+path = "src/main.rs"
+
+[dependencies]
+reloop-service.workspace = true
+reloop-send.workspace = true
+reloop-mailstore.workspace = true
+reloop-webhook-delivery.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+cuid2.workspace = true
+dotenvy.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+maxminddb.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+sha2.workspace = true
+sqlx = { workspace = true, features = ["json"] }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tower.workspace = true

@@ -6,13 +6,13 @@ on:
     tags: [ 'v*' ]
     paths:
       - 'apps/backend/smtp/**'
-      - 'apps/backend/mail/src/lib/crypto.ts'
+      - 'apps/backend/mail/src/tracking/token.rs'
       - '.github/workflows/be-smtp.yml'
   pull_request:
     branches: [ main ]
     paths:
       - 'apps/backend/smtp/**'
-      - 'apps/backend/mail/src/lib/crypto.ts'
+      - 'apps/backend/mail/src/tracking/token.rs'
       - '.github/workflows/be-smtp.yml'
   workflow_dispatch:
 

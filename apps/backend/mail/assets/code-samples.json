@@ -1,0 +1,84 @@
+{
+	"postApiMailV1Send": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { response, emailError } = await reloop.mail.send({\n  from: \"Reloop <hello@send.example.com>\",\n  to: \"user@example.com\",\n  subject: \"Welcome to Reloop\",\n  html: \"<p>Thanks for signing up.</p>\",\n  text: \"Thanks for signing up.\",\n  reply_to: \"support@example.com\",\n  tags: [{ name: \"campaign\", value: \"welcome\" }],\n});\nif (emailError) throw emailError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/mail/v1/send \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"from\":\"Reloop <hello@send.example.com>\",\"to\":\"user@example.com\",\"subject\":\"Welcome to Reloop\",\"html\":\"<p>Thanks for signing up.</p>\",\"text\":\"Thanks for signing up.\",\"reply_to\":\"support@example.com\",\"tags\":[{\"name\":\"campaign\",\"value\":\"welcome\"}]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.mail.send({\n  \"from\": \"Reloop <hello@send.example.com>\",\n  \"to\": \"user@example.com\",\n  \"subject\": \"Welcome to Reloop\",\n  \"html\": \"<p>Thanks for signing up.</p>\",\n  \"text\": \"Thanks for signing up.\",\n  \"reply_to\": \"support@example.com\",\n  \"tags\": [\n    {\n      \"name\": \"campaign\",\n      \"value\": \"welcome\",\n    },\n  ],\n})\nif result.email_error:\n    raise result.email_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$response = $reloop->mail->send([\n    'from' => 'Reloop <hello@send.example.com>',\n    'to' => 'user@example.com',\n    'subject' => 'Welcome to Reloop',\n    'html' => '<p>Thanks for signing up.</p>',\n    'text' => 'Thanks for signing up.',\n    'reply_to' => 'support@example.com',\n    'tags' => [\n        [\n            'name' => 'campaign',\n            'value' => 'welcome',\n        ],\n    ],\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSendMailParams params = new SendMailParams();\nparams.from = \"Reloop <hello@send.example.com>\";\nparams.to = \"user@example.com\";\nparams.subject = \"Welcome to Reloop\";\nparams.html = \"<p>Thanks for signing up.</p>\";\nparams.text = \"Thanks for signing up.\";\nparams.replyTo = \"support@example.com\";\nparams.tags = List.of(new SendMailTag(\"campaign\", \"welcome\"));\nvar response = reloop.mail.send(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar result = await reloop.Mail.SendAsync(new Dictionary<string, object?>\n{\n    [\"from\"] = \"Reloop <hello@send.example.com>\",\n    [\"to\"] = \"user@example.com\",\n    [\"subject\"] = \"Welcome to Reloop\",\n    [\"html\"] = \"<p>Thanks for signing up.</p>\",\n    [\"text\"] = \"Thanks for signing up.\",\n    [\"reply_to\"] = \"support@example.com\",\n    [\"tags\"] = new object[] { new { name = \"campaign\", value = \"welcome\" } },\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go/v2\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nresult, _ := client.Mail.Send(reloop.SendMailParams{\n    From:    \"Reloop <hello@send.example.com>\",\n    To:      \"user@example.com\",\n    Subject: \"Welcome to Reloop\",\n    HTML:    reloop.String(\"<p>Thanks for signing up.</p>\"),\n    Text:    reloop.String(\"Thanks for signing up.\"),\n    ReplyTo: \"support@example.com\",\n    Tags: []reloop.SendMailTag{\n        {Name: \"campaign\", Value: \"welcome\"},\n    },\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\nuse serde_json::json;\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.mail().send(json!({\n        \"from\": \"Reloop <hello@send.example.com>\",\n        \"to\": \"user@example.com\",\n        \"subject\": \"Welcome to Reloop\",\n        \"html\": \"<p>Thanks for signing up.</p>\",\n        \"text\": \"Thanks for signing up.\",\n        \"reply_to\": \"support@example.com\",\n        \"tags\": [{\"name\": \"campaign\", \"value\": \"welcome\"}],\n    })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nresult = reloop.mail.send(\n  from: \"Reloop <hello@send.example.com>\",\n  to: \"user@example.com\",\n  subject: \"Welcome to Reloop\",\n  html: \"<p>Thanks for signing up.</p>\",\n  text: \"Thanks for signing up.\",\n  reply_to: \"support@example.com\",\n  tags: [{ name: \"campaign\", value: \"welcome\" }],\n)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Mail.send(client, %{\n  from: \"Reloop <hello@send.example.com>\",\n  to: \"user@example.com\",\n  subject: \"Welcome to Reloop\",\n  html: \"<p>Thanks for signing up.</p>\",\n  text: \"Thanks for signing up.\",\n  reply_to: \"support@example.com\",\n  tags: [%{name: \"campaign\", value: \"welcome\"}]\n})"
+		}
+	],
+	"postApiMailV1SendBatch": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "const res = await fetch(\"https://reloop.sh/api/mail/v1/send/batch\", {\n  method: \"POST\",\n  headers: {\n    \"x-api-key\": \"rl_123456789\",\n    \"Content-Type\": \"application/json\",\n    \"Idempotency-Key\": \"welcome-batch-2026-10-26\",\n  },\n  body: JSON.stringify([\n    {\n      from: \"Reloop <hello@send.example.com>\",\n      to: \"ada@example.com\",\n      subject: \"Welcome, Ada\",\n      html: \"<p>Thanks for signing up.</p>\",\n    },\n    {\n      from: \"Reloop <hello@send.example.com>\",\n      to: \"grace@example.com\",\n      subject: \"Welcome, Grace\",\n      html: \"<p>Thanks for signing up.</p>\",\n    },\n  ]),\n});\nconst { data, errors } = await res.json();"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/mail/v1/send/batch \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Idempotency-Key: welcome-batch-2026-10-26\" \\\n  -d '[{\"from\":\"Reloop <hello@send.example.com>\",\"to\":\"ada@example.com\",\"subject\":\"Welcome, Ada\",\"html\":\"<p>Thanks for signing up.</p>\"},{\"from\":\"Reloop <hello@send.example.com>\",\"to\":\"grace@example.com\",\"subject\":\"Welcome, Grace\",\"html\":\"<p>Thanks for signing up.</p>\"}]'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "import requests\n\nres = requests.post(\n    \"https://reloop.sh/api/mail/v1/send/batch\",\n    headers={\n        \"x-api-key\": \"rl_123456789\",\n        \"Idempotency-Key\": \"welcome-batch-2026-10-26\",\n    },\n    json=[\n        {\n            \"from\": \"Reloop <hello@send.example.com>\",\n            \"to\": \"ada@example.com\",\n            \"subject\": \"Welcome, Ada\",\n            \"html\": \"<p>Thanks for signing up.</p>\",\n        },\n        {\n            \"from\": \"Reloop <hello@send.example.com>\",\n            \"to\": \"grace@example.com\",\n            \"subject\": \"Welcome, Grace\",\n            \"html\": \"<p>Thanks for signing up.</p>\",\n        },\n    ],\n)\nbody = res.json()\ndata, errors = body[\"data\"], body[\"errors\"]"
+		}
+	]
+}

@@ -1,49 +1,43 @@
-FROM oven/bun:1.4.4-alpine AS base
+# Build context is the repository root (see .github/workflows/be-domain.yml;
+# the workflow is pointed here at cutover).
+#
+# The builder runs on the build machine's own architecture and cross-compiles
+# for the target platform, so multi-arch builds never compile Rust under QEMU.
 
-FROM base AS deps
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+
+# Stage 1: build the release binary
+FROM --platform=$BUILDPLATFORM rust:1-bookworm AS builder
+COPY --from=xx / /
+RUN apt-get update && apt-get install -y --no-install-recommends clang lld cmake \
+	&& rm -rf /var/lib/apt/lists/*
+
+ARG TARGETPLATFORM
+RUN xx-apt-get install -y --no-install-recommends gcc libc6-dev
+
 WORKDIR /app
+COPY Cargo.toml Cargo.lock rust-toolchain.toml rustfmt.toml ./
+COPY crates ./crates
+COPY apps/backend ./apps/backend
 
-RUN apk add --no-cache python3 make g++
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+	--mount=type=cache,target=/app/target,id=cargo-target-$TARGETPLATFORM \
+	xx-cargo build --release --locked -p be-domain \
+	&& cp target/$(xx-cargo --print-target-triple)/release/be-domain /usr/local/bin/be-domain \
+	&& xx-verify /usr/local/bin/be-domain
 
-COPY . .
-RUN bun --filter=be-domain install
+# Stage 2: minimal runtime
+FROM debian:bookworm-slim AS runner
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/* \
+	&& useradd --system --uid 10001 reloop
 
-FROM base AS builder
-WORKDIR /app
-
-ARG NODE_ENV=production
-ENV NODE_ENV=${NODE_ENV}
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-RUN bun run --filter=be-domain build
-
-FROM base AS runner
-WORKDIR /app
+COPY --from=builder /usr/local/bin/be-domain /usr/local/bin/be-domain
 
 ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOSTNAME=0.0.0.0
-
-# Build-time arguments
-ARG APP_VERSION=0.1.0
-ARG BUILD_DATE
-
-# Set environment variables
-ENV APP_VERSION=${APP_VERSION}
-
-COPY --from=builder /app/apps/backend/domain/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/packages ./packages
-COPY --from=builder /app/apps/backend/domain/package.json ./package.json
-
-# Standard OCI labels
-LABEL org.opencontainers.image.title="reloop-domain" \
-      org.opencontainers.image.description="Reloop Domain Service" \
-      org.opencontainers.image.version=${APP_VERSION} \
-      org.opencontainers.image.created=${BUILD_DATE} \
-      org.opencontainers.image.source="https://github.com/reloop-labs/reloop"
-
+USER reloop
+ENV PORT=8011
 EXPOSE 8011
 
-CMD ["bun", "run", "dist/index.js"]
+CMD ["be-domain"]

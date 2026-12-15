@@ -78,6 +78,8 @@ pub struct RateLimit {
 	auth_fail_window_seconds: i64,
 	internal_secret: Option<String>,
 	client_ip: ClientIpPolicy,
+	/// Exact paths that only get the per-credential bucket.
+	per_ip_exempt_paths: Vec<String>,
 }
 
 impl RateLimit {
@@ -102,23 +104,44 @@ impl RateLimit {
 			auth_fail_window_seconds: positive("API_AUTH_FAIL_WINDOW_SECONDS", 60),
 			internal_secret: sanitize_internal_secret(env_opt("RELOOP_INTERNAL_SECRET")),
 			client_ip: *ClientIpPolicy::global(),
+			per_ip_exempt_paths: Vec::new(),
 		})
 	}
 
-	/// The two buckets this request counts against.
-	fn buckets(&self, headers: &HeaderMap, ip: &str) -> [Bucket; 2] {
-		[
-			Bucket {
-				key: format!("{KEY_PREFIX}:{}", client_key(headers, ip)),
-				max: self.max,
-				scope: Scope::Client,
-			},
-			Bucket {
+	/// [`Self::from_env`] plus `perIpExemptPaths`: exact request paths
+	/// (`/api/domain/v1/smtp-auth`) whose traffic one trusted machine relays
+	/// for many customers (KumoMTA's SMTP AUTH, Dovecot's IMAP login), so
+	/// every request arrives from the same IP. Per-IP limits (the
+	/// failed-auth throttle and the IP ceiling) would let one customer's
+	/// wrong passwords lock out everyone, so these paths only get the
+	/// per-credential bucket.
+	pub fn from_env_with_per_ip_exempt_paths(redis: Redis, paths: &[&str]) -> Arc<Self> {
+		let mut limiter =
+			Arc::into_inner(Self::from_env(redis)).expect("a fresh Arc has one owner");
+		limiter.per_ip_exempt_paths = paths.iter().map(|p| p.to_string()).collect();
+		Arc::new(limiter)
+	}
+
+	fn is_per_ip_exempt(&self, path: &str) -> bool {
+		self.per_ip_exempt_paths.iter().any(|p| p == path)
+	}
+
+	/// The buckets this request counts against: the client bucket, and the
+	/// IP total unless the path is per-IP exempt (`relayed`).
+	fn buckets(&self, headers: &HeaderMap, ip: &str, relayed: bool) -> Vec<Bucket> {
+		let mut buckets = vec![Bucket {
+			key: format!("{KEY_PREFIX}:{}", client_key(headers, ip)),
+			max: self.max,
+			scope: Scope::Client,
+		}];
+		if !relayed {
+			buckets.push(Bucket {
 				key: format!("{IP_TOTAL_PREFIX}:{ip}"),
 				max: self.ip_max,
 				scope: Scope::Ip,
-			},
-		]
+			});
+		}
+		buckets
 	}
 
 	/// Counts the request in every bucket at once. Buckets Redis could not
@@ -365,15 +388,17 @@ pub async fn rate_limit(
 		.resolve(headers, peer)
 		.map_or_else(|| "unknown".to_string(), |ip| ip.to_string());
 	let fail_key = format!("{AUTH_FAIL_PREFIX}:{ip}");
+	let relayed = limiter.is_per_ip_exempt(request.uri().path());
 
 	// Checked first, so a blocked client costs no credential lookup.
-	if let Ok(Ok(Some(retry_after))) =
-		tokio::time::timeout(REDIS_DEADLINE, limiter.auth_fail_blocked(&fail_key)).await
+	if !relayed
+		&& let Ok(Ok(Some(retry_after))) =
+			tokio::time::timeout(REDIS_DEADLINE, limiter.auth_fail_blocked(&fail_key)).await
 	{
 		return limiter.auth_fail_response(retry_after);
 	}
 
-	let buckets = limiter.buckets(headers, &ip);
+	let buckets = limiter.buckets(headers, &ip, relayed);
 	let hits = limiter.hit_all(&buckets).await;
 	let decisive = stricter(&hits).copied();
 
@@ -381,7 +406,7 @@ pub async fn rate_limit(
 		Some(hit) if hit.limited() => limiter.limited_response(hit),
 		_ => next.run(request).await,
 	};
-	if response.status() == StatusCode::UNAUTHORIZED {
+	if !relayed && response.status() == StatusCode::UNAUTHORIZED {
 		let counted = tokio::time::timeout(
 			REDIS_DEADLINE,
 			consume(&limiter.redis, &fail_key, limiter.auth_fail_window_seconds),
@@ -497,6 +522,7 @@ mod tests {
 			auth_fail_window_seconds: 60,
 			internal_secret: Some("s3cret".into()),
 			client_ip: ClientIpPolicy::default(),
+			per_ip_exempt_paths: Vec::new(),
 		})
 	}
 
@@ -641,6 +667,41 @@ mod tests {
 		assert_eq!(body["code"], "rate_limited");
 		send(&app, Method::GET, "/api/test/private", &sent).await;
 		assert_eq!(app.reached.load(Ordering::SeqCst), 2);
+		cleanup(&redis, &ip, &[]).await;
+	}
+
+	#[tokio::test]
+	async fn per_ip_exempt_paths_skip_ip_limits() {
+		let Some(redis) = local_redis().await else {
+			return;
+		};
+		let ip = random_ip();
+		let mut relayed = Arc::into_inner(limiter(redis.clone(), 600, 1, 1)).unwrap();
+		relayed.per_ip_exempt_paths = vec!["/api/test/private".into()];
+		assert!(relayed.is_per_ip_exempt("/api/test/private"));
+		assert!(!relayed.is_per_ip_exempt("/api/test/private/x"));
+		let app = app(Arc::new(relayed));
+		let sent = [("x-forwarded-for", ip.as_str())];
+		// Neither the failed-auth throttle (1) nor the IP ceiling (1) applies.
+		for _ in 0..3 {
+			let response = send(&app, Method::GET, "/api/test/private", &sent).await;
+			assert_eq!(response.status(), 401);
+			assert_eq!(header_of(&response, "ratelimit-limit"), Some("600"));
+		}
+		assert_eq!(app.reached.load(Ordering::SeqCst), 3);
+		// Other paths still count against the IP.
+		assert_eq!(
+			send(&app, Method::GET, "/api/test/ok", &sent)
+				.await
+				.status(),
+			200
+		);
+		assert_eq!(
+			send(&app, Method::GET, "/api/test/ok", &sent)
+				.await
+				.status(),
+			429
+		);
 		cleanup(&redis, &ip, &[]).await;
 	}
 

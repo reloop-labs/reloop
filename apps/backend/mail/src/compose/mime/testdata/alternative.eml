@@ -1,0 +1,20 @@
+Content-Type: multipart/alternative;
+ boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_1"
+From: Me <me@mine.com>
+To: a@x.org, B <b@x.org>
+Subject: Hello there
+Message-ID: <id-2@mine.com>
+Date: Wed, 05 Aug 2026 11:52:01 +0000
+MIME-Version: 1.0
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Hi
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+<p>Hi</p>
+----_NmP-b0b0b0b0b0b0b0b0-Part_1--

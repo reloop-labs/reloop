@@ -6,47 +6,33 @@ on:
     tags: [ 'v*' ]
     paths:
       - 'apps/backend/mail/**'
-      - 'packages/auth/**'
-      - 'packages/bus/**'
-      - 'packages/cache/**'
-      - 'packages/code-samples/**'
-      - 'packages/db/**'
-      - 'packages/dns/**'
-      - 'packages/mailstore/**'
-      - 'packages/tsconfig/**'
-      - 'packages/webhook-delivery/**'
-      - 'packages/webhook-events/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-mail.yml'
   pull_request:
     branches: [ main ]
     paths:
       - 'apps/backend/mail/**'
-      - 'packages/auth/**'
-      - 'packages/bus/**'
-      - 'packages/cache/**'
-      - 'packages/code-samples/**'
-      - 'packages/db/**'
-      - 'packages/dns/**'
-      - 'packages/mailstore/**'
-      - 'packages/tsconfig/**'
-      - 'packages/webhook-delivery/**'
-      - 'packages/webhook-events/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-mail.yml'
   workflow_dispatch:
 
 env:
   REGISTRY: docker.io
-  # Fall back on PRs/forks where Docker Hub secrets are unavailable.
-  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME != '' && format('{0}/be-mail', secrets.DOCKERHUB_USERNAME) || 'local/be-mail' }}
+  IMAGE_NAME: ${{ secrets.DOCKERHUB_USERNAME }}/be-mail
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write
 
     steps:
       - name: Checkout repository
@@ -55,15 +41,48 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # PRs only need a local build; Hub login (and its Node punycode warning)
-      # is reserved for push/deploy on main where secrets are available.
       - name: Log in to Docker Hub
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # The image version is the service's own version in Cargo.toml. Bump it
+      # in every change that ships a new image; a version is built once and
+      # its tag never points at another commit.
+      - name: Read service version
+        id: version
+        run: |
+          version=$(grep -m1 '^version = ' apps/backend/mail/Cargo.toml | cut -d'"' -f2)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error file=apps/backend/mail/Cargo.toml::version \"$version\" is not MAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "be-mail $version" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the version tag is unused
+        if: github.ref_type != 'tag'
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! existing=$(docker buildx imagetools inspect "$IMAGE" --format '{{json .Image}}' 2>/dev/null); then
+            echo "$VERSION is a new version"
+            exit 0
+          fi
+          revision=$(echo "$existing" | python3 -c '
+          import json, sys
+          image = json.load(sys.stdin)
+          if "config" not in image:  # multi-platform: one entry per platform
+              image = next(iter(image.values()))
+          print((image.get("config") or {}).get("Labels", {}).get("org.opencontainers.image.revision", ""))')
+          if [ "$revision" != "$GITHUB_SHA" ]; then
+            echo "::error file=apps/backend/mail/Cargo.toml::be-mail $VERSION was already published from commit ${revision:-unknown}. Bump version in apps/backend/mail/Cargo.toml."
+            exit 1
+          fi
+          echo "$VERSION was built from this commit; re-running"
 
       - name: Extract metadata
         id: meta
@@ -71,10 +90,15 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           flavor: latest=false
+          # main:          2.0.1, sha-<commit>, latest
+          # release v0.x:  0.x (the self-host RELOOP_VERSION), sha-<commit>
           tags: |
+            type=raw,value=${{ steps.version.outputs.version }},enable=${{ github.ref_type != 'tag' }}
+            type=sha,format=short
             type=semver,pattern={{version}}
             type=raw,value=latest,enable={{is_default_branch}}
-            type=ref,event=pr
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Build and push Docker image
         id: build
@@ -90,10 +114,17 @@ jobs:
           platforms: linux/amd64,linux/arm64
 
       - name: Image digest
-        run: echo ${{ steps.build.outputs.digest }}
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          echo "$DIGEST"
+          echo "$TAGS" >> "$GITHUB_STEP_SUMMARY"
       - name: Trigger Coolify Deploy
         if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+        env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
-          curl --fail -i -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=boakz1dln4jrodkhm68nul5b&force=false" \
-            -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+          curl --fail -sS -o /dev/null -X POST "https://coolify.reloop.sh/api/v1/deploy?uuid=boakz1dln4jrodkhm68nul5b&force=false" \
+            -H "Authorization: Bearer $COOLIFY_TOKEN"
 

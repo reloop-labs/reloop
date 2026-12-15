@@ -1,0 +1,31 @@
+[package]
+name = "reloop-send"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+description = "The send path's shared gates and helpers, the Rust counterpart of @reloop/db's sender-gate, spam-check, outbound-abuse, domain-age-cap, rdap-registry, ensure-sending-domain-verified, domain-ownership, reserve-send-credits, template-vars, html-to-text, undeliverable-recipient-domains and email-send-source, @reloop/dns's verify-records, and tldts. Used by the mail API and SMTP log-incoming."
+
+[dependencies]
+reloop-service.workspace = true
+reloop-dns.workspace = true
+reloop-webhook-delivery.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+idna.workspace = true
+percent-encoding.workspace = true
+rand.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

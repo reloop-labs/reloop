@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 exclude = ["crates/vendor"]
-members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs", "apps/backend/webhook", "apps/backend/campaigns", "apps/backend/email", "apps/backend/contacts", "apps/backend/tools", "apps/backend/template", "apps/backend/workflow", "apps/backend/admin", "apps/backend/credits"]
+members = ["crates/*", "apps/backend/upload", "apps/backend/api-key", "apps/backend/logs", "apps/backend/webhook", "apps/backend/campaigns", "apps/backend/email", "apps/backend/contacts", "apps/backend/tools", "apps/backend/template", "apps/backend/workflow", "apps/backend/admin", "apps/backend/credits", "apps/backend/inbox", "apps/backend/mail", "apps/backend/domain"]
 
 [workspace.package]
 edition = "2024"
@@ -12,6 +12,8 @@ reloop-service = { path = "crates/reloop-service" }
 reloop-dns = { path = "crates/reloop-dns" }
 reloop-webhook-delivery = { path = "crates/reloop-webhook-delivery" }
 email-validation = { path = "crates/email-validation" }
+reloop-send = { path = "crates/reloop-send" }
+reloop-mailstore = { path = "crates/reloop-mailstore" }
 anyhow = "1"
 async-nats = "0.53"
 base64 = "0.23"
@@ -34,6 +36,7 @@ html2text = "0.17"
 idna = "1"
 jsonwebtoken = "9"
 lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "pool", "smtp-transport", "tokio1-rustls-tls"] }
+maxminddb = "0.27"
 minijinja = { version = "3", features = ["serde"] }
 percent-encoding = "2"
 rand = "0.10"
@@ -41,6 +44,7 @@ redis = { version = "0.32", features = ["tokio-comp", "connection-manager"] }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 ring = "0.17"
+rsa = { version = "0.9", features = ["sha2", "getrandom"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
@@ -57,6 +61,7 @@ tower-http = { version = "0.6", features = ["normalize-path"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 utoipa = { version = "5", features = ["axum_extras", "chrono"] }
+uuid = { version = "1", features = ["v4"] }
 webpki-roots = "1"
 woothee = "0.13"
 

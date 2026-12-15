@@ -9,10 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { simpleParser } from "mailparser";
-import {
-	decodeTrackingToken,
-	encodeTrackingToken,
-} from "../../mail/src/lib/crypto";
+import { decodeTrackingToken, encodeTrackingToken } from "./tracking-token";
 
 const TRACKING_SECRET = "test_tracking_secret";
 const TRACKING_BASE_URL = "https://link.reloop.test";

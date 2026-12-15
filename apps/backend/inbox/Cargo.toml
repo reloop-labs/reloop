@@ -1,0 +1,46 @@
+[package]
+name = "be-inbox"
+version = "2.0.0"
+edition.workspace = true
+publish.workspace = true
+description = "Reloop inbox service: agent mailboxes over the Dovecot mail store (threads, messages, labels, notes, drafts), sends and replies through the mail service, scheduled sends, AI compose and live WebSocket updates."
+
+[[bin]]
+name = "be-inbox"
+path = "src/main.rs"
+
+[dependencies]
+reloop-service.workspace = true
+reloop-mailstore.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+cuid2.workspace = true
+dotenvy.workspace = true
+encoding_rs.workspace = true
+form_urlencoded = "1"
+futures-util.workspace = true
+hex.workspace = true
+# mailparser's attachment `checksum` is an MD5 hex digest.
+md-5 = "0.10"
+percent-encoding.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_path_to_error.workspace = true
+serde_urlencoded = "0.7"
+sha2.workspace = true
+sqlx = { workspace = true, features = ["json"] }
+subtle.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+# `routes::fall_through` re-dispatches through a `Router`.
+tower.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

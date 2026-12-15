@@ -8,6 +8,7 @@ description = "DNS for Reloop's Rust services: hickory over public resolvers onl
 [dependencies]
 reloop-service.workspace = true
 reloop-webhook-delivery.workspace = true
+futures-util.workspace = true
 hickory-resolver.workspace = true
 idna.workspace = true
 redis.workspace = true

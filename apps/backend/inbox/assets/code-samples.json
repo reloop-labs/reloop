@@ -1,0 +1,1924 @@
+{
+	"postApiInboxV1ThreadsByIdArchive": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.archive(\"thr_123456789\");\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/threads/thr_123456789/archive   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.archive(\"thr_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->archive('thr_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.archive(\"thr_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesBatch": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { messages, messageError } = await reloop.inbox.messages.batch({\n  ids: [\"msg_123456789\", \"msg_987654321\"],\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/batch   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"ids\":[\"msg_123456789\",\"msg_987654321\"]}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.batch({\n  \"ids\": [\"msg_123456789\", \"msg_987654321\"],\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$messages = $reloop->inbox->messages->batch([\n    'ids' => ['msg_123456789', 'msg_987654321'],\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nBatchMessagesParams params = new BatchMessagesParams();\nparams.ids = List.of(\"msg_123456789\", \"msg_987654321\");\nvar messages = reloop.inbox.messages.batch(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1ThreadsBatch": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.batch({\n  ids: [\"thr_123456789\", \"thr_987654321\"],\n  action: \"archive\",\n});\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/threads/batch   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"ids\":[\"thr_123456789\",\"thr_987654321\"],\"action\":\"archive\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.batch({\n  \"ids\": [\"thr_123456789\", \"thr_987654321\"],\n  \"action\": \"archive\",\n})\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->batch([\n    'ids' => ['thr_123456789', 'thr_987654321'],\n    'action' => 'archive',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nBatchThreadsParams params = new BatchThreadsParams();\nparams.ids = List.of(\"thr_123456789\", \"thr_987654321\");\nparams.action = \"archive\";\nvar thread = reloop.inbox.threads.batch(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesPendingByIdCancel": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.cancelPending(\"pnd_123456789\");\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/pending/pnd_123456789/cancel   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.cancelPending(\"pnd_123456789\")\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->cancelPending('pnd_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar message = reloop.inbox.messages.cancelPending(\"pnd_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MailboxesCreate": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { mailbox, mailboxError } = await reloop.inbox.mailboxes.create({\n  domainId: \"dom_123456789\",\n  email: \"support@example.com\",\n  displayName: \"Support\",\n});\nif (mailboxError) throw mailboxError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/mailboxes/create   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"domainId\":\"dom_123456789\",\"email\":\"support@example.com\",\"displayName\":\"Support\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.mailboxes.create({\n  \"domainId\": \"dom_123456789\",\n  \"email\": \"support@example.com\",\n  \"displayName\": \"Support\",\n})\nif result.mailbox_error:\n    raise result.mailbox_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$mailbox = $reloop->inbox->mailboxes->create([\n    'domainId' => 'dom_123456789',\n    'email' => 'support@example.com',\n    'displayName' => 'Support',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateMailboxParams params = new CreateMailboxParams();\nparams.domainId = \"dom_123456789\";\nparams.email = \"support@example.com\";\nparams.displayName = \"Support\";\nvar mailbox = reloop.inbox.mailboxes.create(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"deleteApiInboxV1MailboxesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { mailbox, mailboxError } = await reloop.inbox.mailboxes.delete(\"mbx_123456789\");\nif (mailboxError) throw mailboxError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/inbox/v1/mailboxes/mbx_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.mailboxes.delete(\"mbx_123456789\")\nif result.mailbox_error:\n    raise result.mailbox_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$mailbox = $reloop->inbox->mailboxes->delete('mbx_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar mailbox = reloop.inbox.mailboxes.delete(\"mbx_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"deleteApiInboxV1MessagesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.delete(\"msg_123456789\");\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/inbox/v1/messages/msg_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.delete(\"msg_123456789\")\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->delete('msg_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar message = reloop.inbox.messages.delete(\"msg_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"deleteApiInboxV1ThreadsById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.delete(\"thr_123456789\");\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/inbox/v1/threads/thr_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.delete(\"thr_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->delete('thr_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.delete(\"thr_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesByIdForward": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.forward(\"msg_123456789\", {\n  to: \"colleague@example.com\",\n  html: \"<p>See the thread below.</p>\",\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/msg_123456789/forward   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"to\":\"colleague@example.com\",\"html\":\"<p>See the thread below.</p>\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.forward(\"msg_123456789\", {\n  \"to\": \"colleague@example.com\",\n  \"html\": \"<p>See the thread below.</p>\",\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->forward('msg_123456789', [\n    'to' => 'colleague@example.com',\n    'html' => '<p>See the thread below.</p>',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nForwardMessageParams params = new ForwardMessageParams();\nparams.to = \"colleague@example.com\";\nparams.html = \"<p>See the thread below.</p>\";\nvar message = reloop.inbox.messages.forward(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MailboxesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { mailbox, mailboxError } = await reloop.inbox.mailboxes.get(\"mbx_123456789\");\nif (mailboxError) throw mailboxError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/mailboxes/mbx_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.mailboxes.get(\"mbx_123456789\")\nif result.mailbox_error:\n    raise result.mailbox_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$mailbox = $reloop->inbox->mailboxes->get('mbx_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar mailbox = reloop.inbox.mailboxes.get(\"mbx_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MessagesByIdAttachmentsByAttachmentId": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.getAttachment(\n  \"msg_123456789\",\n  \"att_123456789\",\n);\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/messages/msg_123456789/attachments/att_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.getAttachment(\"msg_123456789\", \"att_123456789\")\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->getAttachment('msg_123456789', 'att_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar message = reloop.inbox.messages.getAttachment(\"msg_123456789\", \"att_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MessagesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.get(\"msg_123456789\");\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/messages/msg_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.get(\"msg_123456789\")\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->get('msg_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar message = reloop.inbox.messages.get(\"msg_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MessagesByIdRaw": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.getRaw(\"msg_123456789\");\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/messages/msg_123456789/raw   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.getRaw(\"msg_123456789\")\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->getRaw('msg_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar message = reloop.inbox.messages.getRaw(\"msg_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1ThreadsByIdAttachmentsByAttachmentId": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread: attachment, threadError } = await reloop.inbox.threads.getAttachment(\n  \"thr_123456789\",\n  \"att_123456789\",\n);\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/threads/thr_123456789/attachments/att_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.getAttachment(\"thr_123456789\", \"att_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->getAttachment('thr_123456789', 'att_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.getAttachment(\"thr_123456789\", \"att_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1ThreadsById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.get(\"thr_123456789\");\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET https://reloop.sh/api/inbox/v1/threads/thr_123456789   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.get(\"thr_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->get('thr_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.get(\"thr_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MailboxesList": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { mailboxes, mailboxError } = await reloop.inbox.mailboxes.list();\nif (mailboxError) throw mailboxError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/inbox/v1/mailboxes/list\"   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.mailboxes.list()\nif result.mailbox_error:\n    raise result.mailbox_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$mailboxes = $reloop->inbox->mailboxes->list();"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar mailboxes = reloop.inbox.mailboxes.list();"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1Messages": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { messages, messageError } = await reloop.inbox.messages.list({\n  mailboxId: \"mbx_123456789\",\n  limit: 100,\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/inbox/v1/messages?mailboxId=mbx_123456789&limit=100\"   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.list({\n  \"mailboxId\": \"mbx_123456789\",\n  \"limit\": 100,\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$messages = $reloop->inbox->messages->list([\n    'mailboxId' => 'mbx_123456789',\n    'limit' => 100,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListMessagesParams params = new ListMessagesParams();\nparams.mailboxId = \"mbx_123456789\";\nparams.limit = 100;\nvar messages = reloop.inbox.messages.list(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1MessagesSent": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { messages, messageError } = await reloop.inbox.messages.listSent({\n  mailboxId: \"mbx_123456789\",\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/inbox/v1/messages/sent?mailboxId=mbx_123456789\"   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.listSent({\n  \"mailboxId\": \"mbx_123456789\",\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$messages = $reloop->inbox->messages->listSent([\n    'mailboxId' => 'mbx_123456789',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListSentMessagesParams params = new ListSentMessagesParams();\nparams.mailboxId = \"mbx_123456789\";\nvar messages = reloop.inbox.messages.listSent(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"getApiInboxV1Threads": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { threads, threadError } = await reloop.inbox.threads.list({ limit: 50 });\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X GET \"https://reloop.sh/api/inbox/v1/threads?limit=50\"   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.list({\n  \"limit\": 50,\n})\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$threads = $reloop->inbox->threads->list([\n    'limit' => 50,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListThreadsParams params = new ListThreadsParams();\nparams.limit = 50;\nvar threads = reloop.inbox.threads.list(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1MessagesByIdRead": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.setRead(\"msg_123456789\", {\n  isRead: true,\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/messages/msg_123456789/read   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isRead\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.setRead(\"msg_123456789\", {\n  \"isRead\": True,\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->setRead('msg_123456789', [\n    'isRead' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSetReadParams params = new SetReadParams();\nparams.isRead = true;\nvar message = reloop.inbox.messages.setRead(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1ThreadsByIdRead": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.setRead(\"thr_123456789\", {\n  isRead: true,\n});\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/threads/thr_123456789/read   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isRead\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.setRead(\"thr_123456789\", {\n  \"isRead\": True,\n})\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->setRead('thr_123456789', [\n    'isRead' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSetReadParams params = new SetReadParams();\nparams.isRead = true;\nvar thread = reloop.inbox.threads.setRead(\"thr_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesByIdReply-all": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.replyAll(\"msg_123456789\", {\n  html: \"<p>Thanks everyone.</p>\",\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/msg_123456789/reply-all   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"html\":\"<p>Thanks everyone.</p>\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.replyAll(\"msg_123456789\", {\n  \"html\": \"<p>Thanks everyone.</p>\",\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->replyAll('msg_123456789', [\n    'html' => '<p>Thanks everyone.</p>',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nReplyMessageParams params = new ReplyMessageParams();\nparams.html = \"<p>Thanks everyone.</p>\";\nvar message = reloop.inbox.messages.replyAll(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesByIdReply": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.reply(\"msg_123456789\", {\n  html: \"<p>Thanks for your message.</p>\",\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/msg_123456789/reply   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"html\":\"<p>Thanks for your message.</p>\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.reply(\"msg_123456789\", {\n  \"html\": \"<p>Thanks for your message.</p>\",\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->reply('msg_123456789', [\n    'html' => '<p>Thanks for your message.</p>',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nReplyMessageParams params = new ReplyMessageParams();\nparams.html = \"<p>Thanks for your message.</p>\";\nvar message = reloop.inbox.messages.reply(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1ThreadsByIdRestore": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.restore(\"thr_123456789\");\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/threads/thr_123456789/restore   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.restore(\"thr_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->restore('thr_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.restore(\"thr_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1MessagesSend": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.send({\n  mailboxId: \"mbx_123456789\",\n  to: \"user@example.com\",\n  subject: \"Hello from Reloop Inbox\",\n  html: \"<p>Thanks for reaching out.</p>\",\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/messages/send   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"mailboxId\":\"mbx_123456789\",\"to\":\"user@example.com\",\"subject\":\"Hello from Reloop Inbox\",\"html\":\"<p>Thanks for reaching out.</p>\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.send({\n  \"mailboxId\": \"mbx_123456789\",\n  \"to\": \"user@example.com\",\n  \"subject\": \"Hello from Reloop Inbox\",\n  \"html\": \"<p>Thanks for reaching out.</p>\",\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->send([\n    'mailboxId' => 'mbx_123456789',\n    'to' => 'user@example.com',\n    'subject' => 'Hello from Reloop Inbox',\n    'html' => '<p>Thanks for reaching out.</p>',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSendMessageParams params = new SendMessageParams();\nparams.mailboxId = \"mbx_123456789\";\nparams.to = \"user@example.com\";\nparams.subject = \"Hello from Reloop Inbox\";\nparams.html = \"<p>Thanks for reaching out.</p>\";\nvar message = reloop.inbox.messages.send(params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1MessagesByIdStar": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.setStar(\"msg_123456789\", {\n  isStarred: true,\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/messages/msg_123456789/star   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isStarred\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.setStar(\"msg_123456789\", {\n  \"isStarred\": True,\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->setStar('msg_123456789', [\n    'isStarred' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSetStarParams params = new SetStarParams();\nparams.isStarred = true;\nvar message = reloop.inbox.messages.setStar(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1ThreadsByIdStar": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.setStar(\"thr_123456789\", {\n  isStarred: true,\n});\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/threads/thr_123456789/star   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isStarred\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.setStar(\"thr_123456789\", {\n  \"isStarred\": True,\n})\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->setStar('thr_123456789', [\n    'isStarred' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nSetStarParams params = new SetStarParams();\nparams.isStarred = true;\nvar thread = reloop.inbox.threads.setStar(\"thr_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"postApiInboxV1ThreadsByIdTrash": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.trash(\"thr_123456789\");\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/inbox/v1/threads/thr_123456789/trash   -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.trash(\"thr_123456789\")\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->trash('thr_123456789');"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar thread = reloop.inbox.threads.trash(\"thr_123456789\");"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1MailboxesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { mailbox, mailboxError } = await reloop.inbox.mailboxes.update(\"mbx_123456789\", {\n  status: \"disabled\",\n});\nif (mailboxError) throw mailboxError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/mailboxes/mbx_123456789   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"status\":\"disabled\"}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.mailboxes.update(\"mbx_123456789\", {\n  \"status\": \"disabled\",\n})\nif result.mailbox_error:\n    raise result.mailbox_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$mailbox = $reloop->inbox->mailboxes->update('mbx_123456789', [\n    'status' => 'disabled',\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateMailboxParams params = new UpdateMailboxParams();\nparams.status = \"disabled\";\nvar mailbox = reloop.inbox.mailboxes.update(\"mbx_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1MessagesById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { message, messageError } = await reloop.inbox.messages.update(\"msg_123456789\", {\n  isRead: true,\n});\nif (messageError) throw messageError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/messages/msg_123456789   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isRead\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.messages.update(\"msg_123456789\", {\n  \"isRead\": True,\n})\nif result.message_error:\n    raise result.message_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$message = $reloop->inbox->messages->update('msg_123456789', [\n    'isRead' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateMessageParams params = new UpdateMessageParams();\nparams.isRead = true;\nvar message = reloop.inbox.messages.update(\"msg_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	],
+	"patchApiInboxV1ThreadsById": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { thread, threadError } = await reloop.inbox.threads.update(\"thr_123456789\", {\n  isRead: true,\n});\nif (threadError) throw threadError;"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/inbox/v1/threads/thr_123456789   -H \"x-api-key: rl_123456789\"   -H \"Content-Type: application/json\"   -d '{\"isRead\":true}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.inbox.threads.update(\"thr_123456789\", {\n  \"isRead\": True,\n})\nif result.thread_error:\n    raise result.thread_error"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$thread = $reloop->inbox->threads->update('thr_123456789', [\n    'isRead' => true,\n]);"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateThreadParams params = new UpdateThreadParams();\nparams.isRead = true;\nvar thread = reloop.inbox.threads.update(\"thr_123456789\", params);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "// Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "# Inbox SDK support coming soon — use the REST API"
+		}
+	]
+}

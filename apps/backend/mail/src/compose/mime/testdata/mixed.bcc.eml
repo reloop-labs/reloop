@@ -1,0 +1,31 @@
+Content-Type: multipart/mixed; boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_1"
+From: a@example.com
+To: b@example.com
+Subject: =?UTF-8?Q?Gr=C3=BC=C3=9Fe_aus_K=C3=B6ln?=
+Message-ID: <id-3@example.com>
+Date: Wed, 05 Aug 2026 11:52:01 +0000
+MIME-Version: 1.0
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: multipart/alternative;
+ boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_2"
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_2
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+Hi
+----_NmP-b0b0b0b0b0b0b0b0-Part_2
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+<p>Hi</p>
+----_NmP-b0b0b0b0b0b0b0b0-Part_2--
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: application/pdf; name=invoice.pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename=invoice.pdf
+
+JVBERi0xLjQgdGVzdCBhdHRhY2htZW50
+----_NmP-b0b0b0b0b0b0b0b0-Part_1--

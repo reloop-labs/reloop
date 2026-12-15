@@ -1,0 +1,39 @@
+Content-Type: multipart/alternative;
+ boundary="--_NmP-b0b0b0b0b0b0b0b0-Part_1"
+X-Org-ID: org_1
+X-Domain-ID: dom_1
+X-Email-Log-ID: eml_1
+X-Api-Key: rl_key
+X-Reloop-Tls-Mode: opportunistic
+In-Reply-To: <root@example.org>
+References: <a@x> <b@y>
+X-Long: word word word word word word word word word word word word word
+ word word word word word word word word word word word word word word word
+ word word
+X-Unicode: =?UTF-8?Q?Gr=C3=BC=C3=9Fe?=
+Reply-To: help@mine.com, Support <s@mine.com>
+From: =?UTF-8?Q?J=C3=B5geva_Spa=C3=9F?= <news@xn--jgeva-dua.ee>
+To: customer@customer.org
+Cc: c1@x.org, c2@x.org
+Bcc: audit@example.org
+Subject: A rather long subject line that goes on and on past the seventy
+ six character limit for sure
+Message-ID: <id-5@mine.com>
+Date: Wed, 05 Aug 2026 11:52:01 +0000
+MIME-Version: 1.0
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+line one
+line two that is definitely much longer than seventy six =
+characters, so it needs quoted printable or wrapping
+
+----_NmP-b0b0b0b0b0b0b0b0-Part_1
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<p>=C3=9Cn=C3=AFc=C3=B6d=C3=A9 body =E2=80=94 with =E2=80=9Cquotes=E2=80=9D=
+ and emoji =F0=9F=98=80</p>
+----_NmP-b0b0b0b0b0b0b0b0-Part_1--

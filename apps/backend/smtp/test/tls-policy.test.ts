@@ -162,26 +162,22 @@ describe("policy sources stay wired", () => {
 
 	test("mail inject and log-incoming pass tls through", () => {
 		const step6 = readFileSync(
-			join(
-				repoRoot,
-				"apps/backend/mail/src/routes/mail/send-email/steps/step-6-send-email.ts",
-			),
+			join(repoRoot, "apps/backend/mail/src/compose/transmit.rs"),
 			"utf8",
 		);
 		const logIncoming = readFileSync(
-			join(
-				repoRoot,
-				"apps/backend/domain/src/routes/kumomta/log-incoming/log-incoming.controllers.ts",
-			),
+			join(repoRoot, "apps/backend/domain/src/routes/mta/log_incoming.rs"),
 			"utf8",
 		);
-		expect(step6).toContain('"X-Reloop-TLS-Mode": tlsMode');
-		expect(logIncoming).toContain("tls: domainRecord.tls");
-		expect(logIncoming).toContain("reserveSendCredits");
-		expect(logIncoming).toContain("creditsReserved: true");
-		expect(logIncoming).toContain("uniqueBareEmails(body.toEmails)");
+		expect(step6).toContain(
+			'headers.set("X-Reloop-TLS-Mode", input.tls_mode.to_string())',
+		);
+		expect(logIncoming).toContain("tls: domain\n\t\t\t.tls");
+		expect(logIncoming).toContain("reserve_send_credits(");
+		expect(logIncoming).toContain('"creditsReserved": true');
+		expect(logIncoming).toContain("unique_bare_emails(&body.to_emails)");
 		expect(logIncoming).toContain("No envelope recipients");
-		expect(logIncoming).toContain("checkOutboundSpam");
+		expect(logIncoming).toContain("check_outbound_spam(");
 	});
 
 	test("smtp.lua validates AUTH PLAIN against /v1/smtp-auth", () => {
@@ -194,37 +190,30 @@ describe("policy sources stay wired", () => {
 			"actual key + domain verification happens on message receipt",
 		);
 		const routes = readFileSync(
-			join(
-				repoRoot,
-				"apps/backend/domain/src/routes/kumomta/kumomta.routes.ts",
-			),
+			join(repoRoot, "apps/backend/domain/src/app.rs"),
 			"utf8",
 		);
-		expect(routes).toContain("smtpAuthRoute");
-		expect(routes).toContain("./smtp-auth/smtp-auth.route");
+		expect(routes).toContain(
+			'.route("/v1/smtp-auth", post(mta::smtp_auth::smtp_auth))',
+		);
 		const smtpAuth = readFileSync(
-			join(
-				repoRoot,
-				"apps/backend/domain/src/routes/kumomta/smtp-auth/smtp-auth.route.ts",
-			),
+			join(repoRoot, "apps/backend/domain/src/routes/mta/smtp_auth.rs"),
 			"utf8",
 		);
-		expect(smtpAuth).toContain('"/smtp-auth"');
-		expect(smtpAuth).toContain("authKey: true");
+		expect(smtpAuth).toContain("AuthKey(ctx): AuthKey");
 	});
 
 	test("HTTP send refunds credits only when Kumo inject has not succeeded", () => {
 		const sendController = readFileSync(
-			join(
-				repoRoot,
-				"apps/backend/mail/src/routes/mail/send-email/send-email.controllers.ts",
-			),
+			join(repoRoot, "apps/backend/mail/src/pipeline/controller.rs"),
 			"utf8",
 		);
-		expect(sendController).toContain("onInjected?.()");
-		expect(sendController).toContain("if (!injected)");
-		expect(sendController).toContain("refundCreditsForFailedSend(reservation)");
+		expect(sendController).toContain("*injected = true");
+		expect(sendController).toContain("if !*injected");
+		expect(sendController).toContain(
+			"refund_credits_for_failed_send(&state.db, reservation.as_ref())",
+		);
 		expect(sendController).toContain("credits kept");
-		expect(sendController).toContain("checkOutboundSpam");
+		expect(sendController).toContain("check_outbound_spam(");
 	});
 });

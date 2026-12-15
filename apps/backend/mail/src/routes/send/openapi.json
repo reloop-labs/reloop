@@ -1,0 +1,2309 @@
+{
+	"postApiMailV1Send": {
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"required": [
+							"from",
+							"to",
+							"subject"
+						],
+						"properties": {
+							"from": {
+								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+								"description": "Sender email address",
+								"examples": [
+									"user@example.com",
+									"Your Name <user@example.com>"
+								],
+								"type": "string"
+							},
+							"to": {
+								"description": "Recipient email address(es) (max 50)",
+								"examples": [
+									"recipient@example.com",
+									[
+										"user1@example.com",
+										"user2@example.com"
+									]
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"subject": {
+								"minLength": 1,
+								"maxLength": 255,
+								"description": "Email subject",
+								"examples": [
+									"Test Email"
+								],
+								"type": "string"
+							},
+							"cc": {
+								"description": "CC email address(es) (max 50)",
+								"examples": [
+									"cc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"bcc": {
+								"description": "BCC email address(es) (max 50)",
+								"examples": [
+									"bcc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"text": {
+								"description": "Plain text content",
+								"examples": [
+									"This is a test email"
+								],
+								"type": "string"
+							},
+							"html": {
+								"description": "HTML content",
+								"examples": [
+									"<h1>Test Email</h1><p>This is a test email</p>",
+									"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+								],
+								"type": "string"
+							},
+							"reply_to": {
+								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+								"examples": [
+									"noreply@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"scheduled_at": {
+								"format": "date-time",
+								"description": "Schedule email to be sent later (ISO 8601)",
+								"examples": [
+									"2026-08-05T11:52:01.858Z"
+								],
+								"type": "string"
+							},
+							"headers": {
+								"description": "Custom headers to add to the email",
+								"type": "object",
+								"patternProperties": {
+									"^(.*)$": {
+										"type": "string"
+									}
+								}
+							},
+							"channel_id": {
+								"description": "The channel ID to receive the email",
+								"type": "string"
+							},
+							"attachments": {
+								"maxItems": 20,
+								"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"content": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{}
+											]
+										},
+										"filename": {
+											"type": "string"
+										},
+										"path": {
+											"type": "string"
+										},
+										"content_type": {
+											"type": "string"
+										},
+										"content_id": {
+											"type": "string"
+										}
+									}
+								}
+							},
+							"tags": {
+								"description": "Custom tags passed in key/value pairs",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": [
+										"name",
+										"value"
+									],
+									"properties": {
+										"name": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The name of the email tag.",
+											"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										},
+										"value": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The value of the email tag.",
+											"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										}
+									}
+								}
+							},
+							"template": {
+								"description": "Email template to use, by id or slug",
+								"type": "object",
+								"properties": {
+									"id": {
+										"description": "Template ID",
+										"type": "string"
+									},
+									"slug": {
+										"maxLength": 128,
+										"description": "Template slug, e.g. welcome-email. Use instead of id.",
+										"type": "string"
+									},
+									"variables": {
+										"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+										"type": "object",
+										"patternProperties": {
+											"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+												"description": "The value of the variable.",
+												"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+												"anyOf": [
+													{
+														"maxLength": 2000,
+														"description": "The value of the variable (string).",
+														"type": "string"
+													},
+													{
+														"maximum": 9007199254740991,
+														"description": "The value of the variable (number).",
+														"type": "number"
+													}
+												]
+											}
+										}
+									}
+								}
+							},
+							"thread_id": {
+								"description": "Thread ID to link this email to an existing conversation thread",
+								"examples": [
+									"thr_abc123xyz"
+								],
+								"type": "string"
+							},
+							"idempotency_key": {
+								"maxLength": 500,
+								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+								"examples": [
+									"order-123-confirmation"
+								],
+								"type": "string"
+							}
+						}
+					}
+				},
+				"application/x-www-form-urlencoded": {
+					"schema": {
+						"type": "object",
+						"required": [
+							"from",
+							"to",
+							"subject"
+						],
+						"properties": {
+							"from": {
+								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+								"description": "Sender email address",
+								"examples": [
+									"user@example.com",
+									"Your Name <user@example.com>"
+								],
+								"type": "string"
+							},
+							"to": {
+								"description": "Recipient email address(es) (max 50)",
+								"examples": [
+									"recipient@example.com",
+									[
+										"user1@example.com",
+										"user2@example.com"
+									]
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"subject": {
+								"minLength": 1,
+								"maxLength": 255,
+								"description": "Email subject",
+								"examples": [
+									"Test Email"
+								],
+								"type": "string"
+							},
+							"cc": {
+								"description": "CC email address(es) (max 50)",
+								"examples": [
+									"cc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"bcc": {
+								"description": "BCC email address(es) (max 50)",
+								"examples": [
+									"bcc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"text": {
+								"description": "Plain text content",
+								"examples": [
+									"This is a test email"
+								],
+								"type": "string"
+							},
+							"html": {
+								"description": "HTML content",
+								"examples": [
+									"<h1>Test Email</h1><p>This is a test email</p>",
+									"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+								],
+								"type": "string"
+							},
+							"reply_to": {
+								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+								"examples": [
+									"noreply@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"scheduled_at": {
+								"format": "date-time",
+								"description": "Schedule email to be sent later (ISO 8601)",
+								"examples": [
+									"2026-08-05T11:52:01.858Z"
+								],
+								"type": "string"
+							},
+							"headers": {
+								"description": "Custom headers to add to the email",
+								"type": "object",
+								"patternProperties": {
+									"^(.*)$": {
+										"type": "string"
+									}
+								}
+							},
+							"channel_id": {
+								"description": "The channel ID to receive the email",
+								"type": "string"
+							},
+							"attachments": {
+								"maxItems": 20,
+								"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"content": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{}
+											]
+										},
+										"filename": {
+											"type": "string"
+										},
+										"path": {
+											"type": "string"
+										},
+										"content_type": {
+											"type": "string"
+										},
+										"content_id": {
+											"type": "string"
+										}
+									}
+								}
+							},
+							"tags": {
+								"description": "Custom tags passed in key/value pairs",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": [
+										"name",
+										"value"
+									],
+									"properties": {
+										"name": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The name of the email tag.",
+											"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										},
+										"value": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The value of the email tag.",
+											"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										}
+									}
+								}
+							},
+							"template": {
+								"description": "Email template to use, by id or slug",
+								"type": "object",
+								"properties": {
+									"id": {
+										"description": "Template ID",
+										"type": "string"
+									},
+									"slug": {
+										"maxLength": 128,
+										"description": "Template slug, e.g. welcome-email. Use instead of id.",
+										"type": "string"
+									},
+									"variables": {
+										"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+										"type": "object",
+										"patternProperties": {
+											"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+												"description": "The value of the variable.",
+												"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+												"anyOf": [
+													{
+														"maxLength": 2000,
+														"description": "The value of the variable (string).",
+														"type": "string"
+													},
+													{
+														"maximum": 9007199254740991,
+														"description": "The value of the variable (number).",
+														"type": "number"
+													}
+												]
+											}
+										}
+									}
+								}
+							},
+							"thread_id": {
+								"description": "Thread ID to link this email to an existing conversation thread",
+								"examples": [
+									"thr_abc123xyz"
+								],
+								"type": "string"
+							},
+							"idempotency_key": {
+								"maxLength": 500,
+								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+								"examples": [
+									"order-123-confirmation"
+								],
+								"type": "string"
+							}
+						}
+					}
+				},
+				"multipart/form-data": {
+					"schema": {
+						"type": "object",
+						"required": [
+							"from",
+							"to",
+							"subject"
+						],
+						"properties": {
+							"from": {
+								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+								"description": "Sender email address",
+								"examples": [
+									"user@example.com",
+									"Your Name <user@example.com>"
+								],
+								"type": "string"
+							},
+							"to": {
+								"description": "Recipient email address(es) (max 50)",
+								"examples": [
+									"recipient@example.com",
+									[
+										"user1@example.com",
+										"user2@example.com"
+									]
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"subject": {
+								"minLength": 1,
+								"maxLength": 255,
+								"description": "Email subject",
+								"examples": [
+									"Test Email"
+								],
+								"type": "string"
+							},
+							"cc": {
+								"description": "CC email address(es) (max 50)",
+								"examples": [
+									"cc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"bcc": {
+								"description": "BCC email address(es) (max 50)",
+								"examples": [
+									"bcc@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"maxItems": 50,
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"text": {
+								"description": "Plain text content",
+								"examples": [
+									"This is a test email"
+								],
+								"type": "string"
+							},
+							"html": {
+								"description": "HTML content",
+								"examples": [
+									"<h1>Test Email</h1><p>This is a test email</p>",
+									"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+								],
+								"type": "string"
+							},
+							"reply_to": {
+								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+								"examples": [
+									"noreply@example.com"
+								],
+								"anyOf": [
+									{
+										"type": "string"
+									},
+									{
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								]
+							},
+							"scheduled_at": {
+								"format": "date-time",
+								"description": "Schedule email to be sent later (ISO 8601)",
+								"examples": [
+									"2026-08-05T11:52:01.858Z"
+								],
+								"type": "string"
+							},
+							"headers": {
+								"description": "Custom headers to add to the email",
+								"type": "object",
+								"patternProperties": {
+									"^(.*)$": {
+										"type": "string"
+									}
+								}
+							},
+							"channel_id": {
+								"description": "The channel ID to receive the email",
+								"type": "string"
+							},
+							"attachments": {
+								"maxItems": 20,
+								"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"content": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{}
+											]
+										},
+										"filename": {
+											"type": "string"
+										},
+										"path": {
+											"type": "string"
+										},
+										"content_type": {
+											"type": "string"
+										},
+										"content_id": {
+											"type": "string"
+										}
+									}
+								}
+							},
+							"tags": {
+								"description": "Custom tags passed in key/value pairs",
+								"type": "array",
+								"items": {
+									"type": "object",
+									"required": [
+										"name",
+										"value"
+									],
+									"properties": {
+										"name": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The name of the email tag.",
+											"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										},
+										"value": {
+											"pattern": "^[a-zA-Z0-9_-]+$",
+											"maxLength": 256,
+											"description": "The value of the email tag.",
+											"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+											"type": "string"
+										}
+									}
+								}
+							},
+							"template": {
+								"description": "Email template to use, by id or slug",
+								"type": "object",
+								"properties": {
+									"id": {
+										"description": "Template ID",
+										"type": "string"
+									},
+									"slug": {
+										"maxLength": 128,
+										"description": "Template slug, e.g. welcome-email. Use instead of id.",
+										"type": "string"
+									},
+									"variables": {
+										"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+										"type": "object",
+										"patternProperties": {
+											"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+												"description": "The value of the variable.",
+												"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+												"anyOf": [
+													{
+														"maxLength": 2000,
+														"description": "The value of the variable (string).",
+														"type": "string"
+													},
+													{
+														"maximum": 9007199254740991,
+														"description": "The value of the variable (number).",
+														"type": "number"
+													}
+												]
+											}
+										}
+									}
+								}
+							},
+							"thread_id": {
+								"description": "Thread ID to link this email to an existing conversation thread",
+								"examples": [
+									"thr_abc123xyz"
+								],
+								"type": "string"
+							},
+							"idempotency_key": {
+								"maxLength": 500,
+								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+								"examples": [
+									"order-123-confirmation"
+								],
+								"type": "string"
+							}
+						}
+					}
+				}
+			}
+		},
+		"responses": {
+			"200": {
+				"description": "Response for status 200",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"success",
+								"messageId",
+								"status",
+								"timestamp",
+								"id"
+							],
+							"properties": {
+								"success": {
+									"description": "Whether the email was sent successfully",
+									"type": "boolean"
+								},
+								"messageId": {
+									"description": "Unique message ID",
+									"type": "string"
+								},
+								"status": {
+									"description": "Email status",
+									"type": "string"
+								},
+								"timestamp": {
+									"description": "Timestamp when email was sent",
+									"type": "string"
+								},
+								"id": {
+									"description": "Email log database ID",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Response for status 400",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"401": {
+				"description": "Response for status 401",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "Authentication required",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"402": {
+				"description": "Response for status 402",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Email quota exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the send was blocked",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the quota issue",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"403": {
+				"description": "Response for status 403",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "User is not a member of an organization",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"413": {
+				"description": "Response for status 413",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"429": {
+				"description": "Response for status 429",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Rate limit exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Which rate limit layer was exceeded",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the rate limit",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"500": {
+				"description": "Response for status 500",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"503": {
+				"description": "Response for status 503",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"postApiMailV1SendBatch": {
+		"parameters": [
+			{
+				"name": "x-batch-validation",
+				"in": "header",
+				"required": false,
+				"description": "`strict` (default): reject the whole batch if any email is invalid. `permissive`: send the valid emails and report the rest in `errors`.",
+				"schema": {
+					"type": "string",
+					"enum": [
+						"strict",
+						"permissive"
+					]
+				}
+			},
+			{
+				"name": "Idempotency-Key",
+				"in": "header",
+				"required": false,
+				"description": "Applied per email as `<key>:<index>`. Retrying the same batch with the same key returns the original sends.",
+				"schema": {
+					"type": "string",
+					"maxLength": 256
+				}
+			}
+		],
+		"requestBody": {
+			"description": "Up to 100 emails, each with the same fields as Send email. Recipients are not stored as contacts.",
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"minItems": 1,
+						"maxItems": 100,
+						"description": "Up to 100 emails, each with the same fields as Send email. Recipients are not stored as contacts.",
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"from",
+								"to",
+								"subject"
+							],
+							"properties": {
+								"from": {
+									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+									"description": "Sender email address",
+									"examples": [
+										"user@example.com",
+										"Your Name <user@example.com>"
+									],
+									"type": "string"
+								},
+								"to": {
+									"description": "Recipient email address(es) (max 50)",
+									"examples": [
+										"recipient@example.com",
+										[
+											"user1@example.com",
+											"user2@example.com"
+										]
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"subject": {
+									"minLength": 1,
+									"maxLength": 255,
+									"description": "Email subject",
+									"examples": [
+										"Test Email"
+									],
+									"type": "string"
+								},
+								"cc": {
+									"description": "CC email address(es) (max 50)",
+									"examples": [
+										"cc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"bcc": {
+									"description": "BCC email address(es) (max 50)",
+									"examples": [
+										"bcc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"text": {
+									"description": "Plain text content",
+									"examples": [
+										"This is a test email"
+									],
+									"type": "string"
+								},
+								"html": {
+									"description": "HTML content",
+									"examples": [
+										"<h1>Test Email</h1><p>This is a test email</p>",
+										"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+									],
+									"type": "string"
+								},
+								"reply_to": {
+									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+									"examples": [
+										"noreply@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"scheduled_at": {
+									"format": "date-time",
+									"description": "Schedule email to be sent later (ISO 8601)",
+									"examples": [
+										"2026-08-05T11:52:01.858Z"
+									],
+									"type": "string"
+								},
+								"headers": {
+									"description": "Custom headers to add to the email",
+									"type": "object",
+									"patternProperties": {
+										"^(.*)$": {
+											"type": "string"
+										}
+									}
+								},
+								"channel_id": {
+									"description": "The channel ID to receive the email",
+									"type": "string"
+								},
+								"attachments": {
+									"maxItems": 20,
+									"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"content": {
+												"anyOf": [
+													{
+														"type": "string"
+													},
+													{}
+												]
+											},
+											"filename": {
+												"type": "string"
+											},
+											"path": {
+												"type": "string"
+											},
+											"content_type": {
+												"type": "string"
+											},
+											"content_id": {
+												"type": "string"
+											}
+										}
+									}
+								},
+								"tags": {
+									"description": "Custom tags passed in key/value pairs",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"name",
+											"value"
+										],
+										"properties": {
+											"name": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The name of the email tag.",
+												"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											},
+											"value": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The value of the email tag.",
+												"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											}
+										}
+									}
+								},
+								"template": {
+									"description": "Email template to use, by id or slug",
+									"type": "object",
+									"properties": {
+										"id": {
+											"description": "Template ID",
+											"type": "string"
+										},
+										"slug": {
+											"maxLength": 128,
+											"description": "Template slug, e.g. welcome-email. Use instead of id.",
+											"type": "string"
+										},
+										"variables": {
+											"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+											"type": "object",
+											"patternProperties": {
+												"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+													"description": "The value of the variable.",
+													"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+													"anyOf": [
+														{
+															"maxLength": 2000,
+															"description": "The value of the variable (string).",
+															"type": "string"
+														},
+														{
+															"maximum": 9007199254740991,
+															"description": "The value of the variable (number).",
+															"type": "number"
+														}
+													]
+												}
+											}
+										}
+									}
+								},
+								"thread_id": {
+									"description": "Thread ID to link this email to an existing conversation thread",
+									"examples": [
+										"thr_abc123xyz"
+									],
+									"type": "string"
+								},
+								"idempotency_key": {
+									"maxLength": 500,
+									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+									"examples": [
+										"order-123-confirmation"
+									],
+									"type": "string"
+								}
+							}
+						}
+					}
+				},
+				"application/x-www-form-urlencoded": {
+					"schema": {
+						"minItems": 1,
+						"maxItems": 100,
+						"description": "Up to 100 emails, each with the same fields as Send email. Recipients are not stored as contacts.",
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"from",
+								"to",
+								"subject"
+							],
+							"properties": {
+								"from": {
+									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+									"description": "Sender email address",
+									"examples": [
+										"user@example.com",
+										"Your Name <user@example.com>"
+									],
+									"type": "string"
+								},
+								"to": {
+									"description": "Recipient email address(es) (max 50)",
+									"examples": [
+										"recipient@example.com",
+										[
+											"user1@example.com",
+											"user2@example.com"
+										]
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"subject": {
+									"minLength": 1,
+									"maxLength": 255,
+									"description": "Email subject",
+									"examples": [
+										"Test Email"
+									],
+									"type": "string"
+								},
+								"cc": {
+									"description": "CC email address(es) (max 50)",
+									"examples": [
+										"cc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"bcc": {
+									"description": "BCC email address(es) (max 50)",
+									"examples": [
+										"bcc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"text": {
+									"description": "Plain text content",
+									"examples": [
+										"This is a test email"
+									],
+									"type": "string"
+								},
+								"html": {
+									"description": "HTML content",
+									"examples": [
+										"<h1>Test Email</h1><p>This is a test email</p>",
+										"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+									],
+									"type": "string"
+								},
+								"reply_to": {
+									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+									"examples": [
+										"noreply@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"scheduled_at": {
+									"format": "date-time",
+									"description": "Schedule email to be sent later (ISO 8601)",
+									"examples": [
+										"2026-08-05T11:52:01.858Z"
+									],
+									"type": "string"
+								},
+								"headers": {
+									"description": "Custom headers to add to the email",
+									"type": "object",
+									"patternProperties": {
+										"^(.*)$": {
+											"type": "string"
+										}
+									}
+								},
+								"channel_id": {
+									"description": "The channel ID to receive the email",
+									"type": "string"
+								},
+								"attachments": {
+									"maxItems": 20,
+									"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"content": {
+												"anyOf": [
+													{
+														"type": "string"
+													},
+													{}
+												]
+											},
+											"filename": {
+												"type": "string"
+											},
+											"path": {
+												"type": "string"
+											},
+											"content_type": {
+												"type": "string"
+											},
+											"content_id": {
+												"type": "string"
+											}
+										}
+									}
+								},
+								"tags": {
+									"description": "Custom tags passed in key/value pairs",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"name",
+											"value"
+										],
+										"properties": {
+											"name": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The name of the email tag.",
+												"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											},
+											"value": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The value of the email tag.",
+												"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											}
+										}
+									}
+								},
+								"template": {
+									"description": "Email template to use, by id or slug",
+									"type": "object",
+									"properties": {
+										"id": {
+											"description": "Template ID",
+											"type": "string"
+										},
+										"slug": {
+											"maxLength": 128,
+											"description": "Template slug, e.g. welcome-email. Use instead of id.",
+											"type": "string"
+										},
+										"variables": {
+											"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+											"type": "object",
+											"patternProperties": {
+												"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+													"description": "The value of the variable.",
+													"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+													"anyOf": [
+														{
+															"maxLength": 2000,
+															"description": "The value of the variable (string).",
+															"type": "string"
+														},
+														{
+															"maximum": 9007199254740991,
+															"description": "The value of the variable (number).",
+															"type": "number"
+														}
+													]
+												}
+											}
+										}
+									}
+								},
+								"thread_id": {
+									"description": "Thread ID to link this email to an existing conversation thread",
+									"examples": [
+										"thr_abc123xyz"
+									],
+									"type": "string"
+								},
+								"idempotency_key": {
+									"maxLength": 500,
+									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+									"examples": [
+										"order-123-confirmation"
+									],
+									"type": "string"
+								}
+							}
+						}
+					}
+				},
+				"multipart/form-data": {
+					"schema": {
+						"minItems": 1,
+						"maxItems": 100,
+						"description": "Up to 100 emails, each with the same fields as Send email. Recipients are not stored as contacts.",
+						"type": "array",
+						"items": {
+							"type": "object",
+							"required": [
+								"from",
+								"to",
+								"subject"
+							],
+							"properties": {
+								"from": {
+									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
+									"description": "Sender email address",
+									"examples": [
+										"user@example.com",
+										"Your Name <user@example.com>"
+									],
+									"type": "string"
+								},
+								"to": {
+									"description": "Recipient email address(es) (max 50)",
+									"examples": [
+										"recipient@example.com",
+										[
+											"user1@example.com",
+											"user2@example.com"
+										]
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"subject": {
+									"minLength": 1,
+									"maxLength": 255,
+									"description": "Email subject",
+									"examples": [
+										"Test Email"
+									],
+									"type": "string"
+								},
+								"cc": {
+									"description": "CC email address(es) (max 50)",
+									"examples": [
+										"cc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"bcc": {
+									"description": "BCC email address(es) (max 50)",
+									"examples": [
+										"bcc@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"maxItems": 50,
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"text": {
+									"description": "Plain text content",
+									"examples": [
+										"This is a test email"
+									],
+									"type": "string"
+								},
+								"html": {
+									"description": "HTML content",
+									"examples": [
+										"<h1>Test Email</h1><p>This is a test email</p>",
+										"If not provided, the HTML will be used to generate a plain text version. You can opt out of this behavior by setting value to an empty string."
+									],
+									"type": "string"
+								},
+								"reply_to": {
+									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
+									"examples": [
+										"noreply@example.com"
+									],
+									"anyOf": [
+										{
+											"type": "string"
+										},
+										{
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									]
+								},
+								"scheduled_at": {
+									"format": "date-time",
+									"description": "Schedule email to be sent later (ISO 8601)",
+									"examples": [
+										"2026-08-05T11:52:01.858Z"
+									],
+									"type": "string"
+								},
+								"headers": {
+									"description": "Custom headers to add to the email",
+									"type": "object",
+									"patternProperties": {
+										"^(.*)$": {
+											"type": "string"
+										}
+									}
+								},
+								"channel_id": {
+									"description": "The channel ID to receive the email",
+									"type": "string"
+								},
+								"attachments": {
+									"maxItems": 20,
+									"description": "Email attachments (max 20). Their combined size is limited by your plan.",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"content": {
+												"anyOf": [
+													{
+														"type": "string"
+													},
+													{}
+												]
+											},
+											"filename": {
+												"type": "string"
+											},
+											"path": {
+												"type": "string"
+											},
+											"content_type": {
+												"type": "string"
+											},
+											"content_id": {
+												"type": "string"
+											}
+										}
+									}
+								},
+								"tags": {
+									"description": "Custom tags passed in key/value pairs",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"name",
+											"value"
+										],
+										"properties": {
+											"name": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The name of the email tag.",
+												"error": "The name of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											},
+											"value": {
+												"pattern": "^[a-zA-Z0-9_-]+$",
+												"maxLength": 256,
+												"description": "The value of the email tag.",
+												"error": "The value of the email tag. It can only contain ASCII letters (a-z, A-Z), numbers (0-9), underscores (_), or dashes (-). It can contain no more than 256 characters.",
+												"type": "string"
+											}
+										}
+									}
+								},
+								"template": {
+									"description": "Email template to use, by id or slug",
+									"type": "object",
+									"properties": {
+										"id": {
+											"description": "Template ID",
+											"type": "string"
+										},
+										"slug": {
+											"maxLength": 128,
+											"description": "Template slug, e.g. welcome-email. Use instead of id.",
+											"type": "string"
+										},
+										"variables": {
+											"description": "Variables to replace in the template. Values are HTML-escaped in the HTML body and inserted as-is in the subject and text.",
+											"type": "object",
+											"patternProperties": {
+												"^(?!FIRST_NAME$|LAST_NAME$|EMAIL$|UNSUBSCRIBE_URL$)[a-zA-Z0-9_]{1,50}$": {
+													"description": "The value of the variable.",
+													"error": "Variable value must be a string (max 2,000 characters) or a number (not greater than 2^53 - 1).",
+													"anyOf": [
+														{
+															"maxLength": 2000,
+															"description": "The value of the variable (string).",
+															"type": "string"
+														},
+														{
+															"maximum": 9007199254740991,
+															"description": "The value of the variable (number).",
+															"type": "number"
+														}
+													]
+												}
+											}
+										}
+									}
+								},
+								"thread_id": {
+									"description": "Thread ID to link this email to an existing conversation thread",
+									"examples": [
+										"thr_abc123xyz"
+									],
+									"type": "string"
+								},
+								"idempotency_key": {
+									"maxLength": 500,
+									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
+									"examples": [
+										"order-123-confirmation"
+									],
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"responses": {
+			"200": {
+				"description": "Response for status 200",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"data",
+								"errors"
+							],
+							"properties": {
+								"data": {
+									"description": "Emails that were accepted, in request order",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"index",
+											"id",
+											"messageId",
+											"status"
+										],
+										"properties": {
+											"index": {
+												"description": "0-based position of the email in the request array",
+												"type": "number"
+											},
+											"id": {
+												"description": "Email log database ID",
+												"type": "string"
+											},
+											"messageId": {
+												"description": "Unique message ID",
+												"type": "string"
+											},
+											"status": {
+												"description": "Email status",
+												"type": "string"
+											}
+										}
+									}
+								},
+								"errors": {
+									"description": "Emails that were not sent. Empty when every email was accepted.",
+									"type": "array",
+									"items": {
+										"type": "object",
+										"required": [
+											"index",
+											"message"
+										],
+										"properties": {
+											"index": {
+												"description": "0-based position of the email in the request array",
+												"type": "number"
+											},
+											"message": {
+												"description": "Why this email was not sent",
+												"type": "string"
+											},
+											"why": {
+												"type": "string"
+											},
+											"fix": {
+												"type": "string"
+											},
+											"status": {
+												"description": "HTTP status a single send would return",
+												"type": "number"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Response for status 400",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"401": {
+				"description": "Response for status 401",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "Authentication required",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"402": {
+				"description": "Response for status 402",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Email quota exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the send was blocked",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the quota issue",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"403": {
+				"description": "Response for status 403",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "User is not a member of an organization",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"413": {
+				"description": "Response for status 413",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"429": {
+				"description": "Response for status 429",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Rate limit exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Which rate limit layer was exceeded",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the rate limit",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"500": {
+				"description": "Response for status 500",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"503": {
+				"description": "Response for status 503",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"postApiMailV1ResendById": {
+		"parameters": [
+			{
+				"name": "id",
+				"in": "path",
+				"required": true,
+				"schema": {
+					"minLength": 1,
+					"description": "Email log ID to resend",
+					"type": "string"
+				}
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Response for status 200",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"success",
+								"messageId",
+								"status",
+								"timestamp",
+								"id"
+							],
+							"properties": {
+								"success": {
+									"description": "Whether the email was sent successfully",
+									"type": "boolean"
+								},
+								"messageId": {
+									"description": "Unique message ID",
+									"type": "string"
+								},
+								"status": {
+									"description": "Email status",
+									"type": "string"
+								},
+								"timestamp": {
+									"description": "Timestamp when email was sent",
+									"type": "string"
+								},
+								"id": {
+									"description": "Email log database ID",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Response for status 400",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"401": {
+				"description": "Response for status 401",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "Authentication required",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"402": {
+				"description": "Response for status 402",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Email quota exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the send was blocked",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the quota issue",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"403": {
+				"description": "Response for status 403",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"const": "User is not a member of an organization",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"404": {
+				"description": "Response for status 404",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"type": "string"
+								},
+								"why": {
+									"type": "string"
+								},
+								"fix": {
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"429": {
+				"description": "Response for status 429",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Rate limit exceeded",
+									"type": "string"
+								},
+								"why": {
+									"description": "Which rate limit layer was exceeded",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to resolve the rate limit",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"500": {
+				"description": "Response for status 500",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			},
+			"503": {
+				"description": "Response for status 503",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"required": [
+								"message"
+							],
+							"properties": {
+								"message": {
+									"description": "Error message",
+									"type": "string"
+								},
+								"why": {
+									"description": "Why the email was not sent",
+									"type": "string"
+								},
+								"fix": {
+									"description": "How to fix the problem and send again",
+									"type": "string"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

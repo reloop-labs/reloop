@@ -9,7 +9,7 @@ How to build a service with it: [apps/backend/RUST.md](../../apps/backend/RUST.m
 | Module | What it does | TypeScript original |
 | --- | --- | --- |
 | `server` | `build()` nests routes under `/api/<service>` and installs the middleware below; `serve()` listens with graceful shutdown. WebSocket routes (axum `ws`) pass the middleware: the upgrade request is rate-limited, logged and needs a User-Agent once | each service's `index.ts` |
-| `auth` | `Authenticator` and the guard extractors (`Auth`, `AuthNoOrg`, `AuthKey`, `AuthSession`, `AuthInternal`, `AuthKeyInternal`, `AuthAdmin`; `AuthCollab` and `AuthSupport` in their modules) | `createAuthPlugin` and its macros |
+| `auth` | `Authenticator` and the guard extractors (`Auth`, `AuthNoOrg`, `AuthKey`, `AuthSession`, `AuthInternal`, `AuthKeyInternal`, `AuthAdmin`, `AuthKeyInternalOrSession` (`resolveApiKeyInternalOrSession`: key, internal, session, OAuth); `AuthCollab` and `AuthSupport` in their modules) | `createAuthPlugin` and its macros |
 | `auth::apikey` | API key validation with the shared Redis credential cache; key generation (`generate_api_key`, `key_start`, `hash_api_key`) and fail-closed eviction (`revoke` for every revoke, with follow-up evictions at 3 s and 30 s; `invalidate`, `invalidate_by_api_key_id`) | `apikey/validate.ts`, `apikey/helpers.ts`, `credential-cache.ts` |
 | `auth::session` | Session cookies via the auth service's `get-session`, cached in Redis | `middleware/session/*` |
 | `auth::collab` | `AuthCollab` (`authCollab`): API key, then session with the user's profile (`resolve_session_with_profile`: email, name, image from `get-session`), then OAuth; organization required | `resolve-collab-auth.ts`, `resolveSessionWithProfile` |
@@ -22,7 +22,7 @@ How to build a service with it: [apps/backend/RUST.md](../../apps/backend/RUST.m
 | `middleware::secure_headers` | CSP, HSTS, frame and referrer headers | `secure-headers.ts` |
 | `middleware::user_agent` | 400 when `User-Agent` is missing | `require-user-agent.ts` |
 | `middleware::request_log` | One log line per request | evlog's Elysia plugin |
-| `cache` | `Redis` (one lazy, reconnecting connection) and `RedisCache` (prefixed JSON values; `claim`/`claim_with` (SET NX EX), `get_raw`/`set_raw` and `increment_with_ttl` for raw-string keys shared with TypeScript) | `@reloop/cache/redis-client` |
+| `cache` | `Redis` (one lazy, reconnecting connection) and `RedisCache` (prefixed JSON values; `claim`/`claim_with` (SET NX EX), `get_raw`/`set_raw` and `increment_with_ttl` for raw-string keys shared with TypeScript; raw-key `incr`, `incr_by`, `expire`, `ttl`) | `@reloop/cache/redis-client` |
 | `db` | Lazily connected Postgres pool | `@reloop/db/client` |
 | `pagination` | Cursor encode/decode for `(created_at, id)` keyset pagination | `@reloop/db/pagination` |
 | `bus` | `Bus`, a lazy NATS client (core NATS, JSON body): `publish` (optional `Nats-Msg-Id`), `subscribe` (optional queue group, each message in its own task, at most 32 at once, retries until NATS is up), `ensure_stream` (creates a JetStream stream with `ensureStream`'s settings unless it exists), and event names. Runtime subjects: `subscribe_subject` / `queue_subscribe_subject` return a `Subscription` that unsubscribes on drop; `first_message` subscribes, runs a trigger and waits for one reply or a timeout; `is_valid_subject_token` vets ids before they go into a subject | `@reloop/bus` (`subscribeSubject`, `publishSubject`) |

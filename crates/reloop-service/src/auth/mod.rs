@@ -229,6 +229,30 @@ impl Authenticator {
 			.filter(|ctx| ctx.organization_id.is_some())
 	}
 
+	/// `resolveApiKeyInternalOrSession` (the mail service's `auth` macro):
+	/// API key, then internal secret, then session, then OAuth; an active
+	/// organization required. A present but invalid API key stops the chain.
+	pub async fn auth_key_internal_or_session(&self, headers: &HeaderMap) -> Option<AuthContext> {
+		match self.resolve_api_key(headers).await {
+			ApiKeyOutcome::Valid(ctx) => return Some(ctx),
+			ApiKeyOutcome::Invalid => return None,
+			ApiKeyOutcome::Absent => {}
+		}
+		if let Some(ctx) = self.resolve_internal(headers) {
+			return Some(ctx);
+		}
+		if let Some(ctx) = self
+			.resolve_session_headers(headers, true)
+			.await
+			.filter(|ctx| ctx.organization_id.is_some())
+		{
+			return Some(ctx);
+		}
+		self.resolve_oauth(headers)
+			.await
+			.filter(|ctx| ctx.organization_id.is_some())
+	}
+
 	/// `authAdmin`: a platform admin's session.
 	pub async fn auth_admin(&self, headers: &HeaderMap) -> Option<AuthContext> {
 		self.resolve_session_headers(headers, false)
@@ -292,6 +316,12 @@ guard!(
 	/// Elysia `authKeyInternal`.
 	AuthKeyInternal,
 	|a, h| a.auth_key_internal(h).await,
+	ApiError::unauthenticated()
+);
+guard!(
+	/// `resolveApiKeyInternalOrSession` (mail's `auth`).
+	AuthKeyInternalOrSession,
+	|a, h| a.auth_key_internal_or_session(h).await,
 	ApiError::unauthenticated()
 );
 guard!(

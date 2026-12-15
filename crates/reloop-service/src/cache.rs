@@ -64,6 +64,11 @@ impl Redis {
 		self.conn().await?.incr(raw_key, 1).await
 	}
 
+	/// INCRBY on a raw (unprefixed) key (`RedisCache.incrementBy`).
+	pub async fn incr_by(&self, raw_key: &str, amount: i64) -> redis::RedisResult<i64> {
+		self.conn().await?.incr(raw_key, amount).await
+	}
+
 	/// EXPIRE on a raw (unprefixed) key.
 	pub async fn expire(&self, raw_key: &str, seconds: i64) -> redis::RedisResult<bool> {
 		self.conn().await?.expire(raw_key, seconds).await

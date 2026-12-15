@@ -51,9 +51,13 @@ pub mod events {
 	pub const CONTACT_UNSUBSCRIBED: &str = "contact.unsubscribed";
 	pub const CONTACT_UPDATED: &str = "contact.updated";
 	pub const DEDICATED_IP_OWNER_NOTIFIED: &str = "sending_ip.dedicated.owner_notified";
+	pub const DNS_CONFIG_REQUESTED: &str = "dns_config.requested";
 	pub const DOMAIN_CREATED: &str = "domain.created";
+	pub const DOMAIN_DELETED: &str = "domain.deleted";
 	pub const DOMAIN_DNS_REVERIFICATION_REQUESTED: &str = "domain.dns_reverification.requested";
 	pub const DOMAIN_UNDELETED: &str = "domain.undelete";
+	pub const DOMAIN_UPDATED: &str = "domain.updated";
+	pub const DOMAIN_VERIFIED: &str = "domain.verified";
 	pub const EMAIL_CLICKED: &str = "email.clicked";
 	pub const EMAIL_FAILED: &str = "email.failed";
 	pub const EMAIL_OPENED: &str = "email.opened";
@@ -62,6 +66,8 @@ pub mod events {
 	pub const INBOUND_EMAIL_RECEIVED: &str = "inbox.inbound_received";
 	pub const KUMOMTA_EVENT: &str = "kumomta.event";
 	pub const LOG_CREATED: &str = "log.created";
+	pub const MAILBOX_CREATED: &str = "mailbox.created";
+	pub const MAILBOX_DELETED: &str = "mailbox.deleted";
 	pub const ORGANIZATION_CREATED: &str = "organization.created";
 	pub const QUOTA_EXCEEDED: &str = "quota.exceeded";
 	pub const QUOTA_WARNING: &str = "quota.warning";

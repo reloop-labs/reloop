@@ -1,0 +1,382 @@
+{
+	"postApiDomainV1Create": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domain, domainError } = await reloop.domain.create({\n  domain: \"send.example.com\",\n  click_tracking: true,\n  open_tracking: true,\n  tls: \"opportunistic\",\n  sending_email: true,\n  receiving_email: false,\n});\n\nif (domainError) throw domainError;\n\nconsole.log(domain.id, domain.domain);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/domain/v1/create \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"domain\": \"send.example.com\",\"click_tracking\": true,\"open_tracking\": true,\"tls\": \"opportunistic\",\"sending_email\": true,\"receiving_email\": false}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.create({\n  \"domain\": \"send.example.com\",\n  \"click_tracking\": True,\n  \"open_tracking\": True,\n  \"tls\": \"opportunistic\",\n  \"sending_email\": True,\n  \"receiving_email\": False,\n})\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domain[\"id\"], result.domain[\"domain\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domain = $reloop->domain->create([\n    'domain' => 'send.example.com',\n    'click_tracking' => true,\n    'open_tracking' => true,\n    'tls' => 'opportunistic',\n    'sending_email' => true,\n    'receiving_email' => false,\n]);\necho $domain['id'] . ' ' . $domain['domain'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nCreateDomainParams params = new CreateDomainParams();\nparams.domain = \"send.example.com\";\nparams.clickTracking = true;\nparams.openTracking = true;\nparams.tls = \"opportunistic\";\nparams.sendingEmail = true;\nparams.receivingEmail = false;\nvar domain = reloop.domain.create(params);\nSystem.out.println(domain.id + \" \" + domain.domain);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar domain = await reloop.Domain.CreateAsync(new CreateDomainParams(\n    Domain: \"send.example.com\",\n    ClickTracking: true,\n    OpenTracking: true,\n    Tls: \"opportunistic\",\n    SendingEmail: true,\n    ReceivingEmail: false\n));"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ndomain, _ := client.Domain.Create(reloop.CreateDomainParams{\n    Domain: \"send.example.com\",\n    ClickTracking: reloop.Bool(true),\n    OpenTracking: reloop.Bool(true),\n    Tls: reloop.String(\"opportunistic\"),\n    SendingEmail: reloop.Bool(true),\n    ReceivingEmail: reloop.Bool(false),\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().create(CreateDomainParams {\n        domain: \"send.example.com\".to_string(),\n        click_tracking: Some(true),\n        open_tracking: Some(true),\n        tls: Some(\"opportunistic\".to_string()),\n        sending_email: Some(true),\n        receiving_email: Some(false),\n        ..Default::default()\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ndomain = reloop.domain.create(\n  domain: \"send.example.com\",\n  click_tracking: true,\n  open_tracking: true,\n  tls: \"opportunistic\",\n  sending_email: true,\n  receiving_email: false,\n)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, domain} = Reloop.Services.Domain.create(client, %{\n  domain: \"send.example.com\",\n  click_tracking: true,\n  open_tracking: true,\n  tls: \"opportunistic\",\n  sending_email: true,\n  receiving_email: false\n})"
+		}
+	],
+	"deleteApiDomainV1ByDomain_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domain, domainError } = await reloop.domain.delete(\"dom_123456789\");\n\nif (domainError) throw domainError;\n\nconsole.log(domain.id);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X DELETE https://reloop.sh/api/domain/v1/dom_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.delete(\"dom_123456789\")\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domain[\"id\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domain = $reloop->domain->delete('dom_123456789');\necho $domain['id'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar domain = reloop.domain.delete(\"dom_123456789\");\nSystem.out.println(domain.id);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar result = await reloop.Domain.DeleteAsync(\"dom_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nresult, _ := client.Domain.Delete(\"dom_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().delete(\"dom_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nresult = reloop.domain.delete(\"dom_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Domain.delete(client, \"dom_123456789\")"
+		}
+	],
+	"getApiDomainV1NameserversByDomain_id": [
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "# Session cookie required (not available with API keys)\ncurl \"https://reloop.sh/api/domain/v1/nameservers/dom_123456789\" \\\n  -H \"Cookie: reloop.session_token=<session>\""
+		}
+	],
+	"getApiDomainV1ByDomain_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domain, domainError } = await reloop.domain.get(\"dom_123456789\");\n\nif (domainError) throw domainError;\n\nconsole.log(domain.id, domain.domain, domain.status);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/domain/v1/dom_123456789\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.get(\"dom_123456789\")\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domain[\"id\"], result.domain[\"domain\"], result.domain[\"status\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domain = $reloop->domain->get('dom_123456789');\necho $domain['id'] . ' ' . $domain['domain'] . ' ' . $domain['status'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar domain = reloop.domain.get(\"dom_123456789\");\nSystem.out.println(domain.id + \" \" + domain.domain + \" \" + domain.status);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar result = await reloop.Domain.GetAsync(\"dom_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nresult, _ := client.Domain.Get(\"dom_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().get(\"dom_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nresult = reloop.domain.get(\"dom_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Domain.get(client, \"dom_123456789\")"
+		}
+	],
+	"getApiDomainV1List": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domains, domainError } = await reloop.domain.list({\n  page: 1,\n  limit: 10,\n  status: \"active\",\n});\n\nif (domainError) throw domainError;\n\nconsole.log(domains.total, domains.domains);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl \"https://reloop.sh/api/domain/v1/list?page=1&limit=10&status=active\" \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.list({\n  \"page\": 1,\n  \"limit\": 10,\n  \"status\": \"active\",\n})\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domains[\"total\"], result.domains[\"domains\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domains = $reloop->domain->list([\n    'page' => 1,\n    'limit' => 10,\n    'status' => 'active',\n]);\necho $domains['total'] . ' ' . $domains['domains'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nListDomainsParams params = new ListDomainsParams();\nparams.page = 1;\nparams.limit = 10;\nparams.status = \"active\";\nvar domains = reloop.domain.list(params);\nSystem.out.println(domains.total + \" \" + domains.domains);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar domains = await reloop.Domain.ListAsync(new ListDomainsParams\n{\n    Page = 1,\n    Limit = 10,\n    Status = \"active\",\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ndomains, _ := client.Domain.List(&reloop.ListDomainsParams{\n    Page: reloop.Int(1),\n    Limit: reloop.Int(10),\n    Status: reloop.DomainStatusActive,\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().list(Some(ListDomainsParams {\n        page: Some(1),\n        limit: Some(10),\n        status: Some(DomainStatus::Active),\n        ..Default::default()\n    })).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ndomains = reloop.domain.list(page: 1, limit: 10, status: \"active\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, domains} = Reloop.Services.Domain.list(client, %{page: 1, limit: 10, status: \"active\"})"
+		}
+	],
+	"patchApiDomainV1ByDomain_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domain, domainError } = await reloop.domain.update(\"dom_123456789\", {\n  click_tracking: false,\n  open_tracking: true,\n  sending_email: true,\n});\n\nif (domainError) throw domainError;\n\nconsole.log(domain.id, domain.isClickTrackingEnabled);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X PATCH https://reloop.sh/api/domain/v1/dom_123456789 \\\n  -H \"x-api-key: rl_123456789\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"click_tracking\": false}'"
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.update(\"dom_123456789\", {\n  \"click_tracking\": False,\n  \"open_tracking\": True,\n  \"sending_email\": True,\n})\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domain[\"id\"], result.domain[\"isClickTrackingEnabled\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domain = $reloop->domain->update('dom_123456789', [\n    'click_tracking' => false,\n    'open_tracking' => true,\n    'sending_email' => true,\n]);\necho $domain['id'] . ' ' . $domain['isClickTrackingEnabled'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nUpdateDomainParams params = new UpdateDomainParams();\nparams.clickTracking = false;\nparams.openTracking = true;\nparams.sendingEmail = true;\nvar domain = reloop.domain.update(\"dom_123456789\", params);\nSystem.out.println(domain.id + \" \" + domain.isClickTrackingEnabled);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar domain = await reloop.Domain.UpdateAsync(\"dom_123456789\", new UpdateDomainParams\n{\n    ClickTracking = false,\n});"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\ndomain, _ := client.Domain.Update(\"dom_123456789\", reloop.UpdateDomainParams{\n    ClickTracking: reloop.Bool(false),\n})"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().update(\"dom_123456789\", UpdateDomainParams {\n        click_tracking: Some(false),\n        ..Default::default()\n    }).await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\ndomain = reloop.domain.update(\"dom_123456789\", click_tracking: false)"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, domain} = Reloop.Services.Domain.update(client, \"dom_123456789\", %{click_tracking: false})"
+		}
+	],
+	"postApiDomainV1VerifyByDomain_id": [
+		{
+			"id": "node",
+			"lang": "javascript",
+			"label": "Node.js",
+			"source": "import { Reloop } from \"reloop-email\";\n\nconst reloop = new Reloop({ apiKey: \"rl_123456789\" });\n\nconst { domain, domainError } = await reloop.domain.verify(\"dom_123456789\");\n\nif (domainError) throw domainError;\n\nconsole.log(domain.id, domain.status);"
+		},
+		{
+			"id": "curl",
+			"lang": "bash",
+			"label": "cURL",
+			"source": "curl -X POST https://reloop.sh/api/domain/v1/verify/dom_123456789 \\\n  -H \"x-api-key: rl_123456789\""
+		},
+		{
+			"id": "python",
+			"lang": "python",
+			"label": "Python",
+			"source": "from reloop_email import Reloop\n\nreloop = Reloop(api_key=\"rl_123456789\")\n\nresult = reloop.domain.verify(\"dom_123456789\")\n\nif result.domain_error:\n    raise result.domain_error\n\nprint(result.domain[\"id\"], result.domain[\"status\"])"
+		},
+		{
+			"id": "php",
+			"lang": "php",
+			"label": "PHP",
+			"source": "<?php\n\nrequire 'vendor/autoload.php';\n\nuse Reloop\\Reloop;\n\n$reloop = Reloop::client('rl_123456789');\n\n$domain = $reloop->domain->verify('dom_123456789');\necho $domain['id'] . ' ' . $domain['status'] . PHP_EOL;"
+		},
+		{
+			"id": "java",
+			"lang": "java",
+			"label": "Java",
+			"source": "import sh.reloop.ReloopClient;\n\nReloopClient reloop = new ReloopClient(\"rl_123456789\");\n\nvar domain = reloop.domain.verify(\"dom_123456789\");\nSystem.out.println(domain.id + \" \" + domain.status);"
+		},
+		{
+			"id": "dotnet",
+			"lang": "csharp",
+			"label": ".NET",
+			"source": "using Reloop;\nusing Reloop.Models;\n\nvar reloop = new ReloopClient(\"rl_123456789\");\n\nvar result = await reloop.Domain.VerifyAsync(\"dom_123456789\");"
+		},
+		{
+			"id": "go",
+			"lang": "go",
+			"label": "Go",
+			"source": "import reloop \"github.com/reloop-labs/reloop-go\"\n\nclient, _ := reloop.NewClient(reloop.ClientOptions{\n    APIKey: \"rl_123456789\",\n})\n\nresult, _ := client.Domain.Verify(\"dom_123456789\")"
+		},
+		{
+			"id": "rust",
+			"lang": "rust",
+			"label": "Rust",
+			"source": "use reloop::ReloopClient;\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let reloop = ReloopClient::new(\"rl_123456789\".to_string(), None);\n\n    reloop.domain().verify(\"dom_123456789\").await?;\n\n    Ok(())\n}"
+		},
+		{
+			"id": "ruby",
+			"lang": "ruby",
+			"label": "Ruby",
+			"source": "require \"reloop\"\n\nreloop = Reloop::Client.new(api_key: \"rl_123456789\")\n\nresult = reloop.domain.verify(\"dom_123456789\")"
+		},
+		{
+			"id": "elixir",
+			"lang": "elixir",
+			"label": "Elixir",
+			"source": "client = Reloop.client(\"rl_123456789\")\n\n{:ok, result} = Reloop.Services.Domain.verify(client, \"dom_123456789\")"
+		}
+	]
+}
