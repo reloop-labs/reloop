@@ -1,43 +1,13 @@
 {
 	"name": "be-credits",
-	"main": "src/index.ts",
-	"type": "module",
+	"version": "2.0.0",
+	"private": true,
 	"scripts": {
-		"build": "tsdown",
-		"check-types": "tsc --noEmit",
-		"compile": "bun build --compile --minify --sourcemap --bytecode ./src/index.ts --outfile server",
-		"dev": "bun run --hot src/index.ts",
-		"fix-lint": "biome check --fix .",
-		"format": "biome format .",
-		"test": "bun test test/",
-		"lint": "biome check .",
-		"start": "bun run dist/index.js"
-	},
-	"dependencies": {
-		"@elysiajs/cors": "catalog:backend",
-		"@elysiajs/opentelemetry": "catalog:backend",
-		"@elysiajs/server-timing": "catalog:backend",
-		"@elysiajs/swagger": "catalog:backend",
-		"@paralleldrive/cuid2": "catalog:backend",
-		"dotenv": "catalog:backend",
-		"drizzle-orm": "catalog:db",
-		"elysia": "catalog:backend",
-		"pg": "catalog:db",
-		"zod": "catalog:ui",
-		"@polar-sh/sdk": "^0.49.0",
-		"standardwebhooks": "^1.0.0",
-		"@reloop/db": "workspace:*",
-		"@reloop/auth": "workspace:*",
-		"@reloop/cache": "workspace:*",
-		"@reloop/bus": "workspace:*",
-		"@reloop/pricing": "workspace:*",
-		"@elysiajs/openapi": "catalog:backend",
-		"evlog": "catalog:backend"
-	},
-	"devDependencies": {
-		"@reloop/tsconfig": "workspace:*",
-		"tsdown": "catalog:backend",
-		"typescript": "catalog:",
-		"@types/bun": "catalog:backend"
+		"dev": "cargo run -p be-credits",
+		"build": "cargo build --release -p be-credits",
+		"start": "../../../target/release/be-credits",
+		"test": "cargo test -p be-credits -p reloop-service",
+		"check-types": "cargo clippy -p be-credits -- -D warnings",
+		"lint": "cargo fmt -p be-credits --check"
 	}
 }

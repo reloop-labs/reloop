@@ -1,6 +1,6 @@
 [package]
 name = "be-email"
-version = "2.0.0"
+version = "2.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop email service: a NATS worker that renders and sends platform mail (OTPs, invites, security, domain and billing notices)."
