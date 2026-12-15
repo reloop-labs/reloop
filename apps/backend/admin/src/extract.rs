@@ -61,15 +61,35 @@ pub fn parse_json<T: DeserializeOwned>(bytes: &[u8]) -> Result<T, ApiError> {
 			) {
 				return Err(ApiError::malformed_body());
 			}
+			let (path, message) = describe(
+				pointer(&error.path().to_string()),
+				&error.inner().to_string(),
+			);
 			Err(ApiError::validation(
 				"request body",
-				vec![field_error(
-					pointer(&error.path().to_string()),
-					error.inner().to_string(),
-				)],
+				vec![field_error(path, message)],
 			))
 		}
 	}
+}
+
+/// serde's message without its " at line 1 column 17" position, and
+/// "missing field `x`" reported at `/x` (serde gives it the parent's path).
+fn describe(path: String, message: &str) -> (String, String) {
+	let message = match message.rfind(" at line ") {
+		Some(at) if message[at..].contains(" column ") => &message[..at],
+		_ => message,
+	};
+	if let Some(field) = message
+		.strip_prefix("missing field `")
+		.and_then(|rest| rest.strip_suffix('`'))
+	{
+		return (
+			format!("{path}/{field}"),
+			"Expected required property".into(),
+		);
+	}
+	(path, message.to_string())
 }
 
 /// `serde_path_to_error`'s `a.b[0]` as a JSON pointer `/a/b/0`.
@@ -217,6 +237,31 @@ mod tests {
 	use serde::Deserialize;
 
 	use super::*;
+
+	#[test]
+	fn validation_messages_name_the_field_without_positions() {
+		#[derive(Debug, Deserialize)]
+		#[allow(dead_code)]
+		struct Body {
+			reason: String,
+			status: Option<Status>,
+		}
+		#[derive(Debug, Deserialize)]
+		#[serde(rename_all = "lowercase")]
+		enum Status {
+			Open,
+		}
+		let missing = parse_json::<Body>(b"{}").unwrap_err();
+		let error = &missing.body.errors.as_ref().unwrap()[0];
+		assert_eq!(
+			(error.path.as_str(), error.message.as_str()),
+			("/reason", "Expected required property")
+		);
+		let variant = parse_json::<Body>(br#"{"reason":"x","status":"gone"}"#).unwrap_err();
+		let error = &variant.body.errors.as_ref().unwrap()[0];
+		assert_eq!(error.path, "/status");
+		assert!(!error.message.contains("line"), "{}", error.message);
+	}
 
 	#[derive(Debug, Deserialize)]
 	struct Body {

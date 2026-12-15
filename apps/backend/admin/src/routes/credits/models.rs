@@ -57,13 +57,14 @@ pub struct CreditsDetailResponse {
 }
 
 /// `AdminModel.topupBody`. `amount` is checked by
-/// [`super::topup::validate_amount`] (a whole number, 1..=100,000,000).
+/// [`super::topup::validate_amount`] (a whole number, 1..=100,000,000, or
+/// a string holding one, which Elysia's `t.Integer` also accepted).
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct TopupBody {
 	pub organization_id: String,
 	#[schema(value_type = i64, minimum = 1, maximum = 100_000_000)]
-	pub amount: serde_json::Number,
+	pub amount: serde_json::Value,
 	#[serde(default)]
 	pub reason: Option<String>,
 }

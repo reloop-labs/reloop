@@ -13,31 +13,11 @@
     },
     "apps/backend/admin": {
       "name": "be-admin",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "dependencies": {
-        "@elysia/opentelemetry": "catalog:backend",
-        "@elysiajs/cors": "catalog:backend",
-        "@elysiajs/openapi": "catalog:backend",
-        "@elysiajs/server-timing": "catalog:backend",
-        "@paralleldrive/cuid2": "catalog:backend",
         "@reloop/auth": "workspace:*",
-        "@reloop/bus": "workspace:*",
-        "@reloop/cache": "workspace:*",
         "@reloop/db": "workspace:*",
-        "@reloop/email-validation": "workspace:*",
-        "@reloop/pricing": "workspace:*",
-        "dotenv": "catalog:backend",
         "drizzle-orm": "catalog:db",
-        "elysia": "catalog:backend",
-        "evlog": "catalog:backend",
-        "pg": "catalog:db",
-        "zod": "catalog:ui",
-      },
-      "devDependencies": {
-        "@reloop/tsconfig": "workspace:*",
-        "@types/bun": "catalog:backend",
-        "tsdown": "catalog:backend",
-        "typescript": "catalog:",
       },
     },
     "apps/backend/api-key": {
@@ -156,7 +136,7 @@
     },
     "apps/backend/email": {
       "name": "be-email",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "dependencies": {
         "@react-email/render": "catalog:ui",
         "@react-email/tailwind": "catalog:ui",

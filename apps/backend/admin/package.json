@@ -1,0 +1,19 @@
+{
+	"name": "be-admin",
+	"version": "2.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "cargo run -p be-admin",
+		"build": "cargo build --release -p be-admin",
+		"start": "../../../target/release/be-admin",
+		"test": "cargo test -p be-admin -p reloop-service",
+		"check-types": "cargo clippy -p be-admin -- -D warnings",
+		"lint": "cargo fmt -p be-admin --check",
+		"promote-admin": "bun run scripts/promote-admin.ts"
+	},
+	"dependencies": {
+		"@reloop/auth": "workspace:*",
+		"@reloop/db": "workspace:*",
+		"drizzle-orm": "catalog:db"
+	}
+}

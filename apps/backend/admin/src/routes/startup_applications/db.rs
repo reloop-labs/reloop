@@ -9,7 +9,7 @@ const COLUMNS: &str = "id, email, full_name, company, website, role, monthly_vol
 	status::text AS status, reviewed_at, review_note, created_at, updated_at";
 
 pub async fn insert(
-	db: &PgPool,
+	db: &mut PgConnection,
 	id: &str,
 	app: &NewApplication,
 	now: NaiveDateTime,
@@ -33,8 +33,19 @@ pub async fn insert(
 	.await
 }
 
+/// Serializes submissions from one email (stored lowercased) until the
+/// transaction ends, so two concurrent forms cannot both pass the pending
+/// check.
+pub async fn lock_email(db: &mut PgConnection, email: &str) -> sqlx::Result<()> {
+	sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('startup_application:' || $1, 0))")
+		.bind(email)
+		.execute(db)
+		.await
+		.map(|_| ())
+}
+
 /// Whether an application from `email` (stored lowercased) is pending.
-pub async fn pending_exists(db: &PgPool, email: &str) -> sqlx::Result<bool> {
+pub async fn pending_exists(db: &mut PgConnection, email: &str) -> sqlx::Result<bool> {
 	sqlx::query_scalar(
 		"SELECT EXISTS (SELECT 1 FROM startup_application \
 		 WHERE lower(email) = $1 AND status = 'pending')",

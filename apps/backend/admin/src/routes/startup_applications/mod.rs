@@ -318,16 +318,22 @@ async fn insert_application(
 	db: &PgPool,
 	app: &models::NewApplication,
 ) -> ApiResult<CreateResponse> {
-	if db::pending_exists(db, &app.email)
+	let mut tx = db.begin().await.map_err(ApiError::internal)?;
+	db::lock_email(&mut tx, &app.email)
+		.await
+		.map_err(ApiError::internal)?;
+	if db::pending_exists(&mut tx, &app.email)
 		.await
 		.map_err(ApiError::internal)?
 	{
 		return Err(errors::already_pending());
 	}
 	let id = format!("sap_{}", cuid2::create_id());
-	db::insert(db, &id, app, now_millis())
+	let created = db::insert(&mut tx, &id, app, now_millis())
 		.await
-		.map_err(ApiError::internal)
+		.map_err(ApiError::internal)?;
+	tx.commit().await.map_err(ApiError::internal)?;
+	Ok(created)
 }
 
 #[cfg(test)]
@@ -401,9 +407,33 @@ mod tests {
 				use_case: "testing the program".into(),
 			})
 			.unwrap();
-			db::insert(db, &app_id, &app, now_millis()).await.unwrap();
+			db::insert(
+				&mut db.acquire().await.unwrap(),
+				&app_id,
+				&app,
+				now_millis(),
+			)
+			.await
+			.unwrap();
 			// A second application from the same email waits for this one.
 			assert_eq!(insert_application(db, &app).await.unwrap_err().status, 409);
+
+			// Two forms sent at once from a new email store one application.
+			let twin = models::NewApplication {
+				email: format!("{tag}-twin@example.test"),
+				..app.clone()
+			};
+			let (a, b) = tokio::join!(insert_application(db, &twin), insert_application(db, &twin));
+			let created: Vec<_> = [&a, &b]
+				.into_iter()
+				.filter_map(|r| r.as_ref().ok())
+				.collect();
+			assert_eq!(created.len(), 1, "{a:?} {b:?}");
+			fx.track("startup_application", &created[0].id);
+			assert_eq!(
+				[a, b].into_iter().find_map(Result::err).unwrap().status,
+				409
+			);
 
 			let body = ReviewBody {
 				status: ApplicationStatus::Rejected,

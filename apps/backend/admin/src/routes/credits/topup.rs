@@ -28,14 +28,24 @@ pub const DEFAULT_REASON: &str = "Manual top-up";
 
 /// `amount` must be a whole number in 1..=[`MAX_TOPUP_CREDITS`]
 /// (`t.Integer({ minimum: 1, maximum: 100_000_000 })`): 422 otherwise.
-/// `1.0` counts as whole, as in JavaScript.
-pub fn validate_amount(amount: &serde_json::Number) -> ApiResult<i32> {
-	let whole = amount.as_i64().or_else(|| {
-		amount
-			.as_f64()
+/// `1.0` counts as whole, as in JavaScript, and so does a numeric string
+/// (`"100"`), which Elysia coerced.
+pub fn validate_amount(amount: &serde_json::Value) -> ApiResult<i32> {
+	let whole_f64 = |f: f64| {
+		Some(f)
 			.filter(|f| f.fract() == 0.0 && f.abs() < 1e15)
 			.map(|f| f as i64)
-	});
+	};
+	let whole = match amount {
+		serde_json::Value::Number(n) => n.as_i64().or_else(|| n.as_f64().and_then(whole_f64)),
+		serde_json::Value::String(s) => s
+			.trim()
+			.parse::<f64>()
+			.ok()
+			.filter(|f| f.is_finite())
+			.and_then(whole_f64),
+		_ => None,
+	};
 	match whole {
 		Some(n) if (1..=MAX_TOPUP_CREDITS).contains(&n) => Ok(n as i32),
 		_ => Err(ApiError::validation(
@@ -183,7 +193,7 @@ mod tests {
 	use super::*;
 	use crate::extract::parse_json;
 
-	fn number(raw: &str) -> serde_json::Number {
+	fn number(raw: &str) -> serde_json::Value {
 		serde_json::from_str(raw).unwrap()
 	}
 
@@ -192,7 +202,22 @@ mod tests {
 		assert_eq!(validate_amount(&number("1")).unwrap(), 1);
 		assert_eq!(validate_amount(&number("10.0")).unwrap(), 10);
 		assert_eq!(validate_amount(&number("100000000")).unwrap(), 100_000_000);
-		for bad in ["1.5", "0", "-3", "5000000000", "100000001", "1e300"] {
+		assert_eq!(validate_amount(&number(r#""100""#)).unwrap(), 100);
+		assert_eq!(validate_amount(&number(r#"" 25 ""#)).unwrap(), 25);
+		for bad in [
+			"1.5",
+			"0",
+			"-3",
+			"5000000000",
+			"100000001",
+			"1e300",
+			r#""lots""#,
+			r#""""#,
+			r#""NaN""#,
+			r#""1.5""#,
+			"true",
+			"null",
+		] {
 			let error = validate_amount(&number(bad)).unwrap_err();
 			assert_eq!(error.status.as_u16(), 422, "{bad}");
 			assert_eq!(error.body.errors.as_ref().unwrap()[0].path, "/amount");
@@ -208,7 +233,8 @@ mod tests {
 		assert_eq!(topup_reason(Some("promo")), "promo");
 		let missing = parse_json::<TopupBody>(br#"{"amount":25}"#).unwrap_err();
 		assert_eq!(missing.status.as_u16(), 422);
-		let text = parse_json::<TopupBody>(br#"{"organizationId":"o","amount":"25"}"#).unwrap_err();
-		assert_eq!(text.status.as_u16(), 422);
+		// Elysia's t.Integer coerced numeric strings; so does the port.
+		let text: TopupBody = parse_json(br#"{"organizationId":"o","amount":"25"}"#).unwrap();
+		assert_eq!(validate_amount(&text.amount).unwrap(), 25);
 	}
 }
