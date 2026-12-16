@@ -198,3 +198,157 @@ pub struct OverviewAnalyticsResponse {
 	pub recent_domains: Vec<RecentDomain>,
 	pub top_organizations: Vec<TopOrganization>,
 }
+
+/// A count for the selected range and the equal range before it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct CountPair {
+	pub current: i64,
+	pub previous: i64,
+}
+
+/// A ratio (0..=1) for the selected range and the equal range before it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, ToSchema)]
+pub struct RatePair {
+	pub current: f64,
+	pub previous: f64,
+}
+
+/// Live send-pipeline health; point-in-time counts, no comparison.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct SendHealth {
+	/// `failed` emails created in the last hour whose error starts with
+	/// `Failed to transmit email` (the MTA refused or was unreachable).
+	pub failed_injects_last_hour: i64,
+	/// The same since UTC midnight.
+	pub failed_injects_today: i64,
+	/// `pending` emails whose injection outcome is unknown (`outcome_unknown:`).
+	pub outcome_unknown_pending: i64,
+	/// `pending` emails older than 15 minutes with no delivery event at all.
+	pub stuck_pending: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct DeliverabilityMetrics {
+	/// Emails accepted for sending (every `email_log` row created in the range).
+	pub sent: CountPair,
+	pub delivered: CountPair,
+	pub bounced: CountPair,
+	/// Spam complaints (`email_log.status = 'spam'`).
+	pub complained: CountPair,
+	/// Emails with at least one `deferred` event.
+	pub deferred: CountPair,
+	pub failed: CountPair,
+	/// The rates are over `sent`, 0 when nothing was sent.
+	pub delivery_rate: RatePair,
+	pub bounce_rate: RatePair,
+	pub complaint_rate: RatePair,
+	pub deferral_rate: RatePair,
+	pub failure_rate: RatePair,
+	pub health: SendHealth,
+}
+
+/// An organization over the bounce or complaint threshold in the range.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ToSchema, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct FlaggedOrganization {
+	pub organization_id: String,
+	pub name: String,
+	pub sent: i64,
+	pub bounce_rate: f64,
+	pub complaint_rate: f64,
+}
+
+/// Suspects not yet acted on: users not banned, organizations not suspended.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct SuspectCounts {
+	pub users: i64,
+	pub organizations: i64,
+	pub total: i64,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AbuseMetrics {
+	/// Organizations with at least 100 sends in the range and a bounce rate
+	/// above 5% or a complaint rate above 0.1%.
+	pub flagged_orgs: CountPair,
+	/// The worst ten of `flaggedOrgs.current`, by how far over a threshold.
+	pub flagged_orgs_top: Vec<FlaggedOrganization>,
+	/// Active organizations at spam-risk level `high` or `critical` now,
+	/// among the candidates the spam-risk list scores.
+	pub high_risk_orgs: i64,
+	/// Organizations the spam-risk scan scored (at most 1,000).
+	pub high_risk_scanned: i64,
+	pub open_suspects: SuspectCounts,
+	/// Organizations with an active reputation pause (`org_sending_block`).
+	pub auto_paused_senders: i64,
+	/// Live domains that cannot send: admin or Spamhaus block, `suspended`
+	/// status, or an active reputation pause on the domain.
+	pub blocked_domains: i64,
+	pub suspended_orgs: i64,
+	/// Reputation pauses that started in the range.
+	pub sending_pauses: CountPair,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct ActivationRates {
+	/// Share of the organizations created in the range that have verified a
+	/// domain (now).
+	pub domain_verified: RatePair,
+	/// Share of the organizations created in the range that sent an email
+	/// within 24 hours of being created.
+	pub first_send_within_24h: RatePair,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct GrowthMetrics {
+	pub signups: CountPair,
+	pub new_orgs: CountPair,
+	pub activation: ActivationRates,
+	/// Organizations with at least one send in the last 7 days, and in the
+	/// 7 days before (independent of `range`).
+	pub active_senders: CountPair,
+}
+
+/// Organizations per effective plan (`organization_plan`; none is `free`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+pub struct PlanMix {
+	pub free: i64,
+	pub payg: i64,
+	pub individual: i64,
+	pub startup: i64,
+	pub enterprise: i64,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct BillingMetrics {
+	/// Organizations on a paid plan (`individual`, `startup`, `enterprise`)
+	/// whose subscription is `active`.
+	pub paying_orgs: i64,
+	pub plan_mix: PlanMix,
+	/// Credits charged for sent and received email in the range.
+	pub credits_used: CountPair,
+	/// Prepaid credit packs bought in the range, in credits.
+	pub prepaid_credits_purchased: CountPair,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct OverviewMetricsResponse {
+	pub range: AnalyticsRange,
+	/// Start of the range (`to` minus the range's days), ISO 8601 UTC.
+	pub from: String,
+	/// End of the range: when the metrics were computed.
+	pub to: String,
+	/// Start of the comparison range; it ends at `from`.
+	pub previous_from: String,
+	pub deliverability: DeliverabilityMetrics,
+	pub abuse: AbuseMetrics,
+	pub growth: GrowthMetrics,
+	pub billing: BillingMetrics,
+}

@@ -121,6 +121,7 @@ mod tests {
 		"patchApiAdminV1OrganizationsByOrganizationIdSuspect",
 		"getApiAdminV1Overview",
 		"getApiAdminV1OverviewAnalytics",
+		"getApiAdminV1OverviewMetrics",
 		"getApiAdminV1Search",
 		"getApiAdminV1Sending-ips",
 		"postApiAdminV1Sending-ips",
@@ -215,6 +216,19 @@ mod tests {
 		.await;
 		assert_eq!(status, StatusCode::UNAUTHORIZED);
 		assert_eq!(body["message"], "Unauthorized access");
+		assert_eq!(body["why"], "Platform admin privileges are required");
+	}
+
+	#[tokio::test]
+	async fn overview_metrics_need_a_platform_admin() {
+		let (status, body) = call(
+			Request::get("/api/admin/v1/overview/metrics?range=7d")
+				.header("user-agent", "test")
+				.body(Body::empty())
+				.unwrap(),
+		)
+		.await;
+		assert_eq!(status, StatusCode::UNAUTHORIZED);
 		assert_eq!(body["why"], "Platform admin privileges are required");
 	}
 

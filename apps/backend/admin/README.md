@@ -2,7 +2,7 @@
 
 `be-admin`, in Rust since 2.0.0 (the TypeScript service it replaced is in git history): the platform admin API behind the Console (`apps/frontend/console`), the support chat (REST and the `/v1/support/ws` socket) and the public startup-program form. Serves `/api/admin` on port 8024. Env vars, Redis keys, NATS subjects and queue groups, error bodies and OpenAPI operationIds are unchanged from the TS service.
 
-All 56 TS operations, the support socket, the landing routes and the four NATS subscribers are ported. `app.rs`'s test checks the OpenAPI document against the TS operationIds. The socket is served at the same path but, unlike Elysia, not listed in the OpenAPI document.
+All 56 TS operations (plus `GET /v1/overview/metrics`, new in Rust), the support socket, the landing routes and the four NATS subscribers are ported. `app.rs`'s test checks the OpenAPI document against the TS operationIds. The socket is served at the same path but, unlike Elysia, not listed in the OpenAPI document.
 
 Conventions and the porting guide: [RUST.md](../RUST.md).
 
@@ -65,6 +65,7 @@ Billing rules other services also need (period dates, prepaid credits, which inb
 - **Startup form** (`POST /startup-applications`): 5 per client IP an hour, and a 409 while an application from the same email is pending (concurrent sends from one email are serialized with a transaction-scoped advisory lock, so only one is stored). The email is trimmed before its format check (TS answered 422 for surrounding spaces).
 - **Admin actions** write their `admin_audit_log` row in the transaction that makes the change, and lock the rows they read (`FOR UPDATE`) inside it. Reads of email content and attachment downloads write the audit row first and return nothing if that fails.
 - **Times** are UTC. "Today" in the overview and organization detail starts at UTC midnight.
+- **Overview metrics** (`GET /v1/overview/metrics`, added in 2.1.0, no TS counterpart): rolling `7d` / `30d` / `90d` windows ending now, each count paired with the equal window before it. One `email_log` scan (by `created_at`) feeds deliverability, flagged organizations, active senders and first sends; the six queries run concurrently and the response is cached for 60 s per range (`admin:overview:metrics:v1:<range>`). Definitions are in `routes/overview/db.rs`.
 - **Unread support count** (`GET /v1/support/unread-count` and the overview's attention card) counts customer messages after the admin's last read in open conversations. The TS query compared each message with its own id and always answered 0 for admins.
 - **Validation errors** keep the status, `code` and field `path`; the message text differs from Elysia's. An unknown `status` filter on startup applications lists nothing (TS answered 500). `POST /v1/credits/topup` takes `amount` as a number or a numeric string, as Elysia's `t.Integer` did.
 

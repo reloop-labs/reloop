@@ -7,6 +7,9 @@
 //! once per status.
 
 mod db;
+#[cfg(test)]
+mod db_tests;
+mod metrics;
 mod models;
 
 use std::collections::HashMap;
@@ -19,10 +22,12 @@ use utoipa::OpenApi;
 
 use self::{
 	db::{Created, OverviewCounts},
+	metrics::get_overview_metrics,
 	models::{
 		AnalyticsQuery, AnalyticsRange, AttentionItem, AttentionSeverity, CreditCounts,
 		DailyBucket, DomainCounts, DomainStatusCounts, EmailCounts, OrganizationCounts,
-		OverviewAnalyticsResponse, OverviewResponse, SupportCounts, TotalsPair,
+		OverviewAnalyticsResponse, OverviewMetricsResponse, OverviewResponse, SupportCounts,
+		TotalsPair,
 	},
 };
 use crate::{extract::QueryParams, state::AppState};
@@ -30,8 +35,8 @@ use crate::{extract::QueryParams, state::AppState};
 /// This group's operations, merged into the service document in `app.rs`.
 #[derive(OpenApi)]
 #[openapi(
-	paths(get_overview, get_overview_analytics),
-	components(schemas(OverviewResponse, OverviewAnalyticsResponse))
+	paths(get_overview, get_overview_analytics, metrics::get_overview_metrics),
+	components(schemas(OverviewResponse, OverviewAnalyticsResponse, OverviewMetricsResponse))
 )]
 pub struct Doc;
 
@@ -40,6 +45,7 @@ pub fn router() -> Router<AppState> {
 	Router::new()
 		.route("/v1/overview", get(get_overview))
 		.route("/v1/overview/analytics", get(get_overview_analytics))
+		.route("/v1/overview/metrics", get(get_overview_metrics))
 }
 
 /// Midnight UTC of the day `now` falls in.

@@ -96,6 +96,38 @@ async fn report_for(state: &AppState, org: db::OrgRow) -> ApiResult<SpamRiskRepo
 		.ok_or_else(|| ApiError::internal("risk facts missing for loaded org"))
 }
 
+/// How many organizations the spam-risk list would show at `high` or above.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct HighRiskSummary {
+	pub high_or_critical: i64,
+	pub scanned: i64,
+}
+
+/// The overview's high-risk count: the same candidates and scoring as
+/// [`list_spam_organizations`] (at most [`db::MAX_CANDIDATES`] busiest
+/// senders plus as many newest organizations, active only), counted at
+/// level `high` or above. Database reads and pure scoring only.
+pub async fn high_risk_summary(
+	pool: &sqlx::PgPool,
+	now: chrono::NaiveDateTime,
+) -> sqlx::Result<HighRiskSummary> {
+	let candidates = db::candidate_ids(pool, now - Duration::days(7)).await?;
+	if candidates.is_empty() {
+		return Ok(HighRiskSummary::default());
+	}
+	let orgs = db::active_orgs(pool, &candidates).await?;
+	let scanned = orgs.len() as i64;
+	let high_or_critical = report::build_reports(pool, orgs, now)
+		.await?
+		.iter()
+		.filter(|r| r.level >= RiskLevel::High)
+		.count() as i64;
+	Ok(HighRiskSummary {
+		high_or_critical,
+		scanned,
+	})
+}
+
 /// Riskiest active organizations by spam-risk score
 ///
 /// Scores active organizations that sent mail or were created in the last

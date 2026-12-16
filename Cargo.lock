@@ -628,7 +628,7 @@ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
 
 [[package]]
 name = "be-admin"
-version = "2.0.0"
+version = "2.1.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "be-email"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "anyhow",
  "axum",
