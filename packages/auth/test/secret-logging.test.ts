@@ -120,13 +120,18 @@ describe("credentials never reach a log call", () => {
 });
 
 describe("DKIM private keys stay out of the verification worker", () => {
-	const handler = readFileSync(
-		`${repoRoot}apps/backend/workflow/src/handlers/domain-verification.handler.ts`,
+	// The worker is Rust since the workflow port; its store queries name
+	// their columns instead of selecting whole rows.
+	const store = readFileSync(
+		`${repoRoot}apps/backend/workflow/src/domain_verification/store.rs`,
 		"utf8",
 	);
 
 	test("the dns record query selects an explicit column allowlist", () => {
-		expect(handler).toContain("columns: {");
-		expect(handler).not.toContain("privateKey");
+		expect(store).toContain(
+			"SELECT id, record_type::text AS record_type, value, fqdn, priority, purpose::text AS purpose",
+		);
+		expect(store).not.toContain("private_key");
+		expect(store).not.toMatch(/SELECT \*/);
 	});
 });
