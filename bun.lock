@@ -88,7 +88,7 @@
     },
     "apps/backend/email": {
       "name": "be-email",
-      "version": "2.0.3",
+      "version": "2.0.4",
       "dependencies": {
         "@react-email/render": "catalog:ui",
         "@react-email/tailwind": "catalog:ui",
@@ -157,7 +157,7 @@
     },
     "apps/backend/tools": {
       "name": "be-tools",
-      "version": "2.0.0",
+      "version": "2.0.1",
     },
     "apps/backend/upload": {
       "name": "be-upload",

@@ -1,6 +1,6 @@
 [package]
 name = "be-tools"
-version = "2.0.0"
+version = "2.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop tools service: public, anonymous deliverability and DNS tools (temp email check, email health, spam check, blocklists, DNS lookup, SPF/DKIM/DMARC, BIMI, domain age and reputation, lookalikes, inbox tester)."

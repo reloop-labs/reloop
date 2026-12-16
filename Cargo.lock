@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "be-email"
-version = "2.0.3"
+version = "2.0.4"
 dependencies = [
  "anyhow",
  "axum",
@@ -958,7 +958,7 @@ dependencies = [
 
 [[package]]
 name = "be-tools"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "anyhow",
  "axum",
