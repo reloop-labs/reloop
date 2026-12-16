@@ -216,7 +216,9 @@ pub async fn mark_failed(
 	Ok(())
 }
 
-/// Step 7.
+/// Step 7. Only a `pending` row becomes `sent`: Kumo can deliver before
+/// this runs (filing the Sent copy takes a moment), and the logs service
+/// may already have moved the row to `delivered` or `bounced`.
 pub async fn mark_sent(
 	db: &PgPool,
 	email_log_id: &str,
@@ -225,8 +227,9 @@ pub async fn mark_sent(
 	sent_at: NaiveDateTime,
 ) -> sqlx::Result<()> {
 	sqlx::query(
-		"UPDATE email_log SET message_id = $2, status = 'sent', provider_message_id = $3, \
-		 sent_at = $4, updated_at = $4 WHERE id = $1",
+		"UPDATE email_log SET message_id = $2, \
+		 status = CASE WHEN status = 'pending' THEN 'sent' ELSE status END, \
+		 provider_message_id = $3, sent_at = COALESCE(sent_at, $4), updated_at = $4 WHERE id = $1",
 	)
 	.bind(email_log_id)
 	.bind(message_id)
