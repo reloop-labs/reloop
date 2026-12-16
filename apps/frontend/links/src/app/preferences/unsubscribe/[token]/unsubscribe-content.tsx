@@ -1,6 +1,7 @@
 "use client";
 
 import { PreferenceShell } from "@reloop/links/components/preference-shell";
+import type { PreferencesData } from "@reloop/links/lib/preferences-data";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
 import { useCallback, useState } from "react";
@@ -14,9 +15,7 @@ interface Props {
 		lastName: string | null;
 		status?: string;
 	};
-	organization: {
-		name: string;
-	};
+	organization: PreferencesData["organization"];
 	preferencesHref: string | null;
 	initialState: "done" | "error";
 }
@@ -39,7 +38,11 @@ export function UnsubscribeContent({
 	}, [token]);
 
 	return (
-		<PreferenceShell email={contact.email} emailLabel="For">
+		<PreferenceShell
+			email={contact.email}
+			emailLabel="For"
+			organization={organization}
+		>
 			<div className="mb-8 text-center">
 				<h1 className="font-bold text-2xl text-white leading-tight tracking-tight">
 					{state === "done"

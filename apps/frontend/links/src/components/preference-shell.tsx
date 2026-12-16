@@ -1,27 +1,25 @@
+import type { PreferencesData } from "@reloop/links/lib/preferences-data";
 import { Logo } from "@reloop/ui/logo";
 import type { ReactNode } from "react";
+import { SenderLogo } from "./sender-logo";
 
 export function PreferenceShell({
 	children,
 	email,
 	emailLabel = "Managing preferences for",
+	organization,
 }: {
 	children: ReactNode;
 	email?: string;
 	emailLabel?: string;
+	organization: PreferencesData["organization"];
 }) {
 	return (
 		<div className="flex min-h-screen items-center justify-center bg-black px-4 py-12">
 			<div className="w-full max-w-[450px]">
 				<div className="relative overflow-hidden">
 					<div className="mb-8 flex justify-center">
-						<a
-							href="https://reloop.sh/home"
-							aria-label="Reloop home"
-							className="transition-opacity hover:opacity-80"
-						>
-							<Logo className="h-20" />
-						</a>
+						<SenderLogo organization={organization} />
 					</div>
 					{children}
 					<div className="mt-10 flex flex-col items-center gap-4">
