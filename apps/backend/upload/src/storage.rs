@@ -6,8 +6,7 @@ use aws_sdk_s3::{
 	primitives::ByteStream,
 };
 use bytes::Bytes;
-
-use crate::config::S3Config;
+use reloop_service::s3::S3Config;
 
 /// Prefixes whose objects are linked by public URL: this service's uploads
 /// and the template service's thumbnails (`templates/<org>/<id>/thumbnail.png`).
@@ -42,6 +41,8 @@ fn public_read_policy(bucket: &str) -> serde_json::Value {
 pub struct Storage {
 	client: Client,
 	bucket: String,
+	/// Whether `S3_PUBLIC_URL` serves the public files.
+	has_public_url: bool,
 }
 
 impl Storage {
@@ -62,6 +63,7 @@ impl Storage {
 		Self {
 			client: Client::from_conf(s3),
 			bucket: config.bucket.clone(),
+			has_public_url: config.public_url.is_some(),
 		}
 	}
 
@@ -114,6 +116,9 @@ impl Storage {
 	/// URL readable by anyone. Everything else in the bucket stays private:
 	/// other services keep private objects here too (e.g. contact exports
 	/// under `exports/`). This policy replaces any existing one.
+	///
+	/// With `S3_PUBLIC_URL` a refused policy is only a warning: providers
+	/// such as Cloudflare R2 have none and make a whole bucket public.
 	pub async fn ensure_public_bucket(&self) -> anyhow::Result<()> {
 		if self.head_bucket().await.is_err() {
 			tracing::info!(bucket = %self.bucket, "Bucket not found, creating it...");
@@ -123,12 +128,21 @@ impl Storage {
 				.send()
 				.await?;
 		}
-		self.client
+		let policy = self
+			.client
 			.put_bucket_policy()
 			.bucket(&self.bucket)
 			.policy(public_read_policy(&self.bucket).to_string())
 			.send()
-			.await?;
+			.await;
+		match policy {
+			Err(error) if self.has_public_url => {
+				let error = anyhow::Error::from(error);
+				tracing::warn!(bucket = %self.bucket, error = %format!("{error:#}"), "S3 bucket connected, but its public read policy could not be set; make sure S3_PUBLIC_URL serves the bucket");
+				return Ok(());
+			}
+			result => result?,
+		};
 		tracing::info!(bucket = %self.bucket, prefixes = ?PUBLIC_PREFIXES, "S3 bucket connected; public read limited to prefixes");
 		Ok(())
 	}
@@ -150,5 +164,31 @@ mod tests {
 			]
 		);
 		assert!(!policy.to_string().contains("reloop/*"));
+	}
+
+	/// An S3 API that has the bucket but, like R2, no bucket policies.
+	async fn without_bucket_policies(public_url: Option<&str>) -> Storage {
+		use axum::http::{Method, StatusCode};
+
+		let app = axum::Router::new().fallback(async |method: Method| match method {
+			Method::HEAD => StatusCode::OK,
+			_ => StatusCode::NOT_IMPLEMENTED,
+		});
+		let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+		let endpoint = format!("http://{}", listener.local_addr().unwrap());
+		tokio::spawn(async move { axum::serve(listener, app).await });
+		Storage::new(&S3Config {
+			endpoint,
+			public_url: public_url.map(Into::into),
+			..S3Config::from_env()
+		})
+	}
+
+	#[tokio::test]
+	async fn a_missing_policy_api_is_fine_only_with_a_public_url() {
+		let r2 = without_bucket_policies(Some("https://files.example.com")).await;
+		assert!(r2.ensure_public_bucket().await.is_ok());
+		let other = without_bucket_policies(None).await;
+		assert!(other.ensure_public_bucket().await.is_err());
 	}
 }

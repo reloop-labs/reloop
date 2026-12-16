@@ -17,7 +17,7 @@ Run it next to the TS service with `PORT=18014 cargo run -p be-contacts` and com
 
 ## Environment
 
-`PORT` (8014), `PG_URL`, `REDIS_URL`, `BASE_URL`, `NODE_ENV`, `NATS_URL`, `PREFERENCES_SECRET`, `EXPORT_DOWNLOAD_SECRET` (falls back to `PREFERENCES_SECRET`), `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_REGION`, `S3_FORCE_PATH_STYLE`, plus the shared ones in [reloop-service](../../../crates/reloop-service/README.md#environment). Boot fails when a secret is empty, or in production when it is the public default.
+`PORT` (8014), `PG_URL`, `REDIS_URL`, `BASE_URL`, `NODE_ENV`, `NATS_URL`, `PREFERENCES_SECRET`, `EXPORT_DOWNLOAD_SECRET` (falls back to `PREFERENCES_SECRET`), `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET`, `S3_PRIVATE_BUCKET` (exports go there instead of `S3_BUCKET`), `S3_REGION`, `S3_FORCE_PATH_STYLE`, plus the shared ones in [reloop-service](../../../crates/reloop-service/README.md#environment). Boot fails when a secret is empty, or in production when it is the public default.
 
 ## 🗂️ Code layout
 

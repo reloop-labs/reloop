@@ -5,10 +5,10 @@
 use std::sync::Arc;
 
 use axum::extract::FromRef;
-use reloop_service::{auth::Authenticator, bus::Bus, cache::Redis, s3::S3Storage};
+use reloop_service::{auth::Authenticator, bus::Bus, cache::Redis};
 use sqlx::PgPool;
 
-use crate::{config::Config, health::HealthCache};
+use crate::{config::Config, export::storage::ExportStorage, health::HealthCache};
 
 #[derive(Clone, FromRef)]
 pub struct AppState {
@@ -21,8 +21,8 @@ pub struct AppState {
 	/// Lazy NATS client: `contact.*`, `contact_group.*`, `log.created`,
 	/// `contact.export_ready`.
 	pub bus: Bus,
-	/// The private `exports/` prefix of the shared bucket (emailed exports).
-	pub storage: S3Storage,
+	/// Where emailed exports are kept, under the private `exports/` prefix.
+	pub storage: ExportStorage,
 	/// `/health` answers from this short cache.
 	pub health: HealthCache,
 }

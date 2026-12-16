@@ -22,6 +22,9 @@ pub struct Config {
 	/// `PREFERENCES_SECRET` as in TS.
 	pub export_download_secret: String,
 	pub s3: S3Config,
+	/// `S3_PRIVATE_BUCKET`: where emailed exports go when `S3_BUCKET` is
+	/// readable by anyone as a whole (Cloudflare R2).
+	pub s3_private_bucket: Option<String>,
 }
 
 impl std::fmt::Debug for Config {
@@ -32,6 +35,7 @@ impl std::fmt::Debug for Config {
 			.field("base_url", &self.base_url)
 			.field("node_env", &self.node_env)
 			.field("s3", &self.s3)
+			.field("s3_private_bucket", &self.s3_private_bucket)
 			.finish_non_exhaustive()
 	}
 }
@@ -53,6 +57,7 @@ impl Config {
 				.unwrap_or_else(|| preferences_secret.clone()),
 			preferences_secret,
 			s3: S3Config::from_env(),
+			s3_private_bucket: env_opt("S3_PRIVATE_BUCKET"),
 		}
 	}
 
@@ -102,6 +107,7 @@ mod tests {
 			preferences_secret: preferences.into(),
 			export_download_secret: export.into(),
 			s3: S3Config::from_env(),
+			s3_private_bucket: None,
 		}
 	}
 
