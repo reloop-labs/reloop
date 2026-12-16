@@ -142,6 +142,12 @@ export const emailLog = pgTable(
 		index("email_log_idx_sent_at").on(table.sentAt),
 		index("email_log_idx_created_at").on(table.createdAt),
 		index("email_log_idx_org_status").on(table.organizationId, table.status),
+		// Per-org email lists over a time window (admin "Sending today").
+		// Build with scripts/create-email-log-org-created-index-concurrently.sql.
+		index("email_log_idx_org_created_at").on(
+			table.organizationId,
+			table.createdAt.desc(),
+		),
 		index("email_log_idx_domain_status").on(table.domainId, table.status),
 		uniqueIndex("email_log_uidx_org_idempotency_key")
 			.on(table.organizationId, table.idempotencyKey)
