@@ -15,10 +15,13 @@ export function ScopeChip({
 	value,
 	href,
 	onClear,
+	mono = true,
 }: {
 	/** "Org", "User". */
 	label: string;
 	value: string;
+	/** Monospace value (IDs). Turn off for names and dates. */
+	mono?: boolean;
 	/** Opens the entity (hub page). */
 	href?: string;
 	onClear: () => void;
@@ -30,12 +33,20 @@ export function ScopeChip({
 				<Link
 					href={href}
 					title={`Open ${label.toLowerCase()} hub`}
-					className="max-w-[140px] truncate font-mono text-[11px] text-text-strong-950 underline decoration-dotted underline-offset-2"
+					className={cn(
+						"max-w-[140px] truncate text-text-strong-950 underline decoration-dotted underline-offset-2",
+						mono ? "font-mono text-[11px]" : "font-medium text-[12px]",
+					)}
 				>
 					{value}
 				</Link>
 			) : (
-				<span className="max-w-[140px] truncate font-mono text-[11px] text-text-strong-950">
+				<span
+					className={cn(
+						"max-w-[140px] truncate text-text-strong-950",
+						mono ? "font-mono text-[11px]" : "font-medium text-[12px]",
+					)}
+				>
 					{value}
 				</span>
 			)}

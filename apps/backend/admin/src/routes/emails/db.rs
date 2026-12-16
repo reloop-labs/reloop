@@ -1,10 +1,14 @@
 //! Every SQL query the emails routes run.
 
-use chrono::NaiveDateTime;
+use chrono::{DateTime, NaiveDateTime, Utc};
+use serde::Deserialize;
 use serde_json::Value;
-use sqlx::{PgPool, Postgres, QueryBuilder};
+use sqlx::{PgPool, Postgres, QueryBuilder, types::Json};
 
-use super::models::{EmailEventRow, EmailListFilter};
+use super::models::{
+	ByOrganizationParams, ByOrganizationSort, ByOrganizationTotals, DomainSent, EmailEventRow,
+	EmailListFilter, SortOrder,
+};
 
 /// `email_status` values; anything else matches no row.
 pub const EMAIL_STATUSES: [&str; 7] = [
@@ -22,6 +26,7 @@ pub const EMAIL_STATUSES: [&str; 7] = [
 pub struct EmailListRow {
 	pub id: String,
 	pub organization_id: String,
+	pub organization_name: Option<String>,
 	pub from_email: String,
 	pub to_emails: Value,
 	pub subject: String,
@@ -49,6 +54,12 @@ fn push_filters(builder: &mut QueryBuilder<'_, Postgres>, filter: &EmailListFilt
 			.push_bind(status.clone())
 			.push("::email_status");
 	}
+	if let Some(since) = filter.since {
+		builder.push(" AND created_at >= ").push_bind(since);
+	}
+	if let Some(until) = filter.until {
+		builder.push(" AND created_at < ").push_bind(until);
+	}
 	if let Some(pattern) = &filter.pattern {
 		builder
 			.push(" AND (from_email ILIKE ")
@@ -68,10 +79,14 @@ pub async fn count_emails(db: &PgPool, filter: &EmailListFilter) -> sqlx::Result
 }
 
 /// Newest first; `id` breaks ties so a page never repeats or skips a row
-/// (a batch send writes many rows in the same millisecond).
+/// (a batch send writes many rows in the same millisecond). The
+/// organization's name is a primary-key lookup per returned row (a
+/// subquery, so the unqualified filter columns stay unambiguous).
 fn list_query(filter: &EmailListFilter, limit: i64, offset: i64) -> QueryBuilder<'_, Postgres> {
 	let mut builder = QueryBuilder::new(
-		"SELECT id, organization_id, from_email, to_emails, subject, status::text AS status, \
+		"SELECT id, organization_id, \
+		 (SELECT o.name FROM organization o WHERE o.id = email_log.organization_id) AS organization_name, \
+		 from_email, to_emails, subject, status::text AS status, \
 		 attachments, created_at, sent_at FROM email_log",
 	);
 	push_filters(&mut builder, filter);
@@ -178,9 +193,205 @@ pub async fn find_email_raw(db: &PgPool, email_id: &str) -> sqlx::Result<Option<
 	.await
 }
 
+/// One organization of the rollup page, as `to_jsonb` writes it.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct OrganizationRollupRow {
+	pub organization_id: String,
+	pub name: String,
+	pub slug: String,
+	pub plan: String,
+	pub status: String,
+	pub restricted: bool,
+	pub is_suspect: bool,
+	pub sent: i64,
+	pub delivered: i64,
+	pub pending: i64,
+	pub bounced: i64,
+	pub failed: i64,
+	pub complained: i64,
+	pub last_sent_at: NaiveDateTime,
+	/// Up to three sending domains, most email first, then by name.
+	pub top_domains: Vec<DomainSent>,
+}
+
+/// The rollup's page, its match count and the unfiltered totals.
+#[derive(Debug, sqlx::FromRow)]
+pub struct OrganizationRollup {
+	#[sqlx(flatten)]
+	pub totals: ByOrganizationTotals,
+	pub total: i64,
+	/// The largest `sent` among the organizations matching `q`.
+	pub max_sent: i64,
+	pub items: Json<Vec<OrganizationRollupRow>>,
+}
+
+/// The `ORDER BY` key of a sort; a fixed fragment, never user text.
+fn sort_key(sort: ByOrganizationSort) -> &'static str {
+	match sort {
+		ByOrganizationSort::Sent => "m.sent",
+		ByOrganizationSort::Delivered => "m.delivered",
+		ByOrganizationSort::Bounced => "m.bounced",
+		ByOrganizationSort::Failed => "m.failed",
+		// Every grouped organization has `sent >= 1`.
+		ByOrganizationSort::BounceRate => "(m.bounced::float8 / m.sent)",
+		ByOrganizationSort::LastSentAt => "m.last_sent_at",
+	}
+}
+
+/// `$1` since, `$2` until, `$3` the `ILIKE` pattern or null, `$4` limit,
+/// `$5` offset.
+///
+/// One range scan of `email_log` through `email_log_idx_created_at`,
+/// grouped by organization and sending domain (`per_dom`, materialized as
+/// it is read twice); organizations sum their domains. The totals read
+/// every group, the page and its count only the groups whose organization
+/// matches `q`, and each page row picks its top domains from `per_dom`, so
+/// `email_log` is never scanned a second time. The page comes back as one
+/// JSON array so an offset past the end still returns the totals. Ties
+/// break on the organization id so pages never overlap.
+///
+/// `archived` rows count in `sent` only (no email is archived today).
+fn rollup_sql(sort: ByOrganizationSort, order: SortOrder) -> String {
+	let key = sort_key(sort);
+	let dir = match order {
+		SortOrder::Desc => "DESC",
+		SortOrder::Asc => "ASC",
+	};
+	format!(
+		r#"WITH per_dom AS MATERIALIZED (
+	SELECT organization_id, domain_id,
+		count(*) AS sent,
+		count(*) FILTER (WHERE status = 'delivered') AS delivered,
+		count(*) FILTER (WHERE status IN ('pending', 'sent')) AS pending,
+		count(*) FILTER (WHERE status = 'bounced') AS bounced,
+		count(*) FILTER (WHERE status = 'failed') AS failed,
+		count(*) FILTER (WHERE status = 'spam') AS complained,
+		max(created_at) AS last_sent_at
+	FROM email_log
+	WHERE created_at >= $1 AND created_at < $2
+	GROUP BY organization_id, domain_id
+), per_org AS (
+	SELECT organization_id,
+		sum(sent)::bigint AS sent,
+		sum(delivered)::bigint AS delivered,
+		sum(pending)::bigint AS pending,
+		sum(bounced)::bigint AS bounced,
+		sum(failed)::bigint AS failed,
+		sum(complained)::bigint AS complained,
+		max(last_sent_at) AS last_sent_at
+	FROM per_dom
+	GROUP BY organization_id
+), matched AS (
+	SELECT p.*, o.name, o.slug, coalesce(pl.plan_id::text, 'free') AS plan,
+		o.status::text AS status, o.restricted_at IS NOT NULL AS restricted, o.is_suspect
+	FROM per_org p
+	JOIN organization o ON o.id = p.organization_id
+	LEFT JOIN organization_plan pl ON pl.organization_id = o.id
+	WHERE $3::text IS NULL
+		OR o.name ILIKE $3 ESCAPE '\' OR o.id ILIKE $3 ESCAPE '\' OR o.slug ILIKE $3 ESCAPE '\'
+), page AS (
+	SELECT m.*, row_number() OVER (ORDER BY {key} {dir}, m.organization_id) AS rn
+	FROM matched m
+	ORDER BY {key} {dir}, m.organization_id
+	LIMIT $4 OFFSET $5
+)
+SELECT t.sent, t.delivered, t.pending, t.bounced, t.failed, t.complained, t.organizations,
+	(SELECT count(*) FROM matched) AS total,
+	(SELECT coalesce(max(sent), 0)::bigint FROM matched) AS max_sent,
+	(SELECT coalesce(jsonb_agg(
+		(to_jsonb(pg) - 'rn') || jsonb_build_object('top_domains', (
+			SELECT coalesce(jsonb_agg(jsonb_build_object('domain', td.domain, 'sent', td.sent)
+				ORDER BY td.sent DESC, td.domain), '[]'::jsonb)
+			FROM (
+				SELECT coalesce(d.domain, pd.domain_id) AS domain, pd.sent
+				FROM per_dom pd
+				LEFT JOIN domain d ON d.id = pd.domain_id
+				WHERE pd.organization_id = pg.organization_id
+				ORDER BY pd.sent DESC, coalesce(d.domain, pd.domain_id)
+				LIMIT 3
+			) td
+		))
+		ORDER BY pg.rn), '[]'::jsonb) FROM page pg) AS items
+FROM (
+	SELECT coalesce(sum(sent), 0)::bigint AS sent,
+		coalesce(sum(delivered), 0)::bigint AS delivered,
+		coalesce(sum(pending), 0)::bigint AS pending,
+		coalesce(sum(bounced), 0)::bigint AS bounced,
+		coalesce(sum(failed), 0)::bigint AS failed,
+		coalesce(sum(complained), 0)::bigint AS complained,
+		count(*) AS organizations
+	FROM per_org
+) t"#
+	)
+}
+
+pub async fn organization_rollup(
+	db: &PgPool,
+	params: &ByOrganizationParams,
+) -> sqlx::Result<OrganizationRollup> {
+	sqlx::query_as(&rollup_sql(params.sort, params.order))
+		.bind(params.since)
+		.bind(params.until)
+		.bind(params.pattern.as_deref())
+		.bind(params.limit)
+		.bind(params.offset)
+		.fetch_one(db)
+		.await
+}
+
+/// Abuse events still `open` raised in `[since, until)`, per organization
+/// in `organization_ids` (through `abuse_event_idx_org_created`).
+pub async fn open_abuse_counts(
+	db: &PgPool,
+	organization_ids: &[String],
+	since: DateTime<Utc>,
+	until: DateTime<Utc>,
+) -> sqlx::Result<Vec<(String, i64)>> {
+	sqlx::query_as(
+		r#"SELECT organization_id, count(*) FROM abuse_event
+		WHERE organization_id = ANY($1) AND created_at >= $2 AND created_at < $3
+			AND status = 'open'
+		GROUP BY organization_id"#,
+	)
+	.bind(organization_ids)
+	.bind(since)
+	.bind(until)
+	.fetch_all(db)
+	.await
+}
+
 #[cfg(test)]
 mod tests {
 	use super::*;
+
+	#[test]
+	fn rollup_sorts_by_a_fixed_key_then_id() {
+		let sql = rollup_sql(ByOrganizationSort::BounceRate, SortOrder::Asc);
+		assert!(
+			sql.contains("ORDER BY (m.bounced::float8 / m.sent) ASC, m.organization_id"),
+			"{sql}"
+		);
+		assert!(sql.contains(r"o.slug ILIKE $3 ESCAPE '\'"), "{sql}");
+		let sql = rollup_sql(ByOrganizationSort::Sent, SortOrder::Desc);
+		assert!(
+			sql.contains("ORDER BY m.sent DESC, m.organization_id"),
+			"{sql}"
+		);
+	}
+
+	#[test]
+	fn list_filters_on_the_window() {
+		let filter = EmailListFilter {
+			since: Some(NaiveDateTime::default()),
+			until: Some(NaiveDateTime::default()),
+			..Default::default()
+		};
+		let sql = list_query(&filter, 50, 0).into_sql();
+		assert!(
+			sql.contains("AND created_at >= $1 AND created_at < $2"),
+			"{sql}"
+		);
+	}
 
 	#[test]
 	fn list_breaks_created_at_ties_by_id() {

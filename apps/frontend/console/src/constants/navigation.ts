@@ -34,10 +34,17 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
 		items: [
 			{
 				href: "/",
-				label: "Overview",
+				label: "Sending today",
 				iconName: "home",
-				description: "Attention & health",
+				description: "Who is sending email, busiest first",
 				shortcut: g("h"),
+			},
+			{
+				href: "/metrics",
+				label: "Metrics",
+				iconName: "graph-up",
+				description: "Growth, abuse, billing and health",
+				shortcut: g("m"),
 			},
 		],
 	},

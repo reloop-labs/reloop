@@ -111,6 +111,7 @@ mod tests {
 		"postApiAdminV1DomainsByDomainIdVerify",
 		"patchApiAdminV1DomainsByDomainIdCap",
 		"getApiAdminV1Emails",
+		"getApiAdminV1EmailsByOrganization",
 		"getApiAdminV1EmailsByEmailId",
 		"getApiAdminV1EmailsByEmailIdAttachmentsByAttachmentIdDownload",
 		"getApiAdminV1Inbound",

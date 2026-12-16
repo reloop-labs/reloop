@@ -111,7 +111,7 @@ function SectionError({
 	);
 }
 
-export default function OverviewPage(): ReactElement {
+export default function MetricsPage(): ReactElement {
 	const [usageTick, setUsageTick] = useState(0);
 	const [range, setRange] = useQueryState(
 		"range",
@@ -185,12 +185,12 @@ export default function OverviewPage(): ReactElement {
 		],
 		[refreshAll, setRange],
 	);
-	useRegisterCommandActions("overview", "Overview", commandActions);
+	useRegisterCommandActions("metrics", "Metrics", commandActions);
 
 	return (
 		<PageContainer>
 			<PageHeader
-				title="Overview"
+				title="Metrics"
 				description="Platform activity, growth, abuse and billing. Click any number to open its hub."
 				actions={
 					<>

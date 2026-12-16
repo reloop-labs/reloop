@@ -81,4 +81,11 @@ export const CONSOLE_QUICK_ACTIONS: ConsoleQuickAction[] = [
 		iconName: "users",
 		href: "/users",
 	},
+	{
+		id: "metrics",
+		label: "Platform metrics",
+		description: "Growth, abuse, billing and health",
+		iconName: "graph-up",
+		href: "/metrics",
+	},
 ];

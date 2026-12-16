@@ -31,6 +31,7 @@ import {
 	formatRecipients,
 	formatRelativeTime,
 } from "@fe/console/lib/format";
+import { describeSince } from "@fe/console/lib/time-window";
 import * as Avatar from "@reloop/ui/avatar";
 import { cn } from "@reloop/ui/cn";
 import { emailStatusTone } from "@reloop/ui/email-status";
@@ -39,7 +40,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { type ReactElement, useCallback, useMemo } from "react";
+import {
+	type ReactElement,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -286,6 +293,14 @@ export default function EmailsPage(): ReactElement {
 		"userId",
 		parseAsString.withDefault(""),
 	);
+	const [since, setSince] = useQueryState(
+		"since",
+		parseAsString.withDefault(""),
+	);
+	const [until, setUntil] = useQueryState(
+		"until",
+		parseAsString.withDefault(""),
+	);
 	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
 	const [limit] = useQueryState(
 		"limit",
@@ -297,13 +312,25 @@ export default function EmailsPage(): ReactElement {
 
 	const { data, error, isLoading, isValidating, mutate } =
 		useSWR<EmailsResponse>(
-			["/emails", q, status, organizationId, userId, page, safeLimit],
+			[
+				"/emails",
+				q,
+				status,
+				organizationId,
+				userId,
+				since,
+				until,
+				page,
+				safeLimit,
+			],
 			() =>
 				adminGet<EmailsResponse>("/emails", {
 					q: q || undefined,
 					status: status || undefined,
 					organizationId: organizationId || undefined,
 					userId: userId || undefined,
+					since: since || undefined,
+					until: until || undefined,
 					limit: safeLimit,
 					offset,
 				}),
@@ -314,14 +341,45 @@ export default function EmailsPage(): ReactElement {
 	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
 	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
 
-	const isFiltered = Boolean(q || status || organizationId || userId);
+	// Time-zone dependent labels are computed after mount so SSR markup matches.
+	const [rangeLabels, setRangeLabels] = useState<{
+		since: string;
+		until: string;
+	}>({ since: "", until: "" });
+	useEffect(() => {
+		setRangeLabels({
+			since: since ? describeSince(since) : "",
+			until: until ? describeSince(until) : "",
+		});
+	}, [since, until]);
+
+	// Name for the "Org:" chip; same key as the org hub so it is shared.
+	const { data: scopedOrg } = useSWR<{ name: string }>(
+		organizationId ? `/organizations/${organizationId}` : null,
+		() => adminGet<{ name: string }>(`/organizations/${organizationId}`),
+		{ revalidateOnFocus: false },
+	);
+
+	const isFiltered = Boolean(
+		q || status || organizationId || userId || since || until,
+	);
 	const clearFilters = useCallback(() => {
 		void setQ(null);
 		void setStatus(null);
 		void setOrganizationId(null);
 		void setUserId(null);
+		void setSince(null);
+		void setUntil(null);
 		void setPage(null);
-	}, [setOrganizationId, setPage, setQ, setStatus, setUserId]);
+	}, [
+		setOrganizationId,
+		setPage,
+		setQ,
+		setSince,
+		setStatus,
+		setUntil,
+		setUserId,
+	]);
 
 	const filterBy = useCallback(
 		(setter: (v: string | null) => Promise<URLSearchParams>, value: string) => {
@@ -452,9 +510,26 @@ export default function EmailsPage(): ReactElement {
 				{organizationId ? (
 					<ScopeChip
 						label="Org"
-						value={organizationId}
+						value={scopedOrg?.name ?? organizationId}
+						mono={!scopedOrg?.name}
 						href={`/organizations/${organizationId}`}
 						onClear={() => filterBy(setOrganizationId, "")}
+					/>
+				) : null}
+				{since ? (
+					<ScopeChip
+						label="Since"
+						value={rangeLabels.since || "…"}
+						mono={false}
+						onClear={() => filterBy(setSince, "")}
+					/>
+				) : null}
+				{until ? (
+					<ScopeChip
+						label="Until"
+						value={rangeLabels.until || "…"}
+						mono={false}
+						onClear={() => filterBy(setUntil, "")}
 					/>
 				) : null}
 				{userId ? (

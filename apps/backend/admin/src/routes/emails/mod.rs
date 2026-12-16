@@ -12,10 +12,16 @@
 //! parsed off the async runtime; and the download's `Content-Disposition`
 //! carries an ASCII `filename` plus an RFC 5987 `filename*` instead of raw
 //! UTF-8 bytes.
+//!
+//! Additions: `since` / `until` on the list (`window.rs`), and the
+//! per-organization rollup `GET /v1/emails/by-organization`
+//! (`by_organization.rs`).
 
+mod by_organization;
 mod db;
 mod errors;
 mod models;
+mod window;
 
 use axum::{
 	Json, Router,
@@ -31,9 +37,14 @@ use serde_json::json;
 use sqlx::PgPool;
 use utoipa::OpenApi;
 
-use self::models::{
-	EmailDetail, EmailItem, EmailListFilter, EmailsResponse, ListEmailsQuery, indexed_attachments,
-	stored_attachments, with_real_sizes,
+use self::{
+	by_organization::get_emails_by_organization,
+	models::{
+		ByOrganizationResponse, ByOrganizationSort, ByOrganizationTotals, DomainSent, EmailDetail,
+		EmailItem, EmailListFilter, EmailsResponse, ListEmailsQuery, OrganizationEmailRow,
+		SortOrder, indexed_attachments, stored_attachments, with_real_sizes,
+	},
+	window::parse_window,
 };
 use crate::{
 	audit::AdminAuditEntry,
@@ -48,8 +59,24 @@ use crate::{
 /// This group's operations, merged into the service document in `app.rs`.
 #[derive(OpenApi)]
 #[openapi(
-	paths(list_emails, get_email, download_attachment),
-	components(schemas(EmailsResponse, EmailItem, EmailDetail, models::EmailEventRow))
+	paths(
+		list_emails,
+		by_organization::get_emails_by_organization,
+		get_email,
+		download_attachment
+	),
+	components(schemas(
+		EmailsResponse,
+		EmailItem,
+		EmailDetail,
+		models::EmailEventRow,
+		ByOrganizationResponse,
+		OrganizationEmailRow,
+		ByOrganizationTotals,
+		DomainSent,
+		ByOrganizationSort,
+		SortOrder
+	))
 )]
 pub struct Doc;
 
@@ -57,6 +84,10 @@ pub struct Doc;
 pub fn router() -> Router<AppState> {
 	Router::new()
 		.route("/v1/emails", get(list_emails))
+		.route(
+			"/v1/emails/by-organization",
+			get(get_emails_by_organization),
+		)
 		.route("/v1/emails/{emailId}", get(get_email))
 		.route(
 			"/v1/emails/{emailId}/attachments/{attachmentId}/download",
@@ -64,8 +95,21 @@ pub fn router() -> Router<AppState> {
 		)
 }
 
+/// Longest `since`..`until` window of the list, in days.
+const LIST_MAX_WINDOW_DAYS: i64 = 90;
+
 /// Validates the list query into filters.
-fn list_filter(query: &ListEmailsQuery) -> Result<Option<EmailListFilter>, ApiError> {
+fn list_filter(
+	query: &ListEmailsQuery,
+	now: chrono::NaiveDateTime,
+) -> Result<Option<EmailListFilter>, ApiError> {
+	let window = parse_window(
+		query.since.as_deref(),
+		query.until.as_deref(),
+		false,
+		LIST_MAX_WINDOW_DAYS,
+		now,
+	)?;
 	let non_empty = |v: &Option<String>| v.clone().filter(|v| !v.is_empty());
 	let pattern = match non_empty(&query.q) {
 		Some(q) => {
@@ -86,13 +130,18 @@ fn list_filter(query: &ListEmailsQuery) -> Result<Option<EmailListFilter>, ApiEr
 		user_id: non_empty(&query.user_id),
 		status,
 		pattern,
+		since: window.since,
+		until: window.until,
 	}))
 }
 
 /// List email logs across organizations
 ///
-/// Platform admin only. Newest first; filter by organization, user, status
-/// or a case-insensitive match on sender, subject and recipients.
+/// Platform admin only. Newest first; filter by organization, user, status,
+/// a case-insensitive match on sender, subject and recipients, or a
+/// creation window: `since` (ISO 8601, at most 90 days ago) and `until`
+/// (exclusive, after `since`, at most 90 days after it). `count=false`
+/// skips counting the matches and returns `total` as null.
 #[utoipa::path(
 	get,
 	path = "/v1/emails",
@@ -111,14 +160,22 @@ pub async fn list_emails(
 	QueryParams(query): QueryParams<ListEmailsQuery>,
 ) -> ApiResult<Json<EmailsResponse>> {
 	let page = default_page(query.limit, query.offset)?;
-	let Some(filter) = list_filter(&query)? else {
+	let Some(filter) = list_filter(&query, chrono::Utc::now().naive_utc())? else {
 		return Ok(Json(EmailsResponse {
 			items: Vec::new(),
-			total: 0,
+			total: query.count.unwrap_or(true).then_some(0),
 		}));
 	};
+	// The count reads every matching row; skip it when the caller asked to.
+	let count = async {
+		if query.count.unwrap_or(true) {
+			db::count_emails(&db, &filter).await.map(Some)
+		} else {
+			Ok(None)
+		}
+	};
 	let (total, rows) = tokio::try_join!(
-		db::count_emails(&db, &filter),
+		count,
 		db::list_emails(&db, &filter, page.limit, page.offset),
 	)
 	.map_err(ApiError::internal)?;
@@ -127,6 +184,7 @@ pub async fn list_emails(
 		.map(|row| EmailItem {
 			id: row.id,
 			organization_id: row.organization_id,
+			organization_name: row.organization_name,
 			from_email: row.from_email,
 			to_emails: row.to_emails,
 			subject: row.subject,
@@ -392,7 +450,7 @@ mod tests {
 			organization_id: Some(String::new()),
 			..Default::default()
 		};
-		let filter = list_filter(&query).unwrap().unwrap();
+		let filter = list_filter(&query, now()).unwrap().unwrap();
 		assert_eq!(filter.pattern.as_deref(), Some("%50\\%\\_off%"));
 		assert_eq!(filter.status.as_deref(), Some("bounced"));
 		assert_eq!(filter.organization_id, None);
@@ -401,13 +459,41 @@ mod tests {
 			status: Some("nope".into()),
 			..Default::default()
 		};
-		assert_eq!(list_filter(&unknown).unwrap(), None);
+		assert_eq!(list_filter(&unknown, now()).unwrap(), None);
 
 		let long = ListEmailsQuery {
 			q: Some("x".repeat(crate::extract::MAX_QUERY_LENGTH + 1)),
 			..Default::default()
 		};
-		assert_eq!(list_filter(&long).unwrap_err().status, 422);
+		assert_eq!(list_filter(&long, now()).unwrap_err().status, 422);
+
+		let windowed = ListEmailsQuery {
+			since: Some("2026-12-01T00:00:00.000Z".into()),
+			until: Some("2026-12-02T00:00:00.000Z".into()),
+			..Default::default()
+		};
+		let filter = list_filter(&windowed, now()).unwrap().unwrap();
+		assert_eq!(filter.since.unwrap().to_string(), "2026-12-01 00:00:00");
+		assert_eq!(filter.until.unwrap().to_string(), "2026-12-02 00:00:00");
+		for (since, until) in [
+			("nope", ""),
+			("2026-08-01T00:00:00Z", ""),
+			("2026-12-02T00:00:00Z", "2026-12-01T00:00:00Z"),
+		] {
+			let bad = ListEmailsQuery {
+				since: Some(since.into()),
+				until: Some(until.into()),
+				..Default::default()
+			};
+			assert_eq!(list_filter(&bad, now()).unwrap_err().status, 422);
+		}
+	}
+
+	fn now() -> chrono::NaiveDateTime {
+		chrono::NaiveDate::from_ymd_opt(2026, 12, 16)
+			.unwrap()
+			.and_hms_opt(12, 0, 0)
+			.unwrap()
 	}
 
 	/// `admin-db.test.ts`: "email detail writes an audit row, and fails
