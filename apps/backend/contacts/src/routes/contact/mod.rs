@@ -17,6 +17,7 @@ pub mod errors;
 pub mod field_changes;
 pub mod get;
 pub mod group_membership;
+pub mod import;
 pub mod list;
 pub mod models;
 pub mod properties;
@@ -40,6 +41,7 @@ use crate::state::AppState;
 pub fn router() -> Router<AppState> {
 	Router::new()
 		.route("/create", post(create::create_contact))
+		.route("/import", post(import::import_contacts))
 		.route("/retrieve/{contact_id}", get(get::get_contact))
 		.route("/list", get(list::list_contacts))
 		.route(
@@ -65,6 +67,7 @@ pub fn router() -> Router<AppState> {
 #[derive(OpenApi)]
 #[openapi(paths(
 	create::create_contact,
+	import::import_contacts,
 	get::get_contact,
 	list::list_contacts,
 	activity::subscription_activity,
