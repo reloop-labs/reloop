@@ -74,6 +74,7 @@ jobs:
           echo "be-contacts $version" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check the version tag is unused
+        id: tag
         if: github.ref_type != 'tag'
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
@@ -90,12 +91,23 @@ jobs:
               image = next(iter(image.values()))
           print((image.get("config") or {}).get("Labels", {}).get("org.opencontainers.image.revision", ""))')
           if [ "$revision" != "$GITHUB_SHA" ]; then
+            # Published from another commit. If nothing this image is built
+            # from changed since then (only shared Rust code, e.g. a crate
+            # another service needed), there is nothing to ship: skip the
+            # build and deploy instead of failing.
+            if [ -n "$revision" ] && git fetch -q --depth=1 origin "$revision" \
+              && git diff --quiet "$revision" "$GITHUB_SHA" -- ':(glob)apps/backend/contacts/**'; then
+              echo "::notice::be-contacts $VERSION is already published from $revision and its files are unchanged; nothing to deploy."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error file=apps/backend/contacts/Cargo.toml::be-contacts $VERSION was already published from commit ${revision:-unknown}. Bump version in apps/backend/contacts/Cargo.toml."
             exit 1
           fi
           echo "$VERSION was built from this commit; re-running"
 
       - name: Extract metadata
+        if: steps.tag.outputs.skip != 'true'
         id: meta
         uses: docker/metadata-action@v5
         with:
@@ -112,6 +124,7 @@ jobs:
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Build and push Docker image
+        if: steps.tag.outputs.skip != 'true'
         id: build
         uses: docker/build-push-action@v5
         with:
@@ -125,6 +138,7 @@ jobs:
           platforms: linux/amd64,linux/arm64
 
       - name: Image digest
+        if: steps.tag.outputs.skip != 'true'
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
           TAGS: ${{ steps.meta.outputs.tags }}
@@ -132,7 +146,7 @@ jobs:
           echo "$DIGEST"
           echo "$TAGS" >> "$GITHUB_STEP_SUMMARY"
       - name: Trigger Coolify Deploy
-        if: github.event_name != 'pull_request' && github.ref_type != 'tag'
+        if: github.event_name != 'pull_request' && github.ref_type != 'tag' && steps.tag.outputs.skip != 'true'
         env:
           COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |

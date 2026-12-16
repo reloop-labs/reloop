@@ -117,7 +117,7 @@ CI publishes these Docker tags:
 
 | Tag | Example | Moves? |
 | --- | --- | --- |
-| Service version | `reloopsh/be-upload:2.0.1` | Never. CI fails if the version was already published from another commit |
+| Service version | `reloopsh/be-upload:2.0.1` | Never. If the version was already published from another commit, CI fails when the service's own files (its folder and any other non-Rust paths its workflow watches) changed since then, and otherwise skips the build and deploy (a change to shared `crates/`, `Cargo.toml` or `Cargo.lock` alone ships nothing; bump the version when a service should pick it up) |
 | Commit | `reloopsh/be-upload:sha-7581a54` | Never |
 | `latest` | `reloopsh/be-upload:latest` | Yes, on every build from `main`. Production (Coolify) deploys it |
 | Release | `reloopsh/be-upload:0.11.0` | Never. Added when a repo-wide `v0.11.0` tag is pushed; self-host installs pin all services with `RELOOP_VERSION` |
