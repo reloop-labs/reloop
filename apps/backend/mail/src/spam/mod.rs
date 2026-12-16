@@ -33,21 +33,13 @@ pub enum Severity {
 	High,
 }
 
-impl Severity {
-	pub fn as_str(self) -> &'static str {
-		match self {
-			Self::None => "none",
-			Self::Medium => "medium",
-			Self::High => "high",
-		}
-	}
-}
-
 /// What the pipeline reads of `SpamCheckResult`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SpamCheck {
 	pub severity: Severity,
 	pub reasons: Vec<String>,
+	/// The full result, for the `abuse.suspected` payload.
+	pub result: spam_check::SpamCheckResult,
 }
 
 /// `checkOutboundSpam(input)`. An error propagates (500), as an exception
@@ -72,6 +64,7 @@ pub async fn check_outbound_spam(
 			text: input.text,
 			html: input.html,
 			raw_message: None,
+			header_from: None,
 		},
 		SpamCheckDeps::new(&state.http),
 	)
@@ -82,6 +75,7 @@ pub async fn check_outbound_spam(
 			OutboundAbuseSeverity::Medium => Severity::Medium,
 			OutboundAbuseSeverity::High => Severity::High,
 		},
-		reasons: result.reasons,
+		reasons: result.reasons.clone(),
+		result,
 	})
 }

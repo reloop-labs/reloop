@@ -11,6 +11,8 @@
 //! | [`sender_gate`] | `@reloop/db/sender-gate` |
 //! | [`html_to_text`] | `@reloop/db/html-to-text` |
 //! | [`spam_check`], [`outbound_abuse`] | `@reloop/db/spam-check`, `outbound-abuse` |
+//! | [`content_guard`] | the brand-spoof and URL-blocklist checks of the mail API's `lib/outbound-guard.ts` |
+//! | [`phishing`], [`link_reputation`], [`abuse_event`] | Rust only: phishing heuristics, Spamhaus DBL / Safe Browsing link checks, the `abuse.suspected` payload |
 //! | [`domain_age_cap`], [`rdap_registry`] | `@reloop/db/domain-age-cap`, `rdap-registry` |
 //! | [`ensure_sending_domain_verified`], [`domain_ownership`] | `@reloop/db/ensure-sending-domain-verified`, `@reloop/db/domain-ownership` (record checks: `reloop_dns::verify`) |
 //! | [`reserve_send_credits`] | `@reloop/db/reserve-send-credits` |
@@ -19,12 +21,16 @@
 //! `reloop_service::billing`; `api-key-scope` is `reloop_service::scope`;
 //! `unsubscribe` is `reloop_service::unsubscribe`.
 
+pub mod abuse_event;
+pub mod content_guard;
 pub mod domain_age_cap;
 pub mod domain_ownership;
 pub mod ensure_sending_domain_verified;
 pub mod html_to_text;
+pub mod link_reputation;
 pub mod mailbox_provider;
 pub mod outbound_abuse;
+pub mod phishing;
 pub mod psl;
 pub mod rdap_registry;
 pub mod reserve_send_credits;

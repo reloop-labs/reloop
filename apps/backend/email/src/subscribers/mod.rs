@@ -10,6 +10,7 @@ mod domain;
 mod export;
 mod organization;
 mod reputation;
+mod restriction;
 mod startup;
 
 use std::sync::Arc;
@@ -85,6 +86,7 @@ pub fn routes(ctx: &Ctx) -> Vec<Route> {
 		startup::routes(ctx),
 		dedicated_ip::routes(ctx),
 		reputation::routes(ctx),
+		restriction::routes(ctx),
 	]
 	.into_iter()
 	.flatten()
@@ -158,6 +160,7 @@ pub mod tests {
 			(subjects::DEDICATED_IP_OWNER_NOTIFIED, queues::DEDICATED_IP),
 			(subjects::REPUTATION_NOTICE, queues::REPUTATION),
 			(subjects::QUOTA_WARNING, queues::BILLING),
+			(subjects::ORGANIZATION_RESTRICTED, queues::RESTRICTION),
 		];
 		expected.sort_unstable();
 		assert_eq!(table, expected);

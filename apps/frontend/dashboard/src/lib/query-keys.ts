@@ -102,6 +102,8 @@ export const queryKeys = {
 	support: {
 		all: ["support"] as const,
 		unreadCount: () => [...queryKeys.support.all, "unread-count"] as const,
+		restriction: (organizationId: string | null) =>
+			[...queryKeys.support.all, "restriction", organizationId] as const,
 	},
 	templates: {
 		all: ["templates"] as const,

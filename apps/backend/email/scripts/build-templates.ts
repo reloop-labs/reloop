@@ -136,6 +136,13 @@ const buildProps: Record<string, Record<string, unknown>> = {
 		dashboardUrl: m("dashboard_url"),
 		baseUrl: m("base_url"),
 	},
+	"organization-restricted": {
+		fullName: "User",
+		organizationName: m("organization_name"),
+		message: m("message"),
+		supportUrl: m("support_url"),
+		baseUrl: m("base_url"),
+	},
 	"reputation-notice": {
 		fullName: "User",
 		organizationName: m("organization_name"),

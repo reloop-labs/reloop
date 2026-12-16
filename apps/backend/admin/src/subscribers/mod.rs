@@ -1,7 +1,8 @@
 //! NATS subscribers (`subscribers/*.subscriber.ts`), started from `main.rs`
 //! through [`spawn_all`]. Use `state.bus.subscribe(subject, Some(queue), ..)`
 //! with the TS queue group, so Bun and Rust replicas share the work during
-//! the cutover: `admin-slack-worker` for the Slack alerts and
+//! the cutover: `admin-slack-worker` for the Slack alerts (and the abuse log and
+//! escalation, which ride on the same `abuse.suspected` subscription) and
 //! `admin-support-welcome-worker` for the signup welcome.
 
 pub mod abuse_suspected;

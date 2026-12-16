@@ -11,9 +11,10 @@ export const adminAuditLog = pgTable(
 		id: text("id")
 			.$defaultFn(() => createAdminAuditLogId())
 			.primaryKey(),
-		actorUserId: text("actor_user_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
+		/** `null` for automatic actions (abuse auto-restriction). */
+		actorUserId: text("actor_user_id").references(() => user.id, {
+			onDelete: "cascade",
+		}),
 		action: text("action").notNull(),
 		resourceType: text("resource_type").notNull(),
 		resourceId: text("resource_id"),

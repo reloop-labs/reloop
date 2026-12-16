@@ -79,6 +79,13 @@ pub struct AbuseAlert {
 	pub reasons: Vec<String>,
 	pub action: AbuseAction,
 	pub org_name: Option<String>,
+	/// The send check found strong phishing evidence.
+	pub strong_evidence: bool,
+	/// Machine evidence codes (`credential_form`, `dbl_link:<host>:<code>`).
+	pub evidence: Vec<String>,
+	/// The organization was restricted automatically because of this event
+	/// (the internal reason).
+	pub auto_restricted: Option<String>,
 }
 
 /// `SlackDomainAddedAlertInput`.
@@ -326,9 +333,10 @@ pub fn domain_added_payload(input: &DomainAddedAlert, console_base_url: &str) ->
 /// `buildAbuseSlackPayload`.
 pub fn abuse_payload(input: &AbuseAlert, console_base_url: &str) -> Value {
 	let base = clean_base(console_base_url);
-	let header = match input.action {
-		AbuseAction::Blocked => "Blocked suspected scam send",
-		AbuseAction::Allowed => "Review suspected scam send",
+	let header = match (&input.auto_restricted, input.action) {
+		(Some(_), _) => "Organization auto-restricted for phishing",
+		(None, AbuseAction::Blocked) => "Blocked suspected scam send",
+		(None, AbuseAction::Allowed) => "Review suspected scam send",
 	};
 	let org = match present(input.org_name.as_deref()) {
 		Some(org_name) => format!("{org_name} ({})", input.organization_id),
@@ -372,6 +380,7 @@ pub fn abuse_payload(input: &AbuseAlert, console_base_url: &str) -> Value {
 					field(format!("*Signals:*\n{}", escape(&reasons))),
 				],
 			},
+			abuse_escalation_block(input),
 			{
 				"type": "actions",
 				"elements": [
@@ -380,6 +389,35 @@ pub fn abuse_payload(input: &AbuseAlert, console_base_url: &str) -> Value {
 				],
 			},
 		],
+	})
+}
+
+/// The evidence and escalation lines under an abuse alert's fields.
+fn abuse_escalation_block(input: &AbuseAlert) -> Value {
+	let evidence = if input.evidence.is_empty() {
+		"none".to_string()
+	} else {
+		input
+			.evidence
+			.iter()
+			.take(10)
+			.map(String::as_str)
+			.collect::<Vec<_>>()
+			.join(", ")
+	};
+	let strong = if input.strong_evidence { "yes" } else { "no" };
+	let escalation = match &input.auto_restricted {
+		Some(reason) => format!("Auto-restricted: {reason}"),
+		None => "Not restricted".to_string(),
+	};
+	json!({
+		"type": "section",
+		"text": {
+			"type": "mrkdwn",
+			"text": escape(&format!(
+				"*Strong evidence:* {strong}\n*Evidence:* {evidence}\n*Action:* {escalation}"
+			)),
+		},
 	})
 }
 
@@ -709,13 +747,17 @@ mod tests {
 				reasons: vec!["sms_gateway".into()],
 				action: AbuseAction::Blocked,
 				org_name: Some("Mriam Corporation".into()),
+				strong_evidence: false,
+				evidence: Vec::new(),
+				auto_restricted: None,
 			},
 			BASE,
 		);
 		let summary = text(&payload["text"]);
 		assert!(summary.contains("Blocked suspected scam send"));
 		assert!(summary.contains("Mriam Corporation"));
-		let actions = &payload["blocks"][2]["elements"];
+		assert!(text(&payload["blocks"][2]["text"]["text"]).contains("Strong evidence:* no"));
+		let actions = &payload["blocks"][3]["elements"];
 		assert_eq!(
 			actions[0]["url"],
 			"https://reloop.sh/console/emails?emailId=eml_123"
@@ -728,6 +770,32 @@ mod tests {
 			payload["blocks"][1]["fields"][4]["text"],
 			"*Severity:*\nhigh / blocked"
 		);
+	}
+
+	#[test]
+	fn abuse_payload_announces_auto_restrictions() {
+		let payload = abuse_payload(
+			&AbuseAlert {
+				organization_id: "org_scam".into(),
+				email_log_id: None,
+				from_email: "security@paypa1-alerts.test".into(),
+				subject: "Verify your account".into(),
+				recipient_count: 40,
+				severity: AbuseSeverity::High,
+				reasons: vec!["credential_harvest".into()],
+				action: AbuseAction::Blocked,
+				org_name: None,
+				strong_evidence: true,
+				evidence: vec!["credential_form".into(), "lookalike_from".into()],
+				auto_restricted: Some("Automatic: strong phishing evidence".into()),
+			},
+			BASE,
+		);
+		assert!(text(&payload["text"]).contains("Organization auto-restricted for phishing"));
+		let lines = text(&payload["blocks"][2]["text"]["text"]);
+		assert!(lines.contains("Strong evidence:* yes"));
+		assert!(lines.contains("credential_form, lookalike_from"));
+		assert!(lines.contains("Auto-restricted: Automatic: strong phishing evidence"));
 	}
 
 	#[test]

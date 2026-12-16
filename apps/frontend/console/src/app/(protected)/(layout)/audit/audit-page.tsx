@@ -26,6 +26,7 @@ import {
 	useRegisterCommandActions,
 } from "@fe/console/components/shell/command-menu-context";
 import { adminGet } from "@fe/console/lib/admin-api";
+import { isSystemActor, SYSTEM_ACTOR_LABEL } from "@fe/console/lib/audit-actor";
 import {
 	formatDateTime,
 	formatRelativeTime,
@@ -95,12 +96,18 @@ function buildColumns(
 				const item = row.original;
 				return (
 					<div className="min-w-0">
-						<Link
-							href={`/users/${item.actorUserId}`}
-							className="block truncate font-medium text-text-strong-950 hover:underline"
-						>
-							{item.actorName || truncateId(item.actorUserId, 12)}
-						</Link>
+						{isSystemActor(item.actorUserId) ? (
+							<span className="block truncate font-medium text-text-strong-950">
+								{SYSTEM_ACTOR_LABEL}
+							</span>
+						) : (
+							<Link
+								href={`/users/${item.actorUserId}`}
+								className="block truncate font-medium text-text-strong-950 hover:underline"
+							>
+								{item.actorName || truncateId(item.actorUserId, 12)}
+							</Link>
+						)}
 						<p className="truncate text-[12px] text-text-sub-600">
 							{item.actorEmail || "-"}
 						</p>
@@ -256,12 +263,14 @@ export default function AuditPage(): ReactElement {
 					onSelect: () => router.push(`/organizations/${orgId}`),
 				});
 			}
-			actions.push({
-				id: "actor",
-				label: "Open actor",
-				icon: "user",
-				onSelect: () => router.push(`/users/${item.actorUserId}`),
-			});
+			if (!isSystemActor(item.actorUserId)) {
+				actions.push({
+					id: "actor",
+					label: "Open actor",
+					icon: "user",
+					onSelect: () => router.push(`/users/${item.actorUserId}`),
+				});
+			}
 			if (item.resourceId) {
 				const resourceId = item.resourceId;
 				actions.push({
@@ -418,12 +427,18 @@ export default function AuditPage(): ReactElement {
 						<dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2.5 text-[12px]">
 							<dt className="text-text-soft-400">Actor</dt>
 							<dd className="min-w-0">
-								<Link
-									href={`/users/${detail.actorUserId}`}
-									className="font-medium text-text-strong-950 hover:underline"
-								>
-									{detail.actorName || truncateId(detail.actorUserId, 12)}
-								</Link>
+								{isSystemActor(detail.actorUserId) ? (
+									<span className="font-medium text-text-strong-950">
+										{SYSTEM_ACTOR_LABEL}
+									</span>
+								) : (
+									<Link
+										href={`/users/${detail.actorUserId}`}
+										className="font-medium text-text-strong-950 hover:underline"
+									>
+										{detail.actorName || truncateId(detail.actorUserId, 12)}
+									</Link>
+								)}
 								{detail.actorEmail ? (
 									<span className="block truncate text-text-sub-600">
 										{detail.actorEmail}

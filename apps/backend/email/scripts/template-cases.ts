@@ -407,6 +407,40 @@ export const templateCases: Record<string, TemplateCase[]> = {
 			},
 		},
 	],
+	"organization-restricted": [
+		{
+			name: "auto",
+			props: {
+				fullName: "Dana Scully",
+				organizationName: "Acme",
+				message:
+					"We paused sending on your account because recent emails looked like phishing or scam messages. If this is a mistake, message our team here and we'll review it quickly.",
+				supportUrl: `${BASE}/dashboard/restricted`,
+				baseUrl: BASE,
+			},
+		},
+		{
+			name: "hostile-text",
+			props: {
+				fullName: null,
+				organizationName: XSS,
+				message: XSS,
+				supportUrl: `${BASE}/dashboard/restricted`,
+				baseUrl: BASE,
+			},
+		},
+		{
+			name: "custom-brand",
+			appName: "Mailer",
+			props: {
+				fullName: "Fox Mulder",
+				organizationName: "Acme",
+				message: "Sending is paused while we review your recent campaigns.",
+				supportUrl: `${BASE}/dashboard/restricted`,
+				baseUrl: BASE,
+			},
+		},
+	],
 	"reputation-notice": [
 		{
 			name: "bounce-l1",

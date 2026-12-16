@@ -12,8 +12,8 @@ mod detail;
 mod downgrade_plan;
 mod errors;
 mod list;
-mod models;
-mod status;
+pub(crate) mod models;
+pub(crate) mod status;
 pub(crate) mod suspect;
 #[cfg(test)]
 pub(crate) mod tests;

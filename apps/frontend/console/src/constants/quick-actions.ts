@@ -33,6 +33,13 @@ export const CONSOLE_QUICK_ACTIONS: ConsoleQuickAction[] = [
 		href: "/organizations",
 	},
 	{
+		id: "abuse-queue",
+		label: "Abuse queue",
+		description: "Phishing & scam review",
+		iconName: "alert-octagon",
+		href: "/abuse",
+	},
+	{
 		id: "suspended-orgs",
 		label: "Suspended organizations",
 		description: "Accounts currently blocked",

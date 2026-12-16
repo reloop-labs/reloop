@@ -1,0 +1,9 @@
+{
+	"props": {
+		"fullName": "Dana Scully",
+		"organizationName": "Acme",
+		"message": "We paused sending on your account because recent emails looked like phishing or scam messages. If this is a mistake, message our team here and we'll review it quickly.",
+		"supportUrl": "https://reloop.sh/dashboard/restricted",
+		"baseUrl": "https://reloop.sh"
+	}
+}

@@ -361,6 +361,22 @@ const COMPLAINT_FIXES: [&str; 4] = [
 	"Send less often to contacts who haven't opened anything recently.",
 ];
 
+pub fn organization_restricted(c: OrganizationRestrictedContext) -> View {
+	View {
+		preview: format!(
+			"Sending is paused on {}. Message our team to review it.",
+			c.organization_name
+		),
+		values: context! {
+			first_name => first_name(c.full_name.as_deref(), "there"),
+			organization_name => c.organization_name,
+			message => c.message,
+			support_url => c.support_url,
+		},
+		base_url: c.base_url,
+	}
+}
+
 pub fn reputation_notice(c: ReputationNoticeContext) -> Result<View> {
 	let is_complaint = c.reason == NoticeReason::ComplaintRate;
 	let (heading_lead, heading_muted) = match (c.level, is_complaint) {

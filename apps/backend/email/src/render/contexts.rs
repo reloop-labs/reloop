@@ -187,6 +187,19 @@ pub enum NoticeReason {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct OrganizationRestrictedContext {
+	#[serde(default)]
+	pub full_name: Option<String>,
+	pub organization_name: String,
+	/// What the customer is told (`organization.restriction_message`).
+	pub message: String,
+	/// `{BASE_URL}/dashboard/restricted`.
+	pub support_url: String,
+	pub base_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ReputationNoticeContext {
 	pub full_name: Option<String>,
 	pub organization_name: String,

@@ -1,0 +1,9 @@
+{
+	"props": {
+		"fullName": null,
+		"organizationName": "<script>alert(\"x\")</script> & 'o'/",
+		"message": "<script>alert(\"x\")</script> & 'o'/",
+		"supportUrl": "https://reloop.sh/dashboard/restricted",
+		"baseUrl": "https://reloop.sh"
+	}
+}

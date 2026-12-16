@@ -1,6 +1,10 @@
 "use client";
 
 import { Callout } from "@fe/console/components/kit/callout";
+import {
+	type AbuseRestriction,
+	restrictedByLabel,
+} from "@fe/console/lib/abuse";
 import { formatDateTime, formatRelativeTime } from "@fe/console/lib/format";
 import * as Button from "@reloop/ui/button";
 import type { ReactElement } from "react";
@@ -85,6 +89,67 @@ export function SendingBlockBanner({
 			<p className="mt-1 text-[11px] text-text-soft-400">
 				Paused {formatRelativeTime(data.sendingBlock.createdAt)} · expires{" "}
 				{formatDateTime(data.sendingBlock.expiresAt)}
+			</p>
+		</Callout>
+	);
+}
+
+/** Error callout shown while the organization is restricted for phishing/scams. */
+export function RestrictionBanner({
+	restriction,
+	onLift,
+	onReview,
+}: {
+	restriction: AbuseRestriction | null | undefined;
+	onLift: () => void;
+	onReview?: () => void;
+}): ReactElement | null {
+	if (!restriction) return null;
+	return (
+		<Callout
+			tone="error"
+			icon="pause"
+			title={`Sending restricted for abuse · ${restrictedByLabel(restriction.by)}`}
+			actions={
+				<>
+					{onReview ? (
+						<Button.Root
+							type="button"
+							variant="neutral"
+							mode="ghost"
+							size="xsmall"
+							onClick={onReview}
+						>
+							Review events
+						</Button.Root>
+					) : null}
+					<Button.Root
+						type="button"
+						variant="error"
+						mode="stroke"
+						size="xsmall"
+						onClick={onLift}
+					>
+						Lift restriction
+					</Button.Root>
+				</>
+			}
+		>
+			{restriction.reason ? (
+				<p className="text-text-strong-950">
+					<span className="text-text-sub-600">Internal reason: </span>
+					{restriction.reason}
+				</p>
+			) : null}
+			{restriction.message ? (
+				<p className="mt-1">
+					<span className="text-text-soft-400">Customer sees: </span>“
+					{restriction.message}”
+				</p>
+			) : null}
+			<p className="mt-1 text-[11px] text-text-soft-400">
+				Restricted {formatDateTime(restriction.at)} (
+				{formatRelativeTime(restriction.at)})
 			</p>
 		</Callout>
 	);

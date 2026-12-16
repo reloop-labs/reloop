@@ -69,6 +69,8 @@ pub mod events {
 	pub const MAILBOX_CREATED: &str = "mailbox.created";
 	pub const MAILBOX_DELETED: &str = "mailbox.deleted";
 	pub const ORGANIZATION_CREATED: &str = "organization.created";
+	pub const ORGANIZATION_RESTRICTED: &str = "organization.restricted";
+	pub const ORGANIZATION_UNRESTRICTED: &str = "organization.unrestricted";
 	pub const QUOTA_EXCEEDED: &str = "quota.exceeded";
 	pub const QUOTA_WARNING: &str = "quota.warning";
 	pub const REPUTATION_NOTICE: &str = "reputation.notice";

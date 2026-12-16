@@ -45,6 +45,13 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
 		label: "Trust & Safety",
 		items: [
 			{
+				href: "/abuse",
+				label: "Abuse queue",
+				iconName: "alert-octagon",
+				description: "Phishing & scam review",
+				shortcut: g("q"),
+			},
+			{
 				href: "/suspects",
 				label: "Suspects",
 				iconName: "shield-check",

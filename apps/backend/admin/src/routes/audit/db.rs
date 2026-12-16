@@ -33,7 +33,7 @@ pub async fn count_audit(db: &PgPool) -> sqlx::Result<i64> {
 /// Newest first; `id` breaks ties so pages never repeat or skip a row.
 pub async fn list_audit(db: &PgPool, limit: i64, offset: i64) -> sqlx::Result<Vec<AuditItem>> {
 	sqlx::query_as(
-		r#"SELECT a.id, a.actor_user_id, u.email AS actor_email, u.name AS actor_name,
+		r#"SELECT a.id, COALESCE(a.actor_user_id, 'system') AS actor_user_id, u.email AS actor_email, u.name AS actor_name,
 			a.action, a.resource_type, a.resource_id, a.organization_id, a.metadata, a.created_at
 		FROM admin_audit_log a
 		LEFT JOIN "user" u ON u.id = a.actor_user_id

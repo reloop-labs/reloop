@@ -1,7 +1,12 @@
 "use client";
 
+import {
+	AbuseActionDrawer,
+	useAbuseActionDrawer,
+} from "@fe/console/components/abuse/abuse-action-drawer";
 import { ActionDrawer } from "@fe/console/components/kit/action-drawer";
 import { StatusPill } from "@fe/console/components/kit/status-pill";
+import { restrictedByLabel, useRestrictedOrgs } from "@fe/console/lib/abuse";
 import { adminGet, adminPatch, adminPost } from "@fe/console/lib/admin-api";
 import { formatNumber, formatRelativeTime } from "@fe/console/lib/format";
 import type { SupportConversation } from "@fe/console/lib/support-types";
@@ -245,6 +250,12 @@ export function SupportContextPanel({
 		adminGet<OrgDetail>(`/organizations/${orgId}`),
 	);
 
+	const { restricted: restrictedOrgs } = useRestrictedOrgs();
+	const restriction = org
+		? (restrictedOrgs.get(org.id)?.restricted ?? null)
+		: null;
+	const abuseDrawer = useAbuseActionDrawer();
+
 	const displayName = user?.name || conversation.userName || "Unknown";
 	const displayEmail = user?.email || conversation.userEmail || "-";
 	const displayImage = user?.image || conversation.userImage;
@@ -400,6 +411,53 @@ export function SupportContextPanel({
 							) : null}
 						</div>
 					</div>
+					{org && restriction ? (
+						<div className="space-y-2 rounded-xl border border-error-base/25 bg-error-lighter px-3 py-2.5">
+							<div className="flex items-start justify-between gap-2">
+								<div className="min-w-0">
+									<p className="font-medium text-[12px] text-error-base">
+										Restricted for abuse
+									</p>
+									<p className="mt-0.5 text-[11px] text-error-base/80">
+										{restrictedByLabel(restriction.by)} ·{" "}
+										{formatRelativeTime(restriction.at)}
+									</p>
+								</div>
+								<Link
+									href={`/organizations/${org.id}?tab=abuse`}
+									className="shrink-0 text-[11px] text-error-base underline-offset-2 hover:underline"
+								>
+									Events
+								</Link>
+							</div>
+							{restriction.reason ? (
+								<p className="text-[11px] text-text-strong-950">
+									{restriction.reason}
+								</p>
+							) : null}
+							{restriction.message ? (
+								<p className="text-[11px] text-text-sub-600">
+									Customer sees: “{restriction.message}”
+								</p>
+							) : null}
+							<Button.Root
+								variant="error"
+								mode="stroke"
+								size="xsmall"
+								className="w-full rounded-lg"
+								onClick={() =>
+									abuseDrawer.show({
+										kind: "lift",
+										organizationId: org.id,
+										name: org.name,
+										slug: org.slug,
+									})
+								}
+							>
+								Lift restriction
+							</Button.Root>
+						</div>
+					) : null}
 					{failedDomains.length > 0 ? (
 						<div className="rounded-xl border border-error-base/25 bg-error-lighter px-3 py-2">
 							<p className="font-medium text-[11px] text-error-base">
@@ -624,6 +682,12 @@ export function SupportContextPanel({
 							: "Suspend org"}
 					</Button.Root>
 				</div>
+
+				<AbuseActionDrawer
+					target={abuseDrawer.target}
+					open={abuseDrawer.open}
+					onClose={abuseDrawer.close}
+				/>
 
 				{/* Details */}
 				<Collapsible

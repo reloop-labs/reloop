@@ -1,0 +1,10 @@
+{
+	"appName": "Mailer",
+	"props": {
+		"fullName": "Fox Mulder",
+		"organizationName": "Acme",
+		"message": "Sending is paused while we review your recent campaigns.",
+		"supportUrl": "https://reloop.sh/dashboard/restricted",
+		"baseUrl": "https://reloop.sh"
+	}
+}

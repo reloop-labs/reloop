@@ -110,3 +110,40 @@ async fn convert_then_downgrade() {
 	})
 	.await;
 }
+
+#[tokio::test]
+async fn reactivating_ends_an_abuse_restriction_and_suspending_keeps_it() {
+	with_org(|pool, org, admin| async move {
+		sqlx::query(
+			r#"UPDATE organization SET status = 'suspended', restricted_at = now(),
+				restricted_by = 'auto', restriction_reason = 'r', restriction_message = 'm'
+			WHERE id = $1"#,
+		)
+		.bind(&org)
+		.execute(&pool)
+		.await
+		.unwrap();
+		let restricted = |pool: sqlx::PgPool, org: String| async move {
+			sqlx::query_scalar::<_, bool>(
+				"SELECT restricted_at IS NOT NULL AND restriction_message IS NOT NULL FROM organization WHERE id = $1",
+			)
+			.bind(&org)
+			.fetch_one(&pool)
+			.await
+			.unwrap()
+		};
+
+		set_organization_status(&pool, &admin, &org, OrganizationStatus::Suspended, None)
+			.await
+			.unwrap();
+		assert!(restricted(pool.clone(), org.clone()).await);
+
+		assert!(
+			set_organization_status(&pool, &admin, &org, OrganizationStatus::Active, None)
+				.await
+				.unwrap()
+		);
+		assert!(!restricted(pool.clone(), org.clone()).await);
+	})
+	.await;
+}

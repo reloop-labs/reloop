@@ -53,9 +53,14 @@ replay answers `idempotent-replayed: true`).
 | KumoMTA | `KUMOMTA_HTTP_URL` inject API (`compose/kumomta.rs`) |
 | Upload service | `${BASE_URL}/api/upload` for stored attachments (`compose/attachments.rs`); public attachment URLs and RDAP go through `PinnedClient` |
 | Rspamd | `KUMOMTA_RSPAMD_URL`, 1.5 s, fail open (`reloop_send::spam_check`) |
+| Link reputation | Spamhaus DBL over DNS (`DNSBL_RESOLVERS`, `SPAMHAUS_DQS_KEY`; 1 s per query, 1.2 s total) and Google Safe Browsing v4 (only with `GOOGLE_SAFE_BROWSING_KEY`; 1.5 s; URLs sent as `scheme://host/path`, no query; the v4 Lookup API is for non-commercial use, so production needs Web Risk or a Google agreement, and Google becomes a subprocessor), in parallel with Rspamd, fail open, cached in-process for 10 min (failures 1 min), each source skipped for 30-60 s after a timeout or error; `LINK_REPUTATION_DISABLED=true` turns both off (`reloop_send::link_reputation`) |
 | Dovecot | `DOVEADM_URL` / IMAP for the sender's Sent-folder copy (`compose/sent_folder.rs`, `reloop_mailstore`) |
 
 No crons, BullMQ queues or workers: the TS service had none.
+
+## Phishing and scam blocking (2.1.0)
+
+The spam scan (`check_outbound_spam`, before DNS verification, logging or KumoMTA) adds phishing checks from `reloop_send::phishing` and `reloop_send::link_reputation`: credential-harvest forms, link text naming one domain while pointing at another, brand look-alike link and From domains, brand display names, lure phrases, and off-site links listed on Spamhaus DBL or Google Safe Browsing. Links to the sender's own registrable domain never count, and words like "login" in a URL are not a signal, so password resets, invoices and magic links stay clean. A high verdict is a 403 `Message rejected`. Every flagged send publishes `abuse.suspected` with `source: "api"`, `urls` (at most 50), `bodyExcerpt` (text, at most 2,000 characters), `strongEvidence` and `evidence` codes (`reloop_send::abuse_event`); `be-admin` stores them and restricts the organization on strong evidence or repeated phishing blocks (`phish_high` evidence). A DBL phish / malware / botnet or Safe Browsing malware / social-engineering link blocks the send, and is strong evidence only next to a sender-controlled signal (credential form, off-site form, look-alike From, brand display name): a listed link alone can be user content the customer's app echoes into its notifications. DBL spam listings and other Safe Browsing threats block but are never strong. A restricted organization is `suspended`, so the existing organization-status gate refuses its sends with 403 `Organization suspended`. The display-name brand check and the shortener / `BLOCKED_DOMAINS` check moved to `reloop_send::content_guard` (shared with SMTP) unchanged.
 
 ## Layout
 

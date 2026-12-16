@@ -260,6 +260,16 @@ pub fn registrable_domain(input: &str) -> Option<String> {
 	registrable_domain_with(input, false)
 }
 
+/// Whether the last label of `input` is a TLD on the list (tldts treats
+/// unknown TLDs as one-label suffixes, so [`public_suffix`] can't tell).
+pub fn has_known_tld(input: &str) -> bool {
+	let Some(host) = hostname(input) else {
+		return false;
+	};
+	let tld = host.rsplit('.').next().unwrap_or_default();
+	!tld.is_empty() && PSL.rules.nodes[0].children.contains_key(tld)
+}
+
 /// `getDomain(input, { allowPrivateDomains })`.
 pub fn registrable_domain_with(input: &str, allow_private: bool) -> Option<String> {
 	let host = hostname(input)?;

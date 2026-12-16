@@ -11,6 +11,7 @@ mod db;
 mod errors;
 pub mod hub;
 mod models;
+mod restriction;
 pub mod service;
 mod ws;
 
@@ -30,6 +31,10 @@ use reloop_service::{
 };
 use utoipa::OpenApi;
 
+use self::restriction::__path_get_restriction;
+pub use self::restriction::get_restriction;
+#[cfg(test)]
+pub use self::restriction::view as restriction_view;
 pub use self::ws::support_ws;
 use self::{
 	hub::ConversationUpdate,
@@ -50,6 +55,7 @@ use crate::{
 #[derive(OpenApi)]
 #[openapi(paths(
 	get_unread_count,
+	get_restriction,
 	open_my_conversation,
 	get_my_conversation,
 	list_conversations,
@@ -65,6 +71,7 @@ pub struct Doc;
 pub fn router() -> Router<AppState> {
 	Router::new()
 		.route("/v1/support/unread-count", get(get_unread_count))
+		.route("/v1/support/restriction", get(get_restriction))
 		.route(
 			"/v1/support/conversations",
 			post(open_my_conversation).get(list_conversations),

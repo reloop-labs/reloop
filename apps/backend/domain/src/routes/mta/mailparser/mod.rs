@@ -27,6 +27,9 @@ pub struct Parsed {
 	pub subject: String,
 	/// `parsed.from?.value[0]?.address` (empty when absent).
 	pub from_address: String,
+	/// `parsed.from?.value[0]?.name`, decoded (empty when absent). Read by
+	/// the display-name brand-spoof check.
+	pub from_name: String,
 }
 
 /// `simpleParser(raw)`; the error is mailparser's failure message.
@@ -37,6 +40,7 @@ pub fn simple_parser(raw: &str) -> Result<Parsed, &'static str> {
 		html: email.html,
 		subject: email.subject,
 		from_address: email.from.address,
+		from_name: email.from.name,
 	})
 }
 
@@ -50,6 +54,7 @@ mod tests {
 		let parsed = simple_parser(raw).unwrap();
 		assert_eq!(parsed.subject, "Hi there");
 		assert_eq!(parsed.from_address, "Jane@Example.com");
+		assert_eq!(parsed.from_name, "Jane");
 		assert_eq!(parsed.text, "Hello");
 		assert_eq!(parsed.html, "<p>Hello</p>");
 	}

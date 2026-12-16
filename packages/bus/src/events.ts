@@ -36,6 +36,10 @@ export enum BusEvent {
 	// Organization Events
 	ORGANIZATION_CREATED = "organization.created",
 	ORGANIZATION_JOINED = "organization.joined",
+	/** Sending paused for abuse (phishing / scams), automatically or by an admin. */
+	ORGANIZATION_RESTRICTED = "organization.restricted",
+	/** A platform admin lifted an abuse restriction. */
+	ORGANIZATION_UNRESTRICTED = "organization.unrestricted",
 
 	// Log Events
 	LOG_CREATED = "log.created",

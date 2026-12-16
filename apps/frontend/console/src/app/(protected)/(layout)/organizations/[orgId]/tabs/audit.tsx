@@ -2,6 +2,7 @@
 
 import { DataTable } from "@fe/console/components/kit/data-table";
 import { EmptyState } from "@fe/console/components/kit/states";
+import { isSystemActor, SYSTEM_ACTOR_LABEL } from "@fe/console/lib/audit-actor";
 import { formatRelativeTime, truncateId } from "@fe/console/lib/format";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { ReactElement } from "react";
@@ -30,9 +31,11 @@ const columns: ColumnDef<AuditRow, unknown>[] = [
 		meta: { width: "minmax(180px,1.2fr)" },
 		cell: ({ row }) => (
 			<span className="block truncate text-text-strong-950">
-				{row.original.actorEmail ||
-					row.original.actorName ||
-					row.original.actorUserId}
+				{isSystemActor(row.original.actorUserId)
+					? SYSTEM_ACTOR_LABEL
+					: row.original.actorEmail ||
+						row.original.actorName ||
+						row.original.actorUserId}
 			</span>
 		),
 	},

@@ -31,6 +31,20 @@ pub async fn find_org<'e>(
 	.await
 }
 
+/// Organizations among `ids`, whatever their status (the abuse queue
+/// scores restricted, i.e. suspended, organizations too).
+pub async fn orgs_by_ids<'e>(
+	executor: impl PgExecutor<'e>,
+	ids: &[String],
+) -> sqlx::Result<Vec<OrgRow>> {
+	sqlx::query_as(&format!(
+		"SELECT {ORG_COLUMNS} FROM organization WHERE id = ANY($1)"
+	))
+	.bind(ids)
+	.fetch_all(executor)
+	.await
+}
+
 /// Active organizations among `ids`.
 pub async fn active_orgs<'e>(
 	executor: impl PgExecutor<'e>,

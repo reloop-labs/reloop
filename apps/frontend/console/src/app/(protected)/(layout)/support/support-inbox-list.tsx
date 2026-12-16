@@ -3,6 +3,7 @@
 import { ErrorState } from "@fe/console/components/kit/states";
 import { StatusPill } from "@fe/console/components/kit/status-pill";
 import { ToolbarSearch } from "@fe/console/components/kit/toolbar";
+import { useRestrictedOrgs } from "@fe/console/lib/abuse";
 import { formatRelativeTime } from "@fe/console/lib/format";
 import type { SupportConversation } from "@fe/console/lib/support-types";
 import * as Button from "@reloop/ui/button";
@@ -48,6 +49,9 @@ export function SupportInboxList({
 	onSelect: (id: string) => void;
 	className?: string;
 }): ReactElement {
+	// Conversations don't carry the org's restriction; match against the
+	// restricted list (one shared request).
+	const { restricted } = useRestrictedOrgs();
 	return (
 		<aside
 			className={cn(
@@ -151,6 +155,9 @@ export function SupportInboxList({
 							key={c.id}
 							conversation={c}
 							active={c.id === activeId}
+							restricted={
+								c.organizationId ? restricted.has(c.organizationId) : false
+							}
 							onSelect={onSelect}
 						/>
 					))
@@ -163,10 +170,12 @@ export function SupportInboxList({
 function ConversationRow({
 	conversation: c,
 	active,
+	restricted,
 	onSelect,
 }: {
 	conversation: SupportConversation;
 	active: boolean;
+	restricted: boolean;
 	onSelect: (id: string) => void;
 }): ReactElement {
 	const unread = c.unreadCount ?? 0;
@@ -226,6 +235,13 @@ function ConversationRow({
 					</p>
 					<div className="mt-1.5 flex flex-wrap items-center gap-1.5">
 						<StatusPill status={c.status} />
+						{restricted ? (
+							<StatusPill
+								status="Restricted"
+								tone="red"
+								className="px-1.5 py-0 text-[10px]"
+							/>
+						) : null}
 						{waiting ? (
 							<span className="rounded-full bg-warning-base px-1.5 py-0.5 font-semibold text-[9px] text-static-white uppercase tracking-wide">
 								Needs reply

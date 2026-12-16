@@ -331,7 +331,7 @@ pub async fn recent_audit(
 	organization_id: &str,
 ) -> sqlx::Result<Vec<OrganizationAuditItem>> {
 	sqlx::query_as(
-		r#"SELECT a.id, a.actor_user_id, u.email AS actor_email, u.name AS actor_name, a.action,
+		r#"SELECT a.id, COALESCE(a.actor_user_id, 'system') AS actor_user_id, u.email AS actor_email, u.name AS actor_name, a.action,
 			a.resource_type, a.resource_id, a.metadata, a.created_at
 		FROM admin_audit_log a
 		LEFT JOIN "user" u ON u.id = a.actor_user_id
@@ -411,6 +411,8 @@ pub async fn sent_by_domain(
 
 // ── Status / suspect ───────────────────────────────────────────────────────
 
+/// Sets the status. Reactivating also ends an abuse restriction, which the
+/// caller does through `abuse::service::end_restriction`.
 pub async fn set_status(
 	conn: &mut PgConnection,
 	organization_id: &str,

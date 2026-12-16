@@ -13,7 +13,7 @@
     },
     "apps/backend/admin": {
       "name": "be-admin",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "dependencies": {
         "@reloop/auth": "workspace:*",
         "@reloop/db": "workspace:*",
@@ -80,7 +80,7 @@
     },
     "apps/backend/domain": {
       "name": "be-domain",
-      "version": "2.0.0",
+      "version": "2.1.0",
     },
     "apps/backend/dovecot": {
       "name": "be-dovecot",
@@ -88,7 +88,7 @@
     },
     "apps/backend/email": {
       "name": "be-email",
-      "version": "2.0.6",
+      "version": "2.1.0",
       "dependencies": {
         "@react-email/render": "catalog:ui",
         "@react-email/tailwind": "catalog:ui",
@@ -118,7 +118,7 @@
     },
     "apps/backend/mail": {
       "name": "be-mail",
-      "version": "2.0.1",
+      "version": "2.1.0",
     },
     "apps/backend/mcp": {
       "name": "reloop-mcp",

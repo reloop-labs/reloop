@@ -28,7 +28,9 @@ use sqlx::PgExecutor;
 /// `organization.suspend`, `startup_application.approved`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AdminAuditEntry {
-	pub actor_user_id: String,
+	/// `None` for automatic actions (abuse auto-restriction); readers show
+	/// them as `system`.
+	pub actor_user_id: Option<String>,
 	pub action: String,
 	pub resource_type: String,
 	pub resource_id: Option<String>,
@@ -43,7 +45,19 @@ impl AdminAuditEntry {
 		resource_type: impl Into<String>,
 	) -> Self {
 		Self {
-			actor_user_id: actor_user_id.into(),
+			actor_user_id: Some(actor_user_id.into()),
+			action: action.into(),
+			resource_type: resource_type.into(),
+			resource_id: None,
+			organization_id: None,
+			metadata: None,
+		}
+	}
+
+	/// An action the platform took on its own, with no admin behind it.
+	pub fn system(action: impl Into<String>, resource_type: impl Into<String>) -> Self {
+		Self {
+			actor_user_id: None,
 			action: action.into(),
 			resource_type: resource_type.into(),
 			resource_id: None,
@@ -149,6 +163,8 @@ mod tests {
 		assert_eq!(entry.metadata, Some(json!({ "reason": "spam" })));
 		let bare = AdminAuditEntry::new("u1", "x.y", "x").organization_opt(None::<String>);
 		assert_eq!(bare.organization_id, None);
+		assert_eq!(bare.actor_user_id.as_deref(), Some("u1"));
+		assert_eq!(AdminAuditEntry::system("x.y", "x").actor_user_id, None);
 	}
 
 	#[test]

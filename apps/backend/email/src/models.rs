@@ -279,6 +279,16 @@ pub struct ReputationNotice {
 	pub paused_until: Option<String>,
 }
 
+/// `organization.restricted`, published by `admin`. Only the organization
+/// id is used: the message and whether the organization is still restricted
+/// are read from the database (NATS is unauthenticated).
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct OrganizationRestricted {
+	#[serde(deserialize_with = "text")]
+	pub organization_id: Option<String>,
+}
+
 /// `quota.warning`. Today `credits` sends only `email` (empty),
 /// `percentage` and `resourceType`; the rest is what it must add before
 /// this mail can say anything true (see `subscribers/billing.rs`).

@@ -75,7 +75,7 @@ The service runs no subscribers, workers or crons; it only publishes.
 | `domain.dns_reverification.requested` | Verify did not finish synchronously; the workflow worker retries | `{domainId, organizationId, domain, triggeredAt}` |
 | `dns_config.requested` | Forward DNS | `{email, domain, records}` |
 | `email.sent` | `log-incoming` | as the TS controller |
-| `abuse.suspected` | `log-incoming` spam check | as `@reloop/db/spam-check` |
+| `abuse.suspected` | `log-incoming` spam check | as `@reloop/db/spam-check`, plus `source: "smtp"`, `urls`, `bodyExcerpt`, `strongEvidence`, `evidence` (`reloop_send::abuse_event`, since 2.1.0) |
 | `log.created` | Audit entries (create, update, delete, verify, forward-dns, log-incoming) | `auditLogHook` payload, secrets redacted |
 
 ## Layout
@@ -206,6 +206,17 @@ Unavoidable or framework differences:
   no `organization_id`). A log-incoming body that fails validation (with a
   valid key) is audited as the TS did: `email.sent_failed`, no actor id,
   organization or user.
+- **log-incoming phishing checks (2.1.0).** SMTP submissions get the same
+  phishing and link-reputation scan as the mail API (`reloop_send::phishing`,
+  `reloop_send::link_reputation`; see the mail service README), using the
+  decoded From display name (`Parsed.from_name`). The API's content guard
+  (third-party brand display names, links to URL shorteners or
+  `BLOCKED_DOMAINS`, `reloop_send::content_guard`), which SMTP never ran,
+  runs after the size and sender gates behind `SMTP_CONTENT_GUARD`: the
+  default `shadow` only logs what it would reject, `enforce` rejects.
+  Rejections answer 403, which the KumoMTA policy turns into `5.7.1`. Link reputation reads `GOOGLE_SAFE_BROWSING_KEY` and
+  `LINK_REPUTATION_DISABLED`, and `DNSBL_RESOLVERS` / `SPAMHAUS_DQS_KEY` for
+  the DBL lookups; it fails open.
 - **log-incoming.**
   - The key's address scope is loaded once per request, not once per
     sender. The result is the same.

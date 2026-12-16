@@ -3,8 +3,9 @@
 //!
 //! KumoMTA calls this for every SMTP submission before queueing it: the
 //! send gates the mail API runs (API key scope, live DNS, size, sender
-//! gate, spam, domain-age cap, credits) and the `email_log` row, returned
-//! with the tracking settings the policy applies.
+//! gate, content guard (`SMTP_CONTENT_GUARD`), spam and phishing,
+//! domain-age cap, credits) and the
+//! `email_log` row, returned with the tracking settings the policy applies.
 
 use std::{collections::HashSet, sync::LazyLock};
 
@@ -16,6 +17,8 @@ use axum::{
 use rand::RngExt;
 use regex::Regex;
 use reloop_send::{
+	abuse_event::{AbuseMessage, AbuseSource, AbuseSuspected},
+	content_guard::{assert_display_name_not_spoofed, assert_urls_not_blocked},
 	domain_age_cap::{DomainAgeInput, check_domain_age_daily_cap},
 	ensure_sending_domain_verified::{SendingDomainDnsResult, ensure_sending_domain_verified},
 	html_to_text::html_to_text,
@@ -176,6 +179,68 @@ pub fn tracking_response(
 	}
 }
 
+/// The From header as `"Name <address>"` (or the bare address) for the
+/// display-name checks; `None` without an address.
+pub fn smtp_header_from(name: Option<&str>, address: Option<&str>) -> Option<String> {
+	let address = address.map(scope::js_trim).filter(|a| !a.is_empty())?;
+	let name = name
+		.map(|n| n.replace(['\r', '\n', '<', '>'], " "))
+		.map(|n| scope::js_trim(&n).to_string())
+		.filter(|n| !n.is_empty());
+	Some(match name {
+		Some(name) => format!("{name} <{address}>"),
+		None => address.to_string(),
+	})
+}
+
+/// `SMTP_CONTENT_GUARD`: what the SMTP path does when the API's content
+/// guard (display-name brand spoof, URL shortener / domain blocklist)
+/// fails.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ContentGuardMode {
+	/// Log only (default): SMTP mail was not held to the guard before.
+	Shadow,
+	/// Reject like the API (`550 5.7.1`).
+	Enforce,
+}
+
+impl ContentGuardMode {
+	pub fn parse(raw: Option<&str>) -> Self {
+		match raw.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+			Some("enforce" | "true" | "on") => Self::Enforce,
+			_ => Self::Shadow,
+		}
+	}
+}
+
+static SMTP_CONTENT_GUARD: LazyLock<ContentGuardMode> =
+	LazyLock::new(|| ContentGuardMode::parse(std::env::var("SMTP_CONTENT_GUARD").ok().as_deref()));
+
+/// The API's content guard on an SMTP message, as a policy rejection.
+pub fn smtp_content_guard(
+	header_from: Option<&str>,
+	html_body: &str,
+	text_body: &str,
+) -> Result<(), ApiError> {
+	if let Some(header_from) = header_from {
+		assert_display_name_not_spoofed(header_from).map_err(as_policy_rejection)?;
+	}
+	assert_urls_not_blocked(Some(html_body), Some(text_body)).map_err(as_policy_rejection)
+}
+
+/// A content-guard error as an SMTP policy rejection: same texts, 403
+/// (the policy maps 400 to "5.1.1 invalid recipient").
+fn as_policy_rejection(error: ApiError) -> ApiError {
+	let mut rejection = ApiError::new(403, error.body.message.clone());
+	if let Some(why) = error.body.why.clone() {
+		rejection = rejection.why(why);
+	}
+	if let Some(fix) = error.body.fix.clone() {
+		rejection = rejection.fix(fix);
+	}
+	rejection
+}
+
 fn no_envelope_recipients() -> ApiError {
 	ApiError::new(400, "No envelope recipients")
 		.why("SMTP quota is charged per envelope recipient. This message has none.")
@@ -207,6 +272,7 @@ pub async fn log_incoming_controller(
 		body.subject.clone()
 	};
 	let mut parsed_from_email: Option<String> = None;
+	let mut parsed_from_name: Option<String> = None;
 
 	if let Some(raw_message) = body.raw_message.as_deref().filter(|r| !r.is_empty()) {
 		tracing::info!(
@@ -226,6 +292,7 @@ pub async fn log_incoming_controller(
 					subject = parsed.subject;
 				}
 				parsed_from_email = Some(parsed.from_address).filter(|a| !a.is_empty());
+				parsed_from_name = Some(parsed.from_name).filter(|n| !n.is_empty());
 			}
 			Err(error) => {
 				tracing::error!("[LOG-INCOMING] mailparser error: {error}");
@@ -357,6 +424,13 @@ pub async fn log_incoming_controller(
 		));
 	}
 
+	let header_from = smtp_header_from(
+		parsed_from_name.as_deref(),
+		parsed_from_email
+			.as_deref()
+			.or(body.header_from_email.as_deref()),
+	);
+
 	// Plan size gate (mirrors REST send-email size-gate).
 	// organization_plan.max_attachment_bytes is the decoded cap per send
 	// (free 1 MB, paid 5 MB). body.size is on-wire MIME, which inflates ~37%
@@ -400,6 +474,23 @@ pub async fn log_incoming_controller(
 		None => {}
 	}
 
+	// Content guard the mail API runs on every send (`run_outbound_guard`):
+	// no third-party brand in the From display name, no URL shorteners or
+	// blocklisted link domains. After the size and sender gates, so those
+	// keep their own rejections. Rolled out behind `SMTP_CONTENT_GUARD`
+	// (SMTP mail was never held to it): `enforce` rejects with the API's
+	// texts as 403 (5.7.1), the default `shadow` only logs.
+	if let Err(rejection) = smtp_content_guard(header_from.as_deref(), &html_body, &text_body) {
+		match *SMTP_CONTENT_GUARD {
+			ContentGuardMode::Enforce => return Err(rejection),
+			ContentGuardMode::Shadow => tracing::warn!(
+				organization_id = %final_org_id,
+				reason = %rejection.body.message,
+				"[LOG-INCOMING] Content guard would reject (shadow mode)"
+			),
+		}
+	}
+
 	let abuse = check_outbound_spam(
 		&SpamCheckInput {
 			organization_id: Some(&final_org_id),
@@ -409,22 +500,33 @@ pub async fn log_incoming_controller(
 			text: Some(&text_body),
 			html: Some(&html_body),
 			raw_message: body.raw_message.as_deref(),
+			header_from: header_from.as_deref(),
 			..SpamCheckInput::default()
 		},
 		SpamCheckDeps::new(&HTTP),
 	)
 	.await;
-	if abuse.severity != OutboundAbuseSeverity::None {
-		let payload = json!({
-			"organizationId": final_org_id,
-			"fromEmail": body.from_email,
-			"subject": subject,
-			"recipientCount": to_emails.len(),
-			"severity": abuse.severity.as_str(),
-			"reasons": abuse.reasons,
-			"action": if abuse.severity == OutboundAbuseSeverity::High { "blocked" } else { "allowed" },
-			"timestamp": iso(now_millis()),
-		});
+	let payload = AbuseSuspected::from_scan(
+		AbuseMessage {
+			organization_id: &final_org_id,
+			from_email: &body.from_email,
+			subject: &subject,
+			recipient_count: to_emails.len() as i64,
+			text: Some(&text_body),
+			html: Some(&html_body),
+			source: AbuseSource::Smtp,
+			timestamp: iso(now_millis()),
+		},
+		&abuse,
+	);
+	if let Some(payload) = payload {
+		if abuse.strong_evidence {
+			tracing::warn!(
+				organization_id = %final_org_id,
+				evidence = ?abuse.evidence,
+				"[LOG-INCOMING] Strong phishing evidence: message rejected"
+			);
+		}
 		if let Err(error) = state.bus.publish(events::ABUSE_SUSPECTED, &payload).await {
 			tracing::warn!("[LOG-INCOMING] Failed to publish abuse.suspected: {error:#}");
 		}
@@ -652,6 +754,77 @@ mod tests {
 			tracking_response("eml_1".into(), &unverified, None).tracking_domain,
 			None
 		);
+	}
+
+	#[test]
+	fn header_from_keeps_the_display_name() {
+		assert_eq!(
+			smtp_header_from(Some("PayPal Support"), Some("a@x.com")).as_deref(),
+			Some("PayPal Support <a@x.com>")
+		);
+		assert_eq!(
+			smtp_header_from(Some("Evil <x@y.z>\r\nBcc"), Some("a@x.com")).as_deref(),
+			Some("Evil  x@y.z   Bcc <a@x.com>")
+		);
+		assert_eq!(
+			smtp_header_from(None, Some(" a@x.com ")).as_deref(),
+			Some("a@x.com")
+		);
+		assert_eq!(smtp_header_from(Some("Name"), None), None);
+	}
+
+	#[test]
+	fn content_guard_is_shadowed_unless_enforced() {
+		assert_eq!(ContentGuardMode::parse(None), ContentGuardMode::Shadow);
+		assert_eq!(ContentGuardMode::parse(Some("")), ContentGuardMode::Shadow);
+		assert_eq!(
+			ContentGuardMode::parse(Some("shadow")),
+			ContentGuardMode::Shadow
+		);
+		assert_eq!(
+			ContentGuardMode::parse(Some(" Enforce ")),
+			ContentGuardMode::Enforce
+		);
+		let err = smtp_content_guard(
+			Some("PayPal Support <help@excaliclaw.com>"),
+			"<p>hi</p>",
+			"",
+		)
+		.unwrap_err();
+		assert_eq!(err.status, 403);
+		assert!(
+			smtp_content_guard(
+				Some("Acme <a@acme.com>"),
+				"<a href=\"https://acme.com\">a</a>",
+				""
+			)
+			.is_ok()
+		);
+		assert!(smtp_content_guard(None, "", "https://bit.ly/x").is_err());
+	}
+
+	#[test]
+	fn smtp_content_guard_rejects_like_the_api_with_403() {
+		let from = smtp_header_from(Some("PayPal Support"), Some("help@excaliclaw.com")).unwrap();
+		let err = assert_display_name_not_spoofed(&from)
+			.map_err(as_policy_rejection)
+			.unwrap_err();
+		assert_eq!(err.status, 403);
+		assert_eq!(err.body.message, "Sender display name not permitted");
+		assert_eq!(
+			err.body.why.as_deref(),
+			Some("The display name \"PayPal Support\" resembles the protected brand \"paypal\"")
+		);
+		assert!(err.body.fix.is_some());
+		let own = smtp_header_from(Some("Stripe"), Some("notify@stripe.com")).unwrap();
+		assert!(assert_display_name_not_spoofed(&own).is_ok());
+
+		let err = assert_urls_not_blocked(Some("<a href=\"https://bit.ly/x\">go</a>"), Some(""))
+			.map_err(as_policy_rejection)
+			.unwrap_err();
+		assert_eq!(err.status, 403);
+		assert_eq!(err.body.message, "Disallowed URL in email body");
+		assert!(assert_urls_not_blocked(Some("<a href=\"https://acme.com\">a</a>"), None).is_ok());
 	}
 
 	#[test]

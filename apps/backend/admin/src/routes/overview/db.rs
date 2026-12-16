@@ -70,7 +70,7 @@ pub async fn overview_counts(
 
 pub async fn recent_audit(db: &PgPool) -> sqlx::Result<Vec<RecentAuditItem>> {
 	sqlx::query_as(
-		r#"SELECT a.id, a.actor_user_id, u.email AS actor_email, u.name AS actor_name,
+		r#"SELECT a.id, COALESCE(a.actor_user_id, 'system') AS actor_user_id, u.email AS actor_email, u.name AS actor_name,
 			a.action, a.resource_type, a.resource_id, a.organization_id, a.created_at
 		FROM admin_audit_log a
 		LEFT JOIN "user" u ON u.id = a.actor_user_id

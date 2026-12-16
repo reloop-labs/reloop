@@ -18,6 +18,7 @@ pub const STARTUP_APPLICATION_APPROVED: &str = "startup.application.approved";
 pub const DEDICATED_IP_OWNER_NOTIFIED: &str = "sending_ip.dedicated.owner_notified";
 pub const REPUTATION_NOTICE: &str = "reputation.notice";
 pub const QUOTA_WARNING: &str = "quota.warning";
+pub const ORGANIZATION_RESTRICTED: &str = "organization.restricted";
 
 /// Subjects the TypeScript service once handled and this one deliberately
 /// does not. Nothing publishes them, and NATS is unauthenticated, so their
@@ -36,4 +37,6 @@ pub mod queues {
 	pub const DEDICATED_IP: &str = "dedicated-ip-email-worker";
 	pub const REPUTATION: &str = "reputation-email-worker";
 	pub const BILLING: &str = "billing-email-worker";
+	/// New in Rust (no TS counterpart).
+	pub const RESTRICTION: &str = "restriction-email-worker";
 }

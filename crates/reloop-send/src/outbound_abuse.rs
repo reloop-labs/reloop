@@ -2,6 +2,11 @@
 //! `countPhishingTokens`): the internal pattern scorer behind the outbound
 //! spam verdict ([`crate::spam_check`]).
 //!
+//! On top of the TS scorer, [`crate::phishing`]'s signals (credential
+//! forms, link text mismatches, brand look-alikes, lure phrases) feed the
+//! same severity, and the score carries their evidence and the message's
+//! links for link reputation and the `abuse.suspected` event.
+//!
 //! JS regexes without the `u` flag treat `\d` and `\b` as ASCII, so the
 //! patterns below spell those out (`[0-9]`, `(?-u:\b)`).
 
@@ -10,10 +15,18 @@ use std::sync::LazyLock;
 use regex::Regex;
 use reloop_service::scope::js_trim;
 
-use crate::mailbox_provider::recipient_domain;
+use crate::{
+	mailbox_provider::recipient_domain,
+	phishing::{self, PhishingInput},
+};
 
-/// `OutboundAbuseSeverity`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Evidence code for a message the phishing analysis alone rates high.
+/// Blocks without it (SMS gateways, the token scorer, Rspamd, link
+/// reputation alone) never count toward an automatic restriction.
+pub const PHISH_HIGH_EVIDENCE: &str = "phish_high";
+
+/// `OutboundAbuseSeverity` (ordered: `None < Medium < High`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum OutboundAbuseSeverity {
 	None,
 	Medium,
@@ -30,12 +43,42 @@ impl OutboundAbuseSeverity {
 	}
 }
 
-/// `OutboundAbuseScore`.
+/// `OutboundAbuseScore`, plus the phishing analysis's output.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutboundAbuseScore {
 	pub severity: OutboundAbuseSeverity,
 	pub reasons: Vec<String>,
 	pub phishing_token_count: usize,
+	/// Credential form dressed up as a brand (see
+	/// [`phishing::PhishingAnalysis::strong_evidence`]).
+	pub strong_evidence: bool,
+	/// Machine codes (`credential_form`, `lookalike_link:<host>`, ...),
+	/// kept even when the severity is none.
+	pub evidence: Vec<String>,
+	/// Unique http(s) URLs in the message, at most 50, off-site first,
+	/// without query or fragment.
+	pub urls: Vec<String>,
+	/// Sites linked to other than the sender's own, suspicious ones first,
+	/// at most 50 (link reputation input).
+	pub offsite_sites: Vec<String>,
+	/// One redacted URL per site in `offsite_sites` (Safe Browsing input).
+	pub offsite_urls: Vec<String>,
+}
+
+impl OutboundAbuseScore {
+	/// Nothing found.
+	pub fn clean() -> Self {
+		Self {
+			severity: OutboundAbuseSeverity::None,
+			reasons: Vec::new(),
+			phishing_token_count: 0,
+			strong_evidence: false,
+			evidence: Vec::new(),
+			urls: Vec::new(),
+			offsite_sites: Vec::new(),
+			offsite_urls: Vec::new(),
+		}
+	}
 }
 
 /// What `scoreOutboundAbuse` reads (`to`/`cc`/`bcc` are `string | string[]`,
@@ -134,9 +177,49 @@ pub fn count_phishing_tokens(text: &str) -> (usize, Vec<&'static str>) {
 }
 
 /// `scoreOutboundAbuse`. High = a real customer never does this (carrier
-/// SMS gateways, stacked phishing lure). Medium = worth a Slack ping, still
-/// deliver. None = leave the user on the normal plan cap.
+/// SMS gateways, stacked phishing lure, credential harvesting). Medium =
+/// worth a Slack ping, still deliver. None = leave the user on the normal
+/// plan cap.
 pub fn score_outbound_abuse(args: &AbuseInput<'_>) -> OutboundAbuseScore {
+	let (ts_severity, mut reasons, phishing_count) = score_ts(args);
+	let analysis = phishing::analyze(&PhishingInput {
+		from: args.from,
+		subject: args.subject,
+		text: args.text,
+		html: args.html,
+	});
+	let (phish_severity, phish_reasons) = analysis.verdict();
+	let severity = ts_severity.max(phish_severity);
+	let mut evidence = analysis.evidence();
+	if phish_severity == OutboundAbuseSeverity::High {
+		// The phishing analysis itself blocks (not the recipient-driven or
+		// token rules above): what the admin service counts toward its
+		// auto-restriction threshold.
+		evidence.push(PHISH_HIGH_EVIDENCE.to_string());
+	}
+	if severity == OutboundAbuseSeverity::None {
+		reasons.clear();
+	} else {
+		for reason in phish_reasons {
+			if !reasons.contains(&reason) {
+				reasons.push(reason);
+			}
+		}
+	}
+	OutboundAbuseScore {
+		severity,
+		reasons,
+		phishing_token_count: phishing_count,
+		strong_evidence: analysis.strong_evidence(),
+		evidence,
+		urls: analysis.urls,
+		offsite_sites: analysis.offsite_sites,
+		offsite_urls: analysis.offsite_urls,
+	}
+}
+
+/// The TS scorer itself: severity, reasons (empty for none), token count.
+fn score_ts(args: &AbuseInput<'_>) -> (OutboundAbuseSeverity, Vec<String>, usize) {
 	let recipients: Vec<&str> = as_recipients(&args.to)
 		.into_iter()
 		.chain(as_recipients(&args.cc))
@@ -164,35 +247,19 @@ pub fn score_outbound_abuse(args: &AbuseInput<'_>) -> OutboundAbuseScore {
 	}
 
 	if gateway_hits > 0 || phishing_count >= 3 {
-		return OutboundAbuseScore {
-			severity: OutboundAbuseSeverity::High,
-			reasons,
-			phishing_token_count: phishing_count,
-		};
+		return (OutboundAbuseSeverity::High, reasons, phishing_count);
 	}
 
 	let has_url = URL_RE.is_match(&body);
 	if phishing_count >= 1 && has_url {
-		return OutboundAbuseScore {
-			severity: OutboundAbuseSeverity::Medium,
-			reasons,
-			phishing_token_count: phishing_count,
-		};
+		return (OutboundAbuseSeverity::Medium, reasons, phishing_count);
 	}
 	if recipients.len() >= 25 {
 		reasons.push("bulk_recipients".to_string());
-		return OutboundAbuseScore {
-			severity: OutboundAbuseSeverity::Medium,
-			reasons,
-			phishing_token_count: phishing_count,
-		};
+		return (OutboundAbuseSeverity::Medium, reasons, phishing_count);
 	}
 
-	OutboundAbuseScore {
-		severity: OutboundAbuseSeverity::None,
-		reasons: Vec::new(),
-		phishing_token_count: phishing_count,
-	}
+	(OutboundAbuseSeverity::None, Vec::new(), phishing_count)
 }
 
 /// Ported from `packages/db/test/outbound-abuse.test.ts`.
@@ -275,5 +342,114 @@ mod tests {
 			count_phishing_tokens("seed phrase, private key").1,
 			vec!["seed_phrase", "private_key"]
 		);
+	}
+
+	#[test]
+	fn phishing_signals_feed_the_severity_and_carry_evidence() {
+		let score = score_outbound_abuse(&AbuseInput {
+			from: Some("PayPal Service <service@paypa1-secure.com>"),
+			to: vec!["victim@gmail.com"],
+			subject: Some("Action required"),
+			html: Some(
+				r#"<form action="https://paypa1-secure.com/s"><input type="password" name="p"></form>"#,
+			),
+			..Default::default()
+		});
+		assert_eq!(score.severity, OutboundAbuseSeverity::High);
+		assert!(score.strong_evidence);
+		assert!(score.reasons.contains(&"phish:credential_form".to_string()));
+		assert!(score.evidence.contains(&"lookalike_from".to_string()));
+		assert!(score.evidence.contains(&PHISH_HIGH_EVIDENCE.to_string()));
+	}
+
+	#[test]
+	fn token_and_gateway_blocks_are_not_phishing_blocks() {
+		// A wallet's own security tips: the token scorer blocks it, the
+		// phishing analysis does not, so it never escalates.
+		let tips = score_outbound_abuse(&AbuseInput {
+			from: Some("Acme Wallet <security@acmewallet.com>"),
+			to: vec!["user@gmail.com"],
+			subject: Some("Security tips"),
+			text: Some(
+				"Keep your crypto safe. Never share your seed phrase or private key. Your wallet is yours. https://acmewallet.com/security",
+			),
+			..Default::default()
+		});
+		assert_eq!(tips.severity, OutboundAbuseSeverity::High);
+		assert!(!tips.evidence.contains(&PHISH_HIGH_EVIDENCE.to_string()));
+		assert!(!tips.strong_evidence);
+
+		let gateway = score_outbound_abuse(&AbuseInput {
+			from: Some("Acme <welcome@acme.com>"),
+			to: vec!["5551234567@gmail.com"],
+			subject: Some("Welcome"),
+			text: Some("Welcome! https://acme.com/start"),
+			..Default::default()
+		});
+		assert!(!gateway.evidence.contains(&PHISH_HIGH_EVIDENCE.to_string()));
+	}
+
+	#[test]
+	fn verified_clean_mail_is_clean_end_to_end() {
+		for (from, subject, html) in [
+			(
+				"Acme <no-reply@acme.com>",
+				"Reset your password",
+				r#"<a href="https://acme.com/reset?t=1">Reset password</a>"#,
+			),
+			(
+				"Acme <auth@acme.com>",
+				"Your login link",
+				r#"<a href="https://app.acme.com/login?magic=x">https://app.acme.com/login?magic=x</a>"#,
+			),
+			(
+				"Acme <billing@acme.com>",
+				"Receipt",
+				r#"<a href="https://pay.stripe.com/receipts/x">View receipt</a>"#,
+			),
+		] {
+			let score = score_outbound_abuse(&AbuseInput {
+				from: Some(from),
+				to: vec!["user@gmail.com"],
+				subject: Some(subject),
+				html: Some(html),
+				..Default::default()
+			});
+			assert_eq!(score.severity, OutboundAbuseSeverity::None, "{subject}");
+			assert!(!score.strong_evidence);
+		}
+	}
+
+	#[test]
+	fn evidence_and_links_are_kept_when_clean() {
+		let score = score_outbound_abuse(&AbuseInput {
+			from: Some("Acme <billing@acme.com>"),
+			to: vec!["user@gmail.com"],
+			subject: Some("Your invoice"),
+			text: Some("View it at https://acme.com/invoices/1 or https://paypa1.com"),
+			..Default::default()
+		});
+		assert_eq!(score.severity, OutboundAbuseSeverity::None);
+		assert!(score.reasons.is_empty());
+		assert!(!score.strong_evidence);
+		assert_eq!(
+			score.evidence,
+			vec!["lookalike_link:paypa1.com".to_string()]
+		);
+		assert_eq!(score.urls.len(), 2);
+		assert_eq!(score.offsite_sites, vec!["paypa1.com".to_string()]);
+	}
+
+	#[test]
+	fn ts_reasons_come_first_and_are_not_duplicated() {
+		let score = score_outbound_abuse(&AbuseInput {
+			from: Some("Acme <a@acme.com>"),
+			to: vec!["4317342009@mms.mb.telus.com"],
+			subject: Some("hi"),
+			html: Some(r#"<form><input type="password"></form>"#),
+			..Default::default()
+		});
+		assert_eq!(score.reasons[0], "sms_gateway");
+		assert!(score.reasons.contains(&"phish:credential_form".to_string()));
 	}
 }

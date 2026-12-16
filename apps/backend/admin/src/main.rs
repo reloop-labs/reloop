@@ -55,6 +55,7 @@ async fn main() -> anyhow::Result<()> {
 	// In the background, so the server comes up even when a dependency is down.
 	tokio::spawn(startup_checks(state.clone()));
 	subscribers::spawn_all(&state);
+	routes::abuse::retention::spawn(&state);
 
 	let app = reloop_service::server::build(
 		PREFIX,

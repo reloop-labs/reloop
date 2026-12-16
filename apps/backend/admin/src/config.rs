@@ -36,6 +36,13 @@ pub struct Config {
 	/// The user the signup welcome support message is sent as (trimmed;
 	/// empty means the first platform admin).
 	pub support_welcome_sender_email: String,
+	/// `ABUSE_AUTO_RESTRICT`: restrict an organization automatically on
+	/// strong phishing evidence or repeated blocked sends. On unless set to
+	/// `false`.
+	pub abuse_auto_restrict: bool,
+	/// `ABUSE_RESTRICT_BLOCKED_THRESHOLD` (3): blocked phishing / scam sends
+	/// within an hour that restrict the organization.
+	pub abuse_restrict_blocked_threshold: i64,
 }
 
 pub const DEFAULT_INTERNAL_SECRET: &str = "reloop_internal_secret_default_123";
@@ -73,6 +80,12 @@ impl Config {
 			support_welcome_sender_email: env_or("SUPPORT_WELCOME_SENDER_EMAIL", "")
 				.trim()
 				.to_string(),
+			abuse_auto_restrict: env_or("ABUSE_AUTO_RESTRICT", "true").trim() != "false",
+			abuse_restrict_blocked_threshold: env_parse::<i64>(
+				"ABUSE_RESTRICT_BLOCKED_THRESHOLD",
+				3,
+			)
+			.max(1),
 		}
 	}
 }

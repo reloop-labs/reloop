@@ -18,8 +18,14 @@ export type OrgTab = {
 	count?: number;
 };
 
-/** Tab list with per-tab counts once the organization has loaded. */
-export function useOrgTabs(data: OrgDetail | undefined): OrgTab[] {
+/**
+ * Tab list with per-tab counts once the organization has loaded.
+ * `openAbuseEvents` comes from the abuse queue (not the hub payload).
+ */
+export function useOrgTabs(
+	data: OrgDetail | undefined,
+	openAbuseEvents?: number,
+): OrgTab[] {
 	return useMemo(() => {
 		if (!data) return TABS.map((t) => ({ ...t }));
 		const counts: Record<string, number> = {
@@ -32,10 +38,11 @@ export function useOrgTabs(data: OrgDetail | undefined): OrgTab[] {
 			support: data.counts.supportThreads,
 			audit: data.recentAudit.length,
 		};
+		if (openAbuseEvents) counts.abuse = openAbuseEvents;
 		return TABS.map((t) => ({
 			id: t.id,
 			label: t.label,
 			count: counts[t.id],
 		}));
-	}, [data]);
+	}, [data, openAbuseEvents]);
 }

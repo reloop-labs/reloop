@@ -215,6 +215,7 @@ export const TABS = [
 	{ id: "emails", label: "Emails" },
 	{ id: "webhooks", label: "Webhooks" },
 	{ id: "support", label: "Support" },
+	{ id: "abuse", label: "Abuse" },
 	{ id: "audit", label: "Audit" },
 ] as const;
 

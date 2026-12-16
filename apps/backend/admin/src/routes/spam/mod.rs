@@ -128,6 +128,24 @@ pub async fn high_risk_summary(
 	})
 }
 
+/// The spam-risk score and level of each organization in `ids` (any
+/// status), for the abuse queue. Database reads and pure scoring only.
+pub async fn risk_by_organization(
+	pool: &sqlx::PgPool,
+	ids: &[String],
+	now: chrono::NaiveDateTime,
+) -> sqlx::Result<std::collections::HashMap<String, (i64, RiskLevel)>> {
+	if ids.is_empty() {
+		return Ok(Default::default());
+	}
+	let orgs = db::orgs_by_ids(pool, ids).await?;
+	Ok(report::build_reports(pool, orgs, now)
+		.await?
+		.into_iter()
+		.map(|r| (r.organization_id, (r.score, r.level)))
+		.collect())
+}
+
 /// Riskiest active organizations by spam-risk score
 ///
 /// Scores active organizations that sent mail or were created in the last
@@ -355,6 +373,16 @@ pub async fn unblock_organization(
 	else {
 		return Err(errors::organization_not_found(&organization_id));
 	};
+	// Ends an abuse restriction too: its columns, its open events.
+	let ended = crate::routes::abuse::service::end_restriction(
+		&mut tx,
+		&organization_id,
+		&ctx.user_id,
+		Some(&body.reason),
+		crate::routes::abuse::service::now_utc(),
+	)
+	.await
+	.map_err(ApiError::internal)?;
 	db::reactivate_org(&mut tx, &organization_id, now)
 		.await
 		.map_err(ApiError::internal)?;
@@ -374,11 +402,20 @@ pub async fn unblock_organization(
 			"previousStatus": previous_status,
 			"releasedSendingBlocks": released,
 			"unbannedUserIds": user_ids,
+			"dismissedAbuseEvents": ended.dismissed_events,
 		}))
 		.write(&mut *tx)
 		.await
 		.map_err(ApiError::internal)?;
 	tx.commit().await.map_err(ApiError::internal)?;
+	if ended.was_restricted {
+		crate::routes::abuse::service::publish_unrestricted(
+			&state.bus,
+			&organization_id,
+			crate::routes::abuse::service::now_utc(),
+		)
+		.await;
+	}
 
 	Ok(Json(SpamUnblockResponse {
 		success: true,

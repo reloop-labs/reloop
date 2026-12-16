@@ -8,6 +8,7 @@ import {
 import { StatusPill } from "@fe/console/components/kit/status-pill";
 import { openCommandMenu } from "@fe/console/components/shell/top-bar";
 import type { ConsoleQuickAction } from "@fe/console/constants/quick-actions";
+import { isSystemActor, SYSTEM_ACTOR_LABEL } from "@fe/console/lib/audit-actor";
 import {
 	formatDateTime,
 	formatNumber,
@@ -291,7 +292,10 @@ export function RecentActivityCard({
 									</span>
 									<span className="text-text-sub-600">
 										{" "}
-										by {row.actorEmail ?? row.actorName ?? row.actorUserId}
+										by{" "}
+										{isSystemActor(row.actorUserId)
+											? SYSTEM_ACTOR_LABEL
+											: (row.actorEmail ?? row.actorName ?? row.actorUserId)}
 									</span>
 								</p>
 								<div className="mt-0.5 flex min-w-0 text-[12px] text-text-sub-600">

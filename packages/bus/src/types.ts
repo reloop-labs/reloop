@@ -83,6 +83,23 @@ export interface AbuseSuspectedPayload {
 	reasons: string[];
 	action: "blocked" | "allowed";
 	timestamp: string;
+	/** Where the message was submitted. */
+	source?: "api" | "smtp" | "reputation";
+	/** Unique http(s) URLs in the message (at most 50). */
+	urls?: string[];
+	/** Start of the message as plain text (at most 2000 characters). */
+	bodyExcerpt?: string;
+	/**
+	 * A link on Spamhaus DBL / Google Safe Browsing, or a credential form
+	 * dressed up as a brand. Escalates straight to an account restriction.
+	 */
+	strongEvidence?: boolean;
+	/**
+	 * Machine codes, e.g. `credential_form`, `link_text_mismatch`,
+	 * `lookalike_link:<host>`, `lookalike_from`, `brand_spoof`,
+	 * `dbl_link:<host>:<code>`, `safe_browsing:<host>:<threat>`.
+	 */
+	evidence?: string[];
 }
 
 export interface EmailScheduledPayload {
@@ -195,6 +212,26 @@ export interface OrganizationJoinedPayload {
 	memberName: string;
 	role: string;
 	inviterName: string;
+}
+
+/**
+ * Sending paused for abuse (phishing / scams). `message` is the text shown
+ * to the customer; consumers re-read it from `organization` rather than
+ * trusting the payload.
+ */
+export interface OrganizationRestrictedPayload {
+	organizationId: string;
+	message: string;
+	source: "auto" | "admin";
+	reasons: string[];
+	timestamp: string;
+}
+
+/** A platform admin lifted an abuse restriction. */
+export interface OrganizationUnrestrictedPayload {
+	organizationId: string;
+	source: "admin";
+	timestamp: string;
 }
 
 export interface ApiKeyCreatedPayload {
@@ -483,6 +520,8 @@ export interface EventPayloads {
 	[BusEvent.SEND_TEST_EMAIL]: SendTestEmailPayload;
 	[BusEvent.ORGANIZATION_CREATED]: OrganizationCreatedPayload;
 	[BusEvent.ORGANIZATION_JOINED]: OrganizationJoinedPayload;
+	[BusEvent.ORGANIZATION_RESTRICTED]: OrganizationRestrictedPayload;
+	[BusEvent.ORGANIZATION_UNRESTRICTED]: OrganizationUnrestrictedPayload;
 	[BusEvent.LOG_CREATED]: LogCreatedPayload;
 	[BusEvent.API_KEY_CREATED]: ApiKeyCreatedPayload;
 	[BusEvent.API_KEY_DELETED]: ApiKeyDeletedPayload;

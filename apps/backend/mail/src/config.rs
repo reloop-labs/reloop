@@ -10,13 +10,15 @@
 //!
 //! | Variable | Read by (TS) | Rust owner |
 //! | --- | --- | --- |
-//! | `BLOCKED_DOMAINS` | `lib/outbound-guard.ts`, `steps/step-5b-inject-tracking.ts` (module load) | `guards::outbound`, `tracking::inject` |
-//! | `BRAND_BLOCKLIST`, `ALLOW_NON_LATIN_SUBJECTS`, `ALLOW_CROSS_DOMAIN_REPLY_TO` | `lib/outbound-guard.ts` (module load) | `guards::outbound` |
+//! | `BLOCKED_DOMAINS` | `lib/outbound-guard.ts`, `steps/step-5b-inject-tracking.ts` (module load) | `reloop_send::content_guard`, `tracking::inject` |
+//! | `BRAND_BLOCKLIST` | `lib/outbound-guard.ts` (module load) | `reloop_send::content_guard` |
+//! | `ALLOW_NON_LATIN_SUBJECTS`, `ALLOW_CROSS_DOMAIN_REPLY_TO` | `lib/outbound-guard.ts` (module load) | `guards::outbound` |
 //! | `ALLOW_NON_LATIN_SUBJECT_ORGS` | `lib/outbound-guard.ts` (per call) | `guards::outbound` |
 //! | `GEOIP_DB_PATH` | `lib/engagement-context.ts` (first lookup) | `tracking::engagement` |
 //! | `SELF_HOSTED` | `@reloop/db/self-hosted` (per call) | `reloop_service::billing::is_self_hosted` |
 //! | `UNDELIVERABLE_RECIPIENT_DOMAINS` | `@reloop/db/undeliverable-recipient-domains` (per call) | `reloop_send::undeliverable` |
 //! | `KUMOMTA_RSPAMD_URL`, ... | `@reloop/db/spam-check` | `reloop_send::spam_check` |
+//! | `DNSBL_RESOLVERS`, `SPAMHAUS_DQS_KEY`, `GOOGLE_SAFE_BROWSING_KEY`, `LINK_REPUTATION_DISABLED` | Rust only (first linked message) | `reloop_send::link_reputation` |
 //! | `PAST_DUE_GRACE_DAYS`, ... | `@reloop/db/reserve-send-credits` | `reloop_send::reserve_send_credits` |
 //! | `DNS_RESOLVERS`, ... | `@reloop/dns` | `reloop_dns` |
 //! | `TRACKING_BASE_URL`, `TRACKING_DOMAIN`, `HOST_DOMAIN` | `mailConfig.TRACKING_BASE_URL` | [`Config::tracking_base_url`] |

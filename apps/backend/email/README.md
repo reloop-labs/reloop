@@ -1,6 +1,6 @@
 # be-email (Rust)
 
-The email service, ported from `apps/backend/email`. It has no business API: it is a NATS worker that renders platform mail (sign-in codes, invites, security, domain, export, startup, dedicated-IP, reputation and quota notices) and sends it through the Reloop mail API, an SMTP relay, or Mailpit in development. HTTP serves only `/`, `/agent-card.json` and `/health` under `/api/email`, on port 8022.
+The email service, ported from `apps/backend/email`. It has no business API: it is a NATS worker that renders platform mail (sign-in codes, invites, security, domain, export, startup, dedicated-IP, reputation, quota and account-restriction notices) and sends it through the Reloop mail API, an SMTP relay, or Mailpit in development. HTTP serves only `/`, `/agent-card.json` and `/health` under `/api/email`, on port 8022.
 
 Read `src/main.rs`, then `src/subscribers/mod.rs` (events and queue groups) and `src/worker.rs` (how they are consumed). Templates and their rendering are in `src/render*` and `assets/templates/`.
 
@@ -18,8 +18,11 @@ Read `src/main.rs`, then `src/subscribers/mod.rs` (events and queue groups) and 
 | `sending_ip.dedicated.owner_notified` | `dedicated-ip-email-worker` | payload `ownerEmail`, if a member |
 | `reputation.notice` | `reputation-email-worker` | owners and admins (database) |
 | `quota.warning` | `billing-email-worker` | owners and admins of `organizationId` (see `subscribers/billing.rs`) |
+| `organization.restricted` | `restriction-email-worker` | owners and admins, only while the organization is restricted; message from the database |
 
 Queue groups are the TypeScript service's, so both can run at once and NATS gives each message to one of them.
+
+`organization.restricted` (added in 2.1.0, no TypeScript counterpart) sends "Your Reloop account is restricted" once per restriction, with the customer message stored on the organization and a link to `{BASE_URL}/dashboard/restricted`. It reads `organization.restricted_at` / `restriction_message`, so migration `0055_abuse_event_and_restriction` must be applied in production before this version is deployed.
 
 ## Environment
 

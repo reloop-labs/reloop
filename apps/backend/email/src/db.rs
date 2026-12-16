@@ -49,6 +49,31 @@ pub async fn organization_name(db: &PgPool, organization_id: &str) -> sqlx::Resu
 		.await
 }
 
+/// An organization's current abuse restriction.
+#[derive(Debug, Clone, sqlx::FromRow)]
+pub struct Restriction {
+	pub name: String,
+	pub restricted_at: chrono::DateTime<chrono::Utc>,
+	pub restriction_message: Option<String>,
+}
+
+/// The organization's restriction, or `None` when it is not restricted
+/// (lifted already, or never).
+pub async fn organization_restriction(
+	db: &PgPool,
+	organization_id: &str,
+) -> sqlx::Result<Option<Restriction>> {
+	sqlx::query_as(
+		r#"SELECT name, restricted_at, restriction_message
+		   FROM organization
+		   WHERE id = $1 AND restricted_at IS NOT NULL
+		   LIMIT 1"#,
+	)
+	.bind(organization_id)
+	.fetch_optional(db)
+	.await
+}
+
 /// Current owners and admins of an organization.
 pub async fn owners_and_admins(db: &PgPool, organization_id: &str) -> sqlx::Result<Vec<Recipient>> {
 	sqlx::query_as(

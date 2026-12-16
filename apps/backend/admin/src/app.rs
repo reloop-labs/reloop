@@ -31,6 +31,7 @@ fn group_docs() -> Vec<utoipa::openapi::OpenApi> {
 		suspects::Doc::openapi(),
 		suppressions::Doc::openapi(),
 		spam::Doc::openapi(),
+		abuse::Doc::openapi(),
 		sending_ips::Doc::openapi(),
 		domains::Doc::openapi(),
 		credits::Doc::openapi(),
@@ -73,6 +74,7 @@ pub fn router() -> Router<AppState> {
 		.merge(suspects::router())
 		.merge(suppressions::router())
 		.merge(spam::router())
+		.merge(abuse::router())
 		.merge(sending_ips::router())
 		.merge(domains::router())
 		.merge(credits::router())
@@ -137,6 +139,11 @@ mod tests {
 		"postApiAdminV1SpamOrganizationsByOrganizationIdBlock",
 		"postApiAdminV1SpamOrganizationsByOrganizationIdUnblock",
 		"postApiAdminV1SpamCheck",
+		"getApiAdminV1AbuseQueue",
+		"getApiAdminV1AbuseEvents",
+		"postApiAdminV1AbuseOrganizationsByOrganizationIdRestrict",
+		"postApiAdminV1AbuseOrganizationsByOrganizationIdLift",
+		"postApiAdminV1AbuseEventsByEventIdDismiss",
 		"getApiAdminV1Startup-applications",
 		"getApiAdminV1Startup-applicationsById",
 		"patchApiAdminV1Startup-applicationsById",
@@ -148,6 +155,7 @@ mod tests {
 		"getApiAdminV1UsersByUserId",
 		"patchApiAdminV1UsersByUserIdSuspect",
 		"getApiAdminV1SupportUnread-count",
+		"getApiAdminV1SupportRestriction",
 		"postApiAdminV1SupportConversations",
 		"getApiAdminV1SupportConversationsMe",
 		"getApiAdminV1SupportConversations",
@@ -246,6 +254,35 @@ mod tests {
 			body["why"],
 			"A signed-in session is required for support chat"
 		);
+	}
+
+	#[tokio::test]
+	async fn the_restriction_status_needs_a_session() {
+		let (status, body) = call(
+			Request::get("/api/admin/v1/support/restriction")
+				.header("user-agent", "test")
+				.body(Body::empty())
+				.unwrap(),
+		)
+		.await;
+		assert_eq!(status, StatusCode::UNAUTHORIZED);
+		assert_eq!(
+			body["why"],
+			"A signed-in session is required for support chat"
+		);
+	}
+
+	#[tokio::test]
+	async fn abuse_routes_need_a_platform_admin() {
+		let (status, body) = call(
+			Request::get("/api/admin/v1/abuse/queue")
+				.header("user-agent", "test")
+				.body(Body::empty())
+				.unwrap(),
+		)
+		.await;
+		assert_eq!(status, StatusCode::UNAUTHORIZED);
+		assert_eq!(body["why"], "Platform admin privileges are required");
 	}
 
 	#[tokio::test]

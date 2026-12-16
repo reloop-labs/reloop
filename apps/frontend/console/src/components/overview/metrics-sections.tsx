@@ -6,11 +6,14 @@ import {
 } from "@fe/console/components/kit/section-card";
 
 import type { MetricTone } from "@fe/console/components/kit/stat-card";
+import type { AbuseQueueResponse } from "@fe/console/lib/abuse";
+import { adminGet } from "@fe/console/lib/admin-api";
 import { formatNumber } from "@fe/console/lib/format";
 import { cn } from "@reloop/ui/cn";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ReactElement } from "react";
+import useSWR from "swr";
 import type { OverviewAnalytics } from "./analytics-sections";
 import { Delta } from "./delta";
 import { type AnalyticsRange, formatRate, RANGE_LABEL } from "./format";
@@ -278,11 +281,24 @@ export function AbuseSection({
 	data: OverviewMetrics;
 }): ReactElement {
 	const a = data.abuse;
+	// Phishing/scam queue stats (counts only; limit 1 keeps the payload tiny).
+	// Hidden if the endpoint is unavailable so the grid keeps its 8 tiles.
+	const { data: queue } = useSWR<AbuseQueueResponse>(
+		["/abuse/queue", "overview-stats"],
+		() =>
+			adminGet<AbuseQueueResponse>("/abuse/queue", {
+				status: "open",
+				limit: 1,
+				offset: 0,
+			}),
+		{ shouldRetryOnError: false },
+	);
+	const q = queue?.stats;
 	return (
 		<SectionCard
 			title="Abuse & risk"
 			description={vsPrevious(data.range)}
-			action={<SectionLink href="/suspects">Suspects →</SectionLink>}
+			action={<SectionLink href="/abuse">Abuse queue</SectionLink>}
 		>
 			<MetricTileGrid className="grid-cols-2 md:grid-cols-4">
 				<MetricTile
@@ -348,6 +364,36 @@ export function AbuseSection({
 					href="/organizations?status=suspect"
 					hint="Not yet suspended"
 				/>
+				{q ? (
+					<>
+						<MetricTile
+							label="Abuse queue"
+							value={formatNumber(q.openOrgs)}
+							tone={q.openOrgs > 0 ? "warning" : "default"}
+							href="/abuse"
+							hint="Orgs with open phishing events"
+						/>
+						<MetricTile
+							label="Restricted for abuse"
+							value={formatNumber(q.restrictedOrgs)}
+							href="/abuse?status=restricted"
+							hint="Sending paused, customer notified"
+						/>
+						<MetricTile
+							label="Abuse events today"
+							value={formatNumber(q.eventsToday)}
+							href="/abuse?status=all"
+							hint="Phishing / scam detections"
+						/>
+						<MetricTile
+							label="Auto-restrictions today"
+							value={formatNumber(q.autoRestrictionsToday)}
+							tone={q.autoRestrictionsToday > 0 ? "warning" : "default"}
+							href="/abuse?status=restricted"
+							hint="Restricted without an admin"
+						/>
+					</>
+				) : null}
 			</MetricTileGrid>
 
 			<SubHeading

@@ -1,7 +1,9 @@
 //! One folder per route group (`routes/admin/<group>/` in TS). Each exposes
 //! `router()` and `Doc`, merged in `app.rs`; a group never imports another
-//! group's handlers (support's `hub` and `service` are the shared surface).
+//! group's handlers (support's `hub` and `service`, abuse's `rules` and `service`, and
+//! spam's risk scores are the shared surface).
 
+pub mod abuse;
 pub mod audit;
 pub mod credits;
 pub mod domains;

@@ -1,5 +1,10 @@
 "use client";
 
+import {
+	AbuseActionDrawer,
+	type AbuseActionKind,
+	useAbuseActionDrawer,
+} from "@fe/console/components/abuse/abuse-action-drawer";
 import { DetailError } from "@fe/console/components/kit/detail-error";
 import {
 	DetailLayout,
@@ -7,9 +12,10 @@ import {
 	useDetailTab,
 } from "@fe/console/components/kit/detail-layout";
 import { SuspectionDrawer } from "@fe/console/components/suspection-drawer";
+import { useOrgAbuseSummary } from "@fe/console/lib/abuse";
 import { Skeleton } from "@reloop/ui/skeleton";
 import { useParams } from "next/navigation";
-import { type ReactElement, useMemo, useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import {
 	ConvertPlanPanel,
 	DomainBlockPanel,
@@ -19,7 +25,11 @@ import {
 	TopupPanel,
 	UnblockSendingPanel,
 } from "./components/org-action-panels";
-import { SendingBlockBanner, SuspectBanner } from "./components/org-banners";
+import {
+	RestrictionBanner,
+	SendingBlockBanner,
+	SuspectBanner,
+} from "./components/org-banners";
 import {
 	OrgAvatar,
 	type OrgHeaderHandlers,
@@ -29,6 +39,7 @@ import {
 } from "./components/org-header";
 import { useOrgDetail, useOrgTabs } from "./hooks/use-org-detail";
 import { OrgSendingIps } from "./org-sending-ips";
+import { AbuseTab } from "./tabs/abuse";
 import { ApiKeysTab } from "./tabs/api-keys";
 import { AuditTab } from "./tabs/audit";
 import { DomainsTab } from "./tabs/domains";
@@ -80,7 +91,22 @@ export default function OrganizationDetailPage(): ReactElement {
 	const [blockMessage, setBlockMessage] = useState("");
 
 	const { data, isLoading, error, mutate } = useOrgDetail(orgId);
-	const orgTabs = useOrgTabs(data);
+	const { data: abuseSummary } = useOrgAbuseSummary(data);
+	const abuseDrawer = useAbuseActionDrawer();
+	const showAbuseDrawer = abuseDrawer.show;
+	const openAbuseAction = useCallback(
+		(kind: AbuseActionKind) => {
+			if (!data) return;
+			showAbuseDrawer({
+				kind,
+				organizationId: data.id,
+				name: data.name,
+				slug: data.slug,
+			});
+		},
+		[data, showAbuseDrawer],
+	);
+	const orgTabs = useOrgTabs(data, abuseSummary?.openEvents);
 	const tabs = useMemo<DetailTab[]>(
 		() => orgTabs.map((t) => ({ value: t.id, label: t.label, count: t.count })),
 		[orgTabs],
@@ -135,8 +161,15 @@ export default function OrganizationDetailPage(): ReactElement {
 			activeTab={activeTab}
 			onTabChange={setActiveTab}
 			beforeTabs={
-				data.isSuspect || data.sendingBlock ? (
+				data.isSuspect || data.sendingBlock || abuseSummary?.restricted ? (
 					<>
+						<RestrictionBanner
+							restriction={abuseSummary?.restricted}
+							onLift={() => openAbuseAction("lift")}
+							onReview={
+								tab === "abuse" ? undefined : () => setActiveTab("abuse")
+							}
+						/>
 						<SuspectBanner data={data} onEdit={() => setSuspectOpen(true)} />
 						<SendingBlockBanner
 							data={data}
@@ -178,6 +211,13 @@ export default function OrganizationDetailPage(): ReactElement {
 				{tab === "emails" ? <EmailsTab data={data} /> : null}
 				{tab === "webhooks" ? <WebhooksTab data={data} /> : null}
 				{tab === "support" ? <SupportTab data={data} /> : null}
+				{tab === "abuse" ? (
+					<AbuseTab
+						data={data}
+						summary={abuseSummary}
+						onAction={openAbuseAction}
+					/>
+				) : null}
 				{tab === "audit" ? <AuditTab data={data} /> : null}
 			</div>
 
@@ -222,6 +262,12 @@ export default function OrganizationDetailPage(): ReactElement {
 				onMessageChange={setBlockMessage}
 				onClose={() => setBlockTarget(null)}
 				mutate={mutate}
+			/>
+
+			<AbuseActionDrawer
+				target={abuseDrawer.target}
+				open={abuseDrawer.open}
+				onClose={abuseDrawer.close}
 			/>
 
 			<SuspectionDrawer

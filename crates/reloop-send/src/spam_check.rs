@@ -10,6 +10,17 @@
 //! Fail-open on Rspamd outages: a down scanner degrades to the internal
 //! scorer alone rather than taking down all mail.
 //!
+//! Link reputation ([`crate::link_reputation`]: Spamhaus DBL, Google Safe
+//! Browsing) runs alongside Rspamd on the sites the message links to. A
+//! listed link blocks the send. It is strong evidence (which the admin
+//! service escalates to an account restriction straight away) only for a
+//! phishing / malware listing in a message whose sender-controlled parts
+//! also point at phishing: a credential form, a form posting off-site, a
+//! look-alike From domain or a brand-spoofing display name. A listed link
+//! alone may be user content (a profile name, a comment) the customer's
+//! app echoes into its own notifications, so it blocks that message and
+//! goes to review instead.
+//!
 //! Env (same names as TS): `RSPAMD_OUTBOUND_BLOCK_SCORE` (15) and
 //! `RSPAMD_OUTBOUND_FLAG_SCORE` (6), read once; `RSPAMD_OUTBOUND_DISABLED`,
 //! `RSPAMD_URL`, `KUMOMTA_RSPAMD_URL` per call.
@@ -19,8 +30,9 @@ use std::{sync::LazyLock, time::Duration};
 use chrono::Utc;
 use serde_json::Value;
 
-use crate::outbound_abuse::{
-	AbuseInput, OutboundAbuseScore, OutboundAbuseSeverity, score_outbound_abuse,
+use crate::{
+	link_reputation::LinkReputation,
+	outbound_abuse::{AbuseInput, OutboundAbuseScore, OutboundAbuseSeverity, score_outbound_abuse},
 };
 
 /// `SpamVerdict`.
@@ -72,6 +84,10 @@ pub struct SpamCheckInput<'a> {
 	pub html: Option<&'a str>,
 	/// Full RFC 5322 message (SMTP path). Scanned as-is instead of rebuilt.
 	pub raw_message: Option<&'a str>,
+	/// The From header with its display name (`"Name <a@b.com>"`) when
+	/// `from` is only the envelope sender (SMTP). Read by the phishing
+	/// analysis (brand spoof, look-alike From); Rspamd still gets `from`.
+	pub header_from: Option<&'a str>,
 }
 
 /// `SpamCheckResult`.
@@ -84,15 +100,27 @@ pub struct SpamCheckResult {
 	pub internal: OutboundAbuseScore,
 	/// `None` when Rspamd was skipped, disabled, or unreachable.
 	pub rspamd: Option<RspamdResult>,
+	/// A credential form dressed up as a brand, or a phishing / malware
+	/// listed link next to a sender-controlled phishing signal. Always a
+	/// block.
+	pub strong_evidence: bool,
+	/// Machine codes from the phishing analysis and link reputation.
+	pub evidence: Vec<String>,
+	/// Unique http(s) URLs in the message, at most 50, without query or
+	/// fragment.
+	pub urls: Vec<String>,
 }
 
 /// `SpamCheckDeps`: `fetch` is the client; `rspamd_url` `None` means "not
 /// given" (use [`outbound_rspamd_url`]) and `Some(None)` disables the scan.
+/// `link_reputation` `None` means the process-wide
+/// [`LinkReputation::global`].
 #[derive(Clone, Copy)]
 pub struct SpamCheckDeps<'a> {
 	pub client: &'a reqwest::Client,
 	pub rspamd_url: Option<Option<&'a str>>,
 	pub timeout_ms: Option<u64>,
+	pub link_reputation: Option<&'a LinkReputation>,
 }
 
 impl<'a> SpamCheckDeps<'a> {
@@ -101,6 +129,7 @@ impl<'a> SpamCheckDeps<'a> {
 			client,
 			rspamd_url: None,
 			timeout_ms: None,
+			link_reputation: None,
 		}
 	}
 }
@@ -448,13 +477,52 @@ pub fn combine_spam_verdict(
 	(SpamVerdict::Allow, OutboundAbuseSeverity::None, Vec::new())
 }
 
+/// Evidence codes for parts of a message only its sender controls (user
+/// content echoed into a notification can't add a form or change From).
+const SENDER_SIGNALS: &[&str] = &[
+	"credential_form",
+	"external_form",
+	"lookalike_from",
+	"brand_spoof",
+];
+
+/// Folds link reputation into the internal score: a listing raises it to
+/// high (strong evidence only with a sender-controlled phishing signal,
+/// see the module docs), an "abused legit" listing to at least medium.
+fn apply_link_verdict(
+	internal: &mut OutboundAbuseScore,
+	links: crate::link_reputation::LinkVerdict,
+) {
+	let corroborated = internal
+		.evidence
+		.iter()
+		.any(|e| SENDER_SIGNALS.contains(&e.as_str()));
+	internal.evidence.extend(links.evidence);
+	let raised = if links.strong || links.listed {
+		if links.strong && corroborated {
+			internal.strong_evidence = true;
+		}
+		OutboundAbuseSeverity::High
+	} else if links.weak {
+		OutboundAbuseSeverity::Medium
+	} else {
+		return;
+	};
+	internal.severity = internal.severity.max(raised);
+	for reason in links.reasons {
+		if !internal.reasons.contains(&reason) {
+			internal.reasons.push(reason);
+		}
+	}
+}
+
 /// `checkOutboundSpam`.
 pub async fn check_outbound_spam(
 	input: &SpamCheckInput<'_>,
 	deps: SpamCheckDeps<'_>,
 ) -> SpamCheckResult {
-	let internal = score_outbound_abuse(&AbuseInput {
-		from: input.from,
+	let mut internal = score_outbound_abuse(&AbuseInput {
+		from: input.header_from.filter(|f| !f.is_empty()).or(input.from),
 		to: input.to.clone(),
 		cc: input.cc.clone(),
 		bcc: input.bcc.clone(),
@@ -462,29 +530,49 @@ pub async fn check_outbound_spam(
 		text: input.text,
 		html: input.html,
 	});
-	// Already a hard block — skip the network round-trip.
-	if internal.severity == OutboundAbuseSeverity::High {
-		let (verdict, severity, reasons) = combine_spam_verdict(&internal, None, *SPAM_THRESHOLDS);
-		return SpamCheckResult {
-			verdict,
-			severity,
-			reasons,
-			internal,
-			rspamd: None,
-		};
+	if internal.strong_evidence {
+		// The phishing analysis always scores this high; keep it so.
+		internal.severity = OutboundAbuseSeverity::High;
 	}
 
-	let message = match input.raw_message.filter(|m| !m.is_empty()) {
-		Some(raw) => raw.to_string(),
-		None => build_scan_message(input),
+	// Already a hard block: skip the Rspamd round-trip (link reputation
+	// still runs, it decides whether the evidence is strong).
+	let skip_rspamd = internal.severity == OutboundAbuseSeverity::High;
+	let rspamd = async {
+		if skip_rspamd {
+			return None;
+		}
+		let message = match input.raw_message.filter(|m| !m.is_empty()) {
+			Some(raw) => raw.to_string(),
+			None => build_scan_message(input),
+		};
+		scan_with_rspamd(&message, input.organization_id, input.from, deps).await
 	};
-	let rspamd = scan_with_rspamd(&message, input.organization_id, input.from, deps).await;
+	let links = async {
+		if internal.offsite_sites.is_empty() && internal.offsite_urls.is_empty() {
+			return crate::link_reputation::LinkVerdict::default();
+		}
+		// Built on first use (DNS resolver config, env keys).
+		let reputation: &LinkReputation = match deps.link_reputation {
+			Some(reputation) => reputation,
+			None => LinkReputation::global(),
+		};
+		reputation
+			.check(deps.client, &internal.offsite_sites, &internal.offsite_urls)
+			.await
+	};
+	let (rspamd, links) = tokio::join!(rspamd, links);
+	apply_link_verdict(&mut internal, links);
+
 	let (verdict, severity, reasons) =
 		combine_spam_verdict(&internal, rspamd.as_ref(), *SPAM_THRESHOLDS);
 	SpamCheckResult {
 		verdict,
 		severity,
 		reasons,
+		strong_evidence: internal.strong_evidence,
+		evidence: internal.evidence.clone(),
+		urls: internal.urls.clone(),
 		internal,
 		rspamd,
 	}
@@ -503,11 +591,7 @@ mod tests {
 	use super::*;
 
 	fn clean() -> OutboundAbuseScore {
-		OutboundAbuseScore {
-			severity: OutboundAbuseSeverity::None,
-			reasons: vec![],
-			phishing_token_count: 0,
-		}
+		OutboundAbuseScore::clean()
 	}
 
 	const THRESHOLDS: SpamThresholds = SpamThresholds {
@@ -616,7 +700,7 @@ mod tests {
 		let internal = OutboundAbuseScore {
 			severity: OutboundAbuseSeverity::High,
 			reasons: vec!["sms_gateway".into()],
-			phishing_token_count: 0,
+			..OutboundAbuseScore::clean()
 		};
 		let (verdict, _, reasons) = combine_spam_verdict(&internal, None, THRESHOLDS);
 		assert_eq!(verdict, SpamVerdict::Block);
@@ -628,7 +712,7 @@ mod tests {
 		let internal = OutboundAbuseScore {
 			severity: OutboundAbuseSeverity::Medium,
 			reasons: vec!["bulk_recipients".into()],
-			phishing_token_count: 0,
+			..OutboundAbuseScore::clean()
 		};
 		assert_eq!(
 			combine_spam_verdict(&internal, None, THRESHOLDS).0,
@@ -716,6 +800,7 @@ mod tests {
 				client: &client,
 				rspamd_url: Some(Some(&url)),
 				timeout_ms: None,
+				link_reputation: None,
 			},
 		)
 		.await
@@ -744,6 +829,7 @@ mod tests {
 			client: &client,
 			rspamd_url: Some(url),
 			timeout_ms: None,
+			link_reputation: None,
 		};
 		assert!(
 			scan_with_rspamd("raw", None, None, deps(Some(&url)))
@@ -785,6 +871,7 @@ mod tests {
 				client: &client,
 				rspamd_url: Some(Some(&url)),
 				timeout_ms: None,
+				link_reputation: None,
 			},
 		)
 		.await;
@@ -814,6 +901,7 @@ mod tests {
 				client: &client,
 				rspamd_url: Some(Some(&url)),
 				timeout_ms: None,
+				link_reputation: None,
 			},
 		)
 		.await;
@@ -852,5 +940,180 @@ mod tests {
 		assert_eq!(js_number(""), 0.0);
 		assert!(js_number("abc").is_nan());
 		assert_eq!(js_number("0x10"), 16.0);
+	}
+
+	fn phish_listing() -> crate::link_reputation::LinkVerdict {
+		crate::link_reputation::LinkVerdict {
+			evidence: vec!["dbl_link:evil.xyz:phish".into()],
+			strong: true,
+			listed: false,
+			weak: false,
+			reasons: vec!["phish:dbl_link".into()],
+		}
+	}
+
+	#[test]
+	fn link_listings_raise_the_score() {
+		// A listed link alone (user content echoed into a notification)
+		// blocks the message but is not strong evidence.
+		let mut internal = clean();
+		apply_link_verdict(&mut internal, phish_listing());
+		assert_eq!(internal.severity, OutboundAbuseSeverity::High);
+		assert!(!internal.strong_evidence);
+		assert_eq!(internal.reasons, vec!["phish:dbl_link".to_string()]);
+		assert_eq!(
+			combine_spam_verdict(&internal, None, THRESHOLDS).0,
+			SpamVerdict::Block
+		);
+
+		// With a sender-controlled signal it is.
+		let mut spoofed = OutboundAbuseScore {
+			evidence: vec!["brand_spoof".into()],
+			..clean()
+		};
+		apply_link_verdict(&mut spoofed, phish_listing());
+		assert!(spoofed.strong_evidence);
+		// User-reachable signals (phrases, look-alike links) are not enough.
+		let mut lure = OutboundAbuseScore {
+			evidence: vec![
+				"phrase:verify_account".into(),
+				"lookalike_link:paypa1.com".into(),
+			],
+			..clean()
+		};
+		apply_link_verdict(&mut lure, phish_listing());
+		assert!(!lure.strong_evidence);
+
+		// A spam listing blocks, never strong.
+		let mut spam = OutboundAbuseScore {
+			evidence: vec!["credential_form".into()],
+			..clean()
+		};
+		apply_link_verdict(
+			&mut spam,
+			crate::link_reputation::LinkVerdict {
+				evidence: vec!["dbl_link:spammy.biz:spam".into()],
+				strong: false,
+				listed: true,
+				weak: false,
+				reasons: vec!["phish:dbl_link".into()],
+			},
+		);
+		assert_eq!(spam.severity, OutboundAbuseSeverity::High);
+		assert!(!spam.strong_evidence);
+
+		let mut weak = clean();
+		apply_link_verdict(
+			&mut weak,
+			crate::link_reputation::LinkVerdict {
+				evidence: vec!["dbl_link:site.org:abused_phish".into()],
+				strong: false,
+				listed: false,
+				weak: true,
+				reasons: vec!["phish:dbl_abused_link".into()],
+			},
+		);
+		assert_eq!(weak.severity, OutboundAbuseSeverity::Medium);
+		assert!(!weak.strong_evidence);
+
+		let mut nothing = clean();
+		apply_link_verdict(&mut nothing, crate::link_reputation::LinkVerdict::default());
+		assert_eq!(nothing, clean());
+	}
+
+	#[tokio::test]
+	async fn a_safe_browsing_match_blocks_and_is_strong_only_with_a_sender_signal() {
+		let (url, _) = fake_rspamd(
+			serde_json::json!({ "score": 0, "action": "no action", "symbols": {} }),
+			200,
+		)
+		.await;
+		let (sb, _) = fake_rspamd(
+			serde_json::json!({ "matches": [{
+				"threatType": "MALWARE",
+				"threat": { "url": "https://evil.example.net/x" }
+			}]}),
+			200,
+		)
+		.await;
+		let reputation = LinkReputation::safe_browsing_only("k", &sb);
+		let client = reqwest::Client::new();
+		let check = |from: &'static str| {
+			let client = client.clone();
+			let url = url.clone();
+			let reputation = &reputation;
+			async move {
+				check_outbound_spam(
+					&SpamCheckInput {
+						from: Some(from),
+						to: vec!["c@d.com"],
+						subject: Some("Update"),
+						text: Some(
+							"Get it at https://evil.example.net/x?t=secret and https://acme.com/",
+						),
+						..Default::default()
+					},
+					SpamCheckDeps {
+						client: &client,
+						rspamd_url: Some(Some(&url)),
+						timeout_ms: None,
+						link_reputation: Some(reputation),
+					},
+				)
+				.await
+			}
+		};
+		// The listed link could be user content: blocked, not strong.
+		let r = check("Acme <a@acme.com>").await;
+		assert_eq!(r.verdict, SpamVerdict::Block);
+		assert_eq!(r.severity, OutboundAbuseSeverity::High);
+		assert!(!r.strong_evidence);
+		assert!(r.reasons.contains(&"phish:safe_browsing".to_string()));
+		assert!(
+			r.evidence
+				.contains(&"safe_browsing:evil.example.net:malware".to_string())
+		);
+		assert_eq!(
+			r.urls,
+			vec![
+				"https://evil.example.net/x".to_string(),
+				"https://acme.com/".to_string()
+			]
+		);
+		// A brand-spoofing sender with the same link is strong.
+		let r = check("PayPal Support <a@acme.com>").await;
+		assert_eq!(r.verdict, SpamVerdict::Block);
+		assert!(r.strong_evidence);
+	}
+
+	#[tokio::test]
+	async fn clean_mail_with_links_is_allowed_when_reputation_is_clean() {
+		let (url, _) = fake_rspamd(
+			serde_json::json!({ "score": 1, "action": "no action", "symbols": {} }),
+			200,
+		)
+		.await;
+		let (sb, _) = fake_rspamd(serde_json::json!({}), 200).await;
+		let reputation = LinkReputation::safe_browsing_only("k", &sb);
+		let client = reqwest::Client::new();
+		let r = check_outbound_spam(
+			&SpamCheckInput {
+				from: Some("Acme <no-reply@acme.com>"),
+				to: vec!["c@d.com"],
+				subject: Some("Reset your password"),
+				html: Some(r#"<a href="https://acme.com/login/reset?t=1">Reset password</a> <a href="https://docs.other.org/">Help</a>"#),
+				..Default::default()
+			},
+			SpamCheckDeps {
+				client: &client,
+				rspamd_url: Some(Some(&url)),
+				timeout_ms: None,
+				link_reputation: Some(&reputation),
+			},
+		)
+		.await;
+		assert_eq!(r.verdict, SpamVerdict::Allow);
+		assert!(!r.strong_evidence);
+		assert!(r.reasons.is_empty());
 	}
 }

@@ -12,8 +12,10 @@
 //! Operators can tune behaviour with env vars, read as in TS:
 //!  `ALLOW_NON_LATIN_SUBJECTS=true` → skip script detection (once)
 //!  `ALLOW_NON_LATIN_SUBJECT_ORGS=org1,org2` → skip it for these orgs (per call)
-//!  `BRAND_BLOCKLIST=name1,name2` → append to brand blocklist (once)
-//!  `BLOCKED_DOMAINS=evil.com,...` → append to domain blocklist (once)
+//!  `BRAND_BLOCKLIST=name1,name2` → append to brand blocklist (once,
+//!  `reloop_send::content_guard`)
+//!  `BLOCKED_DOMAINS=evil.com,...` → append to domain blocklist (once,
+//!  `reloop_send::content_guard`)
 //!  `ALLOW_CROSS_DOMAIN_REPLY_TO=true` → skip the Reply-To check (once)
 //!
 //! JS string semantics kept: lengths are UTF-16 code units, `trim` is JS
@@ -57,16 +59,6 @@ pub struct OutboundInput<'a> {
 
 fn env_is_true(name: &str) -> bool {
 	std::env::var(name).is_ok_and(|v| v == "true")
-}
-
-/// `(process.env.X ?? "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean)`.
-fn env_list_lower(name: &str) -> Vec<String> {
-	std::env::var(name)
-		.unwrap_or_default()
-		.split(',')
-		.map(|s| js_trim(s).to_lowercase())
-		.filter(|s| !s.is_empty())
-		.collect()
 }
 
 /// JS `Math.round` for non-negative values.
@@ -173,183 +165,8 @@ fn check_subject_script(subject: &str) -> Result<(), ApiError> {
 
 // ─── 3. Display-name brand-spoof blocklist ───────────────────────────────
 
-const DEFAULT_BRANDS: &[&str] = &[
-	// Payment / fintech
-	"paypal",
-	"stripe",
-	"square",
-	"venmo",
-	"cashapp",
-	"zelle",
-	"mastercard",
-	"visa",
-	"american express",
-	"amex",
-	"binance",
-	"coinbase",
-	"kraken",
-	// Russian-language targets (this attack)
-	"yandex",
-	"sberbank",
-	"tinkoff",
-	"vk",
-	"gosuslugi",
-	// Big tech
-	"apple",
-	"google",
-	"microsoft",
-	"amazon",
-	"meta",
-	"facebook",
-	"instagram",
-	"twitter",
-	"whatsapp",
-	// Banks
-	"chase",
-	"bank of america",
-	"wells fargo",
-	"citibank",
-	"hsbc",
-	"barclays",
-	"halifax",
-	"natwest",
-	"santander",
-	// E-commerce / logistics
-	"ebay",
-	"aliexpress",
-	"fedex",
-	"ups",
-	"dhl",
-	"usps",
-	"royal mail",
-	// Government / trust signals
-	"irs",
-	"hmrc",
-	"gov.uk",
-	// Generic words like "support", "billing" or "security" are deliberately
-	// NOT here: senders legitimately use "Support <support@theirdomain.com>".
-	// Spoofs such as "PayPal Support" are still caught by the brand itself.
-];
-
-struct Brand {
-	name: String,
-	/// `brand.replace(/[^a-z0-9]/g, "")`.
-	label: String,
-	/// `new RegExp(`\\b${escapeRegExp(brand)}\\b`, "i")`.
-	pattern: Regex,
-}
-
-/// `BRAND_BLOCKLIST`: defaults plus `BRAND_BLOCKLIST` (read once).
-static BRAND_BLOCKLIST: LazyLock<Vec<Brand>> = LazyLock::new(|| {
-	DEFAULT_BRANDS
-		.iter()
-		.map(|b| b.to_string())
-		.chain(env_list_lower("BRAND_BLOCKLIST"))
-		.filter_map(|name| {
-			let pattern = brand_pattern(&name)?;
-			let label = name
-				.chars()
-				.filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
-				.collect();
-			Some(Brand {
-				name,
-				label,
-				pattern,
-			})
-		})
-		.collect()
-});
-
-/// A JS non-`u` regex `\b<brand>\b` with the `i` flag: `\b` is an ASCII
-/// word boundary, ASCII letters match either case, and other characters
-/// fold the way JS `toUpperCase` canonicalization does (never onto ASCII).
-fn brand_pattern(brand: &str) -> Option<Regex> {
-	let mut pattern = String::from(r"(?-u:\b)");
-	for c in brand.chars() {
-		if c.is_ascii_alphabetic() {
-			pattern.push_str(&format!(
-				"[{}{}]",
-				c.to_ascii_lowercase(),
-				c.to_ascii_uppercase()
-			));
-		} else if c.is_ascii() {
-			pattern.push_str(&regex::escape(&c.to_string()));
-		} else {
-			let upper: Vec<char> = c.to_uppercase().collect();
-			let lower: Vec<char> = c.to_lowercase().collect();
-			let mut alts: Vec<char> = vec![c];
-			for variant in [upper, lower] {
-				if let [single] = variant[..]
-					&& !single.is_ascii()
-					&& !alts.contains(&single)
-				{
-					alts.push(single);
-				}
-			}
-			pattern.push('[');
-			for alt in alts {
-				pattern.push_str(&regex::escape(&alt.to_string()));
-			}
-			pattern.push(']');
-		}
-	}
-	pattern.push_str(r"(?-u:\b)");
-	Regex::new(&pattern).ok()
-}
-
-static DISPLAY_NAME: LazyLock<Regex> = LazyLock::new(|| {
-	// `/^(.+?)\s*<[^>]+>\s*$/`: `.` excludes JS line terminators.
-	Regex::new(&format!(
-		r"^([^\n\r\x{{2028}}\x{{2029}}]+?)[{JS_WS}]*<[^>]+>[{JS_WS}]*$"
-	))
-	.expect("valid regex")
-});
-static EDGE_QUOTES: LazyLock<Regex> =
-	LazyLock::new(|| Regex::new(r#"^['"]+|['"]+$"#).expect("valid regex"));
-
-fn extract_display_name(from: &str) -> String {
-	let Some(name) = DISPLAY_NAME.captures(from).and_then(|c| c.get(1)) else {
-		return String::new();
-	};
-	if name.as_str().is_empty() {
-		return String::new();
-	}
-	EDGE_QUOTES
-		.replace_all(js_trim(name.as_str()), "")
-		.into_owned()
-}
-
-/// `assertDisplayNameNotSpoofed`.
-pub fn assert_display_name_not_spoofed(from: &str) -> Result<(), ApiError> {
-	let display_name = extract_display_name(from);
-	if display_name.is_empty() {
-		return Ok(()); // bare address — nothing to check
-	}
-	// A brand sending from its own (verified) domain is not a spoof.
-	// Compare whole domain labels so "startups.io" doesn't whitelist "ups".
-	let domain = extract_domain(from);
-	let sender_labels: HashSet<&str> = domain.split(['.', '-']).filter(|l| !l.is_empty()).collect();
-
-	for brand in BRAND_BLOCKLIST.iter() {
-		if sender_labels.contains(brand.label.as_str()) {
-			continue;
-		}
-		// Word-boundary match: "PayPal Support" is blocked, but
-		// "pranavkp.me via Reloop" must NOT match brand "vk",
-		// and "Pineapple Inc" must NOT match brand "apple".
-		if brand.pattern.is_match(&display_name) {
-			return Err(ApiError::new(400, "Sender display name not permitted")
-				.why(format!(
-					"The display name \"{display_name}\" resembles the protected brand \"{}\"",
-					brand.name
-				))
-				.fix(
-					"Use your own brand name in the From display name, not the name of a third-party service",
-				));
-		}
-	}
-	Ok(())
-}
+// Shared with SMTP submissions (`reloop_send::content_guard`), same texts.
+pub use reloop_send::content_guard::assert_display_name_not_spoofed;
 
 // ─── 3b. Exactly one From address ────────────────────────────────────────
 
@@ -394,89 +211,8 @@ pub fn assert_single_from_address(from: &str) -> Result<(), ApiError> {
 
 // ─── 4. URL shortener + domain blocklist ─────────────────────────────────
 
-/// Known URL-shortening / link-obfuscation services used by phishers.
-const SHORTENER_DOMAINS: &[&str] = &[
-	// This attack
-	"lix.li",
-	"clck.ru", // Yandex short links
-	"vk.cc",
-	// Common shorteners abused in phishing
-	"bit.ly",
-	"tinyurl.com",
-	"t.co",
-	"goo.gl",
-	"ow.ly",
-	"is.gd",
-	"buff.ly",
-	"rb.gy",
-	"cutt.ly",
-	"short.io",
-	"tiny.cc",
-	"t2m.io",
-	"shorte.st",
-	"adf.ly",
-	"bc.vc",
-	"q.gs",
-	"viralurl.com",
-	// Telegram redirect
-	"t.me",
-	"telegram.me",
-];
-
-/// `BLOCKED_DOMAINS` env (read once).
-static BLOCKED_DOMAINS_SET: LazyLock<HashSet<String>> =
-	LazyLock::new(|| env_list_lower("BLOCKED_DOMAINS").into_iter().collect());
-
-/// `/https?:\/\/[^\s"'<>)\]]+/gi`.
-static URL_RE: LazyLock<Regex> = LazyLock::new(|| {
-	Regex::new(&format!(r#"[hH][tT][tT][pP][sS]?://[^{JS_WS}"'<>)\]]+"#)).expect("valid regex")
-});
-
-/// `extractUrls`: all http(s) URLs in `content`.
-pub fn extract_urls(content: &str) -> Vec<&str> {
-	URL_RE.find_iter(content).map(|m| m.as_str()).collect()
-}
-
-/// `extractHostname`: `new URL(url).hostname`, lowercased, `www.` removed;
-/// empty when the URL does not parse.
-pub fn extract_hostname(url: &str) -> String {
-	reqwest::Url::parse(url)
-		.ok()
-		.and_then(|u| u.host_str().map(str::to_lowercase))
-		.map(|host| {
-			host.strip_prefix("www.")
-				.map(str::to_string)
-				.unwrap_or(host)
-		})
-		.unwrap_or_default()
-}
-
-/// `assertUrlsNotBlocked`: no URL in the html or text body may point to a
-/// known shortener or a blocklisted domain.
-pub fn assert_urls_not_blocked(html: Option<&str>, text: Option<&str>) -> Result<(), ApiError> {
-	let content = format!("{} {}", html.unwrap_or(""), text.unwrap_or(""));
-	for url in extract_urls(&content) {
-		let hostname = extract_hostname(url);
-		if hostname.is_empty() {
-			continue;
-		}
-		if SHORTENER_DOMAINS.contains(&hostname.as_str()) {
-			return Err(ApiError::new(400, "Disallowed URL in email body")
-				.why(format!(
-					"The URL \"{url}\" uses a link-shortening service (\"{hostname}\") which is not permitted"
-				))
-				.fix("Replace shortened links with the full destination URL"));
-		}
-		if BLOCKED_DOMAINS_SET.contains(&hostname) {
-			return Err(ApiError::new(400, "Disallowed URL in email body")
-				.why(format!(
-					"The URL \"{url}\" links to a blocked domain (\"{hostname}\")"
-				))
-				.fix("Remove links to this domain from your email content"));
-		}
-	}
-	Ok(())
-}
+// Shared with SMTP submissions (`reloop_send::content_guard`), same texts.
+pub use reloop_send::content_guard::{assert_urls_not_blocked, extract_hostname};
 
 // ─── 5. Custom header sanitization ───────────────────────────────────────
 

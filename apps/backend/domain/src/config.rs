@@ -8,6 +8,11 @@
 //! (`reloop_dns::verify`, `reloop_dns::resolver`, DBL check),
 //! `UNDELIVERABLE_RECIPIENT_DOMAINS`, `PAST_DUE_GRACE_DAYS`, `RSPAMD_URL`,
 //! `KUMOMTA_RSPAMD_URL`, `RSPAMD_OUTBOUND_*` (send gates),
+//! `SMTP_CONTENT_GUARD` (`shadow` default, `enforce`: the API's display-name
+//! and URL blocklist on SMTP mail, read in `routes::mta::log_incoming`),
+//! `GOOGLE_SAFE_BROWSING_KEY`, `LINK_REPUTATION_DISABLED`
+//! (`reloop_send::link_reputation`, with `DNSBL_RESOLVERS` /
+//! `SPAMHAUS_DQS_KEY` for the link DBL lookups),
 //! `SSRF_ALLOW_PRIVATE`, `TRUSTED_PROXY_HOPS`, `TRUST_CLOUDFLARE_HEADERS`,
 //! `API_RATE_LIMIT_*`, `OTEL_EXPORTER_OTLP_*`.
 

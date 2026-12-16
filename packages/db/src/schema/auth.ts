@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
 	boolean,
 	index,
@@ -121,8 +121,23 @@ export const organization = pgTable(
 		suspectSeverity: text("suspect_severity"),
 		suspectCategory: text("suspect_category"),
 		suspectUpdatedAt: timestamp("suspect_updated_at"),
+		/** Set while sending is paused for abuse (phishing / scams). Restricting
+		 * also sets `status = 'suspended'`; lifting clears all four. */
+		restrictedAt: timestamp("restricted_at", { withTimezone: true }),
+		/** `auto` (abuse escalation) or the platform admin's user id. */
+		restrictedBy: text("restricted_by"),
+		/** Internal reason, shown to platform admins only. */
+		restrictionReason: text("restriction_reason"),
+		/** Shown to the customer in the dashboard and the restriction email. */
+		restrictionMessage: text("restriction_message"),
 	},
-	(table) => [index("organization_isSuspect_idx").on(table.isSuspect)],
+	(table) => [
+		index("organization_isSuspect_idx").on(table.isSuspect),
+		// The abuse queue's "restricted" tab; almost every row is NULL.
+		index("organization_restricted_at_idx")
+			.on(table.restrictedAt)
+			.where(sql`${table.restrictedAt} IS NOT NULL`),
+	],
 );
 
 export const member = pgTable(

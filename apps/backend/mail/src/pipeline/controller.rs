@@ -3,11 +3,11 @@
 //! single send, in the TS order.
 
 use reloop_send::{
+	abuse_event::{AbuseMessage, AbuseSource, AbuseSuspected},
 	ensure_sending_domain_verified::SendingDomainDnsResult,
 	sender_gate::{SenderBlock, find_sender_block},
 };
 use reloop_service::bus::events;
-use serde_json::json;
 
 use super::{SendContext, db};
 use crate::{
@@ -295,17 +295,27 @@ async fn guarded_send(
 		},
 	)
 	.await?;
-	if abuse.severity != Severity::None {
-		let event = json!({
-			"organizationId": organization_id,
-			"fromEmail": body.from,
-			"subject": body.subject,
-			"recipientCount": body.recipient_count(),
-			"severity": abuse.severity.as_str(),
-			"reasons": abuse.reasons,
-			"action": if abuse.severity == Severity::High { "blocked" } else { "allowed" },
-			"timestamp": now_iso(),
-		});
+	let event = AbuseSuspected::from_scan(
+		AbuseMessage {
+			organization_id,
+			from_email: &body.from,
+			subject: &body.subject,
+			recipient_count: body.recipient_count(),
+			text: body.text.as_deref(),
+			html: body.html.as_deref(),
+			source: AbuseSource::Api,
+			timestamp: now_iso(),
+		},
+		&abuse.result,
+	);
+	if let Some(event) = event {
+		if abuse.result.strong_evidence {
+			tracing::warn!(
+				organization_id,
+				evidence = ?abuse.result.evidence,
+				"Strong phishing evidence: send blocked"
+			);
+		}
 		if let Err(error) = state.bus.publish(events::ABUSE_SUSPECTED, &event).await {
 			tracing::warn!(
 				organization_id,

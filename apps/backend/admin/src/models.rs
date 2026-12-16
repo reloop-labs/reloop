@@ -5,7 +5,7 @@
 //! Field names are camelCase (`#[serde(rename_all = "camelCase")]`) so the
 //! JSON matches the TS service byte for byte.
 
-use chrono::{NaiveDateTime, SecondsFormat};
+use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use utoipa::ToSchema;
 
@@ -28,6 +28,28 @@ pub fn ts_opt<S: Serializer>(
 ) -> Result<S::Ok, S::Error> {
 	match value {
 		Some(value) => serializer.serialize_str(&iso(value)),
+		None => serializer.serialize_none(),
+	}
+}
+
+/// `Date.toISOString()` for a `timestamptz` column.
+pub fn iso_utc(value: &DateTime<Utc>) -> String {
+	value.to_rfc3339_opts(SecondsFormat::Millis, true)
+}
+
+/// `#[serde(serialize_with = "crate::models::ts_utc")]` on a `DateTime<Utc>`.
+pub fn ts_utc<S: Serializer>(value: &DateTime<Utc>, serializer: S) -> Result<S::Ok, S::Error> {
+	serializer.serialize_str(&iso_utc(value))
+}
+
+/// `#[serde(serialize_with = "crate::models::ts_utc_opt")]` on an
+/// `Option<DateTime<Utc>>` (`null` when absent).
+pub fn ts_utc_opt<S: Serializer>(
+	value: &Option<DateTime<Utc>>,
+	serializer: S,
+) -> Result<S::Ok, S::Error> {
+	match value {
+		Some(value) => serializer.serialize_str(&iso_utc(value)),
 		None => serializer.serialize_none(),
 	}
 }
