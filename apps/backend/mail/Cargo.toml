@@ -1,6 +1,6 @@
 [package]
 name = "be-mail"
-version = "2.0.0"
+version = "2.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop mail service: the send API (single, batch, resend), its guards, quota and KumoMTA injection, and open/click tracking."

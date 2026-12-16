@@ -1,4 +1,6 @@
-FROM ghcr.io/kumocorp/kumomta:latest
+# Pinned: a new KumoMTA release can change config rules (2026.12.14 made
+# define_spool require kind), so upgrade on purpose and test first.
+FROM ghcr.io/kumocorp/kumomta:2026.12.14-73ab3827
 
 # Upgrade base packages so libbrotli (used by curl and certbot) picks up the
 # distro fix for CVE-2026-111497 instead of whatever the base image shipped.

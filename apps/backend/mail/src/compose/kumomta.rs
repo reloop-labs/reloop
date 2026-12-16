@@ -685,7 +685,7 @@ mod tests {
 		let updates = deps.updates.lock().unwrap();
 		assert!(matches!(
 			&updates[0],
-			LogFailureUpdate::Failed { error_message, .. } if error_message == "Failed to transmit email"
+			LogFailureUpdate::Failed { error_message, .. } if error_message == "Failed to transmit email. KumoMTA server rejected the request with status 503: unavailable"
 		));
 		let published = deps.published.lock().unwrap();
 		assert_eq!(published.len(), 1);

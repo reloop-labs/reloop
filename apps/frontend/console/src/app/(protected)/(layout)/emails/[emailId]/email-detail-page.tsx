@@ -139,6 +139,20 @@ function formatTimelineDate(timestamp?: string | Date | null): string | null {
 
 function classifyError(msg: string) {
 	const m = msg.toLowerCase();
+	if (m.startsWith("outcome_unknown:")) {
+		return {
+			category: "Delivery Status Unknown",
+			summary:
+				"KumoMTA may have accepted this email but never confirmed it; delivery events will settle it.",
+		};
+	}
+	if (m.includes("failed to transmit email")) {
+		return {
+			category: "Not Sent",
+			summary:
+				"KumoMTA refused or could not take the inject, so the email was never sent.",
+		};
+	}
 	if (
 		m.includes("535") ||
 		m.includes("authentication") ||
@@ -367,7 +381,8 @@ function DeliveryTimeline({
 }) {
 	const events = email?.events ?? [];
 	const isFailed = Boolean(
-		email?.errorMessage ||
+		(email?.errorMessage &&
+			!email.errorMessage.startsWith("outcome_unknown:")) ||
 			email?.failedAt ||
 			events.some(
 				(e) =>
@@ -597,6 +612,31 @@ export default function EmailDetailPage() {
 			toast.error("Failed to download EML file");
 		}
 	};
+
+	// Latest deferral while the email is still in flight: the recipient's
+	// server answered with a temporary error and KumoMTA is retrying.
+	const deferral = useMemo(() => {
+		const status = email?.status?.toLowerCase();
+		if (email?.errorMessage || (status !== "sent" && status !== "pending")) {
+			return null;
+		}
+		const events = [...(email?.events ?? [])].sort(
+			(a, b) =>
+				new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+		);
+		const latest = events[events.length - 1];
+		if (latest?.type !== "deferred") return null;
+		const meta = (latest.metadata ?? {}) as {
+			response?: { code?: number | null; content?: string | null } | null;
+		};
+		return {
+			at: new Date(latest.createdAt),
+			response: [meta.response?.code, meta.response?.content]
+				.filter(Boolean)
+				.join(" "),
+			attempts: events.filter((e) => e.type === "deferred").length,
+		};
+	}, [email?.status, email?.errorMessage, email?.events]);
 
 	const errorDiagnostic = useMemo(() => {
 		if (!email?.errorMessage) return null;
@@ -985,6 +1025,37 @@ export default function EmailDetailPage() {
 				<section>
 					<DeliveryTimeline email={email} isLoading={isLoading} />
 				</section>
+
+				{/* Delivery delayed callout */}
+				{!isLoading && deferral ? (
+					<section>
+						<div className="overflow-hidden rounded-2xl border border-warning-light/40 bg-warning-lighter/30 dark:bg-warning-lighter/10">
+							<div className="flex items-center gap-2.5 px-3.5 py-2.5 text-paragraph-sm">
+								<Icon
+									name="clock"
+									className="h-4 w-4 shrink-0 text-warning-base"
+								/>
+								<span className="font-semibold text-warning-base">
+									Delivery delayed
+								</span>
+								<span className="text-stroke-sub-300">|</span>
+								<span className="truncate font-medium text-text-sub-600">
+									Recipient server deferred it; KumoMTA is retrying (
+									{deferral.attempts} attempt
+									{deferral.attempts === 1 ? "" : "s"}, last{" "}
+									{deferral.at.toLocaleString()}).
+								</span>
+							</div>
+							{deferral.response ? (
+								<div className="border-warning-light/20 border-t bg-bg-weak-50/30 p-3.5 dark:bg-bg-weak-50/5">
+									<pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-text-sub-600 text-xs leading-relaxed">
+										{deferral.response}
+									</pre>
+								</div>
+							) : null}
+						</div>
+					</section>
+				) : null}
 
 				{/* Error callout */}
 				{!isLoading && email?.errorMessage ? (

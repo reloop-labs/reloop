@@ -34,6 +34,34 @@ interface ErrorClassification {
 function classifyError(msg: string): ErrorClassification {
 	const m = msg.toLowerCase();
 
+	// The send was accepted but Reloop's mail server never confirmed it.
+	if (m.startsWith("outcome_unknown:")) {
+		return {
+			category: "Delivery Status Unknown",
+			summary:
+				"The mail server may have accepted this email, but never confirmed it.",
+			fixes: [
+				"Wait a few minutes: the status updates if it was delivered",
+				"Check with the recipient before resending",
+				"Resend only if it never arrives",
+			],
+		};
+	}
+
+	// Reloop's own mail server refused or could not take the message.
+	if (m.includes("failed to transmit email")) {
+		return {
+			category: "Not Sent",
+			summary:
+				"Reloop's mail server could not accept this email, so it was never sent.",
+			fixes: [
+				"Resend the email",
+				"Wait a few minutes and resend if it keeps failing",
+				"Contact support with this email's ID",
+			],
+		};
+	}
+
 	// SMTP authentication / credential issues
 	if (
 		m.includes("535") ||
@@ -420,6 +448,7 @@ function ErrorDetailsPanel({
 	isResending?: boolean;
 }) {
 	const { summary } = classifyError(errorMessage);
+	const outcomeUnknown = errorMessage.startsWith("outcome_unknown:");
 
 	return (
 		<section>
@@ -432,7 +461,7 @@ function ErrorDetailsPanel({
 							className="h-4 w-4 flex-shrink-0 text-error-base"
 						/>
 						<span className="flex-shrink-0 font-semibold text-error-base">
-							Delivery Failed
+							{outcomeUnknown ? "Delivery status unknown" : "Delivery Failed"}
 						</span>
 						<span className="flex-shrink-0 text-stroke-sub-300 dark:text-stroke-sub-300/40">
 							|
@@ -475,6 +504,80 @@ function ErrorDetailsPanel({
 	);
 }
 
+/** Statuses that still wait on the recipient's server. */
+const IN_FLIGHT_STATUSES = new Set(["pending", "sent"]);
+
+/**
+ * The latest deferral while the email is still in flight: the recipient's
+ * server answered with a temporary error and the mail server is retrying.
+ * Without this the email only shows "Sent", with no reason.
+ */
+function latestDeferral(
+	status: string | undefined,
+	rows: SmtpDetailRow[],
+): SmtpDetailRow | null {
+	if (!status || !IN_FLIGHT_STATUSES.has(status.toLowerCase())) return null;
+	const latest = [...rows].sort(
+		(a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
+	)[rows.length - 1];
+	return latest?.type === "deferred" ? latest : null;
+}
+
+function DeliveryDelayedPanel({
+	row,
+	attempts,
+	onDetails,
+}: {
+	row: SmtpDetailRow;
+	attempts: number;
+	onDetails: () => void;
+}) {
+	const response = [row.code, row.content].filter(Boolean).join(" ");
+	return (
+		<section>
+			<div className="overflow-hidden rounded-2xl border border-warning-light/40 bg-warning-lighter/30 dark:bg-warning-lighter/10">
+				<div className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-paragraph-sm">
+					<div className="flex min-w-0 items-center gap-2.5">
+						<Icon
+							name="clock"
+							className="h-4 w-4 flex-shrink-0 text-warning-base"
+						/>
+						<span className="flex-shrink-0 font-semibold text-warning-base">
+							Delivery delayed
+						</span>
+						<span className="flex-shrink-0 text-stroke-sub-300 dark:text-stroke-sub-300/40">
+							|
+						</span>
+						<span className="truncate font-medium text-text-sub-600">
+							The recipient's server asked us to try again later. Retrying
+							automatically
+							{attempts > 1 ? ` (${attempts} attempts so far)` : ""}.
+						</span>
+					</div>
+					<Button.Root
+						size="xsmall"
+						variant="neutral"
+						mode="stroke"
+						onClick={onDetails}
+						className="h-7 shrink-0 rounded-lg px-2.5 font-medium text-[12px]"
+					>
+						Details
+					</Button.Root>
+				</div>
+				<div className="border-warning-light/20 border-t bg-bg-weak-50/30 p-3.5 text-text-sub-600 text-xs leading-relaxed dark:bg-bg-weak-50/5">
+					{response ? (
+						<pre className="mb-2 overflow-x-auto whitespace-pre-wrap break-all font-mono">
+							{response}
+						</pre>
+					) : null}
+					If it still can't be delivered when the retry window ends, the email
+					is marked failed with the reason.
+				</div>
+			</div>
+		</section>
+	);
+}
+
 export const EmailDetail = ({
 	email,
 	isLoading,
@@ -490,6 +593,11 @@ export const EmailDetail = ({
 	const [smtpRowId, setSmtpRowId] = useQueryState("id", { history: "replace" });
 
 	const smtpRows = useMemo(() => buildSmtpRows(email?.events), [email?.events]);
+	const deferral = useMemo(
+		() => latestDeferral(email?.status, smtpRows),
+		[email?.status, smtpRows],
+	);
+	const deferralCount = smtpRows.filter((r) => r.type === "deferred").length;
 
 	const deliveredSummaryRow = useMemo<SmtpDetailRow | null>(
 		() =>
@@ -881,6 +989,14 @@ export const EmailDetail = ({
 					}
 				/>
 			</section>
+
+			{!isLoading && deferral && !email?.errorMessage && (
+				<DeliveryDelayedPanel
+					row={deferral}
+					attempts={deferralCount}
+					onDetails={() => openSmtpDetail(deferral)}
+				/>
+			)}
 
 			{!isLoading && email?.errorMessage && (
 				<ErrorDetailsPanel

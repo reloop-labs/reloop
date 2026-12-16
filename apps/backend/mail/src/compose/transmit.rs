@@ -120,12 +120,36 @@ impl FailureDeps for StateFailureDeps<'_> {
 	}
 }
 
-/// `error instanceof Error ? error.message : String(error)`.
+/// Longest stored reason; KumoMTA's error body is echoed into it.
+const MAX_ERROR_MESSAGE_CHARS: usize = 500;
+
+/// The reason stored on the log row and sent with `email.failed`. API
+/// errors keep their `why` (e.g. "Failed to transmit email. KumoMTA server
+/// rejected the request with status 502"), so the dashboard can say what
+/// went wrong instead of only that the send failed.
 fn error_message(error: &SendError) -> String {
-	match error {
-		SendError::Api(api) | SendError::OutcomeUnknown(api) => api.body.message.clone(),
+	let message = match error {
+		SendError::Api(api) | SendError::OutcomeUnknown(api) => {
+			let why = api
+				.body
+				.why
+				.as_deref()
+				.map(|why| why.trim().trim_end_matches(':').trim())
+				.unwrap_or_default();
+			if why.is_empty() {
+				api.body.message.clone()
+			} else {
+				format!("{}. {why}", api.body.message.trim_end_matches('.'))
+			}
+		}
 		SendError::Internal(error) => error.to_string(),
 		other => other.to_string(),
+	};
+	if message.chars().count() > MAX_ERROR_MESSAGE_CHARS {
+		let cut: String = message.chars().take(MAX_ERROR_MESSAGE_CHARS).collect();
+		format!("{cut}…")
+	} else {
+		message
 	}
 }
 
@@ -342,6 +366,22 @@ mod tests {
 		// Internal injects never carry the key.
 		let b = body(None);
 		assert!(custom_headers(&input(&b, true)).get("X-Api-Key").is_none());
+	}
+
+	#[test]
+	fn stored_reason_carries_the_why() {
+		let kumo = SendError::Api(errors::kumo_mta_error(502, ""));
+		assert_eq!(
+			error_message(&kumo),
+			"Failed to transmit email. KumoMTA server rejected the request with status 502"
+		);
+		let long = SendError::Api(errors::kumo_mta_error(500, &"x".repeat(2000)));
+		assert_eq!(
+			error_message(&long).chars().count(),
+			MAX_ERROR_MESSAGE_CHARS + 1
+		);
+		let plain = SendError::Internal(anyhow::anyhow!("connection refused"));
+		assert_eq!(error_message(&plain), "connection refused");
 	}
 
 	#[test]
