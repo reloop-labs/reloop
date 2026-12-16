@@ -1,22 +1,38 @@
 "use client";
 
-import { InlineActionPanel } from "@fe/console/components/inline-action-panel";
-import { SuspectionDrawer } from "@fe/console/components/suspection-drawer";
+import { ActionDrawer } from "@fe/console/components/kit/action-drawer";
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
 import {
-	DataTable,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
-import { TablePagination } from "@fe/console/components/ui/table-pagination";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { StatusPill } from "@fe/console/components/kit/status-pill";
+import { TableFooter } from "@fe/console/components/kit/table-footer";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useClampPage } from "@fe/console/components/kit/use-clamp-page";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
+import { SuspectionDrawer } from "@fe/console/components/suspection-drawer";
 import { adminGet, adminPatch } from "@fe/console/lib/admin-api";
 import { formatNumber, formatRelativeTime } from "@fe/console/lib/format";
-import * as Button from "@reloop/ui/button";
-import * as Input from "@reloop/ui/input";
-import { Search, ShieldAlert, X } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -41,6 +57,9 @@ type OrgItem = {
 
 type OrgsResponse = { items: OrgItem[]; total: number };
 
+const DEFAULT_LIMIT = 50;
+const PAGE_SIZES = [20, 50, 100];
+
 const PLAN_LABEL: Record<string, string> = {
 	free: "Free",
 	individual: "Pro",
@@ -52,7 +71,140 @@ function planLabel(planId?: string | null): string {
 	return PLAN_LABEL[planId ?? "free"] ?? planId ?? "Free";
 }
 
-export default function OrganizationsPage() {
+/** `status=suspect` is the "Suspects only" view (sent as `isSuspect=true`). */
+const STATUS_OPTIONS = [
+	{ label: "Active", value: "active" },
+	{ label: "Suspended", value: "suspended" },
+	{ label: "Deleted", value: "deleted" },
+	{ label: "Suspects only", value: "suspect" },
+];
+
+const PLAN_OPTIONS = [
+	{ label: "Free", value: "free" },
+	{ label: "Pro", value: "individual" },
+	{ label: "Growth", value: "startup" },
+	{ label: "Enterprise", value: "enterprise" },
+];
+
+const columns: ColumnDef<OrgItem, unknown>[] = [
+	{
+		id: "organization",
+		header: "Organization",
+		meta: { width: "minmax(240px,1.6fr)", skeleton: "h-4 w-40" },
+		cell: ({ row }) => {
+			const org = row.original;
+			return (
+				<div className="min-w-0">
+					<Link
+						href={`/organizations/${org.id}`}
+						className="block truncate font-medium text-text-strong-950 hover:underline"
+					>
+						{org.name}
+					</Link>
+					<p className="truncate text-[12px] text-text-sub-600">
+						{org.slug}
+						{org.billingEmail ? ` · ${org.billingEmail}` : ""}
+					</p>
+				</div>
+			);
+		},
+	},
+	{
+		id: "status",
+		header: "Status",
+		meta: { width: "150px", skeleton: "h-5 w-16 rounded-full" },
+		cell: ({ row }) => {
+			const org = row.original;
+			return (
+				<div className="flex flex-col items-start gap-1">
+					<StatusPill status={org.status} />
+					{org.isSuspect ? (
+						<StatusPill
+							status={
+								org.suspectCategory
+									? `suspect (${org.suspectCategory})`
+									: "suspect"
+							}
+							tone="red"
+						/>
+					) : null}
+				</div>
+			);
+		},
+	},
+	{
+		id: "plan",
+		header: "Plan",
+		meta: { width: "110px", skeleton: "h-5 w-14 rounded-full" },
+		cell: ({ row }) => {
+			const planId = row.original.planId;
+			const isPaid =
+				planId === "individual" ||
+				planId === "startup" ||
+				planId === "enterprise";
+			return (
+				<StatusPill
+					status={planLabel(planId)}
+					tone={isPaid ? "green" : "gray"}
+				/>
+			);
+		},
+	},
+	{
+		id: "members",
+		header: "Members",
+		meta: { width: "80px", skeleton: "h-4 w-8" },
+		cell: ({ row }) => (
+			<span className="text-text-strong-950 tabular-nums">
+				{row.original.memberCount}
+			</span>
+		),
+	},
+	{
+		id: "domains",
+		header: "Domains",
+		meta: { width: "80px", skeleton: "h-4 w-8" },
+		cell: ({ row }) => (
+			<span className="text-text-strong-950 tabular-nums">
+				{row.original.domainCount}
+			</span>
+		),
+	},
+	{
+		id: "credits",
+		header: "Credits",
+		meta: { width: "minmax(140px,1fr)", skeleton: "h-4 w-20" },
+		cell: ({ row }) => {
+			const org = row.original;
+			return (
+				<span className="text-text-strong-950 tabular-nums">
+					{formatNumber(org.creditsRemaining)}
+					{org.prepaidCredits ? (
+						<span className="ml-1 text-[11px] text-text-sub-600">
+							+ {formatNumber(org.prepaidCredits)} prepaid
+						</span>
+					) : null}
+				</span>
+			);
+		},
+	},
+	{
+		id: "createdAt",
+		header: "Created",
+		meta: { width: "100px", skeleton: "h-4 w-16" },
+		cell: ({ row }) => (
+			<span
+				className="text-[12px] text-text-sub-600 tabular-nums"
+				title={row.original.createdAt}
+			>
+				{formatRelativeTime(row.original.createdAt)}
+			</span>
+		),
+	},
+];
+
+export default function OrganizationsPage(): ReactElement {
+	const router = useRouter();
 	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
 	const [status, setStatus] = useQueryState(
 		"status",
@@ -60,128 +212,179 @@ export default function OrganizationsPage() {
 	);
 	const [plan, setPlan] = useQueryState("plan", parseAsString.withDefault(""));
 	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-	const [limit, setLimit] = useQueryState(
+	const [limit] = useQueryState(
 		"limit",
-		parseAsInteger.withDefault(50),
+		parseAsInteger.withDefault(DEFAULT_LIMIT),
 	);
-	const [draftQ, setDraftQ] = useState(q);
 	const [suspendTarget, setSuspendTarget] = useState<OrgItem | null>(null);
 	const [suspectTarget, setSuspectTarget] = useState<OrgItem | null>(null);
 
-	useEffect(() => {
-		setDraftQ(q);
-	}, [q]);
-
-	const offset = Math.max(0, (page - 1) * limit);
+	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
+	const offset = Math.max(0, (page - 1) * safeLimit);
 
 	const isSuspectOnly = status === "suspect";
 	const effectiveStatus = isSuspectOnly ? undefined : status || undefined;
 
-	const { data, isLoading, mutate } = useSWR<OrgsResponse>(
-		["/organizations", q, status, plan, page, limit],
+	const { data, error, isLoading, isValidating, mutate } = useSWR<OrgsResponse>(
+		["/organizations", q, status, plan, page, safeLimit],
 		() =>
 			adminGet<OrgsResponse>("/organizations", {
 				q: q || undefined,
 				status: effectiveStatus,
 				plan: plan || undefined,
 				isSuspect: isSuspectOnly ? true : undefined,
-				limit,
+				limit: safeLimit,
 				offset,
 			}),
+		{ keepPreviousData: true },
 	);
 
-	useEffect(() => {
-		if (data?.total) {
-			const totalPages = Math.ceil(data.total / limit);
-			if (page > totalPages && totalPages > 0) setPage(totalPages);
-		}
-	}, [data?.total, limit, page, setPage]);
+	const total = data?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
+
+	const isFiltered = Boolean(q || status || plan);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setStatus(null);
+		void setPlan(null);
+		void setPage(null);
+	}, [setPage, setPlan, setQ, setStatus]);
+
+	const setSingleFilter = useCallback(
+		(setter: (v: string | null) => Promise<URLSearchParams>) =>
+			(values: string[]) => {
+				void setter(values[0] ?? null);
+				void setPage(null);
+			},
+		[setPage],
+	);
+
+	const reactivate = useCallback(
+		async (org: OrgItem) => {
+			try {
+				await adminPatch(`/organizations/${org.id}/status`, {
+					status: "active",
+					reason: "Reactivated by admin",
+				});
+				toast.success("Organization reactivated");
+				void mutate();
+			} catch {
+				toast.error("Failed to reactivate organization");
+			}
+		},
+		[mutate],
+	);
+
+	const rowActions = useCallback(
+		(org: OrgItem): OverflowAction[] => [
+			{
+				id: "open",
+				label: "Open hub",
+				icon: "arrow-right",
+				onSelect: () => router.push(`/organizations/${org.id}`),
+			},
+			{
+				id: "suspect",
+				label: org.isSuspect ? "Edit suspect status" : "Mark as suspect",
+				icon: "shield",
+				onSelect: () => setSuspectTarget(org),
+			},
+			org.status === "suspended"
+				? {
+						id: "reactivate",
+						label: "Reactivate",
+						icon: "rotate-cw",
+						onSelect: () => void reactivate(org),
+					}
+				: {
+						id: "suspend",
+						label: "Suspend",
+						icon: "slash",
+						isDanger: true,
+						onSelect: () => setSuspendTarget(org),
+					},
+		],
+		[reactivate, router],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			{
+				id: "orgs-suspects-only",
+				label: "Show suspects only",
+				icon: "shield",
+				onSelect: () => {
+					void setStatus("suspect");
+					void setPage(null);
+				},
+			},
+			{
+				id: "orgs-suspended",
+				label: "Show suspended organizations",
+				icon: "slash",
+				onSelect: () => {
+					void setStatus("suspended");
+					void setPage(null);
+				},
+			},
+			{
+				id: "orgs-clear-filters",
+				label: "Clear filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters, setPage, setStatus],
+	);
+	useRegisterCommandActions("organizations", "Organizations", commandActions);
 
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Organizations"
-				description="Open any row for the full hub: members, domains, API keys, templates, emails, webhooks, support, and audit."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} total
-					</span>
+					data ? <CountChip>{total.toLocaleString()} total</CountChip> : null
 				}
-				actions={
-					<form
-						className="flex flex-wrap items-center gap-2"
-						onSubmit={(e) => {
-							e.preventDefault();
-							setPage(1);
-							setQ(draftQ.trim() || null);
-						}}
-					>
-						<Input.Root className="w-56 sm:w-64">
-							<Input.Wrapper>
-								<Input.Icon as={Search} className="size-4 text-text-soft-400" />
-								<Input.Input
-									placeholder="Search name or slug"
-									value={draftQ}
-									onChange={(e) => setDraftQ(e.target.value)}
-								/>
-								{draftQ ? (
-									<button
-										type="button"
-										onClick={() => {
-											setDraftQ("");
-											setQ(null);
-											setPage(1);
-										}}
-										className="text-text-soft-400 transition-colors hover:text-text-strong-950"
-										title="Clear search"
-									>
-										<X className="size-3.5" />
-									</button>
-								) : null}
-							</Input.Wrapper>
-						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 font-medium text-[12px] text-text-sub-600 outline-none transition-colors hover:border-stroke-sub-300 dark:border-white/10 dark:bg-transparent"
-							value={status}
-							onChange={(e) => {
-								setStatus(e.target.value || null);
-								setPage(1);
-							}}
-						>
-							<option value="">All statuses</option>
-							<option value="active">Active</option>
-							<option value="suspended">Suspended</option>
-							<option value="deleted">Deleted</option>
-							<option value="suspect">Suspects Only</option>
-						</select>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 font-medium text-[12px] text-text-sub-600 outline-none transition-colors hover:border-stroke-sub-300 dark:border-white/10 dark:bg-transparent"
-							value={plan}
-							onChange={(e) => {
-								setPlan(e.target.value || null);
-								setPage(1);
-							}}
-						>
-							<option value="">All plans</option>
-							<option value="free">Free</option>
-							<option value="individual">Pro</option>
-							<option value="startup">Growth</option>
-							<option value="enterprise">Enterprise</option>
-						</select>
-						<Button.Root type="submit" variant="neutral" mode="stroke">
-							Search
-						</Button.Root>
-					</form>
-				}
+				description="Open any row for the full hub: members, domains, API keys, templates, emails, webhooks, support, and audit."
 			/>
 
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload organizations from the server."
+					/>
+				}
+			>
+				<ToolbarSearch
+					placeholder="Search name or slug…"
+					ariaLabel="Search organizations"
+				/>
+				<FilterChip
+					title="Status"
+					multiple={false}
+					options={STATUS_OPTIONS}
+					selectedValues={status ? [status] : []}
+					onSelectedValuesChange={setSingleFilter(setStatus)}
+				/>
+				<FilterChip
+					title="Plan"
+					multiple={false}
+					options={PLAN_OPTIONS}
+					selectedValues={plan ? [plan] : []}
+					onSelectedValuesChange={setSingleFilter(setPlan)}
+				/>
+			</Toolbar>
+
 			{suspendTarget ? (
-				<InlineActionPanel
+				<ActionDrawer
+					open
 					title={`Suspend ${suspendTarget.name}?`}
 					description="Members will lose access until reactivated. This action is audit-logged."
 					confirmLabel="Suspend organization"
 					destructive
-					onCancel={() => setSuspendTarget(null)}
+					onClose={() => setSuspendTarget(null)}
 					onConfirm={async () => {
 						try {
 							await adminPatch(`/organizations/${suspendTarget.id}/status`, {
@@ -190,7 +393,7 @@ export default function OrganizationsPage() {
 							});
 							toast.success("Organization suspended");
 							setSuspendTarget(null);
-							mutate();
+							void mutate();
 						} catch {
 							toast.error("Failed to suspend organization");
 						}
@@ -198,157 +401,56 @@ export default function OrganizationsPage() {
 				/>
 			) : null}
 
-			<div className="overflow-hidden rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load organizations"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
+					/>
+				</div>
+			) : (
 				<DataTable
-					headers={[
-						"Organization",
-						"Status",
-						"Plan",
-						"Members",
-						"Domains",
-						"Credits",
-						"Created",
-						"Actions",
-					]}
-					colSpan={8}
-					loading={isLoading}
-					empty={!isLoading && !data?.items.length}
-				>
-					{data?.items.map((org) => {
-						const isPro =
-							org.planId === "individual" ||
-							org.planId === "startup" ||
-							org.planId === "enterprise";
-						return (
-							<tr
-								key={org.id}
-								className="border-stroke-soft-100 border-t transition-colors hover:bg-bg-weak-50/80 dark:border-stroke-soft-100/40 dark:hover:bg-white/[0.02]"
-							>
-								<td className="px-4 py-3">
-									<Link
-										href={`/organizations/${org.id}`}
-										className="font-medium text-text-strong-950 hover:underline"
-									>
-										{org.name}
-									</Link>
-									<p className="text-[12px] text-text-sub-600">
-										{org.slug}
-										{org.billingEmail ? ` · ${org.billingEmail}` : ""}
-									</p>
-								</td>
-								<td className="px-4 py-3">
-									<div className="flex flex-col items-start gap-1">
-										<StatusPill status={org.status} />
-										{org.isSuspect ? (
-											<StatusPill
-												status={
-													org.suspectCategory
-														? `suspect (${org.suspectCategory})`
-														: "suspect"
-												}
-												tone="red"
-											/>
-										) : null}
-									</div>
-								</td>
-								<td className="px-4 py-3">
-									<StatusPill
-										status={planLabel(org.planId)}
-										tone={isPro ? "green" : "gray"}
-									/>
-								</td>
-								<td className="px-4 py-3 tabular-nums">{org.memberCount}</td>
-								<td className="px-4 py-3 tabular-nums">{org.domainCount}</td>
-								<td className="px-4 py-3 tabular-nums">
-									{formatNumber(org.creditsRemaining)}
-									{org.prepaidCredits ? (
-										<span className="ml-1 text-[11px] text-text-sub-600">
-											+ {formatNumber(org.prepaidCredits)} prepaid
-										</span>
-									) : null}
-								</td>
-								<td className="px-4 py-3 text-text-sub-600">
-									<span
-										className="text-[12px] text-text-sub-600 tabular-nums"
-										title={org.createdAt}
-									>
-										{formatRelativeTime(org.createdAt)}
-									</span>
-								</td>
-								<td className="px-4 py-3">
-									<div className="flex flex-wrap gap-1.5">
-										<Button.Root
-											size="xsmall"
-											variant={org.isSuspect ? "error" : "neutral"}
-											mode={org.isSuspect ? "filled" : "stroke"}
-											onClick={() => setSuspectTarget(org)}
-											title="Mark or edit suspect status"
-										>
-											<ShieldAlert className="mr-1 size-3" />
-											{org.isSuspect ? "Suspect" : "Suspect"}
-										</Button.Root>
-										<Button.Root
-											asChild
-											size="xsmall"
-											variant="neutral"
-											mode="stroke"
-										>
-											<Link href={`/organizations/${org.id}`}>Open hub</Link>
-										</Button.Root>
-										{org.status === "suspended" ? (
-											<Button.Root
-												size="xsmall"
-												variant="neutral"
-												mode="ghost"
-												onClick={async () => {
-													try {
-														await adminPatch(
-															`/organizations/${org.id}/status`,
-															{
-																status: "active",
-																reason: "Reactivated by admin",
-															},
-														);
-														toast.success("Organization reactivated");
-														mutate();
-													} catch {
-														toast.error("Failed to reactivate organization");
-													}
-												}}
-											>
-												Reactivate
-											</Button.Root>
-										) : (
-											<Button.Root
-												size="xsmall"
-												variant="error"
-												mode="ghost"
-												onClick={() => setSuspendTarget(org)}
-											>
-												Suspend
-											</Button.Root>
-										)}
-									</div>
-								</td>
-							</tr>
-						);
-					})}
-				</DataTable>
-
-				<TablePagination
-					total={data?.total ?? 0}
-					page={page}
-					limit={limit}
+					data={data?.items ?? []}
+					columns={columns}
+					getRowId={(org) => org.id}
 					isLoading={isLoading}
-					itemName="organizations"
-					pageSizeOptions={[20, 50, 100]}
-					onPageChange={(nextPage) => setPage(nextPage)}
-					onLimitChange={(nextLimit) => {
-						setLimit(nextLimit);
-						setPage(1);
-					}}
+					loadingRows={8}
+					getRowHref={(org) => `/organizations/${org.id}`}
+					isRowActive={(org) =>
+						org.id === suspendTarget?.id || org.id === suspectTarget?.id
+					}
+					renderRowActions={(org) => (
+						<OverflowActionsMenu
+							actions={rowActions(org)}
+							label={`Actions for ${org.name}`}
+						/>
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "modules"}
+							title={
+								isFiltered ? "No organizations found" : "No organizations yet"
+							}
+							description={
+								isFiltered
+									? "Try adjusting your search or filters."
+									: "Organizations appear here as customers sign up."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+						/>
+					}
+					footer={
+						<TableFooter
+							total={total}
+							isLoading={isLoading || isValidating}
+							itemName="organizations"
+							defaultLimit={DEFAULT_LIMIT}
+							pageSizeOptions={PAGE_SIZES}
+						/>
+					}
 				/>
-			</div>
+			)}
 
 			{suspectTarget ? (
 				<SuspectionDrawer
@@ -366,6 +468,6 @@ export default function OrganizationsPage() {
 					onSuccess={() => mutate()}
 				/>
 			) : null}
-		</PageFrame>
+		</PageContainer>
 	);
 }

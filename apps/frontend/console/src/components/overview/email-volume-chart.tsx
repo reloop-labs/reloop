@@ -1,6 +1,7 @@
 "use client";
 
 import { formatNumber } from "@fe/console/lib/format";
+import type { ReactElement } from "react";
 import {
 	Bar,
 	BarChart,
@@ -11,48 +12,23 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
-
-export type EmailVolumePoint = {
-	date: string;
-	delivered: number;
-	bounced: number;
-	failed: number;
-	other: number;
-};
-
-export const EMAIL_SERIES = [
-	{ key: "delivered", label: "Delivered", color: "var(--chart-delivered)" },
-	{ key: "bounced", label: "Bounced", color: "var(--chart-bounced)" },
-	{ key: "failed", label: "Failed", color: "var(--chart-failed)" },
-	{ key: "other", label: "Pending / other", color: "var(--chart-other)" },
-] as const;
-
-export function formatChartDate(date: string, withYear = false) {
-	return new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, {
-		month: "short",
-		day: "numeric",
-		year: withYear ? "numeric" : undefined,
-		timeZone: "UTC",
-	});
-}
-
-function compactNumber(n: number) {
-	return Intl.NumberFormat(undefined, {
-		notation: "compact",
-		maximumFractionDigits: 1,
-	}).format(n);
-}
+import {
+	EMAIL_SERIES,
+	type EmailVolumePoint,
+	formatChartDate,
+} from "./email-volume-series";
+import { formatCompact } from "./format";
 
 function VolumeTooltip({
 	active,
 	payload,
 	label,
-}: TooltipProps<number, string>) {
+}: TooltipProps<number, string>): ReactElement | null {
 	if (!active || !payload?.length) return null;
 	const point = payload[0]?.payload as EmailVolumePoint;
 	const total = point.delivered + point.bounced + point.failed + point.other;
 	return (
-		<div className="min-w-[180px] rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 py-2.5 text-[12px] shadow-lg dark:border-white/10 dark:bg-[#141414]">
+		<div className="min-w-[180px] rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 py-2.5 text-[12px] shadow-lg dark:border-stroke-soft-100/40 dark:bg-black">
 			<p className="font-medium text-text-strong-950">
 				{formatChartDate(String(label), true)}
 			</p>
@@ -70,7 +46,7 @@ function VolumeTooltip({
 					</div>
 				))}
 			</div>
-			<div className="mt-2 flex justify-between border-stroke-soft-100 border-t pt-2 dark:border-white/10">
+			<div className="mt-2 flex justify-between border-stroke-soft-100 border-t pt-2 dark:border-stroke-soft-100/40">
 				<span className="text-text-sub-600">Total</span>
 				<span className="font-medium text-text-strong-950 tabular-nums">
 					{formatNumber(total)}
@@ -81,7 +57,11 @@ function VolumeTooltip({
 }
 
 /** Daily email outcomes, stacked. Kept in its own module so Recharts loads lazily. */
-export function EmailVolumeChart({ data }: { data: EmailVolumePoint[] }) {
+export function EmailVolumeChart({
+	data,
+}: {
+	data: EmailVolumePoint[];
+}): ReactElement {
 	// Fewer bars → wider bars; keep a 2px surface gap between neighbours.
 	const barGap = data.length > 45 ? 1 : 2;
 	return (
@@ -105,7 +85,7 @@ export function EmailVolumeChart({ data }: { data: EmailVolumePoint[] }) {
 					tickLine={false}
 					width={40}
 					allowDecimals={false}
-					tickFormatter={compactNumber}
+					tickFormatter={formatCompact}
 					tick={{ fill: "var(--chart-axis)", fontSize: 11 }}
 				/>
 				<Tooltip

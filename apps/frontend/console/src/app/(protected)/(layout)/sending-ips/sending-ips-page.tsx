@@ -1,25 +1,51 @@
 "use client";
 
-import { InlineActionPanel } from "@fe/console/components/inline-action-panel";
-import { NotifyIpOwnerButton } from "@fe/console/components/notify-ip-owner-button";
+import { ActionDrawer } from "@fe/console/components/kit/action-drawer";
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
+import { OrgSearchPicker } from "@fe/console/components/kit/org-search-picker";
 import {
-	DataTable,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { StatusPill } from "@fe/console/components/kit/status-pill";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useNotifyIpOwner } from "@fe/console/components/notify-ip-owner-button";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "@fe/console/components/shell/keyboard-shortcuts-reveal";
 import {
 	adminErrorMessage,
 	adminGet,
 	adminPatch,
 	adminPost,
 } from "@fe/console/lib/admin-api";
-
 import * as Button from "@reloop/ui/button";
+import * as FancyButton from "@reloop/ui/fancy-button";
+import { Icon } from "@reloop/ui/icon";
 import * as Input from "@reloop/ui/input";
+import * as SegmentedControl from "@reloop/ui/segmented-control";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -50,14 +76,16 @@ type SendingIpItem = {
 
 type SendingIpsResponse = { items: SendingIpItem[]; total: number };
 
-type SearchResponse = {
-	organizations: Array<{
-		id: string;
-		name: string;
-		slug: string;
-		status: string;
-	}>;
-};
+const KIND_OPTIONS = [
+	{ label: "Dedicated", value: "dedicated" },
+	{ label: "Shared", value: "shared" },
+];
+
+const STATUS_OPTIONS = [
+	{ label: "Active", value: "active" },
+	{ label: "Disabled", value: "disabled" },
+	{ label: "Retired", value: "retired" },
+];
 
 function warmupLabel(warmup: WarmupView | null): string {
 	if (!warmup) return "-";
@@ -68,14 +96,89 @@ function warmupLabel(warmup: WarmupView | null): string {
 	return warmup.status;
 }
 
-export default function SendingIpsPage() {
+const columns: ColumnDef<SendingIpItem, unknown>[] = [
+	{
+		id: "address",
+		header: "Address",
+		meta: { width: "minmax(150px,1fr)", skeleton: "h-4 w-28" },
+		cell: ({ row }) => (
+			<span className="font-medium font-mono text-[13px] text-text-strong-950">
+				{row.original.address}
+			</span>
+		),
+	},
+	{
+		id: "hostname",
+		header: "Hostname",
+		meta: { width: "minmax(170px,1.2fr)", skeleton: "h-4 w-32" },
+		cell: ({ row }) => (
+			<span className="block truncate text-text-sub-600">
+				{row.original.hostname}
+			</span>
+		),
+	},
+	{
+		id: "kind",
+		header: "Kind",
+		meta: { width: "110px", skeleton: "h-5 w-16 rounded-full" },
+		cell: ({ row }) => <StatusPill status={row.original.kind} />,
+	},
+	{
+		id: "status",
+		header: "Status",
+		meta: { width: "100px", skeleton: "h-5 w-14 rounded-full" },
+		cell: ({ row }) => <StatusPill status={row.original.status} />,
+	},
+	{
+		id: "organization",
+		header: "Organization",
+		meta: { width: "minmax(160px,1.2fr)", skeleton: "h-4 w-28" },
+		cell: ({ row }) => {
+			const assignment = row.original.assignment;
+			return assignment ? (
+				<Link
+					href={`/organizations/${assignment.organizationId}`}
+					className="block truncate font-medium text-text-strong-950 hover:underline"
+				>
+					{assignment.organizationName || assignment.organizationId}
+				</Link>
+			) : (
+				<span className="text-text-soft-400">Unassigned</span>
+			);
+		},
+	},
+	{
+		id: "warmup",
+		header: "Warmup",
+		meta: { width: "130px", skeleton: "h-5 w-20 rounded-full" },
+		cell: ({ row }) => {
+			const warmup = row.original.assignment?.warmup ?? null;
+			return warmup ? (
+				<StatusPill
+					status={warmupLabel(warmup)}
+					tone={
+						warmup.status === "completed"
+							? "green"
+							: warmup.status === "paused"
+								? "gray"
+								: "blue"
+					}
+				/>
+			) : (
+				<span className="text-text-soft-400">-</span>
+			);
+		},
+	},
+];
+
+export default function SendingIpsPage(): ReactElement {
+	const router = useRouter();
 	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
 	const [kind, setKind] = useQueryState("kind", parseAsString.withDefault(""));
 	const [status, setStatus] = useQueryState(
 		"status",
 		parseAsString.withDefault(""),
 	);
-	const [draftQ, setDraftQ] = useState(q);
 	const [registerOpen, setRegisterOpen] = useState(false);
 	const [address, setAddress] = useState("");
 	const [hostname, setHostname] = useState("");
@@ -87,17 +190,13 @@ export default function SendingIpsPage() {
 	const [unassignTarget, setUnassignTarget] = useState<SendingIpItem | null>(
 		null,
 	);
-	const [orgSearch, setOrgSearch] = useState("");
 	const [selectedOrg, setSelectedOrg] = useState<{
 		id: string;
 		name: string;
 	} | null>(null);
+	const { notify, sendingId } = useNotifyIpOwner();
 
-	useEffect(() => {
-		setDraftQ(q);
-	}, [q]);
-
-	const { data, isLoading, mutate } = useSWR<SendingIpsResponse>(
+	const { data, error, isLoading, mutate } = useSWR<SendingIpsResponse>(
 		["/sending-ips", q, kind, status],
 		() =>
 			adminGet<SendingIpsResponse>("/sending-ips", {
@@ -106,95 +205,223 @@ export default function SendingIpsPage() {
 				status: status || undefined,
 				limit: 200,
 			}),
+		{ keepPreviousData: true },
 	);
 
-	async function setIpKind(ip: SendingIpItem, next: "shared" | "dedicated") {
-		try {
-			await adminPatch(`/sending-ips/${ip.id}`, { kind: next });
-			toast.success(`${ip.address} is now ${next}`);
-			mutate();
-		} catch (error) {
-			toast.error(adminErrorMessage(error));
-		}
-	}
-
-	const { data: searchData } = useSWR(
-		orgSearch.trim().length >= 1 ? ["sending-ip-org-search", orgSearch] : null,
-		() =>
-			adminGet<SearchResponse>("/search", {
-				q: orgSearch.trim(),
-				limit: 8,
-			}),
+	const setIpKind = useCallback(
+		async (ip: SendingIpItem, next: "shared" | "dedicated") => {
+			try {
+				await adminPatch(`/sending-ips/${ip.id}`, { kind: next });
+				toast.success(`${ip.address} is now ${next}`);
+				void mutate();
+			} catch (err) {
+				toast.error(adminErrorMessage(err));
+			}
+		},
+		[mutate],
 	);
+
+	const isFiltered = Boolean(q || kind || status);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setKind(null);
+		void setStatus(null);
+	}, [setKind, setQ, setStatus]);
+
+	const openRegister = useCallback(() => {
+		setAssignTarget(null);
+		setUnassignTarget(null);
+		setRegisterOpen(true);
+	}, []);
+
+	useHotkeys(
+		"c",
+		(e) => {
+			e.preventDefault();
+			openRegister();
+		},
+		{ enableOnFormTags: false, preventDefault: true },
+	);
+
+	const closeAssign = useCallback(() => {
+		setAssignTarget(null);
+		setSelectedOrg(null);
+	}, []);
+
+	const rowActions = useCallback(
+		(ip: SendingIpItem): OverflowAction[] => {
+			const actions: OverflowAction[] = [];
+			const isDedicatedActive =
+				ip.kind === "dedicated" && ip.status === "active";
+			if (isDedicatedActive && ip.assignment) {
+				actions.push({
+					id: "notify",
+					label: sendingId === ip.id ? "Notifying…" : "Notify owner",
+					icon: "mail-send",
+					disabled: sendingId === ip.id,
+					onSelect: () => void notify(ip.id),
+				});
+			}
+			if (isDedicatedActive && !ip.assignment) {
+				actions.push(
+					{
+						id: "assign",
+						label: "Assign to organization",
+						icon: "user-plus",
+						onSelect: () => {
+							setRegisterOpen(false);
+							setUnassignTarget(null);
+							setSelectedOrg(null);
+							setAssignTarget(ip);
+						},
+					},
+					{
+						id: "make-shared",
+						label: "Make shared",
+						icon: "users",
+						onSelect: () => void setIpKind(ip, "shared"),
+					},
+				);
+			}
+			if (ip.kind === "shared") {
+				actions.push({
+					id: "make-dedicated",
+					label: "Make dedicated",
+					icon: "dedicated-ip",
+					onSelect: () => void setIpKind(ip, "dedicated"),
+				});
+			}
+			if (ip.assignment) {
+				const orgId = ip.assignment.organizationId;
+				actions.push({
+					id: "open-org",
+					label: "Open organization",
+					icon: "arrow-right",
+					onSelect: () => router.push(`/organizations/${orgId}`),
+				});
+			}
+			actions.push({
+				id: "copy",
+				label: "Copy address",
+				icon: "copy",
+				onSelect: () => {
+					void navigator.clipboard
+						.writeText(ip.address)
+						.then(() => toast.success("Address copied"))
+						.catch(() => toast.error("Could not copy"));
+				},
+			});
+			if (isDedicatedActive && ip.assignment) {
+				actions.push({
+					id: "unassign",
+					label: "Unassign",
+					icon: "user-minus",
+					isDanger: true,
+					onSelect: () => {
+						setRegisterOpen(false);
+						closeAssign();
+						setUnassignTarget(ip);
+					},
+				});
+			}
+			return actions;
+		},
+		[closeAssign, notify, router, sendingId, setIpKind],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			{
+				id: "sending-ips-register",
+				label: "Register sending IP",
+				icon: "plus",
+				shortcut: { label: "C", keys: ["c"] },
+				onSelect: openRegister,
+			},
+			{
+				id: "sending-ips-dedicated",
+				label: "Show dedicated IPs",
+				icon: "dedicated-ip",
+				onSelect: () => void setKind("dedicated"),
+			},
+			{
+				id: "sending-ips-shared",
+				label: "Show shared pool",
+				icon: "users",
+				onSelect: () => void setKind("shared"),
+			},
+			{
+				id: "sending-ips-clear-filters",
+				label: "Clear filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters, openRegister, setKind],
+	);
+	useRegisterCommandActions("sending-ips", "Sending IPs", commandActions);
 
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Sending IPs"
-				description="Register platform IPs, then assign dedicated addresses to a paid organization. Warmup starts on assign."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} in inventory
-					</span>
+					data ? (
+						<CountChip>{data.total.toLocaleString()} in inventory</CountChip>
+					) : null
 				}
+				description="Register platform IPs, then assign dedicated addresses to a paid organization. Warmup starts on assign."
 				actions={
-					<>
-						<form
-							className="flex flex-wrap gap-2"
-							onSubmit={(e) => {
-								e.preventDefault();
-								setQ(draftQ.trim() || null);
-							}}
-						>
-							<Input.Root className="w-48">
-								<Input.Wrapper>
-									<Input.Input
-										placeholder="Address or hostname"
-										value={draftQ}
-										onChange={(e) => setDraftQ(e.target.value)}
-									/>
-								</Input.Wrapper>
-							</Input.Root>
-							<select
-								className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
-								value={kind}
-								onChange={(e) => setKind(e.target.value || null)}
-							>
-								<option value="">All kinds</option>
-								<option value="dedicated">Dedicated</option>
-								<option value="shared">Shared</option>
-							</select>
-							<select
-								className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
-								value={status}
-								onChange={(e) => setStatus(e.target.value || null)}
-							>
-								<option value="">All statuses</option>
-								<option value="active">Active</option>
-								<option value="disabled">Disabled</option>
-								<option value="retired">Retired</option>
-							</select>
-							<Button.Root type="submit" variant="neutral" mode="stroke">
-								Search
-							</Button.Root>
-						</form>
-						<Button.Root
-							variant="primary"
-							size="small"
-							onClick={() => setRegisterOpen(true)}
-						>
-							Register IP
-						</Button.Root>
-					</>
+					<FancyButton.Root
+						type="button"
+						variant="neutral"
+						size="small"
+						onClick={openRegister}
+						className="gap-1.5 rounded-xl"
+						aria-keyshortcuts="c"
+					>
+						<Icon name="plus" className="h-4 w-4" />
+						Register IP
+						<ActionKbd className={actionKbdOnSolidClassName}>C</ActionKbd>
+					</FancyButton.Root>
 				}
 			/>
 
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload the IP inventory from the server."
+					/>
+				}
+			>
+				<ToolbarSearch
+					placeholder="Address or hostname…"
+					ariaLabel="Search sending IPs"
+				/>
+				<FilterChip
+					title="Kind"
+					multiple={false}
+					options={KIND_OPTIONS}
+					selectedValues={kind ? [kind] : []}
+					onSelectedValuesChange={(values) => void setKind(values[0] ?? null)}
+				/>
+				<FilterChip
+					title="Status"
+					multiple={false}
+					options={STATUS_OPTIONS}
+					selectedValues={status ? [status] : []}
+					onSelectedValuesChange={(values) => void setStatus(values[0] ?? null)}
+				/>
+			</Toolbar>
+
 			{registerOpen ? (
-				<InlineActionPanel
+				<ActionDrawer
+					open
 					title="Register a sending IP"
 					description="Dedicated IPs can be assigned to one organization. Shared IPs stay in the pool."
 					confirmLabel="Register"
-					onCancel={() => setRegisterOpen(false)}
+					onClose={() => setRegisterOpen(false)}
 					onConfirm={async () => {
 						try {
 							await adminPost("/sending-ips", {
@@ -208,45 +435,63 @@ export default function SendingIpsPage() {
 							setAddress("");
 							setHostname("");
 							setNotes("");
-							mutate();
-						} catch (error) {
-							toast.error(adminErrorMessage(error));
-							throw error;
+							void mutate();
+						} catch (err) {
+							toast.error(adminErrorMessage(err));
+							throw err;
 						}
 					}}
 				>
 					<div className="grid gap-2 sm:grid-cols-2">
-						<Input.Root>
+						<Input.Root size="small" className="rounded-xl">
 							<Input.Wrapper>
 								<Input.Input
+									aria-label="IP address"
 									value={address}
 									onChange={(e) => setAddress(e.target.value)}
 									placeholder="203.0.113.10"
+									className="font-mono"
 								/>
 							</Input.Wrapper>
 						</Input.Root>
-						<Input.Root>
+						<Input.Root size="small" className="rounded-xl">
 							<Input.Wrapper>
 								<Input.Input
+									aria-label="Hostname"
 									value={hostname}
 									onChange={(e) => setHostname(e.target.value)}
 									placeholder="mta1.reloop.sh"
 								/>
 							</Input.Wrapper>
 						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
+						<SegmentedControl.Root
 							value={registerKind}
-							onChange={(e) =>
-								setRegisterKind(e.target.value as "dedicated" | "shared")
+							onValueChange={(v) =>
+								setRegisterKind(v === "shared" ? "shared" : "dedicated")
 							}
 						>
-							<option value="dedicated">Dedicated</option>
-							<option value="shared">Shared pool</option>
-						</select>
-						<Input.Root>
+							<SegmentedControl.List
+								aria-label="IP kind"
+								className="h-9 rounded-xl dark:bg-white/[0.06]"
+							>
+								<SegmentedControl.Trigger
+									value="dedicated"
+									className="cursor-pointer px-2.5 text-xs"
+								>
+									Dedicated
+								</SegmentedControl.Trigger>
+								<SegmentedControl.Trigger
+									value="shared"
+									className="cursor-pointer px-2.5 text-xs"
+								>
+									Shared pool
+								</SegmentedControl.Trigger>
+							</SegmentedControl.List>
+						</SegmentedControl.Root>
+						<Input.Root size="small" className="rounded-xl">
 							<Input.Wrapper>
 								<Input.Input
+									aria-label="Notes"
 									value={notes}
 									onChange={(e) => setNotes(e.target.value)}
 									placeholder="Notes (optional)"
@@ -254,19 +499,16 @@ export default function SendingIpsPage() {
 							</Input.Wrapper>
 						</Input.Root>
 					</div>
-				</InlineActionPanel>
+				</ActionDrawer>
 			) : null}
 
 			{assignTarget ? (
-				<InlineActionPanel
+				<ActionDrawer
+					open
 					title={`Assign ${assignTarget.address}`}
 					description="The organization must have dedicated IP entitlement (Startup/Enterprise, or a plan grant). Warmup starts immediately."
 					confirmLabel="Assign and start warmup"
-					onCancel={() => {
-						setAssignTarget(null);
-						setSelectedOrg(null);
-						setOrgSearch("");
-					}}
+					onClose={closeAssign}
 					onConfirm={async () => {
 						if (!selectedOrg) {
 							toast.error("Pick an organization");
@@ -278,62 +520,27 @@ export default function SendingIpsPage() {
 								startWarmup: true,
 							});
 							toast.success(`Assigned to ${selectedOrg.name}`);
-							setAssignTarget(null);
-							setSelectedOrg(null);
-							setOrgSearch("");
-							mutate();
-						} catch (error) {
-							toast.error(adminErrorMessage(error));
-							throw error;
+							closeAssign();
+							void mutate();
+						} catch (err) {
+							toast.error(adminErrorMessage(err));
+							throw err;
 						}
 					}}
 				>
-					<div className="space-y-2">
-						<Input.Root>
-							<Input.Wrapper>
-								<Input.Input
-									placeholder="Search organization name or slug"
-									value={selectedOrg ? selectedOrg.name : orgSearch}
-									onChange={(e) => {
-										setSelectedOrg(null);
-										setOrgSearch(e.target.value);
-									}}
-								/>
-							</Input.Wrapper>
-						</Input.Root>
-						{!selectedOrg &&
-						orgSearch.trim() &&
-						(searchData?.organizations.length ?? 0) > 0 ? (
-							<div className="overflow-hidden rounded-xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
-								{(searchData?.organizations ?? []).map((org) => (
-									<button
-										key={org.id}
-										type="button"
-										onClick={() => {
-											setSelectedOrg({ id: org.id, name: org.name });
-											setOrgSearch("");
-										}}
-										className="flex w-full items-center justify-between gap-3 border-stroke-soft-100 border-b px-3 py-2.5 text-left last:border-b-0 hover:bg-bg-weak-50 dark:border-stroke-soft-100/40 dark:hover:bg-white/[0.03]"
-									>
-										<div className="min-w-0">
-											<p className="truncate font-medium text-[13px]">
-												{org.name}
-											</p>
-											<p className="truncate text-[12px] text-text-sub-600">
-												{org.slug}
-											</p>
-										</div>
-										<StatusPill status={org.status} />
-									</button>
-								))}
-							</div>
-						) : null}
-					</div>
-				</InlineActionPanel>
+					<OrgSearchPicker
+						swrKey="sending-ip-org-search"
+						placeholder="Search organization name or slug"
+						selectedLabel={selectedOrg?.name ?? null}
+						onSelect={(org) => setSelectedOrg({ id: org.id, name: org.name })}
+						onClearSelection={() => setSelectedOrg(null)}
+					/>
+				</ActionDrawer>
 			) : null}
 
 			{unassignTarget ? (
-				<InlineActionPanel
+				<ActionDrawer
+					open
 					title={`Unassign ${unassignTarget.address}?`}
 					description={
 						unassignTarget.assignment?.organizationName
@@ -342,126 +549,71 @@ export default function SendingIpsPage() {
 					}
 					confirmLabel="Unassign"
 					destructive
-					onCancel={() => setUnassignTarget(null)}
+					onClose={() => setUnassignTarget(null)}
 					onConfirm={async () => {
 						try {
 							await adminPost(`/sending-ips/${unassignTarget.id}/unassign`);
 							toast.success("IP unassigned");
 							setUnassignTarget(null);
-							mutate();
-						} catch (error) {
-							toast.error(adminErrorMessage(error));
-							throw error;
+							void mutate();
+						} catch (err) {
+							toast.error(adminErrorMessage(err));
+							throw err;
 						}
 					}}
 				/>
 			) : null}
 
-			<DataTable
-				headers={[
-					"Address",
-					"Hostname",
-					"Kind",
-					"Status",
-					"Organization",
-					"Warmup",
-					"",
-				]}
-				colSpan={7}
-				loading={isLoading}
-				empty={!isLoading && !data?.items.length}
-			>
-				{data?.items.map((ip) => (
-					<tr
-						key={ip.id}
-						className="border-stroke-soft-100 border-t dark:border-stroke-soft-100/40"
-					>
-						<td className="px-4 py-3 font-medium font-mono text-[13px]">
-							{ip.address}
-						</td>
-						<td className="px-4 py-3 text-text-sub-600">{ip.hostname}</td>
-						<td className="px-4 py-3">
-							<StatusPill status={ip.kind} />
-						</td>
-						<td className="px-4 py-3">
-							<StatusPill status={ip.status} />
-						</td>
-						<td className="px-4 py-3">
-							{ip.assignment ? (
-								<Link
-									href={`/organizations/${ip.assignment.organizationId}`}
-									className="hover:underline"
-								>
-									{ip.assignment.organizationName ||
-										ip.assignment.organizationId}
-								</Link>
-							) : (
-								<span className="text-text-soft-400">Unassigned</span>
-							)}
-						</td>
-						<td className="px-4 py-3 text-text-sub-600">
-							{ip.assignment?.warmup ? (
-								<StatusPill
-									status={warmupLabel(ip.assignment.warmup)}
-									tone={
-										ip.assignment.warmup.status === "completed"
-											? "green"
-											: ip.assignment.warmup.status === "paused"
-												? "gray"
-												: "blue"
-									}
-								/>
-							) : (
-								"-"
-							)}
-						</td>
-						<td className="px-4 py-3 text-right">
-							{ip.kind === "dedicated" && ip.status === "active" ? (
-								ip.assignment ? (
-									<div className="inline-flex items-center gap-2">
-										<NotifyIpOwnerButton sendingIpId={ip.id} />
-										<Button.Root
-											size="xsmall"
-											variant="neutral"
-											mode="stroke"
-											onClick={() => setUnassignTarget(ip)}
-										>
-											Unassign
-										</Button.Root>
-									</div>
-								) : (
-									<div className="inline-flex items-center gap-2">
-										<Button.Root
-											size="xsmall"
-											variant="neutral"
-											mode="stroke"
-											onClick={() => setIpKind(ip, "shared")}
-										>
-											Make shared
-										</Button.Root>
-										<Button.Root
-											size="xsmall"
-											variant="primary"
-											onClick={() => setAssignTarget(ip)}
-										>
-											Assign
-										</Button.Root>
-									</div>
-								)
-							) : ip.kind === "shared" ? (
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load sending IPs"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
+					/>
+				</div>
+			) : (
+				<DataTable
+					data={data?.items ?? []}
+					columns={columns}
+					getRowId={(ip) => ip.id}
+					isLoading={isLoading}
+					loadingRows={6}
+					isRowActive={(ip) =>
+						ip.id === assignTarget?.id || ip.id === unassignTarget?.id
+					}
+					renderRowActions={(ip) => (
+						<OverflowActionsMenu
+							actions={rowActions(ip)}
+							label={`Actions for ${ip.address}`}
+						/>
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "dedicated-ip"}
+							title={isFiltered ? "No IPs found" : "No sending IPs yet"}
+							description={
+								isFiltered
+									? "Try adjusting your search or filters."
+									: "Register a platform IP to start building the inventory."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+							action={
 								<Button.Root
-									size="xsmall"
 									variant="neutral"
 									mode="stroke"
-									onClick={() => setIpKind(ip, "dedicated")}
+									size="small"
+									onClick={openRegister}
+									className="gap-1.5 rounded-xl"
 								>
-									Make dedicated
+									<Icon name="plus" className="h-4 w-4 text-text-sub-600" />
+									Register IP
 								</Button.Root>
-							) : null}
-						</td>
-					</tr>
-				))}
-			</DataTable>
-		</PageFrame>
+							}
+						/>
+					}
+				/>
+			)}
+		</PageContainer>
 	);
 }

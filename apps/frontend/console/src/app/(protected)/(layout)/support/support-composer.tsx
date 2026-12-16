@@ -1,6 +1,6 @@
 "use client";
 
-import { MarkdownRenderer } from "@fe/console/components/ui/markdown-renderer";
+import { MarkdownRenderer } from "@fe/console/components/kit/markdown-renderer";
 import { cn } from "@reloop/ui/cn";
 import {
 	ArrowUp,
@@ -21,6 +21,7 @@ import {
 import {
 	type ChangeEvent,
 	type KeyboardEvent,
+	type ReactElement,
 	useCallback,
 	useEffect,
 	useRef,
@@ -49,7 +50,7 @@ export function SupportComposer({
 	disabled = false,
 	sending = false,
 	placeholder = "Write a reply… (Enter to send, Shift+Enter for line)",
-}: SupportComposerProps) {
+}: SupportComposerProps): ReactElement {
 	const [mode, setMode] = useState<"write" | "preview">("write");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -293,12 +294,12 @@ export function SupportComposer({
 	return (
 		<div
 			className={cn(
-				"group relative rounded-2xl border border-stroke-soft-200 bg-bg-weak-50/90 shadow-sm transition-all focus-within:border-blue-500/50 focus-within:ring-2 focus-within:ring-blue-500/10 dark:bg-white/[0.04]",
+				"group relative rounded-2xl border border-stroke-soft-200 bg-bg-weak-50/90 transition-all focus-within:border-stroke-sub-300 focus-within:ring-2 focus-within:ring-neutral-alpha-10 dark:border-stroke-soft-100/40 dark:bg-white/[0.04]",
 				disabled && "pointer-events-none opacity-50",
 			)}
 		>
 			{/* Markdown Formatting Toolbar & View Switcher */}
-			<div className="flex items-center justify-between border-stroke-soft-100/70 border-b px-2.5 py-1.5 dark:border-white/[0.06]">
+			<div className="flex items-center justify-between border-stroke-soft-100/70 border-b px-2.5 py-1.5 dark:border-stroke-soft-100/40">
 				<div className="flex items-center gap-0.5">
 					{/* Undo / Redo Buttons */}
 					<button
@@ -307,7 +308,7 @@ export function SupportComposer({
 						disabled={!canUndo || mode === "preview" || disabled}
 						title={isMac ? "Undo (Cmd+Z)" : "Undo (Ctrl+Z)"}
 						aria-label="Undo"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-30 dark:hover:bg-white/10"
 					>
 						<Undo2 className="h-3.5 w-3.5" />
 					</button>
@@ -317,12 +318,12 @@ export function SupportComposer({
 						disabled={!canRedo || mode === "preview" || disabled}
 						title={isMac ? "Redo (Cmd+Shift+Z)" : "Redo (Ctrl+Y)"}
 						aria-label="Redo"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-30 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-30 dark:hover:bg-white/10"
 					>
 						<Redo2 className="h-3.5 w-3.5" />
 					</button>
 
-					<span className="mx-1 h-3.5 w-px bg-stroke-soft-200 dark:bg-white/10" />
+					<span className="mx-1 h-3.5 w-px bg-stroke-soft-200 dark:bg-stroke-soft-100/40" />
 
 					{/* Formatting Buttons */}
 					<button
@@ -331,7 +332,7 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title={isMac ? "Bold (Cmd+B)" : "Bold (Ctrl+B)"}
 						aria-label="Bold"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<Bold className="h-3.5 w-3.5" />
 					</button>
@@ -341,7 +342,7 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title={isMac ? "Italic (Cmd+I)" : "Italic (Ctrl+I)"}
 						aria-label="Italic"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<Italic className="h-3.5 w-3.5" />
 					</button>
@@ -351,7 +352,7 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title={isMac ? "Inline Code (Cmd+E)" : "Inline Code (Ctrl+E)"}
 						aria-label="Inline Code"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<Code className="h-3.5 w-3.5" />
 					</button>
@@ -363,7 +364,7 @@ export function SupportComposer({
 							isMac ? "Code Block (Cmd+Shift+C)" : "Code Block (Ctrl+Shift+C)"
 						}
 						aria-label="Code Block"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<FileCode className="h-3.5 w-3.5" />
 					</button>
@@ -373,18 +374,18 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title={isMac ? "Link (Cmd+K)" : "Link (Ctrl+K)"}
 						aria-label="Link"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<LinkIcon className="h-3.5 w-3.5" />
 					</button>
-					<span className="mx-1 h-3.5 w-px bg-stroke-soft-200 dark:bg-white/10" />
+					<span className="mx-1 h-3.5 w-px bg-stroke-soft-200 dark:bg-stroke-soft-100/40" />
 					<button
 						type="button"
 						onClick={() => insertBlock("- ", "", "list item")}
 						disabled={mode === "preview" || disabled}
 						title="Bulleted List"
 						aria-label="Bulleted List"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<List className="h-3.5 w-3.5" />
 					</button>
@@ -394,7 +395,7 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title="Numbered List"
 						aria-label="Numbered List"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<ListOrdered className="h-3.5 w-3.5" />
 					</button>
@@ -404,14 +405,14 @@ export function SupportComposer({
 						disabled={mode === "preview" || disabled}
 						title="Quote"
 						aria-label="Quote"
-						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10 dark:hover:text-white"
+						className="flex h-7 w-7 items-center justify-center rounded-lg text-text-sub-600 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 disabled:opacity-40 dark:hover:bg-white/10"
 					>
 						<Quote className="h-3.5 w-3.5" />
 					</button>
 				</div>
 
 				{/* Write / Preview Tab Switcher */}
-				<div className="flex items-center rounded-lg bg-bg-white-0/70 p-0.5 font-medium text-[11px] text-text-sub-600 ring-1 ring-stroke-soft-100 dark:bg-white/[0.06] dark:ring-white/10">
+				<div className="flex items-center rounded-lg bg-bg-white-0/70 p-0.5 font-medium text-[11px] text-text-sub-600 ring-1 ring-stroke-soft-100 dark:bg-white/[0.06] dark:ring-stroke-soft-100/40">
 					<button
 						type="button"
 						onClick={() => {
@@ -421,8 +422,8 @@ export function SupportComposer({
 						className={cn(
 							"flex items-center gap-1 rounded-md px-2 py-0.5 transition-colors",
 							mode === "write"
-								? "bg-white text-text-strong-950 shadow-xs dark:bg-white/20 dark:text-white"
-								: "hover:text-text-strong-950 dark:hover:text-white",
+								? "bg-bg-white-0 text-text-strong-950 shadow-xs dark:bg-white/[0.12]"
+								: "hover:text-text-strong-950",
 						)}
 					>
 						<PenLine className="h-3 w-3" />
@@ -434,8 +435,8 @@ export function SupportComposer({
 						className={cn(
 							"flex items-center gap-1 rounded-md px-2 py-0.5 transition-colors",
 							mode === "preview"
-								? "bg-white text-text-strong-950 shadow-xs dark:bg-white/20 dark:text-white"
-								: "hover:text-text-strong-950 dark:hover:text-white",
+								? "bg-bg-white-0 text-text-strong-950 shadow-xs dark:bg-white/[0.12]"
+								: "hover:text-text-strong-950",
 						)}
 					>
 						<Eye className="h-3 w-3" />
@@ -455,7 +456,7 @@ export function SupportComposer({
 					placeholder={placeholder}
 					rows={1}
 					className={cn(
-						"max-h-[160px] min-h-[42px] flex-1 resize-none overflow-y-auto bg-transparent py-2.5 font-sans text-[13px] text-text-strong-950 outline-none placeholder:text-text-soft-400 dark:text-white",
+						"max-h-[160px] min-h-[42px] flex-1 resize-none overflow-y-auto bg-transparent py-2.5 font-sans text-[13px] text-text-strong-950 outline-none placeholder:text-text-soft-400",
 						mode === "preview" && "hidden",
 					)}
 				/>
@@ -480,12 +481,12 @@ export function SupportComposer({
 					className={cn(
 						"mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all",
 						canSubmit
-							? "bg-blue-600 text-white shadow-sm hover:bg-blue-700 active:scale-95"
-							: "bg-bg-white-0 text-text-soft-400 ring-1 ring-stroke-soft-100 dark:bg-white/5 dark:ring-white/10",
+							? "bg-bg-strong-950 text-text-white-0 hover:opacity-90 active:scale-95"
+							: "bg-bg-white-0 text-text-soft-400 ring-1 ring-stroke-soft-100 dark:bg-white/5 dark:ring-stroke-soft-100/40",
 					)}
 				>
 					{sending ? (
-						<Loader2 className="h-4 w-4 animate-spin text-white" />
+						<Loader2 className="h-4 w-4 animate-spin text-text-sub-600" />
 					) : (
 						<ArrowUp className="h-4 w-4" />
 					)}

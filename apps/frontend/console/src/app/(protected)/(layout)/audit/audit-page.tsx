@@ -1,12 +1,30 @@
 "use client";
 
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { KitDrawer } from "@fe/console/components/kit/drawer";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
 import {
-	DataTable,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { SectionCard } from "@fe/console/components/ui/section-card";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { StatusPill } from "@fe/console/components/kit/status-pill";
+import { TableFooter } from "@fe/console/components/kit/table-footer";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useClampPage } from "@fe/console/components/kit/use-clamp-page";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
 import { adminGet } from "@fe/console/lib/admin-api";
 import {
 	formatDateTime,
@@ -14,9 +32,12 @@ import {
 	truncateId,
 } from "@fe/console/lib/format";
 import * as Button from "@reloop/ui/button";
-import * as Input from "@reloop/ui/input";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
+import { toast } from "sonner";
 import useSWR from "swr";
 
 type AuditItem = {
@@ -34,13 +55,140 @@ type AuditItem = {
 
 type AuditResponse = { items: AuditItem[]; total: number };
 
-export default function AuditPage() {
-	const [q, setQ] = useState("");
-	const [resourceType, setResourceType] = useState("");
+/** The API returns the latest N events; search and filters run client-side. */
+const FETCH_LIMIT = 150;
+const DEFAULT_LIMIT = 50;
+const PAGE_SIZES = [25, 50, 100];
 
-	const { data, isLoading } = useSWR<AuditResponse>("/audit", () =>
-		adminGet<AuditResponse>("/audit", { limit: 150 }),
+function copyText(value: string, label: string): void {
+	void navigator.clipboard
+		.writeText(value)
+		.then(() => toast.success(`${label} copied`))
+		.catch(() => toast.error("Could not copy"));
+}
+
+/** `onOpen` makes the action a button so the details drawer is keyboard-reachable. */
+function buildColumns(
+	onOpen: (item: AuditItem) => void,
+): ColumnDef<AuditItem, unknown>[] {
+	return [
+		{
+			id: "when",
+			header: "When",
+			meta: { width: "130px", skeleton: "h-4 w-20" },
+			cell: ({ row }) => (
+				<div className="min-w-0" title={formatDateTime(row.original.createdAt)}>
+					<p className="font-medium text-[12px] text-text-strong-950 tabular-nums">
+						{formatRelativeTime(row.original.createdAt)}
+					</p>
+					<p className="truncate text-[11px] text-text-soft-400 tabular-nums">
+						{formatDateTime(row.original.createdAt)}
+					</p>
+				</div>
+			),
+		},
+		{
+			id: "actor",
+			header: "Actor",
+			meta: { width: "minmax(170px,1fr)", skeleton: "h-4 w-32" },
+			cell: ({ row }) => {
+				const item = row.original;
+				return (
+					<div className="min-w-0">
+						<Link
+							href={`/users/${item.actorUserId}`}
+							className="block truncate font-medium text-text-strong-950 hover:underline"
+						>
+							{item.actorName || truncateId(item.actorUserId, 12)}
+						</Link>
+						<p className="truncate text-[12px] text-text-sub-600">
+							{item.actorEmail || "-"}
+						</p>
+					</div>
+				);
+			},
+		},
+		{
+			id: "action",
+			header: "Action",
+			meta: { width: "minmax(160px,1fr)", skeleton: "h-5 w-28 rounded-md" },
+			cell: ({ row }) => (
+				<button
+					type="button"
+					onClick={() => onOpen(row.original)}
+					title="View details"
+					className="inline-block max-w-full truncate rounded-md bg-bg-weak-50 px-1.5 py-0.5 text-left align-middle font-mono text-[11px] text-text-strong-950 transition-colors hover:bg-bg-soft-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1]"
+				>
+					{row.original.action}
+				</button>
+			),
+		},
+		{
+			id: "resource",
+			header: "Resource",
+			meta: { width: "minmax(150px,0.9fr)", skeleton: "h-5 w-20 rounded-full" },
+			cell: ({ row }) => (
+				<div className="min-w-0">
+					<StatusPill status={row.original.resourceType} tone="blue" />
+					<p className="mt-1 truncate font-mono text-[11px] text-text-sub-600">
+						{row.original.resourceId
+							? truncateId(row.original.resourceId, 16)
+							: "-"}
+					</p>
+				</div>
+			),
+		},
+		{
+			id: "org",
+			header: "Org",
+			meta: { width: "90px", skeleton: "h-4 w-14" },
+			cell: ({ row }) =>
+				row.original.organizationId ? (
+					<Link
+						href={`/organizations/${row.original.organizationId}`}
+						className="font-medium text-[12px] text-text-strong-950 hover:underline"
+					>
+						Open hub
+					</Link>
+				) : (
+					<span className="text-text-soft-400">-</span>
+				),
+		},
+		{
+			id: "details",
+			header: "Details",
+			meta: { width: "minmax(160px,1.2fr)", skeleton: "h-4 w-32" },
+			cell: ({ row }) =>
+				row.original.metadata ? (
+					<p className="truncate font-mono text-[11px] text-text-sub-600">
+						{JSON.stringify(row.original.metadata)}
+					</p>
+				) : (
+					<span className="text-text-soft-400">-</span>
+				),
+		},
+	];
+}
+
+export default function AuditPage(): ReactElement {
+	const router = useRouter();
+	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
+	const [resourceType, setResourceType] = useQueryState(
+		"resource",
+		parseAsString.withDefault(""),
 	);
+	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
+	const [limit] = useQueryState(
+		"limit",
+		parseAsInteger.withDefault(DEFAULT_LIMIT),
+	);
+	const [detail, setDetail] = useState<AuditItem | null>(null);
+	const tableColumns = useMemo(() => buildColumns(setDetail), []);
+
+	const { data, error, isLoading, isValidating, mutate } =
+		useSWR<AuditResponse>("/audit", () =>
+			adminGet<AuditResponse>("/audit", { limit: FETCH_LIMIT }),
+		);
 
 	const filtered = useMemo(() => {
 		const items = data?.items ?? [];
@@ -64,125 +212,275 @@ export default function AuditPage() {
 		});
 	}, [data?.items, q, resourceType]);
 
-	const resourceTypes = useMemo(() => {
-		const set = new Set((data?.items ?? []).map((i) => i.resourceType));
-		return Array.from(set).sort();
+	const resourceOptions = useMemo(() => {
+		const counts = new Map<string, number>();
+		for (const item of data?.items ?? []) {
+			counts.set(item.resourceType, (counts.get(item.resourceType) ?? 0) + 1);
+		}
+		return Array.from(counts.entries())
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([value, count]) => ({ label: value, value, count }));
 	}, [data?.items]);
 
+	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
+	const totalPages = Math.max(1, Math.ceil(filtered.length / safeLimit));
+	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
+	const pageItems = useMemo(() => {
+		const start = Math.max(0, (page - 1) * safeLimit);
+		return filtered.slice(start, start + safeLimit);
+	}, [filtered, page, safeLimit]);
+
+	const isFiltered = Boolean(q || resourceType);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setResourceType(null);
+		void setPage(null);
+	}, [setPage, setQ, setResourceType]);
+
+	const rowActions = useCallback(
+		(item: AuditItem): OverflowAction[] => {
+			const actions: OverflowAction[] = [
+				{
+					id: "details",
+					label: "View details",
+					icon: "eye-outline",
+					onSelect: () => setDetail(item),
+				},
+			];
+			if (item.organizationId) {
+				const orgId = item.organizationId;
+				actions.push({
+					id: "org",
+					label: "Open organization hub",
+					icon: "arrow-right",
+					onSelect: () => router.push(`/organizations/${orgId}`),
+				});
+			}
+			actions.push({
+				id: "actor",
+				label: "Open actor",
+				icon: "user",
+				onSelect: () => router.push(`/users/${item.actorUserId}`),
+			});
+			if (item.resourceId) {
+				const resourceId = item.resourceId;
+				actions.push({
+					id: "copy-resource",
+					label: "Copy resource ID",
+					icon: "copy",
+					onSelect: () => copyText(resourceId, "Resource ID"),
+				});
+			}
+			return actions;
+		},
+		[router],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			{
+				id: "audit-clear-filters",
+				label: "Clear audit filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters],
+	);
+	useRegisterCommandActions("audit", "Audit log", commandActions);
+
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Audit log"
-				description="Every privileged console action: who did what, on which resource, and why when a reason was provided."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} total
-					</span>
+					data ? (
+						<CountChip>{data.total.toLocaleString()} total</CountChip>
+					) : null
 				}
-				actions={
-					<div className="flex flex-wrap gap-2">
-						<Input.Root className="w-56">
-							<Input.Wrapper>
-								<Input.Input
-									placeholder="Filter actor, action, id…"
-									value={q}
-									onChange={(e) => setQ(e.target.value)}
-								/>
-							</Input.Wrapper>
-						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
-							value={resourceType}
-							onChange={(e) => setResourceType(e.target.value)}
-						>
-							<option value="">All resources</option>
-							{resourceTypes.map((t) => (
-								<option key={t} value={t}>
-									{t}
-								</option>
-							))}
-						</select>
-					</div>
-				}
+				description="Every privileged console action: who did what, on which resource, and why when a reason was provided."
 			/>
 
-			<SectionCard
-				title={`${filtered.length} events`}
-				description={
-					q || resourceType
-						? "Filtered client-side from the latest load"
-						: "Most recent platform admin actions"
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload the latest admin actions."
+					/>
 				}
 			>
+				<ToolbarSearch
+					placeholder="Filter actor, action, id…"
+					ariaLabel="Filter audit events"
+				/>
+				<FilterChip
+					title="Resource"
+					multiple={false}
+					showSearch={resourceOptions.length > 8}
+					options={resourceOptions}
+					selectedValues={resourceType ? [resourceType] : []}
+					onSelectedValuesChange={(values) => {
+						void setResourceType(values[0] ?? null);
+						void setPage(null);
+					}}
+				/>
+				{data ? (
+					<span className="text-[12px] text-text-soft-400 max-sm:hidden">
+						{isFiltered
+							? `${filtered.length} of the latest ${data.items.length} events`
+							: `Latest ${data.items.length} events`}
+					</span>
+				) : null}
+			</Toolbar>
+
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load the audit log"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
+					/>
+				</div>
+			) : (
 				<DataTable
-					headers={["When", "Actor", "Action", "Resource", "Org", "Details"]}
-					colSpan={6}
-					loading={isLoading}
-					empty={!isLoading && filtered.length === 0}
-				>
-					{filtered.map((item) => (
-						<tr
-							key={item.id}
-							className="border-stroke-soft-100 border-t align-top dark:border-stroke-soft-100/40"
+					data={pageItems}
+					columns={tableColumns}
+					getRowId={(item) => item.id}
+					isLoading={isLoading}
+					loadingRows={8}
+					onRowSelect={setDetail}
+					isRowActive={(item) => item.id === detail?.id}
+					renderRowActions={(item) => (
+						<OverflowActionsMenu
+							actions={rowActions(item)}
+							label={`Actions for ${item.action}`}
+						/>
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "audit"}
+							title={isFiltered ? "No matching events" : "No admin actions yet"}
+							description={
+								isFiltered
+									? "Search and filters apply to the latest events loaded."
+									: "Privileged console actions are recorded here."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+						/>
+					}
+					footer={
+						<TableFooter
+							total={filtered.length}
+							isLoading={isLoading || isValidating}
+							itemName="events"
+							defaultLimit={DEFAULT_LIMIT}
+							pageSizeOptions={PAGE_SIZES}
+						/>
+					}
+				/>
+			)}
+
+			<KitDrawer
+				open={Boolean(detail)}
+				onOpenChange={(open) => {
+					if (!open) setDetail(null);
+				}}
+				title={
+					detail ? (
+						<code className="font-mono text-[14px]">{detail.action}</code>
+					) : (
+						"Event"
+					)
+				}
+				description={
+					detail
+						? `${formatDateTime(detail.createdAt)} · ${formatRelativeTime(detail.createdAt)}`
+						: undefined
+				}
+				footer={
+					detail?.organizationId ? (
+						<Button.Root
+							asChild
+							variant="neutral"
+							mode="stroke"
+							size="small"
+							className="rounded-xl"
 						>
-							<td className="whitespace-nowrap px-4 py-3 text-text-sub-600">
-								<div className="font-medium text-[12px] text-text-strong-950">
-									{formatRelativeTime(item.createdAt)}
-								</div>
-								<div className="text-[11px] text-text-soft-400">
-									{formatDateTime(item.createdAt)}
-								</div>
-							</td>
-							<td className="px-4 py-3">
-								<p className="font-medium text-[13px]">
-									{item.actorName || truncateId(item.actorUserId, 12)}
+							<Link href={`/organizations/${detail.organizationId}`}>
+								Open organization hub
+							</Link>
+						</Button.Root>
+					) : null
+				}
+			>
+				{detail ? (
+					<div className="space-y-5">
+						<dl className="grid grid-cols-[110px_1fr] gap-x-3 gap-y-2.5 text-[12px]">
+							<dt className="text-text-soft-400">Actor</dt>
+							<dd className="min-w-0">
+								<Link
+									href={`/users/${detail.actorUserId}`}
+									className="font-medium text-text-strong-950 hover:underline"
+								>
+									{detail.actorName || truncateId(detail.actorUserId, 12)}
+								</Link>
+								{detail.actorEmail ? (
+									<span className="block truncate text-text-sub-600">
+										{detail.actorEmail}
+									</span>
+								) : null}
+							</dd>
+							<dt className="text-text-soft-400">Resource</dt>
+							<dd>
+								<StatusPill status={detail.resourceType} tone="blue" />
+							</dd>
+							<dt className="text-text-soft-400">Resource ID</dt>
+							<dd className="break-all font-mono text-[11px] text-text-strong-950">
+								{detail.resourceId ?? "-"}
+							</dd>
+							<dt className="text-text-soft-400">Organization</dt>
+							<dd className="break-all font-mono text-[11px] text-text-strong-950">
+								{detail.organizationId ?? "-"}
+							</dd>
+							<dt className="text-text-soft-400">Event ID</dt>
+							<dd className="break-all font-mono text-[11px] text-text-strong-950">
+								{detail.id}
+							</dd>
+						</dl>
+
+						<div className="space-y-1.5">
+							<div className="flex items-center justify-between">
+								<p className="font-medium text-[12px] text-text-sub-600">
+									Metadata
 								</p>
-								<p className="text-[12px] text-text-sub-600">
-									{item.actorEmail || "-"}
-								</p>
-							</td>
-							<td className="px-4 py-3">
-								<code className="rounded-md bg-bg-weak-50 px-1.5 py-0.5 font-mono text-[11px] dark:bg-white/[0.06]">
-									{item.action}
-								</code>
-							</td>
-							<td className="px-4 py-3">
-								<div className="flex flex-wrap items-center gap-1.5">
-									<StatusPill status={item.resourceType} tone="blue" />
-								</div>
-								<p className="mt-1 font-mono text-[11px] text-text-sub-600">
-									{item.resourceId ? truncateId(item.resourceId, 16) : "-"}
-								</p>
-							</td>
-							<td className="px-4 py-3">
-								{item.organizationId ? (
+								{detail.metadata ? (
 									<Button.Root
-										asChild
-										size="xsmall"
 										variant="neutral"
 										mode="ghost"
+										size="xxsmall"
+										className="gap-1 rounded-lg"
+										onClick={() =>
+											copyText(
+												JSON.stringify(detail.metadata, null, 2),
+												"Metadata",
+											)
+										}
 									>
-										<Link href={`/organizations/${item.organizationId}`}>
-											Open hub
-										</Link>
+										Copy JSON
 									</Button.Root>
-								) : (
-									<span className="text-text-soft-400">-</span>
-								)}
-							</td>
-							<td className="max-w-[240px] px-4 py-3 text-[12px] text-text-sub-600">
-								{item.metadata ? (
-									<pre className="max-h-20 overflow-auto whitespace-pre-wrap break-all font-mono text-[10px] leading-relaxed">
-										{JSON.stringify(item.metadata, null, 0)}
-									</pre>
-								) : (
-									"-"
-								)}
-							</td>
-						</tr>
-					))}
-				</DataTable>
-			</SectionCard>
-		</PageFrame>
+								) : null}
+							</div>
+							{detail.metadata ? (
+								<pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-all rounded-xl border border-stroke-soft-100 bg-bg-weak-50 p-3 font-mono text-[11px] text-text-strong-950 leading-relaxed dark:border-stroke-soft-100/40 dark:bg-white/[0.03]">
+									{JSON.stringify(detail.metadata, null, 2)}
+								</pre>
+							) : (
+								<p className="text-[12px] text-text-soft-400">No metadata.</p>
+							)}
+						</div>
+					</div>
+				) : null}
+			</KitDrawer>
+		</PageContainer>
 	);
 }

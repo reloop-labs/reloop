@@ -2,7 +2,8 @@
 
 import { adminErrorMessage, adminPost } from "@fe/console/lib/admin-api";
 import * as Button from "@reloop/ui/button";
-import { useState } from "react";
+import { Icon } from "@reloop/ui/icon";
+import { type ReactElement, useCallback, useState } from "react";
 import { toast } from "sonner";
 
 type NotifyOwnerResponse = {
@@ -13,14 +14,17 @@ type NotifyOwnerResponse = {
 };
 
 /**
- * One click: emails the org owner that this dedicated IP is now theirs and
- * posts the same notice in their support chat.
+ * Emails the org owner that a dedicated IP is now theirs and posts the same
+ * notice in their support chat. Shared by the button and row action menus.
  */
-export function NotifyIpOwnerButton({ sendingIpId }: { sendingIpId: string }) {
-	const [isSending, setIsSending] = useState(false);
+export function useNotifyIpOwner(): {
+	notify: (sendingIpId: string) => Promise<void>;
+	sendingId: string | null;
+} {
+	const [sendingId, setSendingId] = useState<string | null>(null);
 
-	const notify = async () => {
-		setIsSending(true);
+	const notify = useCallback(async (sendingIpId: string) => {
+		setSendingId(sendingIpId);
 		try {
 			const result = await adminPost<NotifyOwnerResponse>(
 				`/sending-ips/${sendingIpId}/notify-owner`,
@@ -37,9 +41,21 @@ export function NotifyIpOwnerButton({ sendingIpId }: { sendingIpId: string }) {
 		} catch (error) {
 			toast.error(adminErrorMessage(error));
 		} finally {
-			setIsSending(false);
+			setSendingId(null);
 		}
-	};
+	}, []);
+
+	return { notify, sendingId };
+}
+
+/** One click: notify the owner of an assigned dedicated IP. */
+export function NotifyIpOwnerButton({
+	sendingIpId,
+}: {
+	sendingIpId: string;
+}): ReactElement {
+	const { notify, sendingId } = useNotifyIpOwner();
+	const isSending = sendingId === sendingIpId;
 
 	return (
 		<Button.Root
@@ -47,8 +63,10 @@ export function NotifyIpOwnerButton({ sendingIpId }: { sendingIpId: string }) {
 			variant="neutral"
 			mode="stroke"
 			disabled={isSending}
-			onClick={() => void notify()}
+			onClick={() => void notify(sendingIpId)}
+			className="gap-1.5 rounded-lg"
 		>
+			<Icon name="mail-send" className="h-3.5 w-3.5 text-text-sub-600" />
 			{isSending ? "Notifying…" : "Notify owner"}
 		</Button.Root>
 	);

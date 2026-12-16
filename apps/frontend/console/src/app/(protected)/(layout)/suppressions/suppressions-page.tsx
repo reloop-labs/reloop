@@ -1,24 +1,41 @@
 "use client";
 
-import { InlineActionPanel } from "@fe/console/components/inline-action-panel";
+import { ActionDrawer } from "@fe/console/components/kit/action-drawer";
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
 import {
-	DataTable,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
-import { TablePagination } from "@fe/console/components/ui/table-pagination";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { StatusPill } from "@fe/console/components/kit/status-pill";
+import { TableFooter } from "@fe/console/components/kit/table-footer";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useClampPage } from "@fe/console/components/kit/use-clamp-page";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
 import {
 	adminErrorMessage,
 	adminGet,
 	adminPost,
 } from "@fe/console/lib/admin-api";
 import { formatRelativeTime } from "@fe/console/lib/format";
-import * as Button from "@reloop/ui/button";
-import * as Input from "@reloop/ui/input";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -35,6 +52,9 @@ type SuppressionItem = {
 
 type SuppressionsResponse = { items: SuppressionItem[]; total: number };
 
+const DEFAULT_LIMIT = 50;
+const PAGE_SIZES = [20, 50, 100];
+
 const REASON_LABEL: Record<string, string> = {
 	hard_bounce: "Hard bounce",
 	spam_complaint: "Spam complaint",
@@ -42,169 +62,277 @@ const REASON_LABEL: Record<string, string> = {
 	blocked: "Blocked",
 };
 
-export default function SuppressionsPage() {
+const REASON_OPTIONS = [
+	{ label: "Hard bounce", value: "hard_bounce" },
+	{ label: "Spam complaint", value: "spam_complaint" },
+	{ label: "Mailbox full", value: "mailbox_full" },
+	{ label: "Blocked", value: "blocked" },
+];
+
+const columns: ColumnDef<SuppressionItem, unknown>[] = [
+	{
+		id: "email",
+		header: "Email",
+		meta: { width: "minmax(220px,1.4fr)", skeleton: "h-4 w-44" },
+		cell: ({ row }) => (
+			<span
+				className="block truncate font-medium text-text-strong-950"
+				title={row.original.email}
+			>
+				{row.original.email}
+			</span>
+		),
+	},
+	{
+		id: "organization",
+		header: "Organization",
+		meta: { width: "minmax(160px,1fr)", skeleton: "h-4 w-28" },
+		cell: ({ row }) => (
+			<Link
+				href={`/organizations/${row.original.organizationId}`}
+				className="block truncate text-text-sub-600 underline decoration-dotted underline-offset-2 transition-colors hover:text-text-strong-950"
+			>
+				{row.original.organizationName}
+			</Link>
+		),
+	},
+	{
+		id: "reason",
+		header: "Reason",
+		meta: { width: "140px", skeleton: "h-5 w-20 rounded-full" },
+		cell: ({ row }) => {
+			const reason = row.original.suppressionReason;
+			return (
+				<StatusPill
+					status={REASON_LABEL[reason ?? "blocked"] ?? ""}
+					tone={reason === "spam_complaint" ? "red" : "orange"}
+				/>
+			);
+		},
+	},
+	{
+		id: "suppressed",
+		header: "Suppressed",
+		meta: { width: "110px", skeleton: "h-4 w-16" },
+		cell: ({ row }) => {
+			const at = row.original.suppressedAt ?? row.original.updatedAt;
+			return (
+				<span className="text-[12px] text-text-sub-600 tabular-nums" title={at}>
+					{formatRelativeTime(at)}
+				</span>
+			);
+		},
+	},
+];
+
+export default function SuppressionsPage(): ReactElement {
+	const router = useRouter();
 	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
 	const [reason, setReason] = useQueryState(
 		"reason",
 		parseAsString.withDefault(""),
 	);
 	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-	const [limit, setLimit] = useQueryState(
+	const [limit] = useQueryState(
 		"limit",
-		parseAsInteger.withDefault(50),
+		parseAsInteger.withDefault(DEFAULT_LIMIT),
 	);
-	const [draftQ, setDraftQ] = useState(q);
 	const [removeTarget, setRemoveTarget] = useState<SuppressionItem | null>(
 		null,
 	);
 
-	useEffect(() => {
-		setDraftQ(q);
-	}, [q]);
+	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
+	const offset = Math.max(0, (page - 1) * safeLimit);
 
-	const offset = Math.max(0, (page - 1) * limit);
+	const { data, error, isLoading, isValidating, mutate } =
+		useSWR<SuppressionsResponse>(
+			["/suppressions", q, reason, page, safeLimit],
+			() =>
+				adminGet<SuppressionsResponse>("/suppressions", {
+					q: q || undefined,
+					reason: reason || undefined,
+					limit: safeLimit,
+					offset,
+				}),
+			{ keepPreviousData: true },
+		);
 
-	const { data, isLoading, mutate } = useSWR<SuppressionsResponse>(
-		["/suppressions", q, reason, page, limit],
-		() =>
-			adminGet<SuppressionsResponse>("/suppressions", {
-				q: q || undefined,
-				reason: reason || undefined,
-				limit,
-				offset,
-			}),
+	const total = data?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
+
+	const isFiltered = Boolean(q || reason);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setReason(null);
+		void setPage(null);
+	}, [setPage, setQ, setReason]);
+
+	const filterReason = useCallback(
+		(value: string | null) => {
+			void setReason(value);
+			void setPage(null);
+		},
+		[setPage, setReason],
 	);
 
+	const rowActions = useCallback(
+		(s: SuppressionItem): OverflowAction[] => [
+			{
+				id: "copy",
+				label: "Copy email",
+				icon: "copy",
+				onSelect: () => {
+					navigator.clipboard.writeText(s.email).then(
+						() => toast.success("Email copied to clipboard"),
+						() => toast.error("Failed to copy to clipboard"),
+					);
+				},
+			},
+			{
+				id: "org",
+				label: "Open org hub",
+				icon: "layout-grid",
+				onSelect: () => router.push(`/organizations/${s.organizationId}`),
+			},
+			{
+				id: "remove",
+				label: "Remove suppression",
+				icon: "trash",
+				isDanger: true,
+				onSelect: () => setRemoveTarget(s),
+			},
+		],
+		[router],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			...REASON_OPTIONS.map((o) => ({
+				id: `suppressions-${o.value}`,
+				label: `Show ${o.label.toLowerCase()} suppressions`,
+				icon: "search",
+				onSelect: () => filterReason(o.value),
+			})),
+			{
+				id: "suppressions-clear-filters",
+				label: "Clear filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters, filterReason],
+	);
+	useRegisterCommandActions("suppressions", "Suppressions", commandActions);
+
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Suppressions"
-				description="Addresses no organization can send to, after a hard bounce, full mailbox, spam complaint or manual block. Suppression is enforced platform-wide by email."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} suppressed
-						{reason ? ` · ${REASON_LABEL[reason] ?? reason}` : ""}
-					</span>
+					data ? (
+						<CountChip>
+							{total.toLocaleString()} suppressed
+							{reason ? ` · ${REASON_LABEL[reason] ?? reason}` : ""}
+						</CountChip>
+					) : null
 				}
-				actions={
-					<form
-						className="flex flex-wrap gap-2"
-						onSubmit={(e) => {
-							e.preventDefault();
-							setQ(draftQ.trim() || null);
-							setPage(1);
-						}}
-					>
-						<Input.Root className="w-56">
-							<Input.Wrapper>
-								<Input.Input
-									placeholder="Search email"
-									value={draftQ}
-									onChange={(e) => setDraftQ(e.target.value)}
-								/>
-							</Input.Wrapper>
-						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
-							value={reason}
-							onChange={(e) => {
-								setReason(e.target.value || null);
-								setPage(1);
-							}}
-						>
-							<option value="">All reasons</option>
-							<option value="hard_bounce">Hard bounce</option>
-							<option value="spam_complaint">Spam complaint</option>
-							<option value="mailbox_full">Mailbox full</option>
-							<option value="blocked">Blocked</option>
-						</select>
-						<Button.Root type="submit" variant="neutral" mode="stroke">
-							Search
-						</Button.Root>
-					</form>
-				}
+				description="Addresses no organization can send to, after a hard bounce, full mailbox, spam complaint or manual block. Suppression is enforced platform-wide by email."
 			/>
 
-			{removeTarget ? (
-				<InlineActionPanel
-					title={`Remove ${removeTarget.email} from the suppression list?`}
-					description="Clears the suppression for this address in every organization, so any org can send to it again. If it bounces or reports spam again it will be suppressed again."
-					confirmLabel="Remove suppression"
-					onCancel={() => setRemoveTarget(null)}
-					onConfirm={async () => {
-						try {
-							const result = await adminPost<{ cleared: number }>(
-								`/suppressions/${removeTarget.id}/remove`,
-							);
-							toast.success(
-								`${removeTarget.email} removed from ${result.cleared} organization${result.cleared === 1 ? "" : "s"}`,
-							);
-							setRemoveTarget(null);
-							mutate();
-						} catch (error) {
-							toast.error(adminErrorMessage(error));
-						}
-					}}
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload suppressions from the server."
+					/>
+				}
+			>
+				<ToolbarSearch placeholder="Search email" ariaLabel="Search email" />
+				<FilterChip
+					title="Reason"
+					multiple={false}
+					options={REASON_OPTIONS}
+					selectedValues={reason ? [reason] : []}
+					onSelectedValuesChange={(values) => filterReason(values[0] ?? null)}
 				/>
-			) : null}
+			</Toolbar>
 
-			<div className="overflow-hidden rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load suppressions"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
+					/>
+				</div>
+			) : (
 				<DataTable
-					headers={["Email", "Organization", "Reason", "Suppressed", "Actions"]}
-					colSpan={5}
-					loading={isLoading}
-					empty={!isLoading && !data?.items.length}
-				>
-					{data?.items.map((s) => (
-						<tr
-							key={s.id}
-							className="border-stroke-soft-100 border-t dark:border-stroke-soft-100/40"
-						>
-							<td className="px-4 py-3 font-medium">{s.email}</td>
-							<td className="px-4 py-3">
-								<Link
-									href={`/organizations/${s.organizationId}`}
-									className="hover:underline"
-								>
-									{s.organizationName}
-								</Link>
-							</td>
-							<td className="px-4 py-3">
-								<StatusPill
-									status={REASON_LABEL[s.suppressionReason ?? "blocked"] ?? ""}
-									tone={
-										s.suppressionReason === "spam_complaint" ? "red" : "orange"
-									}
-								/>
-							</td>
-							<td className="px-4 py-3 text-text-sub-600">
-								{formatRelativeTime(s.suppressedAt ?? s.updatedAt)}
-							</td>
-							<td className="px-4 py-3">
-								<Button.Root
-									size="xsmall"
-									variant="neutral"
-									mode="ghost"
-									onClick={() => setRemoveTarget(s)}
-								>
-									Remove
-								</Button.Root>
-							</td>
-						</tr>
-					))}
-				</DataTable>
-				<TablePagination
-					total={data?.total ?? 0}
-					page={page}
-					limit={limit}
-					onPageChange={(p) => setPage(p)}
-					onLimitChange={(l) => {
-						setLimit(l);
-						setPage(1);
-					}}
-					itemName="suppressions"
+					data={data?.items ?? []}
+					columns={columns}
+					getRowId={(s) => s.id}
+					isLoading={isLoading}
+					loadingRows={8}
+					minWidth={720}
+					isRowActive={(s) => s.id === removeTarget?.id}
+					renderRowActions={(s) => (
+						<OverflowActionsMenu
+							actions={rowActions(s)}
+							label={`Actions for ${s.email}`}
+						/>
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "shield-check"}
+							title={
+								isFiltered ? "No suppressions found" : "No suppressed addresses"
+							}
+							description={
+								isFiltered
+									? "Try adjusting your search or filters."
+									: "Addresses appear here after a hard bounce, spam complaint or manual block."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+						/>
+					}
+					footer={
+						<TableFooter
+							total={total}
+							isLoading={isLoading || isValidating}
+							itemName="suppressions"
+							defaultLimit={DEFAULT_LIMIT}
+							pageSizeOptions={PAGE_SIZES}
+						/>
+					}
 				/>
-			</div>
-		</PageFrame>
+			)}
+
+			<ActionDrawer
+				open={Boolean(removeTarget)}
+				onClose={() => setRemoveTarget(null)}
+				title={
+					removeTarget
+						? `Remove ${removeTarget.email} from the suppression list?`
+						: "Remove suppression"
+				}
+				description="Clears the suppression for this address in every organization, so any org can send to it again. If it bounces or reports spam again it will be suppressed again."
+				confirmLabel="Remove suppression"
+				onConfirm={async () => {
+					if (!removeTarget) return;
+					try {
+						const result = await adminPost<{ cleared: number }>(
+							`/suppressions/${removeTarget.id}/remove`,
+						);
+						toast.success(
+							`${removeTarget.email} removed from ${result.cleared} organization${result.cleared === 1 ? "" : "s"}`,
+						);
+						setRemoveTarget(null);
+						mutate();
+					} catch (error) {
+						toast.error(adminErrorMessage(error));
+					}
+				}}
+			/>
+		</PageContainer>
 	);
 }

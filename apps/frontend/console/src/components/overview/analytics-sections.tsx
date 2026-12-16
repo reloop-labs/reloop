@@ -1,18 +1,31 @@
 "use client";
 
-import { SectionCard } from "@fe/console/components/ui/section-card";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
+import {
+	SectionCard,
+	SectionLink,
+} from "@fe/console/components/kit/section-card";
+
+import { StatusPill } from "@fe/console/components/kit/status-pill";
 import { formatNumber, formatRelativeTime } from "@fe/console/lib/format";
 import { cn } from "@reloop/ui/cn";
+import { Skeleton } from "@reloop/ui/skeleton";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import {
-	EMAIL_SERIES,
-	EmailVolumeChart,
-	type EmailVolumePoint,
-} from "./email-volume-chart";
-import { Sparkline } from "./sparkline";
+import type { ReactElement } from "react";
+import { EMAIL_SERIES, type EmailVolumePoint } from "./email-volume-series";
+import { type AnalyticsRange, formatRate, RANGE_LABEL, ratio } from "./format";
 
-export type AnalyticsRange = "7d" | "30d" | "90d";
+/** Recharts is heavy; load it after the first paint. */
+const EmailVolumeChart = dynamic(
+	() =>
+		import("./email-volume-chart").then((m) => ({
+			default: m.EmailVolumeChart,
+		})),
+	{
+		ssr: false,
+		loading: () => <Skeleton className="h-full w-full rounded-xl" />,
+	},
+);
 
 type DomainStatus = "pending" | "verifying" | "active" | "suspended" | "failed";
 
@@ -53,174 +66,18 @@ export type OverviewAnalytics = {
 	}>;
 };
 
-export const RANGE_LABEL: Record<AnalyticsRange, string> = {
-	"7d": "7 days",
-	"30d": "30 days",
-	"90d": "90 days",
-};
-
-const CARD =
-	"rounded-2xl border border-stroke-soft-100 bg-bg-white-0 dark:border-stroke-soft-100/40 dark:bg-[#0c0c0c]";
-
-function rate(part: number, whole: number) {
-	return whole > 0 ? part / whole : 0;
-}
-
-function formatPercent(value: number) {
-	const pct = value * 100;
-	return `${pct >= 10 || pct === 0 ? pct.toFixed(0) : pct.toFixed(1)}%`;
-}
-
-/**
- * Change vs the previous period. `kind: "count"` compares relative growth;
- * `kind: "rate"` compares percentage points. `goodWhen` decides the tone.
- */
-function Delta({
-	current,
-	previous,
-	kind,
-	goodWhen,
-}: {
-	current: number;
-	previous: number;
-	kind: "count" | "rate";
-	goodWhen: "up" | "down";
-}) {
-	let label: string;
-	let direction: "up" | "down" | "flat";
-
-	if (kind === "rate") {
-		const diff = (current - previous) * 100;
-		direction = Math.abs(diff) < 0.05 ? "flat" : diff > 0 ? "up" : "down";
-		label = `${Math.abs(diff).toFixed(1)} pts`;
-	} else if (previous === 0) {
-		direction = current > 0 ? "up" : "flat";
-		label = current > 0 ? "new" : "0%";
-	} else {
-		const change = (current - previous) / previous;
-		direction = Math.abs(change) < 0.005 ? "flat" : change > 0 ? "up" : "down";
-		label = `${Math.abs(change * 100).toFixed(change !== 0 && Math.abs(change) < 0.1 ? 1 : 0)}%`;
-	}
-
-	const tone =
-		direction === "flat"
-			? "text-text-sub-600"
-			: direction === goodWhen
-				? "text-emerald-700 dark:text-emerald-400"
-				: "text-error-base";
-
-	return (
-		<span className={cn("inline-flex items-center gap-0.5 text-[12px]", tone)}>
-			<span aria-hidden>
-				{direction === "up" ? "↑" : direction === "down" ? "↓" : "→"}
-			</span>
-			{label}
-		</span>
-	);
-}
-
-export function EmailKpis({
-	data,
-	range,
-}: {
-	data: OverviewAnalytics;
-	range: AnalyticsRange;
-}) {
-	const { current, previous } = data.totals;
-	const items = [
-		{
-			label: "Emails sent",
-			value: formatNumber(current.emails),
-			delta: (
-				<Delta
-					current={current.emails}
-					previous={previous.emails}
-					kind="count"
-					goodWhen="up"
-				/>
-			),
-			href: "/emails",
-		},
-		{
-			label: "Delivery rate",
-			value: formatPercent(rate(current.delivered, current.emails)),
-			delta: (
-				<Delta
-					current={rate(current.delivered, current.emails)}
-					previous={rate(previous.delivered, previous.emails)}
-					kind="rate"
-					goodWhen="up"
-				/>
-			),
-			href: "/emails?status=delivered",
-		},
-		{
-			label: "Bounce rate",
-			value: formatPercent(rate(current.bounced, current.emails)),
-			hint: `${formatNumber(current.bounced)} bounced`,
-			delta: (
-				<Delta
-					current={rate(current.bounced, current.emails)}
-					previous={rate(previous.bounced, previous.emails)}
-					kind="rate"
-					goodWhen="down"
-				/>
-			),
-			href: "/emails?status=bounced",
-		},
-		{
-			label: "Failure rate",
-			value: formatPercent(rate(current.failed, current.emails)),
-			hint: `${formatNumber(current.failed)} failed`,
-			delta: (
-				<Delta
-					current={rate(current.failed, current.emails)}
-					previous={rate(previous.failed, previous.emails)}
-					kind="rate"
-					goodWhen="down"
-				/>
-			),
-			href: "/emails?status=failed",
-		},
-	];
-
-	return (
-		<div className="grid gap-px overflow-hidden rounded-2xl border border-stroke-soft-100 bg-stroke-soft-100 sm:grid-cols-2 xl:grid-cols-4 dark:border-stroke-soft-100/40 dark:bg-stroke-soft-100/40">
-			{items.map((item) => (
-				<Link
-					key={item.label}
-					href={item.href}
-					className="bg-bg-white-0 p-4 transition-colors hover:bg-bg-weak-50 dark:bg-[#0c0c0c] dark:hover:bg-white/[0.03]"
-				>
-					<p className="text-[11px] text-text-sub-600 uppercase tracking-wide">
-						{item.label}
-					</p>
-					<p className="mt-1.5 font-semibold text-[24px] text-text-strong-950 tracking-tight">
-						{item.value}
-					</p>
-					<div className="mt-1 flex flex-wrap items-center gap-x-2 text-[11px] text-text-sub-600">
-						{item.delta}
-						<span>vs previous {RANGE_LABEL[range]}</span>
-						{item.hint ? <span>· {item.hint}</span> : null}
-					</div>
-				</Link>
-			))}
-		</div>
-	);
-}
-
 export function EmailVolumeCard({
 	data,
 	range,
 }: {
 	data: OverviewAnalytics;
 	range: AnalyticsRange;
-}) {
+}): ReactElement {
 	const hasEmail = data.totals.current.emails > 0;
 	return (
 		<SectionCard
 			title="Email volume"
-			description={`Daily outcomes across all organizations · last ${RANGE_LABEL[range]} (UTC)`}
+			description={`Daily outcomes, all organizations · last ${RANGE_LABEL[range]} (UTC)`}
 			action={
 				<ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-text-sub-600">
 					{EMAIL_SERIES.map((series) => (
@@ -248,81 +105,6 @@ export function EmailVolumeCard({
 	);
 }
 
-export function GrowthTiles({
-	data,
-	range,
-}: {
-	data: OverviewAnalytics;
-	range: AnalyticsRange;
-}) {
-	const { current, previous } = data.totals;
-	const tiles = [
-		{
-			key: "users",
-			label: "New users",
-			unit: "users",
-			href: "/users",
-		},
-		{
-			key: "organizations",
-			label: "New organizations",
-			unit: "orgs",
-			href: "/organizations",
-		},
-		{
-			key: "domains",
-			label: "Domains added",
-			unit: "domains",
-			href: "/domains",
-		},
-	] as const;
-
-	return (
-		<div className="grid gap-3 md:grid-cols-3">
-			{tiles.map((tile) => (
-				<Link
-					key={tile.key}
-					href={tile.href}
-					className={cn(
-						CARD,
-						"group block p-4 transition-colors hover:border-stroke-soft-200 dark:hover:bg-white/[0.02]",
-					)}
-				>
-					<div className="flex items-start justify-between gap-2">
-						<div>
-							<p className="text-[11px] text-text-sub-600 uppercase tracking-wide">
-								{tile.label}
-							</p>
-							<p className="mt-1.5 font-semibold text-[24px] text-text-strong-950 tracking-tight">
-								{formatNumber(current[tile.key])}
-							</p>
-						</div>
-						<Delta
-							current={current[tile.key]}
-							previous={previous[tile.key]}
-							kind="count"
-							goodWhen="up"
-						/>
-					</div>
-					<div className="mt-3 h-[56px]">
-						<Sparkline
-							unit={tile.unit}
-							data={data.daily.map((d) => ({
-								date: d.date,
-								value: d[tile.key],
-							}))}
-						/>
-					</div>
-					<p className="mt-2 text-[11px] text-text-sub-600">
-						{formatNumber(previous[tile.key])} in the previous{" "}
-						{RANGE_LABEL[range]}
-					</p>
-				</Link>
-			))}
-		</div>
-	);
-}
-
 const DOMAIN_STATUS_ROWS: Array<{
 	status: DomainStatus;
 	label: string;
@@ -335,20 +117,17 @@ const DOMAIN_STATUS_ROWS: Array<{
 	{ status: "suspended", label: "Suspended", color: "var(--chart-bounced)" },
 ];
 
-export function DomainStatusCard({ data }: { data: OverviewAnalytics }) {
+export function DomainStatusCard({
+	data,
+}: {
+	data: OverviewAnalytics;
+}): ReactElement {
 	const total = Object.values(data.domainStatus).reduce((a, b) => a + b, 0);
 	return (
 		<SectionCard
 			title="Domain health"
-			description={`${formatNumber(total)} domains on the platform`}
-			action={
-				<Link
-					href="/domains"
-					className="text-[12px] text-text-sub-600 hover:text-text-strong-950"
-				>
-					All domains →
-				</Link>
-			}
+			description={`${formatNumber(total)} domains`}
+			action={<SectionLink href="/domains">All domains →</SectionLink>}
 		>
 			<div className="space-y-4 p-4">
 				<div
@@ -390,8 +169,8 @@ export function DomainStatusCard({ data }: { data: OverviewAnalytics }) {
 									<span className="text-text-strong-950 tabular-nums">
 										{formatNumber(value)}
 									</span>
-									<span className="w-10 text-right text-[12px] text-text-soft-400 tabular-nums">
-										{total > 0 ? formatPercent(value / total) : "–"}
+									<span className="w-11 text-right text-[12px] text-text-soft-400 tabular-nums">
+										{total > 0 ? formatRate(value / total) : "–"}
 									</span>
 								</Link>
 							</li>
@@ -403,18 +182,15 @@ export function DomainStatusCard({ data }: { data: OverviewAnalytics }) {
 	);
 }
 
-export function RecentDomainsCard({ data }: { data: OverviewAnalytics }) {
+export function RecentDomainsCard({
+	data,
+}: {
+	data: OverviewAnalytics;
+}): ReactElement {
 	return (
 		<SectionCard
 			title="Recently added domains"
-			action={
-				<Link
-					href="/domains"
-					className="text-[12px] text-text-sub-600 hover:text-text-strong-950"
-				>
-					View all →
-				</Link>
-			}
+			action={<SectionLink href="/domains">View all →</SectionLink>}
 		>
 			{data.recentDomains.length === 0 ? (
 				<p className="px-4 py-8 text-center text-[13px] text-text-sub-600">
@@ -442,7 +218,7 @@ export function RecentDomainsCard({ data }: { data: OverviewAnalytics }) {
 								</Link>
 							</div>
 							<StatusPill status={d.status} />
-							<span className="w-16 shrink-0 text-right text-[12px] text-text-sub-600">
+							<span className="w-16 shrink-0 text-right text-[12px] text-text-soft-400">
 								{formatRelativeTime(d.createdAt)}
 							</span>
 						</li>
@@ -459,12 +235,12 @@ export function TopSendersCard({
 }: {
 	data: OverviewAnalytics;
 	range: AnalyticsRange;
-}) {
+}): ReactElement {
 	const max = Math.max(1, ...data.topOrganizations.map((o) => o.total));
 	return (
 		<SectionCard
 			title="Top sending organizations"
-			description={`By email volume · last ${RANGE_LABEL[range]}`}
+			description={`By volume · last ${RANGE_LABEL[range]}`}
 		>
 			{data.topOrganizations.length === 0 ? (
 				<p className="px-4 py-8 text-center text-[13px] text-text-sub-600">
@@ -474,23 +250,23 @@ export function TopSendersCard({
 				<div className="overflow-x-auto">
 					<table className="w-full min-w-[560px] text-left text-[13px]">
 						<thead>
-							<tr className="border-stroke-soft-100 border-b text-[11px] text-text-sub-600 uppercase tracking-wide dark:border-stroke-soft-100/40">
-								<th className="px-4 py-2.5 font-medium">Organization</th>
-								<th className="px-4 py-2.5 font-medium">Volume</th>
-								<th className="px-4 py-2.5 text-right font-medium">Bounce</th>
-								<th className="px-4 py-2.5 text-right font-medium">Failed</th>
+							<tr className="border-stroke-soft-100 border-b text-[11px] text-text-soft-400 uppercase tracking-wider dark:border-stroke-soft-100/40">
+								<th className="px-4 py-2 font-medium">Organization</th>
+								<th className="px-4 py-2 font-medium">Volume</th>
+								<th className="px-4 py-2 text-right font-medium">Bounce</th>
+								<th className="px-4 py-2 text-right font-medium">Failed</th>
 							</tr>
 						</thead>
 						<tbody>
 							{data.topOrganizations.map((org) => {
-								const bounce = rate(org.bounced, org.total);
-								const fail = rate(org.failed, org.total);
+								const bounce = ratio(org.bounced, org.total);
+								const fail = ratio(org.failed, org.total);
 								return (
 									<tr
 										key={org.organizationId}
-										className="border-stroke-soft-100 border-t dark:border-stroke-soft-100/40"
+										className="border-stroke-soft-100 border-t first:border-t-0 dark:border-stroke-soft-100/40"
 									>
-										<td className="max-w-[220px] px-4 py-3">
+										<td className="max-w-[220px] px-4 py-2.5">
 											<Link
 												href={`/organizations/${org.organizationId}`}
 												className="block truncate font-medium text-text-strong-950 hover:underline"
@@ -498,7 +274,7 @@ export function TopSendersCard({
 												{org.organizationName ?? org.organizationId}
 											</Link>
 										</td>
-										<td className="px-4 py-3">
+										<td className="px-4 py-2.5">
 											<div className="flex items-center gap-3">
 												<div className="h-1.5 w-full max-w-[160px] overflow-hidden rounded-full bg-bg-weak-50 dark:bg-white/[0.06]">
 													<div
@@ -516,21 +292,21 @@ export function TopSendersCard({
 										</td>
 										<td
 											className={cn(
-												"px-4 py-3 text-right tabular-nums",
+												"px-4 py-2.5 text-right tabular-nums",
 												bounce >= 0.05
-													? "text-orange-600 dark:text-orange-400"
+													? "text-warning-base"
 													: "text-text-sub-600",
 											)}
 										>
-											{formatPercent(bounce)}
+											{formatRate(bounce)}
 										</td>
 										<td
 											className={cn(
-												"px-4 py-3 text-right tabular-nums",
+												"px-4 py-2.5 text-right tabular-nums",
 												fail >= 0.05 ? "text-error-base" : "text-text-sub-600",
 											)}
 										>
-											{formatPercent(fail)}
+											{formatRate(fail)}
 										</td>
 									</tr>
 								);
@@ -540,5 +316,18 @@ export function TopSendersCard({
 				</div>
 			)}
 		</SectionCard>
+	);
+}
+
+/** Placeholder for the analytics block while `/overview/analytics` loads. */
+export function AnalyticsSkeleton(): ReactElement {
+	return (
+		<div className="space-y-3">
+			<Skeleton className="h-[340px] rounded-[18px]" />
+			<div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+				<Skeleton className="h-[260px] rounded-[18px]" />
+				<Skeleton className="h-[260px] rounded-[18px]" />
+			</div>
+		</div>
 	);
 }

@@ -34,8 +34,11 @@ export function usePlatformAdmin() {
 
 export function PlatformAdminProvider({
 	children,
+	fallback,
 }: {
 	children: React.ReactNode;
+	/** Shown over the app until the admin session is confirmed. Defaults to a spinner. */
+	fallback?: React.ReactNode;
 }) {
 	const router = useRouter();
 	const { data: session, isPending } = authClient.useSession();
@@ -81,8 +84,12 @@ export function PlatformAdminProvider({
 	return (
 		<PlatformAdminContext.Provider value={value}>
 			{!isReady ? (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-bg-white-0">
-					<Spinner size={24} />
+				<div className="fixed inset-0 z-50 bg-bg-white-0 dark:bg-black">
+					{fallback ?? (
+						<div className="flex h-full items-center justify-center">
+							<Spinner size={24} />
+						</div>
+					)}
 				</div>
 			) : null}
 			{children}

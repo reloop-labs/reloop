@@ -13,7 +13,7 @@
     },
     "apps/backend/admin": {
       "name": "be-admin",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "dependencies": {
         "@reloop/auth": "workspace:*",
         "@reloop/db": "workspace:*",
@@ -88,7 +88,7 @@
     },
     "apps/backend/email": {
       "name": "be-email",
-      "version": "2.0.5",
+      "version": "2.0.6",
       "dependencies": {
         "@react-email/render": "catalog:ui",
         "@react-email/tailwind": "catalog:ui",
@@ -179,6 +179,7 @@
         "@reloop/auth": "workspace:*",
         "@reloop/tailwind": "workspace:*",
         "@reloop/ui": "workspace:*",
+        "@tanstack/react-table": "catalog:ui",
         "axios": "catalog:",
         "babel-plugin-react-compiler": "catalog:ui",
         "better-auth": "catalog:",
@@ -190,12 +191,14 @@
         "react": "catalog:ui",
         "react-dom": "catalog:ui",
         "react-hook-form": "catalog:ui",
+        "react-hotkeys-hook": "catalog:ui",
         "react-markdown": "catalog:ui",
         "recharts": "catalog:ui",
         "remark-gfm": "^4.0.1",
         "sonner": "catalog:ui",
         "swr": "catalog:ui",
         "valibot": "catalog:db",
+        "zustand": "5.0.8",
       },
       "devDependencies": {
         "@reloop/tsconfig": "workspace:*",

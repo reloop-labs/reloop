@@ -1,7 +1,7 @@
 "use client";
 
 import { formatNumber } from "@fe/console/lib/format";
-import { useId } from "react";
+import { type ReactElement, useId } from "react";
 import {
 	Area,
 	AreaChart,
@@ -9,7 +9,7 @@ import {
 	Tooltip,
 	type TooltipProps,
 } from "recharts";
-import { formatChartDate } from "./email-volume-chart";
+import { formatChartDate } from "./email-volume-series";
 
 type Point = { date: string; value: number };
 
@@ -17,11 +17,11 @@ function SparkTooltip({
 	active,
 	payload,
 	unit,
-}: TooltipProps<number, string> & { unit: string }) {
+}: TooltipProps<number, string> & { unit: string }): ReactElement | null {
 	if (!active || !payload?.length) return null;
 	const point = payload[0]?.payload as Point;
 	return (
-		<div className="rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-2.5 py-1.5 text-[11px] shadow-md dark:border-white/10 dark:bg-[#141414]">
+		<div className="rounded-lg border border-stroke-soft-200 bg-bg-white-0 px-2.5 py-1.5 text-[11px] shadow-md dark:border-stroke-soft-100/40 dark:bg-black">
 			<span className="text-text-sub-600">{formatChartDate(point.date)}</span>
 			<span className="ml-2 font-medium text-text-strong-950 tabular-nums">
 				{formatNumber(point.value)} {unit}
@@ -30,7 +30,13 @@ function SparkTooltip({
 	);
 }
 
-export function Sparkline({ data, unit }: { data: Point[]; unit: string }) {
+export function Sparkline({
+	data,
+	unit,
+}: {
+	data: Point[];
+	unit: string;
+}): ReactElement {
 	const gradientId = `spark-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 	return (
 		<ResponsiveContainer width="100%" height="100%">

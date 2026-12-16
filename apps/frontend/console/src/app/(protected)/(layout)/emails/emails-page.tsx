@@ -1,27 +1,46 @@
 "use client";
 
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
 import {
-	EmptyState,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { TablePagination } from "@fe/console/components/ui/table-pagination";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { ScopeChip } from "@fe/console/components/kit/scope-chip";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { TableFooter } from "@fe/console/components/kit/table-footer";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useClampPage } from "@fe/console/components/kit/use-clamp-page";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
 import { adminGet } from "@fe/console/lib/admin-api";
+import { getAvatarGradient, getAvatarInitial } from "@fe/console/lib/avatar";
 import {
 	formatBytes,
 	formatRecipients,
 	formatRelativeTime,
 } from "@fe/console/lib/format";
 import * as Avatar from "@reloop/ui/avatar";
-import * as Button from "@reloop/ui/button";
 import { cn } from "@reloop/ui/cn";
 import { emailStatusTone } from "@reloop/ui/email-status";
 import { Icon } from "@reloop/ui/icon";
-import * as Input from "@reloop/ui/input";
+import type { ColumnDef } from "@tanstack/react-table";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
+import { type ReactElement, useCallback, useMemo } from "react";
+import { toast } from "sonner";
 import useSWR from "swr";
 
 type EmailItem = {
@@ -44,109 +63,49 @@ type EmailItem = {
 
 type EmailsResponse = { items: EmailItem[]; total: number };
 
-const emailGridStyle = {
-	gridTemplateColumns:
-		"100px minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(96px, 0.7fr) 110px 72px",
+const DEFAULT_LIMIT = 50;
+const PAGE_SIZES = [20, 50, 100];
+
+const STATUS_OPTIONS = [
+	{ label: "Bounced", value: "bounced" },
+	{ label: "Failed", value: "failed" },
+	{ label: "Spam", value: "spam" },
+	{ label: "Sent", value: "sent" },
+	{ label: "Delivered", value: "delivered" },
+	{ label: "Pending", value: "pending" },
+];
+
+const STATUS_LABEL: Record<string, string> = {
+	delivered: "Delivered",
+	sent: "Sent",
+	failed: "Failed",
+	bounced: "Bounced",
+	spam: "Spam",
+	pending: "Pending",
+	opened: "Opened",
+	clicked: "Clicked",
 };
 
-const AVATAR_GRADIENTS = [
-	"from-rose-500 to-pink-600",
-	"from-orange-500 to-red-600",
-	"from-amber-500 to-orange-600",
-	"from-emerald-500 to-green-600",
-	"from-teal-500 to-emerald-600",
-	"from-cyan-500 to-teal-600",
-	"from-sky-500 to-blue-600",
-	"from-indigo-500 to-blue-600",
-	"from-violet-500 to-purple-600",
-	"from-fuchsia-500 to-purple-600",
-	"from-slate-500 to-gray-600",
-] as const;
+function primaryRecipient(email: EmailItem): string {
+	return Array.isArray(email.toEmails) && typeof email.toEmails[0] === "string"
+		? email.toEmails[0]
+		: formatRecipients(email.toEmails);
+}
 
-function hashString(str: string): number {
-	let hash = 5381;
-	for (let i = 0; i < str.length; i++) {
-		hash = (hash * 33) ^ str.charCodeAt(i);
+async function copy(text: string, message: string): Promise<void> {
+	try {
+		await navigator.clipboard.writeText(text);
+		toast.success(message);
+	} catch {
+		toast.error("Failed to copy to clipboard");
 	}
-	return Math.abs(hash);
-}
-
-function getAvatarGradient(seed: string): string {
-	const index = hashString(seed) % AVATAR_GRADIENTS.length;
-	return `bg-gradient-to-br ${AVATAR_GRADIENTS[index]}`;
-}
-
-function getAvatarInitial(email: string): string {
-	const prefix = email.split("@")[0];
-	return prefix ? prefix.charAt(0).toUpperCase() : "?";
-}
-
-function getEmailStatusColorClass(status: string): string {
-	return emailStatusTone(status).text;
-}
-
-function getEmailStatusIcon(status: string): string {
-	return emailStatusTone(status).icon;
-}
-
-function getEmailStatusLabel(status: string): string {
-	switch (status.toLowerCase()) {
-		case "delivered":
-			return "Delivered";
-		case "sent":
-			return "Sent";
-		case "failed":
-			return "Failed";
-		case "bounced":
-			return "Bounced";
-		case "spam":
-			return "Spam";
-		case "pending":
-			return "Pending";
-		case "opened":
-			return "Opened";
-		case "clicked":
-			return "Clicked";
-		default:
-			return status;
-	}
-}
-
-const COLUMN_HEADERS = [
-	{ id: "when", label: "When", icon: "clock" },
-	{ id: "from", label: "From", icon: "send-2" },
-	{ id: "to", label: "To", icon: "user" },
-	{ id: "subject", label: "Subject", icon: "file-text" },
-	{ id: "attachments", label: "Attachments", icon: "paperclip" },
-	{ id: "status", label: "Status", icon: "check-circle" },
-	{ id: "org", label: "Org", icon: "layout-grid" },
-] as const;
-
-function EmailTableSkeleton() {
-	return (
-		<div style={emailGridStyle} className="grid items-center px-4 py-2.5">
-			<div className="h-4 w-16 rounded bg-bg-weak-50" />
-			<div className="h-4 w-28 rounded bg-bg-weak-50" />
-			<div className="flex items-center gap-2">
-				<div className="h-5 w-5 rounded-full bg-bg-weak-50" />
-				<div className="h-4 w-32 rounded bg-bg-weak-50" />
-			</div>
-			<div className="h-4 w-40 rounded bg-bg-weak-50" />
-			<div className="h-4 w-10 rounded bg-bg-weak-50" />
-			<div className="flex items-center gap-2">
-				<div className="h-3.5 w-3.5 rounded-full bg-bg-weak-50" />
-				<div className="h-4 w-16 rounded bg-bg-weak-50" />
-			</div>
-			<div className="h-4 w-12 rounded bg-bg-weak-50" />
-		</div>
-	);
 }
 
 function AttachmentCell({
 	attachments,
 }: {
 	attachments?: EmailItem["attachments"];
-}) {
+}): ReactElement {
 	if (!attachments || attachments.length === 0) {
 		return <span className="text-[13px] text-text-soft-400">-</span>;
 	}
@@ -178,7 +137,141 @@ function AttachmentCell({
 	);
 }
 
-export default function EmailsPage() {
+function HeaderLabel({
+	icon,
+	children,
+}: {
+	icon: string;
+	children: string;
+}): ReactElement {
+	return (
+		<span className="flex min-w-0 items-center gap-1">
+			<Icon name={icon} className="h-3 w-3 shrink-0" />
+			<span className="truncate">{children}</span>
+		</span>
+	);
+}
+
+const columns: ColumnDef<EmailItem, unknown>[] = [
+	{
+		id: "when",
+		header: () => <HeaderLabel icon="clock">When</HeaderLabel>,
+		meta: { width: "100px", skeleton: "h-4 w-16" },
+		cell: ({ row }) => (
+			<span
+				className="whitespace-nowrap font-medium text-[13px] text-text-sub-600 tabular-nums"
+				title={row.original.createdAt}
+			>
+				{formatRelativeTime(row.original.createdAt)}
+			</span>
+		),
+	},
+	{
+		id: "from",
+		header: () => <HeaderLabel icon="send-2">From</HeaderLabel>,
+		meta: { width: "minmax(0,1fr)", skeleton: "h-4 w-28" },
+		cell: ({ row }) => (
+			<span
+				className="block truncate font-medium text-[13px] text-text-strong-950"
+				title={row.original.fromEmail}
+			>
+				{row.original.fromEmail}
+			</span>
+		),
+	},
+	{
+		id: "to",
+		header: () => <HeaderLabel icon="user">To</HeaderLabel>,
+		meta: { width: "minmax(0,1.15fr)", skeleton: "h-4 w-32" },
+		cell: ({ row }) => {
+			const toLabel = formatRecipients(row.original.toEmails);
+			const primaryTo = primaryRecipient(row.original);
+			return (
+				<div className="flex min-w-0 items-center gap-2">
+					<Avatar.Root size="20" color="gray" className="shrink-0">
+						<Avatar.Image asChild>
+							<div
+								className={cn(
+									"flex h-full w-full items-center justify-center rounded-full font-semibold text-static-white text-xs uppercase tracking-wide shadow-sm",
+									getAvatarGradient(primaryTo),
+								)}
+							>
+								{getAvatarInitial(null, primaryTo)}
+							</div>
+						</Avatar.Image>
+					</Avatar.Root>
+					<span
+						className="truncate font-medium text-[13px] text-text-strong-950"
+						title={toLabel}
+					>
+						{toLabel}
+					</span>
+				</div>
+			);
+		},
+	},
+	{
+		id: "subject",
+		header: () => <HeaderLabel icon="file-text">Subject</HeaderLabel>,
+		meta: { width: "minmax(0,1.5fr)", skeleton: "h-4 w-40" },
+		cell: ({ row }) => {
+			const subject = row.original.subject || "(no subject)";
+			return (
+				<span
+					className="block truncate font-medium text-[13px] text-text-strong-950 underline decoration-dotted underline-offset-2 transition-colors group-hover/row:text-information-base"
+					title={subject}
+				>
+					{subject}
+				</span>
+			);
+		},
+	},
+	{
+		id: "attachments",
+		header: () => <HeaderLabel icon="paperclip">Attachments</HeaderLabel>,
+		meta: { width: "minmax(96px,0.7fr)", skeleton: "h-4 w-10" },
+		cell: ({ row }) => (
+			<AttachmentCell attachments={row.original.attachments} />
+		),
+	},
+	{
+		id: "status",
+		header: () => <HeaderLabel icon="check-circle">Status</HeaderLabel>,
+		meta: { width: "110px", skeleton: "h-4 w-16" },
+		cell: ({ row }) => {
+			const status = row.original.status;
+			const tone = emailStatusTone(status);
+			return (
+				<div
+					className={cn(
+						"flex items-center gap-1.5 font-medium text-[13px]",
+						tone.text,
+					)}
+				>
+					<Icon name={tone.icon} className="h-3.5 w-3.5 shrink-0" />
+					<span className="truncate">
+						{STATUS_LABEL[status.toLowerCase()] ?? status}
+					</span>
+				</div>
+			);
+		},
+	},
+	{
+		id: "org",
+		header: () => <HeaderLabel icon="layout-grid">Org</HeaderLabel>,
+		meta: { width: "72px", skeleton: "h-4 w-12" },
+		cell: ({ row }) => (
+			<Link
+				href={`/organizations/${row.original.organizationId}`}
+				className="truncate font-medium text-[13px] text-text-sub-600 underline decoration-dotted underline-offset-2 transition-colors hover:text-text-strong-950"
+			>
+				Open hub
+			</Link>
+		),
+	},
+];
+
+export default function EmailsPage(): ReactElement {
 	const router = useRouter();
 	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
 	const [status, setStatus] = useQueryState(
@@ -194,280 +287,231 @@ export default function EmailsPage() {
 		parseAsString.withDefault(""),
 	);
 	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-	const [limit, setLimit] = useQueryState(
+	const [limit] = useQueryState(
 		"limit",
-		parseAsInteger.withDefault(50),
-	);
-	const [draftQ, setDraftQ] = useState(q);
-
-	useEffect(() => {
-		setDraftQ(q);
-	}, [q]);
-
-	const offset = Math.max(0, (page - 1) * limit);
-
-	const { data, isLoading } = useSWR<EmailsResponse>(
-		["/emails", q, status, organizationId, userId, page, limit],
-		() =>
-			adminGet<EmailsResponse>("/emails", {
-				q: q || undefined,
-				status: status || undefined,
-				organizationId: organizationId || undefined,
-				userId: userId || undefined,
-				limit,
-				offset,
-			}),
+		parseAsInteger.withDefault(DEFAULT_LIMIT),
 	);
 
-	useEffect(() => {
-		if (data?.total !== undefined && data.total > 0) {
-			const totalPages = Math.ceil(data.total / limit);
-			if (page > totalPages) {
-				setPage(totalPages);
-			}
-		}
-	}, [data?.total, limit, page, setPage]);
+	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
+	const offset = Math.max(0, (page - 1) * safeLimit);
 
-	const items = data?.items ?? [];
+	const { data, error, isLoading, isValidating, mutate } =
+		useSWR<EmailsResponse>(
+			["/emails", q, status, organizationId, userId, page, safeLimit],
+			() =>
+				adminGet<EmailsResponse>("/emails", {
+					q: q || undefined,
+					status: status || undefined,
+					organizationId: organizationId || undefined,
+					userId: userId || undefined,
+					limit: safeLimit,
+					offset,
+				}),
+			{ keepPreviousData: true },
+		);
+
+	const total = data?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
+
+	const isFiltered = Boolean(q || status || organizationId || userId);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setStatus(null);
+		void setOrganizationId(null);
+		void setUserId(null);
+		void setPage(null);
+	}, [setOrganizationId, setPage, setQ, setStatus, setUserId]);
+
+	const filterBy = useCallback(
+		(setter: (v: string | null) => Promise<URLSearchParams>, value: string) => {
+			void setter(value || null);
+			void setPage(null);
+		},
+		[setPage],
+	);
+
+	const rowActions = useCallback(
+		(email: EmailItem): OverflowAction[] => [
+			{
+				id: "view",
+				label: "View details",
+				icon: "info-outline",
+				onSelect: () => router.push(`/emails/${email.id}`),
+			},
+			{
+				id: "copy-id",
+				label: "Copy email ID",
+				icon: "copy",
+				onSelect: () => void copy(email.id, "Email ID copied to clipboard"),
+			},
+			{
+				id: "copy-recipient",
+				label: "Copy recipient",
+				icon: "copy",
+				onSelect: () =>
+					void copy(
+						formatRecipients(email.toEmails),
+						"Recipient copied to clipboard",
+					),
+			},
+			{
+				id: "copy-subject",
+				label: "Copy subject",
+				icon: "file-text",
+				onSelect: () =>
+					void copy(
+						email.subject || "(no subject)",
+						"Subject copied to clipboard",
+					),
+			},
+			{
+				id: "org-hub",
+				label: "Open org hub",
+				icon: "layout-grid",
+				onSelect: () => router.push(`/organizations/${email.organizationId}`),
+			},
+			{
+				id: "filter-org",
+				label: "Only this org",
+				icon: "search",
+				disabled: organizationId === email.organizationId,
+				onSelect: () => filterBy(setOrganizationId, email.organizationId),
+			},
+		],
+		[filterBy, organizationId, router, setOrganizationId],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			{
+				id: "emails-failed",
+				label: "Show failed emails",
+				icon: "cross-circle",
+				onSelect: () => filterBy(setStatus, "failed"),
+			},
+			{
+				id: "emails-bounced",
+				label: "Show bounced emails",
+				icon: "alert-triangle",
+				onSelect: () => filterBy(setStatus, "bounced"),
+			},
+			{
+				id: "emails-pending",
+				label: "Show pending emails",
+				icon: "clock",
+				onSelect: () => filterBy(setStatus, "pending"),
+			},
+			{
+				id: "emails-clear-filters",
+				label: "Clear filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters, filterBy, setStatus],
+	);
+	useRegisterCommandActions("emails", "Emails", commandActions);
 
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Emails"
-				description="Every email sent across the platform. Received inbound mail is under Received."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} matching
-						{status ? ` · ${status}` : ""}
-					</span>
+					data ? (
+						<CountChip>
+							{total.toLocaleString()} matching
+							{status ? ` · ${status}` : ""}
+						</CountChip>
+					) : null
 				}
-				actions={
-					<form
-						className="flex flex-wrap gap-2"
-						onSubmit={(e) => {
-							e.preventDefault();
-							setPage(1);
-							setQ(draftQ.trim() || null);
-						}}
-					>
-						<Input.Root className="w-56">
-							<Input.Wrapper>
-								<Input.Input
-									placeholder="Search from / subject / to"
-									value={draftQ}
-									onChange={(e) => setDraftQ(e.target.value)}
-								/>
-							</Input.Wrapper>
-						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 text-[13px] dark:bg-transparent"
-							value={status}
-							onChange={(e) => {
-								setPage(1);
-								setStatus(e.target.value || null);
-							}}
-						>
-							<option value="">All statuses</option>
-							<option value="bounced">Bounced</option>
-							<option value="failed">Failed</option>
-							<option value="spam">Spam</option>
-							<option value="sent">Sent</option>
-							<option value="delivered">Delivered</option>
-							<option value="pending">Pending</option>
-						</select>
-						{organizationId ? (
-							<>
-								<Button.Root asChild variant="neutral" mode="stroke">
-									<Link href={`/organizations/${organizationId}`}>Org hub</Link>
-								</Button.Root>
-								<Button.Root
-									type="button"
-									variant="neutral"
-									mode="ghost"
-									onClick={() => {
-										setPage(1);
-										setOrganizationId(null);
-									}}
-								>
-									Clear org
-								</Button.Root>
-							</>
-						) : null}
-						{userId ? (
-							<>
-								<Button.Root asChild variant="neutral" mode="stroke">
-									<Link href={`/users/${userId}`}>User hub</Link>
-								</Button.Root>
-								<Button.Root
-									type="button"
-									variant="neutral"
-									mode="ghost"
-									onClick={() => {
-										setPage(1);
-										setUserId(null);
-									}}
-								>
-									Clear user
-								</Button.Root>
-							</>
-						) : null}
-						<Button.Root type="submit" variant="neutral" mode="stroke">
-							Search
-						</Button.Root>
-					</form>
-				}
+				description="Every email sent across the platform. Received inbound mail is under Received."
 			/>
 
-			{organizationId ? (
-				<p className="rounded-xl bg-bg-weak-50 px-3 py-2 text-[12px] text-text-sub-600 dark:bg-white/[0.04]">
-					Filtered to organization{" "}
-					<code className="font-mono text-[11px]">{organizationId}</code>
-				</p>
-			) : null}
-			{userId ? (
-				<p className="rounded-xl bg-bg-weak-50 px-3 py-2 text-[12px] text-text-sub-600 dark:bg-white/[0.04]">
-					Filtered to user{" "}
-					<code className="font-mono text-[11px]">{userId}</code>
-				</p>
-			) : null}
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload emails from the server."
+					/>
+				}
+			>
+				<ToolbarSearch
+					placeholder="Search from / subject / to"
+					ariaLabel="Search emails"
+				/>
+				<FilterChip
+					title="Status"
+					multiple={false}
+					options={STATUS_OPTIONS}
+					selectedValues={status ? [status] : []}
+					onSelectedValuesChange={(values) =>
+						filterBy(setStatus, values[0] ?? "")
+					}
+				/>
+				{organizationId ? (
+					<ScopeChip
+						label="Org"
+						value={organizationId}
+						href={`/organizations/${organizationId}`}
+						onClear={() => filterBy(setOrganizationId, "")}
+					/>
+				) : null}
+				{userId ? (
+					<ScopeChip
+						label="User"
+						value={userId}
+						href={`/users/${userId}`}
+						onClear={() => filterBy(setUserId, "")}
+					/>
+				) : null}
+			</Toolbar>
 
-			<div className="w-full text-paragraph-sm">
-				<div
-					style={emailGridStyle}
-					className="grid items-center rounded-t-[14px] border-stroke-soft-100 border-t border-r border-l bg-bg-weak-50/50 px-4 pt-2.5 pb-5 font-medium text-text-sub-600 text-xs dark:border-[#101010] dark:bg-bg-weak-50/40"
-				>
-					{COLUMN_HEADERS.map((col) => (
-						<div key={col.id} className="flex min-w-0 items-center gap-1">
-							<Icon name={col.icon} className="h-3 w-3 shrink-0" />
-							<span className="truncate text-xs">{col.label}</span>
-						</div>
-					))}
-				</div>
-
-				<div className="-mt-2.5 divide-y divide-stroke-soft-100 overflow-hidden rounded-xl border border-stroke-soft-100 bg-bg-white-0 dark:divide-stroke-soft-100/50 dark:border-stroke-soft-100/40">
-					{isLoading && items.length === 0 ? (
-						Array.from({ length: 6 }).map((_, index) => (
-							<EmailTableSkeleton key={`skeleton-${index}`} />
-						))
-					) : items.length === 0 ? (
-						<EmptyState title="Nothing here yet" />
-					) : (
-						items.map((email) => {
-							const toLabel = formatRecipients(email.toEmails);
-							const primaryTo =
-								Array.isArray(email.toEmails) &&
-								typeof email.toEmails[0] === "string"
-									? email.toEmails[0]
-									: toLabel;
-
-							return (
-								<div
-									key={email.id}
-									style={emailGridStyle}
-									className={cn(
-										"group/row grid w-full cursor-pointer items-center px-4 py-2.5 text-left",
-										"hover:bg-bg-weak-50",
-									)}
-									onClick={() => router.push(`/emails/${email.id}`)}
-								>
-									<div className="flex items-center">
-										<span className="whitespace-nowrap font-medium text-[13px] text-text-sub-600">
-											{formatRelativeTime(email.createdAt)}
-										</span>
-									</div>
-
-									<div className="min-w-0 pr-3">
-										<span
-											className="block truncate font-medium text-[13px] text-text-strong-950"
-											title={email.fromEmail}
-										>
-											{email.fromEmail}
-										</span>
-									</div>
-
-									<div className="flex min-w-0 items-center gap-2 pr-3">
-										<Avatar.Root size="20" color="gray" className="shrink-0">
-											<Avatar.Image asChild>
-												<div
-													className={cn(
-														"flex h-full w-full items-center justify-center rounded-full font-semibold text-white text-xs uppercase tracking-wide shadow-sm",
-														getAvatarGradient(primaryTo),
-													)}
-												>
-													{getAvatarInitial(primaryTo)}
-												</div>
-											</Avatar.Image>
-										</Avatar.Root>
-										<span
-											className="truncate font-medium text-[13px] text-text-strong-950"
-											title={toLabel}
-										>
-											{toLabel}
-										</span>
-									</div>
-
-									<div className="min-w-0 pr-3">
-										<span
-											className="block truncate font-medium text-[13px] text-text-strong-950 underline decoration-dotted underline-offset-2 transition-colors group-hover/row:text-[#1868DF] dark:group-hover/row:text-blue-400"
-											title={email.subject || "(no subject)"}
-										>
-											{email.subject || "(no subject)"}
-										</span>
-									</div>
-
-									<div className="min-w-0 pr-2">
-										<AttachmentCell attachments={email.attachments} />
-									</div>
-
-									<div className="flex items-center">
-										<div
-											className={cn(
-												"flex items-center gap-1.5 font-medium text-[13px]",
-												getEmailStatusColorClass(email.status),
-											)}
-										>
-											<Icon
-												name={getEmailStatusIcon(email.status)}
-												className="h-3.5 w-3.5 shrink-0"
-											/>
-											<span className="truncate">
-												{getEmailStatusLabel(email.status)}
-											</span>
-										</div>
-									</div>
-
-									<div
-										className="flex items-center"
-										onClick={(e) => e.stopPropagation()}
-										onKeyDown={(e) => e.stopPropagation()}
-									>
-										<Link
-											href={`/organizations/${email.organizationId}`}
-											className="truncate font-medium text-[13px] text-text-sub-600 underline decoration-dotted underline-offset-2 transition-colors hover:text-[#1868DF] dark:hover:text-blue-400"
-										>
-											Open hub
-										</Link>
-									</div>
-								</div>
-							);
-						})
-					)}
-
-					<TablePagination
-						total={data?.total ?? 0}
-						page={page}
-						limit={limit}
-						onPageChange={(p) => setPage(p)}
-						onLimitChange={(l) => {
-							setLimit(l);
-							setPage(1);
-						}}
-						isLoading={isLoading}
-						itemName="emails"
-						className="rounded-b-xl border-t-0"
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load emails"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
 					/>
 				</div>
-			</div>
-		</PageFrame>
+			) : (
+				<DataTable
+					data={data?.items ?? []}
+					columns={columns}
+					getRowId={(email) => email.id}
+					isLoading={isLoading}
+					loadingRows={6}
+					getRowHref={(email) => `/emails/${email.id}`}
+					renderRowActions={(email) => (
+						<OverflowActionsMenu
+							actions={rowActions(email)}
+							label={`Actions for ${email.subject || "email"}`}
+						/>
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "mail"}
+							title={isFiltered ? "No emails found" : "Nothing here yet"}
+							description={
+								isFiltered
+									? "Try adjusting your search or filters."
+									: "Emails appear here as organizations send them."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+						/>
+					}
+					footer={
+						<TableFooter
+							total={total}
+							isLoading={isLoading || isValidating}
+							itemName="emails"
+							defaultLimit={DEFAULT_LIMIT}
+							pageSizeOptions={PAGE_SIZES}
+						/>
+					}
+				/>
+			)}
+		</PageContainer>
 	);
 }

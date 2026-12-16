@@ -13,6 +13,7 @@
 		"@reloop/auth": "workspace:*",
 		"@reloop/tailwind": "workspace:*",
 		"@reloop/ui": "workspace:*",
+		"@tanstack/react-table": "catalog:ui",
 		"axios": "catalog:",
 		"babel-plugin-react-compiler": "catalog:ui",
 		"better-auth": "catalog:",
@@ -22,14 +23,16 @@
 		"next-themes": "catalog:ui",
 		"nuqs": "catalog:ui",
 		"react": "catalog:ui",
-		"recharts": "catalog:ui",
 		"react-dom": "catalog:ui",
 		"react-hook-form": "catalog:ui",
+		"react-hotkeys-hook": "catalog:ui",
 		"react-markdown": "catalog:ui",
+		"recharts": "catalog:ui",
 		"remark-gfm": "^4.0.1",
 		"sonner": "catalog:ui",
 		"swr": "catalog:ui",
-		"valibot": "catalog:db"
+		"valibot": "catalog:db",
+		"zustand": "5.0.8"
 	},
 	"devDependencies": {
 		"@reloop/tsconfig": "workspace:*",

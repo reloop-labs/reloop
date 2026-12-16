@@ -1,23 +1,42 @@
 "use client";
 
+import { DataTable } from "@fe/console/components/kit/data-table";
+import { KitDrawer } from "@fe/console/components/kit/drawer";
+import { FilterChip } from "@fe/console/components/kit/filter-chip";
 import {
-	DataTable,
-	PageFrame,
-	PageHeading,
-} from "@fe/console/components/ui/page-frame";
-import { StatusPill } from "@fe/console/components/ui/status-pill";
-import { TablePagination } from "@fe/console/components/ui/table-pagination";
+	type OverflowAction,
+	OverflowActionsMenu,
+} from "@fe/console/components/kit/overflow-actions-menu";
+import {
+	CountChip,
+	PageContainer,
+	PageHeader,
+} from "@fe/console/components/kit/page-header";
+import { EmptyState, ErrorState } from "@fe/console/components/kit/states";
+import { StatusPill } from "@fe/console/components/kit/status-pill";
+import { TableFooter } from "@fe/console/components/kit/table-footer";
+import {
+	RefreshButton,
+	Toolbar,
+	ToolbarSearch,
+} from "@fe/console/components/kit/toolbar";
+import { useClampPage } from "@fe/console/components/kit/use-clamp-page";
+import {
+	type CommandAction,
+	useRegisterCommandActions,
+} from "@fe/console/components/shell/command-menu-context";
 import {
 	adminErrorMessage,
 	adminGet,
 	adminPatch,
 } from "@fe/console/lib/admin-api";
-import { formatRelativeTime } from "@fe/console/lib/format";
+import { formatDateTime, formatRelativeTime } from "@fe/console/lib/format";
 import * as Button from "@reloop/ui/button";
-import * as Input from "@reloop/ui/input";
-import { Search, X } from "lucide-react";
+import { Icon } from "@reloop/ui/icon";
+import * as Textarea from "@reloop/ui/textarea";
+import type { ColumnDef } from "@tanstack/react-table";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -41,6 +60,9 @@ type StartupItem = {
 
 type StartupsResponse = { items: StartupItem[]; total: number };
 
+const DEFAULT_LIMIT = 50;
+const PAGE_SIZES = [20, 50, 100];
+
 const STATUS_TONE: Record<StartupStatus, "gray" | "green" | "red" | "blue"> = {
 	pending: "gray",
 	approved: "green",
@@ -48,281 +70,479 @@ const STATUS_TONE: Record<StartupStatus, "gray" | "green" | "red" | "blue"> = {
 	contacted: "blue",
 };
 
-export default function StartupsPage() {
+const STATUS_OPTIONS = [
+	{ label: "Pending", value: "pending" },
+	{ label: "Approved", value: "approved" },
+	{ label: "Contacted", value: "contacted" },
+	{ label: "Rejected", value: "rejected" },
+];
+
+function websiteHref(website: string): string {
+	return website.startsWith("http") ? website : `https://${website}`;
+}
+
+/** `onOpen` makes the applicant name a button so the review drawer is keyboard-reachable. */
+function buildColumns(
+	onOpen: (item: StartupItem) => void,
+): ColumnDef<StartupItem, unknown>[] {
+	return [
+		{
+			id: "applicant",
+			header: "Applicant",
+			meta: { width: "minmax(220px,1.4fr)", skeleton: "h-4 w-36" },
+			cell: ({ row }) => (
+				<div className="min-w-0">
+					<button
+						type="button"
+						onClick={() => onOpen(row.original)}
+						title={`Review ${row.original.fullName}`}
+						className="block max-w-full truncate text-left font-medium text-text-strong-950 hover:underline"
+					>
+						{row.original.fullName}
+					</button>
+					<p className="truncate text-[12px] text-text-sub-600">
+						{row.original.email}
+					</p>
+				</div>
+			),
+		},
+		{
+			id: "company",
+			header: "Company",
+			meta: { width: "minmax(180px,1.2fr)", skeleton: "h-4 w-28" },
+			cell: ({ row }) => {
+				const item = row.original;
+				return (
+					<div className="min-w-0">
+						<p className="truncate text-text-strong-950">{item.company}</p>
+						{item.website ? (
+							<a
+								href={websiteHref(item.website)}
+								target="_blank"
+								rel="noreferrer"
+								className="inline-flex max-w-full items-center gap-1 truncate text-[12px] text-text-sub-600 hover:text-text-strong-950 hover:underline"
+							>
+								<span className="truncate">{item.website}</span>
+								<Icon name="arrow-up-right" className="h-3 w-3 shrink-0" />
+							</a>
+						) : null}
+					</div>
+				);
+			},
+		},
+		{
+			id: "volume",
+			header: "Volume",
+			meta: { width: "minmax(110px,0.8fr)", skeleton: "h-4 w-16" },
+			cell: ({ row }) => (
+				<span className="text-[12px] text-text-sub-600">
+					{row.original.monthlyVolume ?? "—"}
+				</span>
+			),
+		},
+		{
+			id: "status",
+			header: "Status",
+			meta: { width: "110px", skeleton: "h-5 w-16 rounded-full" },
+			cell: ({ row }) => (
+				<StatusPill
+					status={row.original.status}
+					tone={STATUS_TONE[row.original.status]}
+				/>
+			),
+		},
+		{
+			id: "applied",
+			header: "Applied",
+			meta: { width: "100px", skeleton: "h-4 w-16" },
+			cell: ({ row }) => (
+				<span
+					className="text-[12px] text-text-sub-600 tabular-nums"
+					title={row.original.createdAt}
+				>
+					{formatRelativeTime(row.original.createdAt)}
+				</span>
+			),
+		},
+	];
+}
+
+export default function StartupsPage(): ReactElement {
 	const [q, setQ] = useQueryState("q", parseAsString.withDefault(""));
 	const [status, setStatus] = useQueryState(
 		"status",
 		parseAsString.withDefault(""),
 	);
 	const [page, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
-	const [limit, setLimit] = useQueryState(
+	const [limit] = useQueryState(
 		"limit",
-		parseAsInteger.withDefault(50),
+		parseAsInteger.withDefault(DEFAULT_LIMIT),
 	);
-	const [draftQ, setDraftQ] = useState(q);
 	const [selected, setSelected] = useState<StartupItem | null>(null);
 	const [reviewNote, setReviewNote] = useState("");
 	const [saving, setSaving] = useState(false);
 
-	const offset = Math.max(0, (page - 1) * limit);
+	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
+	const offset = Math.max(0, (page - 1) * safeLimit);
 
-	const { data, isLoading, mutate } = useSWR<StartupsResponse>(
-		["/startup-applications", q, status, page, limit],
-		() =>
-			adminGet<StartupsResponse>("/startup-applications", {
-				q: q || undefined,
-				status: status || undefined,
-				limit,
-				offset,
-			}),
+	const { data, error, isLoading, isValidating, mutate } =
+		useSWR<StartupsResponse>(
+			["/startup-applications", q, status, page, safeLimit],
+			() =>
+				adminGet<StartupsResponse>("/startup-applications", {
+					q: q || undefined,
+					status: status || undefined,
+					limit: safeLimit,
+					offset,
+				}),
+			{ keepPreviousData: true },
+		);
+
+	const total = data?.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(total / safeLimit));
+	useClampPage(totalPages, Boolean(data) && !isLoading && !isValidating);
+
+	const isFiltered = Boolean(q || status);
+	const clearFilters = useCallback(() => {
+		void setQ(null);
+		void setStatus(null);
+		void setPage(null);
+	}, [setPage, setQ, setStatus]);
+
+	const showStatus = useCallback(
+		(next: string | null) => {
+			void setStatus(next);
+			void setPage(null);
+		},
+		[setPage, setStatus],
 	);
 
-	async function setReview(target: StartupItem, next: StartupStatus) {
-		setSaving(true);
-		try {
-			await adminPatch(`/startup-applications/${target.id}`, {
-				status: next,
-				reviewNote: reviewNote.trim() || undefined,
+	const openReview = useCallback((item: StartupItem) => {
+		setSelected(item);
+		setReviewNote(item.reviewNote ?? "");
+	}, []);
+	const tableColumns = useMemo(() => buildColumns(openReview), [openReview]);
+
+	const closeReview = useCallback(() => {
+		setSelected(null);
+		setReviewNote("");
+	}, []);
+
+	/** `note` is the note to save; quick actions resend the stored one unchanged. */
+	const setReview = useCallback(
+		async (target: StartupItem, next: StartupStatus, note: string) => {
+			setSaving(true);
+			try {
+				await adminPatch(`/startup-applications/${target.id}`, {
+					status: next,
+					reviewNote: note.trim() || undefined,
+				});
+				toast.success(`Application ${next}`);
+				setSelected(null);
+				setReviewNote("");
+				void mutate();
+			} catch (err) {
+				toast.error(adminErrorMessage(err));
+			} finally {
+				setSaving(false);
+			}
+		},
+		[mutate],
+	);
+
+	const rowActions = useCallback(
+		(item: StartupItem): OverflowAction[] => {
+			const note = item.reviewNote ?? "";
+			const actions: OverflowAction[] = [
+				{
+					id: "review",
+					label: "Review application",
+					icon: "eye-outline",
+					onSelect: () => openReview(item),
+				},
+			];
+			if (item.status !== "approved") {
+				actions.push({
+					id: "approve",
+					label: "Approve",
+					icon: "check-circle",
+					disabled: saving,
+					onSelect: () => void setReview(item, "approved", note),
+				});
+			}
+			if (item.status !== "contacted") {
+				actions.push({
+					id: "contacted",
+					label: "Mark contacted",
+					icon: "mail",
+					disabled: saving,
+					onSelect: () => void setReview(item, "contacted", note),
+				});
+			}
+			actions.push({
+				id: "copy-email",
+				label: "Copy email",
+				icon: "copy",
+				onSelect: () => {
+					void navigator.clipboard
+						.writeText(item.email)
+						.then(() => toast.success("Email copied"))
+						.catch(() => toast.error("Could not copy"));
+				},
 			});
-			toast.success(`Application ${next}`);
-			setSelected(null);
-			setReviewNote("");
-			mutate();
-		} catch (error) {
-			toast.error(adminErrorMessage(error));
-		} finally {
-			setSaving(false);
-		}
-	}
+			if (item.website) {
+				const href = websiteHref(item.website);
+				actions.push({
+					id: "website",
+					label: "Open website",
+					icon: "external-link",
+					onSelect: () => window.open(href, "_blank", "noopener,noreferrer"),
+				});
+			}
+			if (item.status !== "rejected") {
+				actions.push({
+					id: "reject",
+					label: "Reject",
+					icon: "slash",
+					isDanger: true,
+					disabled: saving,
+					onSelect: () => void setReview(item, "rejected", note),
+				});
+			}
+			return actions;
+		},
+		[openReview, saving, setReview],
+	);
+
+	const commandActions = useMemo<CommandAction[]>(
+		() => [
+			{
+				id: "startups-pending",
+				label: "Show pending applications",
+				icon: "hourglass",
+				onSelect: () => showStatus("pending"),
+			},
+			{
+				id: "startups-approved",
+				label: "Show approved applications",
+				icon: "check-circle",
+				onSelect: () => showStatus("approved"),
+			},
+			{
+				id: "startups-clear-filters",
+				label: "Clear filters",
+				icon: "cross-circle",
+				onSelect: clearFilters,
+			},
+		],
+		[clearFilters, showStatus],
+	);
+	useRegisterCommandActions("startups", "Startups", commandActions);
 
 	return (
-		<PageFrame>
-			<PageHeading
+		<PageContainer>
+			<PageHeader
 				title="Startups"
-				description="Review $1,000 credit applications from /startups. Approve, contact, or reject — no signup required from applicants."
 				meta={
-					<span className="rounded-full bg-bg-weak-50 px-2.5 py-1 font-medium text-[12px] text-text-sub-600 tabular-nums dark:bg-white/[0.06]">
-						{data?.total ?? 0} total
-					</span>
+					data ? <CountChip>{total.toLocaleString()} total</CountChip> : null
 				}
-				actions={
-					<form
-						className="flex flex-wrap items-center gap-2"
-						onSubmit={(e) => {
-							e.preventDefault();
-							setPage(1);
-							setQ(draftQ.trim() || null);
-						}}
-					>
-						<Input.Root className="w-56 sm:w-64">
-							<Input.Wrapper>
-								<Input.Icon as={Search} className="size-4 text-text-soft-400" />
-								<Input.Input
-									placeholder="Search email, company, name"
-									value={draftQ}
-									onChange={(e) => setDraftQ(e.target.value)}
-								/>
-								{draftQ ? (
-									<button
-										type="button"
-										onClick={() => {
-											setDraftQ("");
-											setQ(null);
-											setPage(1);
-										}}
-										className="text-text-soft-400 transition-colors hover:text-text-strong-950"
-										title="Clear search"
-									>
-										<X className="size-3.5" />
-									</button>
-								) : null}
-							</Input.Wrapper>
-						</Input.Root>
-						<select
-							className="h-10 rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 font-medium text-[12px] text-text-sub-600 outline-none transition-colors hover:border-stroke-sub-300 dark:border-white/10 dark:bg-transparent"
-							value={status}
-							onChange={(e) => {
-								setStatus(e.target.value || null);
-								setPage(1);
-							}}
-						>
-							<option value="">All statuses</option>
-							<option value="pending">Pending</option>
-							<option value="approved">Approved</option>
-							<option value="contacted">Contacted</option>
-							<option value="rejected">Rejected</option>
-						</select>
-						<Button.Root type="submit" variant="neutral" mode="stroke">
-							Search
-						</Button.Root>
-					</form>
-				}
+				description="Review $1,000 credit applications from /startups. Approve, contact, or reject — no signup required from applicants."
 			/>
 
-			<div className="overflow-hidden rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
-				<DataTable
-					headers={[
-						"Applicant",
-						"Company",
-						"Volume",
-						"Status",
-						"Applied",
-						"Actions",
-					]}
-					colSpan={6}
-					loading={isLoading}
-					empty={!isLoading && !data?.items.length}
-				>
-					{data?.items.map((item) => (
-						<tr
-							key={item.id}
-							className="border-stroke-soft-100 border-t transition-colors hover:bg-bg-weak-50/60 dark:border-white/5 dark:hover:bg-white/[0.02]"
-						>
-							<td className="px-4 py-3">
-								<p className="font-medium text-[13px] text-text-strong-950 dark:text-white">
-									{item.fullName}
-								</p>
-								<p className="text-[12px] text-text-sub-600 dark:text-white/50">
-									{item.email}
-								</p>
-							</td>
-							<td className="px-4 py-3">
-								<p className="text-[13px] text-text-strong-950 dark:text-white">
-									{item.company}
-								</p>
-								{item.website ? (
-									<a
-										href={
-											item.website.startsWith("http")
-												? item.website
-												: `https://${item.website}`
-										}
-										target="_blank"
-										rel="noreferrer"
-										className="text-[12px] text-blue-600 hover:underline dark:text-blue-400"
-									>
-										{item.website}
-									</a>
-								) : null}
-							</td>
-							<td className="px-4 py-3 text-[12px] text-text-sub-600 dark:text-white/60">
-								{item.monthlyVolume ?? "—"}
-							</td>
-							<td className="px-4 py-3">
-								<StatusPill
-									status={item.status}
-									tone={STATUS_TONE[item.status]}
-								/>
-							</td>
-							<td className="px-4 py-3 text-[12px] text-text-sub-600 dark:text-white/60">
-								{formatRelativeTime(item.createdAt)}
-							</td>
-							<td className="px-4 py-3">
-								<button
-									type="button"
-									onClick={() => {
-										setSelected(item);
-										setReviewNote(item.reviewNote ?? "");
-									}}
-									className="rounded-lg border border-stroke-soft-200 px-2.5 py-1.5 font-medium text-[12px] text-text-strong-950 transition-colors hover:bg-bg-weak-50 dark:border-white/10 dark:text-white dark:hover:bg-white/5"
-								>
-									Review
-								</button>
-							</td>
-						</tr>
-					))}
-				</DataTable>
-				<TablePagination
-					total={data?.total ?? 0}
-					page={page}
-					limit={limit}
-					onPageChange={(p) => setPage(p)}
-					onLimitChange={(l) => {
-						setLimit(l);
-						setPage(1);
-					}}
-					itemName="applications"
+			<Toolbar
+				actions={
+					<RefreshButton
+						onRefresh={() => mutate()}
+						description="Reload applications from the server."
+					/>
+				}
+			>
+				<ToolbarSearch
+					placeholder="Search email, company, name…"
+					ariaLabel="Search applications"
 				/>
-			</div>
+				<FilterChip
+					title="Status"
+					multiple={false}
+					options={STATUS_OPTIONS}
+					selectedValues={status ? [status] : []}
+					onSelectedValuesChange={(values) => showStatus(values[0] ?? null)}
+				/>
+			</Toolbar>
 
-			{selected ? (
-				<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-					<div className="w-full max-w-lg rounded-2xl border border-stroke-soft-200 bg-bg-white-0 p-6 shadow-xl dark:border-white/10 dark:bg-[#111]">
-						<div className="flex items-start justify-between gap-4">
-							<div>
-								<p className="font-semibold text-[16px] text-text-strong-950 dark:text-white">
-									{selected.company}
-								</p>
-								<p className="mt-0.5 text-[13px] text-text-sub-600 dark:text-white/55">
-									{selected.fullName} · {selected.email}
-									{selected.role ? ` · ${selected.role}` : ""}
-								</p>
-							</div>
-							<StatusPill
-								status={selected.status}
-								tone={STATUS_TONE[selected.status]}
-							/>
-						</div>
-						<p className="mt-4 whitespace-pre-wrap rounded-xl bg-bg-weak-50 p-4 text-[13.5px] text-text-strong-950 leading-relaxed dark:bg-white/5 dark:text-white/85">
-							{selected.useCase}
-						</p>
-						<label
-							htmlFor="startup-review-note"
-							className="mt-4 block font-medium text-[13px] text-text-strong-950 dark:text-white"
-						>
-							Review note (optional)
-						</label>
-						<textarea
-							id="startup-review-note"
-							value={reviewNote}
-							onChange={(e) => setReviewNote(e.target.value)}
-							rows={3}
-							placeholder="Internal note — e.g. approved, credits provisioned…"
-							className="mt-1.5 w-full rounded-xl border border-stroke-soft-200 bg-bg-white-0 px-3 py-2.5 text-[13.5px] outline-none focus:border-primary-base dark:border-white/10 dark:bg-white/5 dark:text-white"
+			{error && !data ? (
+				<div className="rounded-2xl border border-stroke-soft-100 dark:border-stroke-soft-100/40">
+					<ErrorState
+						title="Failed to load applications"
+						description="The admin API did not respond. Check your session and try again."
+						onRetry={() => void mutate()}
+					/>
+				</div>
+			) : (
+				<DataTable
+					data={data?.items ?? []}
+					columns={tableColumns}
+					getRowId={(item) => item.id}
+					isLoading={isLoading}
+					loadingRows={8}
+					onRowSelect={openReview}
+					isRowActive={(item) => item.id === selected?.id}
+					renderRowActions={(item) => (
+						<OverflowActionsMenu
+							actions={rowActions(item)}
+							label={`Actions for ${item.company}`}
 						/>
-						<div className="mt-5 flex flex-wrap gap-2">
+					)}
+					empty={
+						<EmptyState
+							icon={isFiltered ? "search" : "rocket"}
+							title={
+								isFiltered ? "No applications found" : "No applications yet"
+							}
+							description={
+								isFiltered
+									? "Try adjusting your search or filters."
+									: "Applications from /startups land here for review."
+							}
+							onClearFilters={isFiltered ? clearFilters : undefined}
+						/>
+					}
+					footer={
+						<TableFooter
+							total={total}
+							isLoading={isLoading || isValidating}
+							itemName="applications"
+							defaultLimit={DEFAULT_LIMIT}
+							pageSizeOptions={PAGE_SIZES}
+						/>
+					}
+				/>
+			)}
+
+			<KitDrawer
+				open={Boolean(selected)}
+				onOpenChange={(open) => {
+					if (!open && !saving) closeReview();
+				}}
+				title={selected?.company ?? "Application"}
+				description={
+					selected
+						? `${selected.fullName} · ${selected.email}${selected.role ? ` · ${selected.role}` : ""}`
+						: undefined
+				}
+				footer={
+					selected ? (
+						<>
 							<Button.Root
-								variant="primary"
-								mode="filled"
+								variant="neutral"
+								mode="stroke"
 								size="small"
 								disabled={saving}
-								onClick={() => void setReview(selected, "approved")}
+								onClick={() => void setReview(selected, "rejected", reviewNote)}
+								className="rounded-xl"
 							>
-								Approve
+								Reject
 							</Button.Root>
 							<Button.Root
 								variant="neutral"
 								mode="stroke"
 								size="small"
 								disabled={saving}
-								onClick={() => void setReview(selected, "contacted")}
+								onClick={() =>
+									void setReview(selected, "contacted", reviewNote)
+								}
+								className="rounded-xl"
 							>
 								Contacted
 							</Button.Root>
 							<Button.Root
 								variant="neutral"
-								mode="stroke"
+								mode="filled"
 								size="small"
 								disabled={saving}
-								onClick={() => void setReview(selected, "rejected")}
+								onClick={() => void setReview(selected, "approved", reviewNote)}
+								className="rounded-xl"
 							>
-								Reject
+								Approve
 							</Button.Root>
-							<div className="ml-auto">
-								<Button.Root
-									variant="neutral"
-									mode="stroke"
-									size="small"
-									disabled={saving}
-									onClick={() => setSelected(null)}
-								>
-									Close
-								</Button.Root>
+						</>
+					) : null
+				}
+			>
+				{selected ? (
+					<div className="space-y-5">
+						<dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[12px]">
+							<div className="space-y-0.5">
+								<dt className="text-text-soft-400">Status</dt>
+								<dd>
+									<StatusPill
+										status={selected.status}
+										tone={STATUS_TONE[selected.status]}
+									/>
+								</dd>
 							</div>
+							<div className="space-y-0.5">
+								<dt className="text-text-soft-400">Monthly volume</dt>
+								<dd className="font-medium text-text-strong-950">
+									{selected.monthlyVolume ?? "—"}
+								</dd>
+							</div>
+							<div className="space-y-0.5">
+								<dt className="text-text-soft-400">Applied</dt>
+								<dd
+									className="font-medium text-text-strong-950"
+									title={formatDateTime(selected.createdAt)}
+								>
+									{formatRelativeTime(selected.createdAt)}
+								</dd>
+							</div>
+							<div className="min-w-0 space-y-0.5">
+								<dt className="text-text-soft-400">Website</dt>
+								<dd className="truncate font-medium text-text-strong-950">
+									{selected.website ? (
+										<a
+											href={websiteHref(selected.website)}
+											target="_blank"
+											rel="noreferrer"
+											className="hover:underline"
+										>
+											{selected.website}
+										</a>
+									) : (
+										"—"
+									)}
+								</dd>
+							</div>
+						</dl>
+
+						<div className="space-y-1.5">
+							<p className="font-medium text-[12px] text-text-sub-600">
+								Use case
+							</p>
+							<p className="whitespace-pre-wrap rounded-xl border border-stroke-soft-100 bg-bg-weak-50 p-4 text-[13px] text-text-strong-950 leading-relaxed dark:border-stroke-soft-100/40 dark:bg-white/[0.03]">
+								{selected.useCase}
+							</p>
+						</div>
+
+						<div className="space-y-1.5">
+							<label
+								htmlFor="startup-review-note"
+								className="block font-medium text-[12px] text-text-sub-600"
+							>
+								Review note (optional)
+							</label>
+							<Textarea.Root
+								simple
+								id="startup-review-note"
+								value={reviewNote}
+								onChange={(e) => setReviewNote(e.target.value)}
+								rows={3}
+								placeholder="Internal note — e.g. approved, credits provisioned…"
+							/>
 						</div>
 					</div>
-				</div>
-			) : null}
-		</PageFrame>
+				) : null}
+			</KitDrawer>
+		</PageContainer>
 	);
 }
