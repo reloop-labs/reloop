@@ -1,4 +1,7 @@
-import { getContactsPreferencesUrl } from "@reloop/links/lib/contacts-api";
+import {
+	forwardedFor,
+	getContactsPreferencesUrl,
+} from "@reloop/links/lib/contacts-api";
 import { NextResponse } from "next/server";
 
 /**
@@ -20,6 +23,7 @@ export async function proxyContactsPreferencePost(
 				"Content-Type":
 					request.headers.get("content-type") ?? "application/json",
 				"User-Agent": request.headers.get("user-agent") || "ReloopLinks/1.0",
+				...forwardedFor(request.headers),
 			},
 			body: body.byteLength > 0 ? body : undefined,
 		});

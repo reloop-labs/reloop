@@ -1,4 +1,7 @@
-import { getMailTrackOpenUrl } from "@reloop/links/lib/mail-api";
+import {
+	getMailTrackOpenUrl,
+	visitorHeaders,
+} from "@reloop/links/lib/mail-api";
 import { NextResponse } from "next/server";
 
 /**
@@ -30,7 +33,7 @@ function pixelResponse(body: BodyInit = TRANSPARENT_PIXEL) {
  * PNG so email clients never see a broken image.
  */
 export async function GET(
-	_request: Request,
+	request: Request,
 	context: { params: Promise<{ token: string }> },
 ) {
 	const { token } = await context.params;
@@ -45,7 +48,7 @@ export async function GET(
 			cache: "no-store",
 			headers: {
 				Accept: "image/png,image/*;q=0.8,*/*;q=0.5",
-				"User-Agent": "ReloopLinks/1.0",
+				...visitorHeaders(request),
 			},
 		});
 
