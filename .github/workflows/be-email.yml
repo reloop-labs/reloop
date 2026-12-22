@@ -96,9 +96,11 @@ jobs:
             # Published from another commit. If nothing this image is built
             # from changed since then (only shared Rust code, e.g. a crate
             # another service needed), there is nothing to ship: skip the
-            # build and deploy instead of failing.
+            # build and deploy instead of failing. bun.lock is not an image
+            # input: the binary embeds the committed compiled templates under
+            # apps/backend/email, and the template check above guards those.
             if [ -n "$revision" ] && git fetch -q --depth=1 origin "$revision" \
-              && git diff --quiet "$revision" "$GITHUB_SHA" -- ':(glob)apps/backend/email/**' ':(glob)bun.lock'; then
+              && git diff --quiet "$revision" "$GITHUB_SHA" -- ':(glob)apps/backend/email/**'; then
               echo "::notice::be-email $VERSION is already published from $revision and its files are unchanged; nothing to deploy."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
