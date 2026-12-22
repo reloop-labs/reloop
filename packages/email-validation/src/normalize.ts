@@ -1,5 +1,5 @@
 import { domainToASCII } from "node:url";
-import type { InputKind, SyntaxFailure } from "./types";
+import type { InputKind, SyntaxFailure } from "./types.js";
 
 export type ParsedInput =
 	| {

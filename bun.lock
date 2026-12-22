@@ -1,6 +1,5 @@
 {
   "lockfileVersion": 1,
-  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "reloop",
@@ -484,6 +483,7 @@
         "@reloop/bus": "workspace:*",
         "@reloop/cache": "workspace:*",
         "@reloop/db": "workspace:*",
+        "@reloop/email-validation": "workspace:*",
         "better-auth": "catalog:",
         "drizzle-orm": "catalog:db",
         "elysia": "catalog:backend",

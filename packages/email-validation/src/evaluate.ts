@@ -1,7 +1,11 @@
-import { isFreeProvider, isRoleLocalPart, matchDisposable } from "./catalogue";
-import { parseInput, stripPlusTag } from "./normalize";
-import { validateDomain, validateLocalPart } from "./syntax";
-import type { EvaluationResult, SyntaxFailure } from "./types";
+import {
+	isFreeProvider,
+	isRoleLocalPart,
+	matchDisposable,
+} from "./catalogue.js";
+import { parseInput, stripPlusTag } from "./normalize.js";
+import { validateDomain, validateLocalPart } from "./syntax.js";
+import type { EvaluationResult, SyntaxFailure } from "./types.js";
 
 function invalid(
 	input: string,

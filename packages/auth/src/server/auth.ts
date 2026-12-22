@@ -25,6 +25,10 @@ import {
 } from "better-auth/plugins";
 import { and, eq, gt, inArray, isNotNull, or } from "drizzle-orm";
 import { log } from "evlog";
+import {
+	DISPOSABLE_EMAIL_MESSAGE,
+	isDisposableEmail,
+} from "../disposable-email";
 import { handleAuthLifecycleEviction } from "../middleware/eviction/handle-auth-lifecycle-eviction";
 import { OAUTH_ORG_CLAIM } from "../middleware/keys";
 import {
@@ -240,6 +244,16 @@ async function assertEmailNotSuppressed(email: string): Promise<void> {
 	}
 }
 
+/**
+ * Throwaway inboxes make bans free to evade, so they can't sign up or log in.
+ * Pure catalogue lookup, no I/O.
+ */
+function assertEmailNotDisposable(email: string | null | undefined): void {
+	if (isDisposableEmail(email)) {
+		throw new APIError("FORBIDDEN", { message: DISPOSABLE_EMAIL_MESSAGE });
+	}
+}
+
 /** Accounts created within this window are treated as signups, not return logins. */
 const NEW_USER_SIGNIN_GRACE_MS = 2 * 60 * 1000;
 
@@ -355,6 +369,10 @@ export const auth = betterAuth({
 		user: {
 			create: {
 				before: async (user) => {
+					// OAuth signups never hit sendVerificationOTP.
+					assertEmailNotDisposable(
+						typeof user.email === "string" ? user.email : undefined,
+					);
 					await assertRegistrationAllowed(
 						typeof user.email === "string" ? user.email : undefined,
 					);
@@ -400,16 +418,21 @@ export const auth = betterAuth({
 		session: {
 			create: {
 				before: async (session) => {
-					if (session.activeOrganizationId) return;
-
 					const [found] = await db
 						.select({
+							email: schema.user.email,
 							activeOrganizationId: schema.user.activeOrganizationId,
 						})
 						.from(schema.user)
 						.where(eq(schema.user.id, session.userId))
 						.limit(1);
 
+					// Existing OAuth users with a throwaway address log in without an
+					// OTP, so block them here. Admin impersonation stays allowed so
+					// support can still inspect the account.
+					if (!session.impersonatedBy) assertEmailNotDisposable(found?.email);
+
+					if (session.activeOrganizationId) return;
 					if (!found?.activeOrganizationId) return;
 					if (
 						!(await isOrganizationMember(
@@ -454,6 +477,18 @@ export const auth = betterAuth({
 		before: createAuthMiddleware(async (ctx) => {
 			if (typeof ctx.path === "string" && ctx.path.includes("email-otp")) {
 				await guardDefaultOtp(ctx.body);
+			}
+			// Better Auth runs sendVerificationOTP as a background task and always
+			// answers success, so refusals thrown there never reach the login form.
+			// Check here first so the user sees why no code is coming. The same
+			// checks stay in sendVerificationOTP as the backstop.
+			if (ctx.path === "/email-otp/send-verification-otp") {
+				const email = (ctx.body as { email?: unknown } | undefined)?.email;
+				if (typeof email === "string") {
+					assertEmailNotDisposable(email);
+					await assertUserNotSuspended(email);
+					await assertEmailNotSuppressed(email);
+				}
 			}
 			if (ctx.path !== "/oauth2/register") return;
 			const body = withNativeApplicationTypeDefault(ctx.body);
@@ -677,6 +712,8 @@ export const auth = betterAuth({
 			allowedAttempts: 3,
 			async sendVerificationOTP({ email, otp, type }) {
 				log.info("server", `Sending OTP (${type}) to: ${email}`);
+				// Covers both email signup and email login: no code is sent.
+				assertEmailNotDisposable(email);
 				// Suspended users get an inline login-page error — no email sent.
 				await assertUserNotSuspended(email);
 				await assertEmailNotSuppressed(email);

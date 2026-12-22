@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { DisposableMatch } from "./types";
+import type { DisposableMatch } from "./types.js";
 
 function dataPath(relative: string): string {
 	return fileURLToPath(new URL(`../data/${relative}`, import.meta.url));

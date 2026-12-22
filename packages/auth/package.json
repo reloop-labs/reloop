@@ -39,6 +39,7 @@
 		"@reloop/bus": "workspace:*",
 		"@reloop/cache": "workspace:*",
 		"@reloop/db": "workspace:*",
+		"@reloop/email-validation": "workspace:*",
 		"better-auth": "catalog:",
 		"drizzle-orm": "catalog:db",
 		"elysia": "catalog:backend",

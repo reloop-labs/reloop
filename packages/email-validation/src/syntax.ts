@@ -1,4 +1,4 @@
-import type { SyntaxFailure } from "./types";
+import type { SyntaxFailure } from "./types.js";
 
 const MAX_LOCAL_PART = 64;
 /** 253, not 255: RFC 5321 counts the length octets the wire format adds. */

@@ -8,10 +8,10 @@ export {
 	matchDisposable,
 	resetCatalogue,
 	warmCatalogue,
-} from "./catalogue";
-export { evaluate } from "./evaluate";
-export { parseInput, stripPlusTag } from "./normalize";
-export { validateDomain, validateLocalPart } from "./syntax";
+} from "./catalogue.js";
+export { evaluate } from "./evaluate.js";
+export { parseInput, stripPlusTag } from "./normalize.js";
+export { validateDomain, validateLocalPart } from "./syntax.js";
 export type {
 	DisposableMatch,
 	EvaluationResult,
@@ -19,4 +19,4 @@ export type {
 	SignalStatus,
 	SyntaxFailure,
 	Verdict,
-} from "./types";
+} from "./types.js";
