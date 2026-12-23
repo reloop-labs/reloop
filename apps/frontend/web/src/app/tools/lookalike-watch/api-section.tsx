@@ -335,7 +335,7 @@ export function ApiSection() {
 		hoveredTabIdx !== undefined && hoveredTabIdx !== activeTabIndex;
 	const hoverBrandColor =
 		isHoveringOther && hoveredTabIdx !== undefined
-			? `#${TOOL_LANGUAGES[hoveredTabIdx]!.icon.hex}`
+			? `#${TOOL_LANGUAGES[hoveredTabIdx]?.icon.hex}`
 			: undefined;
 
 	const active =
@@ -379,7 +379,7 @@ export function ApiSection() {
 			observer?.disconnect();
 			window.removeEventListener("resize", updatePosition);
 		};
-	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted, activeSlug]);
+	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted]);
 
 	return (
 		<div className="w-full">

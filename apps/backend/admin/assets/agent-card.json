@@ -3,12 +3,8 @@
 	"version": "{version}",
 	"description": "System-wide administration and operational monitoring service for the Reloop platform.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": [
-		"application/json"
-	],
-	"defaultOutputModes": [
-		"application/json"
-	],
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
 	"supportsStreaming": false,
 	"skills": [
 		{
@@ -17,9 +13,7 @@
 			"description": "Check the health of the Admin service and its dependencies.",
 			"method": "GET",
 			"path": "/api/admin/health",
-			"tags": [
-				"monitoring"
-			],
+			"tags": ["monitoring"],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {
@@ -38,9 +32,7 @@
 			"description": "Fetch high-level overview statistics including users, organizations, domains, emails, and remaining credits.",
 			"method": "GET",
 			"path": "/api/admin/v1/overview",
-			"tags": [
-				"stats"
-			],
+			"tags": ["stats"],
 			"inputSchema": {},
 			"outputSchema": {
 				"users": {
@@ -70,9 +62,7 @@
 	],
 	"usage_guidelines": "1. Access to the Admin Service endpoints requires Platform Admin privileges.\n2. Session cookies are checked for validation.",
 	"authentication": {
-		"schemes": [
-			"cookie"
-		],
+		"schemes": ["cookie"],
 		"headerName": "Cookie",
 		"notes": "Requires a platform admin session cookie."
 	},

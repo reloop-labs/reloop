@@ -18,7 +18,8 @@ import { type Job, Queue, Worker } from "bullmq";
 
 const [mode, url, prefix, ...rest] = process.argv.slice(2);
 const arg = rest[0];
-if (!mode || !url || !prefix || !arg) throw new Error("usage: node.ts <mode> <url> <prefix> <arg...>");
+if (!mode || !url || !prefix || !arg)
+	throw new Error("usage: node.ts <mode> <url> <prefix> <arg...>");
 const connection = { url };
 const print = (value: unknown): void => console.log(JSON.stringify(value));
 
@@ -47,7 +48,11 @@ const backoffStrategy = (attemptsMade: number, type?: string): number => {
 
 if (mode === "produce") {
 	const cmp = arg;
-	const queue = new Queue("campaign-send", { connection, prefix, defaultJobOptions: campaignDefaults });
+	const queue = new Queue("campaign-send", {
+		connection,
+		prefix,
+		defaultJobOptions: campaignDefaults,
+	});
 	// enqueueCampaignStart (delayed: a scheduled campaign).
 	await queue.add(
 		"start_campaign",
@@ -57,16 +62,32 @@ if (mode === "produce") {
 	// enqueueCampaignBatch.
 	await queue.add(
 		"send_batch",
-		{ type: "send_batch", campaignId: cmp, organizationId: "org_interop", batchIndex: 0, apiKeyId: "api_key_x" },
+		{
+			type: "send_batch",
+			campaignId: cmp,
+			organizationId: "org_interop",
+			batchIndex: 0,
+			apiKeyId: "api_key_x",
+		},
 		{ jobId: `campaign-send-${cmp}-0`, delay: 0 },
 	);
 	await queue.add(
 		"send_batch",
-		{ type: "send_batch", campaignId: cmp, organizationId: "org_interop", batchIndex: 1, failOnce: true },
+		{
+			type: "send_batch",
+			campaignId: cmp,
+			organizationId: "org_interop",
+			batchIndex: 1,
+			failOnce: true,
+		},
 		{ jobId: `campaign-send-${cmp}-1`, delay: 0 },
 	);
 	const webhooks = new Queue("webhook-delivery", { connection, prefix });
-	await webhooks.add("deliver", { deliveryId: `whd_${cmp}` }, webhookOptions(`whd_${cmp}`));
+	await webhooks.add(
+		"deliver",
+		{ deliveryId: `whd_${cmp}` },
+		webhookOptions(`whd_${cmp}`),
+	);
 	print({ produced: 4 });
 	await queue.close();
 	await webhooks.close();
@@ -97,7 +118,10 @@ if (mode === "produce") {
 	let done = 0;
 	const failedOnce = new Set<string>();
 	await new Promise<void>((resolve, reject) => {
-		const timer = setTimeout(() => reject(new Error(`timeout after ${done} jobs`)), 20_000);
+		const timer = setTimeout(
+			() => reject(new Error(`timeout after ${done} jobs`)),
+			20_000,
+		);
 		const worker = new Worker(
 			"campaign-send",
 			async (job: Job) => {
@@ -131,12 +155,20 @@ if (mode === "produce") {
 	const want = Number(arg);
 	let done = 0;
 	await new Promise<void>((resolve, reject) => {
-		const timer = setTimeout(() => reject(new Error(`timeout after ${done} jobs`)), 20_000);
+		const timer = setTimeout(
+			() => reject(new Error(`timeout after ${done} jobs`)),
+			20_000,
+		);
 		const worker = new Worker(
 			"webhook-delivery",
 			async (job: Job) => {
 				if (job.attemptsMade === 0) throw new Error("endpoint down");
-				print({ id: job.id, data: job.data, opts: job.opts, attemptsMade: job.attemptsMade });
+				print({
+					id: job.id,
+					data: job.data,
+					opts: job.opts,
+					attemptsMade: job.attemptsMade,
+				});
 			},
 			{ connection, prefix, settings: { backoffStrategy } },
 		);
@@ -155,11 +187,18 @@ if (mode === "produce") {
 	const worker = new Worker(
 		arg,
 		async (job: Job) => {
-			if (job.data.failOnce && job.attemptsMade === 0) throw new Error("interop: fail once");
+			if (job.data.failOnce && job.attemptsMade === 0)
+				throw new Error("interop: fail once");
 			print({ id: job.id, attemptsMade: job.attemptsMade, by: "node" });
 			return { by: "node" };
 		},
-		{ connection, prefix, concurrency: 3, lockDuration: 1000, stalledInterval: 1000 },
+		{
+			connection,
+			prefix,
+			concurrency: 3,
+			lockDuration: 1000,
+			stalledInterval: 1000,
+		},
 	);
 	await new Promise((resolve) => setTimeout(resolve, Number(rest[1]) * 1000));
 	await worker.close();

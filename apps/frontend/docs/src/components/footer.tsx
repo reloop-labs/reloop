@@ -1,9 +1,8 @@
-/** biome-ignore-all lint/a11y/useAnchorContent: <explanation> */
+/** biome-ignore-all lint/a11y/useAnchorContent: footer links render through a shared Link wrapper that supplies the anchor content. */
 "use client";
 
 import { Icon } from "@reloop/ui/icon";
 import { Logo } from "@reloop/ui/logo";
-import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 

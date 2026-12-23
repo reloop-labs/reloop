@@ -318,7 +318,7 @@ export function ShortcutHint({
 		}
 		const next = Math.ceil(el.scrollWidth);
 		setContentWidth(next > 0 ? next : estimatedWidth);
-	}, [revealed, children, steps, className, estimatedWidth]);
+	}, [revealed, estimatedWidth]);
 
 	const transition: Transition = reduceMotion
 		? { duration: 0 }

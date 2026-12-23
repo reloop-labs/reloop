@@ -71,6 +71,7 @@ export default function TransactionalWidget() {
 						</div>
 					</div>
 					<button
+						type="button"
 						onClick={triggerSend}
 						disabled={status === "sending"}
 						className={`flex items-center gap-1.5 rounded-lg px-4 py-2 font-medium text-xs transition-all ${

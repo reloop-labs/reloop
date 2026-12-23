@@ -1,9 +1,12 @@
-import { cn } from "@reloop/ui/cn";
 import * as Button from "@reloop/ui/button";
+import { cn } from "@reloop/ui/cn";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
 import { useRouter } from "next/navigation";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 export const EmptyState = ({
 	isFiltered = false,
@@ -53,7 +56,9 @@ export const EmptyState = ({
 				>
 					<Icon name="plus" className="h-4 w-4" />
 					Create webhook
-					<ActionKbd className={cn(actionKbdOnSolidClassName, "w-auto min-w-4 px-1")}>
+					<ActionKbd
+						className={cn(actionKbdOnSolidClassName, "w-auto min-w-4 px-1")}
+					>
 						C
 					</ActionKbd>
 				</FancyButton.Root>

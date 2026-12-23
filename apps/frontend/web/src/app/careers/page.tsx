@@ -13,7 +13,7 @@ export const instant = false;
 const pagePath = "/careers";
 const pageUrl = `${getSiteUrl()}${pagePath}`;
 const pageTitle = "Careers at Reloop | Open Source Email Infrastructure";
-const careersMailto = `mailto:${contactEmail}?subject=${encodeURIComponent("I'd like to build with Reloop")}`;
+const _careersMailto = `mailto:${contactEmail}?subject=${encodeURIComponent("I'd like to build with Reloop")}`;
 
 const pageDescription =
 	"Join the team behind Reloop's open-source email infrastructure. We're selective, craft-obsessed, and always open to people who want to build something worth shipping.";

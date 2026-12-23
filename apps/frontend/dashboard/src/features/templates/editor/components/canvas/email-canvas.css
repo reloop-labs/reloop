@@ -20,31 +20,31 @@
 .ProseMirror table:has(> tr > td.button__cell),
 .ProseMirror table:has(> tbody > tr > td[class*="button"]),
 .ProseMirror table:has(> tr > td[class*="button"]) {
-	width: auto !important;
-	max-width: max-content !important;
-	display: inline-table !important;
-	vertical-align: middle !important;
-	margin: 0 !important;
-	border-collapse: separate !important;
+	width: auto;
+	max-width: max-content;
+	display: inline-table;
+	vertical-align: middle;
+	margin: 0;
+	border-collapse: separate;
 }
 
 .tiptap.ProseMirror .button__cell,
 .tiptap.ProseMirror td[class*="button"],
 .ProseMirror .button__cell,
 .ProseMirror td[class*="button"] {
-	text-align: center !important;
-	vertical-align: middle !important;
-	border-radius: 4px !important;
-	padding: 0 !important;
+	text-align: center;
+	vertical-align: middle;
+	border-radius: 4px;
+	padding: 0;
 }
 
 .tiptap.ProseMirror .button__cell p,
 .tiptap.ProseMirror td[class*="button"] p,
 .ProseMirror .button__cell p,
 .ProseMirror td[class*="button"] p {
-	text-align: center !important;
-	margin: 0 !important;
-	padding: 0 !important;
+	text-align: center;
+	margin: 0;
+	padding: 0;
 }
 
 /*
@@ -60,14 +60,14 @@
 .ProseMirror a[class*="button"]:not(.node-button),
 .ProseMirror .button__cell a:not(.node-button),
 .ProseMirror td[class*="button"] a:not(.node-button) {
-	display: inline-block !important;
-	text-align: center !important;
-	padding: 20px 25px !important;
-	font-size: 16px !important;
-	color: #ffffff !important;
-	text-decoration: none !important;
-	line-height: normal !important;
-	box-sizing: border-box !important;
+	display: inline-block;
+	text-align: center;
+	padding: 20px 25px;
+	font-size: 16px;
+	color: #ffffff;
+	text-decoration: none;
+	line-height: normal;
+	box-sizing: border-box;
 }
 
 /* Footer rows (Shopify, Klaviyo dark footers) */
@@ -77,18 +77,18 @@
 .ProseMirror table.row.footer,
 .ProseMirror table.footer,
 .ProseMirror table[class*="footer"] {
-	background-color: #000000 !important;
-	width: 100% !important;
+	background-color: #000000;
+	width: 100%;
 }
 
 .tiptap.ProseMirror .footer__cell,
 .tiptap.ProseMirror td[class*="footer"],
 .ProseMirror .footer__cell,
 .ProseMirror td[class*="footer"] {
-	background-color: #000000 !important;
-	text-align: center !important;
-	padding-top: 40px !important;
-	padding-bottom: 70px !important;
+	background-color: #000000;
+	text-align: center;
+	padding-top: 40px;
+	padding-bottom: 70px;
 }
 
 .tiptap.ProseMirror .footer__copy,
@@ -97,7 +97,7 @@
 .ProseMirror .footer__copy,
 .ProseMirror .footer__copy p,
 .ProseMirror [class*="footer"] p {
-	text-align: center !important;
+	text-align: center;
 }
 
 /* Shrink-wrapped rows (Nike footer 166px, nav 370px). Canvas `width:100%`
@@ -122,7 +122,7 @@
 	padding-top: 0;
 	padding-bottom: 0;
 	box-sizing: border-box;
-	min-height: 100% !important;
+	min-height: 100%;
 	color-scheme: light;
 	color: #000000;
 }
@@ -134,9 +134,9 @@
 /* ------------------------------------------------------------------ */
 .template-editor-canvas,
 html.dark .template-editor-canvas {
-	background-color: #ffffff !important;
-	color: #0e0d0c !important;
-	color-scheme: light !important;
+	background-color: #ffffff;
+	color: #0e0d0c;
+	color-scheme: light;
 
 	/* Reset design tokens to light mode inside the editing canvas */
 	--bg-strong-950: var(--neutral-950);
@@ -166,8 +166,8 @@ html.dark .template-editor-canvas {
 .template-editor-canvas .ProseMirror,
 html.dark .template-editor-canvas .tiptap.ProseMirror,
 html.dark .template-editor-canvas .ProseMirror {
-	color-scheme: light !important;
-	min-height: 100% !important;
+	color-scheme: light;
+	min-height: 100%;
 }
 
 /* Placeholders inside the editor are always light-mode gray */
@@ -177,35 +177,35 @@ html.dark .template-editor-canvas .ProseMirror {
 .ProseMirror p.is-empty::before,
 .ProseMirror p.is-editor-empty::before,
 .ProseMirror [data-placeholder]::before {
-	color: #a1a1aa !important;
+	color: #a1a1aa;
 }
 
 /* Reset SendDetails input & label styling inside canvas in dark mode */
 html.dark .template-editor-canvas input {
-	color: #0e0d0c !important;
+	color: #0e0d0c;
 }
 html.dark .template-editor-canvas input::placeholder {
-	color: #93908a !important;
+	color: #93908a;
 }
 html.dark .template-editor-canvas label {
-	color: #484542 !important;
+	color: #484542;
 }
 html.dark .template-editor-canvas .border-stroke-soft-200,
 html.dark .template-editor-canvas [class*="dark:border-stroke-soft-100"] {
-	border-color: #e5e7eb !important;
+	border-color: #e5e7eb;
 }
 
 /* Dropdown inside SendDetails in canvas */
 html.dark .template-editor-canvas [role="listbox"] {
-	background-color: #ffffff !important;
-	border-color: #e5e7eb !important;
+	background-color: #ffffff;
+	border-color: #e5e7eb;
 	box-shadow:
 		0 10px 15px -3px rgba(0, 0, 0, 0.1),
-		0 4px 6px -4px rgba(0, 0, 0, 0.1) !important;
+		0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }
 html.dark .template-editor-canvas [role="option"]:hover,
 html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
-	background-color: #f4f4f5 !important;
+	background-color: #f4f4f5;
 }
 
 /* Browser / email-client default; source `valign` is kept as inline style. */
@@ -240,15 +240,15 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 /* Button block alignment */
 .tiptap.ProseMirror .align-left,
 .ProseMirror .align-left {
-	text-align: left !important;
+	text-align: left;
 }
 .tiptap.ProseMirror .align-center,
 .ProseMirror .align-center {
-	text-align: center !important;
+	text-align: center;
 }
 .tiptap.ProseMirror .align-right,
 .ProseMirror .align-right {
-	text-align: right !important;
+	text-align: right;
 }
 .tiptap.ProseMirror
 	div:has(> a.node-button):not(.align-center):not(.align-right),
@@ -359,16 +359,16 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror .node-container,
 .ProseMirror [data-type="container"] {
 	box-sizing: border-box;
-	margin-left: auto !important;
-	margin-right: auto !important;
+	margin-left: auto;
+	margin-right: auto;
 	/* Shrink to the canvas; inline max-width from the pasted HTML caps it. */
 	width: 100%;
-	max-width: var(--email-container-width, 600px) !important;
+	max-width: var(--email-container-width, 600px);
 	/* EmailTheming injects height: 400px with equal/higher specificity. */
-	height: auto !important;
-	max-height: none !important;
-	min-height: 0 !important;
-	overflow: visible !important;
+	height: auto;
+	max-height: none;
+	min-height: 0;
+	overflow: visible;
 }
 
 /* Body alignment (Page style), mirroring the sent email's container align. */
@@ -379,8 +379,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 [data-email-align="left"][data-email-align]
 	.tiptap.ProseMirror
 	> [data-type="container"] {
-	margin-left: 0 !important;
-	margin-right: auto !important;
+	margin-left: 0;
+	margin-right: auto;
 }
 [data-email-align="right"][data-email-align]
 	.tiptap.ProseMirror
@@ -388,8 +388,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 [data-email-align="right"][data-email-align]
 	.tiptap.ProseMirror
 	> [data-type="container"] {
-	margin-left: auto !important;
-	margin-right: 0 !important;
+	margin-left: auto;
+	margin-right: 0;
 }
 
 .tiptap.ProseMirror
@@ -397,9 +397,9 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror
 	> :not(table):not([data-type="globalContent"]):not(.ProseMirror-gapcursor) {
 	box-sizing: border-box;
-	margin-left: auto !important;
-	margin-right: auto !important;
-	max-width: var(--email-container-width, 600px) !important;
+	margin-left: auto;
+	margin-right: auto;
+	max-width: var(--email-container-width, 600px);
 }
 
 /*
@@ -410,17 +410,17 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
  */
 .tiptap.ProseMirror a:has(img),
 .ProseMirror a:has(img) {
-	text-decoration: none !important;
+	text-decoration: none;
 }
 
 .tiptap.ProseMirror a[data-email-decoration="none"],
 .ProseMirror a[data-email-decoration="none"] {
-	text-decoration: none !important;
+	text-decoration: none;
 }
 
 .tiptap.ProseMirror a[data-email-decoration="underline"],
 .ProseMirror a[data-email-decoration="underline"] {
-	text-decoration: underline !important;
+	text-decoration: underline;
 }
 
 /* Social icon rows were flattened to a <p> with left alignment in
@@ -430,15 +430,15 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
  * doubles (container 30px + 2rem). */
 .tiptap.ProseMirror p[data-icon-row],
 .ProseMirror p[data-icon-row] {
-	text-align: center !important;
+	text-align: center;
 }
 .tiptap.ProseMirror table[data-icon-row],
 .ProseMirror table[data-icon-row] {
-	text-align: center !important;
+	text-align: center;
 }
 .tiptap.ProseMirror p:has(> img + img),
 .ProseMirror p:has(> img + img) {
-	text-align: center !important;
+	text-align: center;
 }
 
 /*
@@ -523,9 +523,9 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror td > p.is-empty:last-child:not(:only-child),
 .ProseMirror th > p.is-empty:last-child:not(:only-child) {
 	margin: 0;
-	padding: 0 !important;
-	line-height: 0 !important;
-	font-size: 0 !important;
+	padding: 0;
+	line-height: 0;
+	font-size: 0;
 	height: 0;
 	min-height: 0;
 	overflow: hidden;
@@ -542,7 +542,7 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .tiptap.ProseMirror th > p.is-empty:last-child:not(:only-child)::before,
 .ProseMirror td > p.is-empty:last-child:not(:only-child)::before,
 .ProseMirror th > p.is-empty:last-child:not(:only-child)::before {
-	content: none !important;
+	content: none;
 }
 .tiptap.ProseMirror td:focus-within > p.is-empty,
 .tiptap.ProseMirror th:focus-within > p.is-empty,
@@ -563,7 +563,7 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 
 [data-re-bubble-menu],
 [data-re-slash-command] {
-	z-index: 9999 !important;
+	z-index: 9999;
 }
 
 /* Button node selection outline in the canvas */
@@ -573,8 +573,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror .ProseMirror-selectednode a.node-button,
 .ProseMirror a.node-button.ProseMirror-selectednode,
 .ProseMirror div.ProseMirror-selectednode > a.node-button {
-	outline: 2px solid #2563eb !important;
-	outline-offset: 2px !important;
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
 }
 
 /* Image node selection outline in the canvas */
@@ -582,8 +582,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .tiptap.ProseMirror .ProseMirror-selectednode img,
 .ProseMirror img.ProseMirror-selectednode,
 .ProseMirror .ProseMirror-selectednode img {
-	outline: 2px solid #3b82f6 !important;
-	outline-offset: 0 !important;
+	outline: 2px solid #3b82f6;
+	outline-offset: 0;
 }
 
 /* Section, container, column, table, and block selection outline in the canvas */
@@ -623,8 +623,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 	.ProseMirror-selectednode:not(img):not(a.node-button):not(
 		div:has(> a.node-button)
 	) {
-	outline: 2px solid #3b82f6 !important;
-	outline-offset: -1px !important;
+	outline: 2px solid #3b82f6;
+	outline-offset: -1px;
 }
 
 /* Subtle hover indicator on sections when unselected and unedited */
@@ -643,8 +643,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 	[data-type="section"]:not(.ProseMirror-selectednode):hover:not(:focus-within),
 .ProseMirror
 	.node-columns:not(.ProseMirror-selectednode):hover:not(:focus-within) {
-	outline: 1px dashed rgba(59, 130, 246, 0.45) !important;
-	outline-offset: -1px !important;
+	outline: 1px dashed rgba(59, 130, 246, 0.45);
+	outline-offset: -1px;
 }
 
 /* Selected or active text block outline in the canvas */
@@ -668,8 +668,8 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror h6.email-selected-text-node,
 .ProseMirror blockquote.email-selected-text-node,
 .ProseMirror pre.email-selected-text-node {
-	outline: 2px solid #3b82f6 !important;
-	outline-offset: 2px !important;
+	outline: 2px solid #3b82f6;
+	outline-offset: 2px;
 }
 
 /* Empty or placeholder blocks ("Press / for commands...") must never have a selection border */
@@ -691,5 +691,5 @@ html.dark .template-editor-canvas [role="option"][aria-selected="true"] {
 .ProseMirror section:has(> p.is-editor-empty:only-child),
 .ProseMirror .node-section:has(> p.is-empty:only-child),
 .ProseMirror .node-section:has(> p.is-editor-empty:only-child) {
-	outline: none !important;
+	outline: none;
 }

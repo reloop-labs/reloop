@@ -330,7 +330,7 @@ function nodeToJava(nodeSource: string): string {
 		/const\s*\{\s*([^}]+)\s*\}\s*=\s*/g,
 		(_full, names: string) => {
 			for (const part of names.split(",")) {
-				const name = part.trim().split(":")[0]!.trim();
+				const name = part.trim().split(":")[0]?.trim();
 				if (name && !/Error$/.test(name)) successNames.push(name);
 			}
 			return "RESULT_ASSIGN = ";
@@ -347,11 +347,11 @@ function nodeToJava(nodeSource: string): string {
 	}
 
 	let callExpr = "";
-	if (callMatch[0]!.includes("RESULT_ASSIGN")) {
-		callExpr = callMatch[1]!.trim();
-	} else if (callMatch[0]!.trimStart().startsWith("const")) {
+	if (callMatch[0]?.includes("RESULT_ASSIGN")) {
+		callExpr = callMatch[1]?.trim();
+	} else if (callMatch[0]?.trimStart().startsWith("const")) {
 		successNames.push(callMatch[1]!);
-		callExpr = callMatch[2]!.trim();
+		callExpr = callMatch[2]?.trim();
 	} else {
 		callExpr = (callMatch[1] || callMatch[0] || "").replace(/^\n/, "").trim();
 	}
@@ -360,7 +360,7 @@ function nodeToJava(nodeSource: string): string {
 	if (!parsed) throw new Error(`Bad call: ${callExpr}`);
 
 	const callee = parsed[1]!;
-	const argsRaw = parsed[2]!.trim();
+	const argsRaw = parsed[2]?.trim();
 	let meta: ServiceMeta;
 	let method: string;
 	try {
@@ -379,9 +379,9 @@ function nodeToJava(nodeSource: string): string {
 	let callLine = "";
 	if (args.length === 0) {
 		callLine = `${javaCallee}();`;
-	} else if (args.length === 1 && !args[0]!.trim().startsWith("{")) {
+	} else if (args.length === 1 && !args[0]?.trim().startsWith("{")) {
 		callLine = `${javaCallee}(${convertScalar(args[0]!)});`;
-	} else if (args.length === 1 && args[0]!.trim().startsWith("{")) {
+	} else if (args.length === 1 && args[0]?.trim().startsWith("{")) {
 		if (!paramsClass) throw new Error(`No params class for ${callee}`);
 		imports.add(`sh.reloop.models.${meta.models}.${paramsClass}`);
 		const built = buildParamsAssignments(paramsClass, args[0]!);
@@ -391,13 +391,13 @@ function nodeToJava(nodeSource: string): string {
 	} else if (args.length >= 2) {
 		const idArg = convertScalar(args[0]!);
 		const rest = args.slice(1);
-		if (rest.length === 1 && rest[0]!.trim().startsWith("{") && paramsClass) {
+		if (rest.length === 1 && rest[0]?.trim().startsWith("{") && paramsClass) {
 			imports.add(`sh.reloop.models.${meta.models}.${paramsClass}`);
 			const built = buildParamsAssignments(paramsClass, rest[0]!);
 			for (const i of built.imports) imports.add(i);
 			lines.push(...built.lines);
 			callLine = `${javaCallee}(${idArg}, params);`;
-		} else if (rest.length === 1 && !rest[0]!.trim().startsWith("{")) {
+		} else if (rest.length === 1 && !rest[0]?.trim().startsWith("{")) {
 			callLine = `${javaCallee}(${idArg}, ${convertScalar(rest[0]!)});`;
 		} else {
 			callLine = `${javaCallee}(${[idArg, ...rest.map((a) => (a.trim().startsWith("{") ? "params" : convertScalar(a)))].join(", ")});`;

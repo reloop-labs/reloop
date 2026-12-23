@@ -126,7 +126,7 @@ export const EmailPillsInput = ({
 			window.removeEventListener("resize", update);
 			window.removeEventListener("scroll", update, true);
 		};
-	}, [isListVisible, inputValue, emails.length]);
+	}, [isListVisible]);
 
 	useEffect(() => {
 		if (!isListVisible) return;
@@ -358,9 +358,7 @@ export const EmailPillsInput = ({
 										aria-selected={selected}
 										className={cn(
 											"flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors duration-100 ease-out",
-											selected
-												? "bg-bg-weak-50"
-												: "hover:bg-bg-weak-50/60",
+											selected ? "bg-bg-weak-50" : "hover:bg-bg-weak-50/60",
 										)}
 										onMouseEnter={() => setHighlight(i)}
 										onPointerDown={(e) => {

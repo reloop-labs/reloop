@@ -38,7 +38,7 @@ export function UserAvatar({
 
 	useEffect(() => {
 		setImageFailed(false);
-	}, [src]);
+	}, []);
 
 	const showImage = Boolean(src) && !imageFailed;
 

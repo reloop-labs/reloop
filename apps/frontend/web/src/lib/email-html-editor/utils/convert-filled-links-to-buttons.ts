@@ -19,7 +19,7 @@ function hasPaintedBackgroundCss(style: string): boolean {
 	}
 	const s = style.toLowerCase();
 	const bgMatch = s.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/);
-	if (bgMatch && bgMatch[1]) {
+	if (bgMatch?.[1]) {
 		const val = bgMatch[1].trim();
 		return (
 			val !== "" &&

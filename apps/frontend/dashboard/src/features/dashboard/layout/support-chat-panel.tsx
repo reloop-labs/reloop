@@ -96,7 +96,7 @@ function splitMessageImages(body: string): {
 	const captionLines: string[] = [];
 	for (const line of lines) {
 		const match = line.trim().match(IMAGE_LINE_RE);
-		if (match && match[2]) {
+		if (match?.[2]) {
 			images.push({ alt: match[1] ?? "", url: match[2] });
 		} else {
 			captionLines.push(line);

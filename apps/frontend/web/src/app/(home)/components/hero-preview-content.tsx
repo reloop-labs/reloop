@@ -35,7 +35,6 @@ export function HeroPreviewContent({ tab }: { tab: HeroTabId }) {
 			return <HeroTemplatesPreview />;
 		case "cloud":
 			return <HeroCloudPreview />;
-		case "agents":
 		default:
 			return <HeroAgentsPreview />;
 	}

@@ -1,9 +1,10 @@
 "use client";
 
 import { Icon } from "@reloop/ui/icon";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export default function WelcomeWidget() {
+	const userNameFieldId = useId();
 	const [userName, setUserName] = useState("Pranav");
 	const [tasks, setTasks] = useState([
 		{ id: 1, label: "Register account", completed: true },
@@ -42,10 +43,14 @@ export default function WelcomeWidget() {
 				{/* Left Side: Onboarding Settings */}
 				<div className="flex flex-col gap-4 rounded-xl border border-stroke-soft-200 bg-bg-weak-50/60 p-4 dark:border-white/5 dark:bg-slate-900/40">
 					<div>
-						<label className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
+						<label
+							htmlFor={userNameFieldId}
+							className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40"
+						>
 							USER FIRST NAME
 						</label>
 						<input
+							id={userNameFieldId}
 							type="text"
 							value={userName}
 							onChange={(e) => setUserName(e.target.value)}
@@ -54,12 +59,14 @@ export default function WelcomeWidget() {
 					</div>
 
 					<div className="flex flex-1 flex-col gap-2">
-						<label className="block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
+						{/* Caption for the checklist buttons: not a form label, so no <label> element. */}
+						<span className="block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
 							SIMULATED CHECKLIST PROGRESS
-						</label>
+						</span>
 
 						{tasks.map((task) => (
 							<button
+								type="button"
 								key={task.id}
 								onClick={() => toggleTask(task.id)}
 								className={`flex cursor-pointer items-center gap-2.5 rounded-lg border p-2 text-left text-xs transition-colors ${

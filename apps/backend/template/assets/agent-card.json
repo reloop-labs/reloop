@@ -30,8 +30,16 @@
 			"path": "/api/template/v1/create",
 			"tags": ["Templates"],
 			"inputSchema": {
-				"name": { "type": "string", "required": true, "description": "Name of the template" },
-				"content": { "type": "array", "required": false, "description": "Editor blocks; {{{variable}}} placeholders are detected" }
+				"name": {
+					"type": "string",
+					"required": true,
+					"description": "Name of the template"
+				},
+				"content": {
+					"type": "array",
+					"required": false,
+					"description": "Editor blocks; {{{variable}}} placeholders are detected"
+				}
 			},
 			"outputSchema": {
 				"id": { "type": "string" }

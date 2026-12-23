@@ -73,6 +73,7 @@ export default function AutomatedWidget() {
 						</div>
 					</div>
 					<button
+						type="button"
 						onClick={runSimulation}
 						disabled={isRunning}
 						className={`cursor-pointer rounded-lg px-4 py-2 font-medium text-xs transition-all ${

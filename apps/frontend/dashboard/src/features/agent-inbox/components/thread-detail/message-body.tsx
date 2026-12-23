@@ -109,7 +109,7 @@ export const MessageBody = ({
 	useEffect(() => {
 		setShowImages(false);
 		setHasBlockedImages(false);
-	}, [messageId]);
+	}, []);
 
 	const processed = useMemo(() => {
 		if (!bodyHtml) return null;
@@ -142,7 +142,7 @@ export const MessageBody = ({
 		return () => {
 			shadowRootRef.current = null;
 		};
-	}, [bodyHtml]);
+	}, []);
 
 	useEffect(() => {
 		if (!shadowRootRef.current || !processed) return;
@@ -188,7 +188,7 @@ export const MessageBody = ({
 			root.removeEventListener("error", handleImageError, true);
 			root.removeEventListener("click", handleClick);
 		};
-	}, [processed, handleImageError]);
+	}, [handleImageError]);
 
 	if (bodyHtml) {
 		return (

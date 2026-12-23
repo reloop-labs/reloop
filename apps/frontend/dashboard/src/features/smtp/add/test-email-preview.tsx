@@ -48,7 +48,7 @@ export function TestEmailPreview({
 
 						<div className="relative mt-2 w-[440px]">
 							<div className="relative rounded-lg border border-stroke-soft-100 bg-bg-white-0 p-3 text-text-sub-600 text-xs leading-relaxed dark:border-stroke-soft-100/40">
-								<div className="absolute -top-1.5 left-3 h-3 w-3 rotate-45 border-stroke-soft-100 border-t border-l bg-bg-white-0 dark:border-stroke-soft-100/40" />
+								<div className="-top-1.5 absolute left-3 h-3 w-3 rotate-45 border-stroke-soft-100 border-t border-l bg-bg-white-0 dark:border-stroke-soft-100/40" />
 								<div className="grid grid-cols-[100px_1fr] gap-y-2">
 									<div className="pr-3 text-right text-text-soft-400">
 										from:

@@ -1,137 +1,132 @@
 {
-  "specVersion": "0.91",
-  "host": {
-    "name": "Reloop",
-    "domain": "reloop.sh",
-    "url": "https://reloop.sh"
-  },
-  "entries": [
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:mcp:product",
-      "displayName": "Reloop MCP Server",
-      "description": "Act on a Reloop account: send email, manage domains, contacts, templates, automations and agent inboxes.",
-      "mediaType": "application/json",
-      "type": "application/json",
-      "url": "https://reloop.sh/.well-known/mcp-server-cards/reloop.json",
-      "metadata": {
-        "resourceType": "mcp-server",
-        "endpoint": "https://reloop.sh/mcp",
-        "transport": "streamable-http",
-        "authentication": "oauth2",
-        "protectedResourceMetadata": "https://reloop.sh/.well-known/oauth-protected-resource/mcp",
-        "authDocs": "https://reloop.sh/auth.md"
-      },
-      "representativeQueries": [
-        "send a test email from my Reloop domain",
-        "list my Reloop domains and their DNS status"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:mcp:docs",
-      "displayName": "Reloop Docs MCP Server",
-      "description": "Search and retrieve Reloop documentation as markdown.",
-      "mediaType": "application/json",
-      "type": "application/json",
-      "url": "https://reloop.sh/.well-known/mcp-server-cards/docs.json",
-      "metadata": {
-        "resourceType": "mcp-server",
-        "endpoint": "https://reloop.sh/docs/mcp",
-        "transport": "streamable-http",
-        "authentication": "none"
-      },
-      "representativeQueries": [
-        "how do I send an email with the Reloop API",
-        "how do I verify a domain with SPF and DKIM on Reloop"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:skill:reloop",
-      "displayName": "Reloop Agent Skill",
-      "description": "Use Reloop email infrastructure: API keys, send mail, domains, contacts, webhooks, and templates.",
-      "mediaType": "text/markdown",
-      "type": "text/markdown",
-      "url": "https://reloop.sh/skill.md",
-      "metadata": {
-        "resourceType": "agent-skill",
-        "index": "https://reloop.sh/.well-known/agent-skills/index.json"
-      },
-      "representativeQueries": [
-        "send a transactional email with Reloop",
-        "set up a sending domain on Reloop"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:docs:llms-txt",
-      "displayName": "Reloop llms.txt",
-      "description": "Machine-readable overview of Reloop with links to markdown docs, pricing, and comparisons.",
-      "mediaType": "text/plain",
-      "type": "text/plain",
-      "url": "https://reloop.sh/llms.txt",
-      "metadata": {
-        "resourceType": "documentation"
-      },
-      "representativeQueries": [
-        "what is Reloop",
-        "is Reloop open source"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:api:rest",
-      "displayName": "Reloop REST API",
-      "description": "OpenAPI 3 description of the public Reloop API: email, domains, contacts, templates, webhooks, automations, inboxes.",
-      "mediaType": "application/json",
-      "type": "application/json",
-      "url": "https://reloop.sh/openapi.json",
-      "metadata": {
-        "resourceType": "openapi",
-        "baseUrl": "https://reloop.sh",
-        "authentication": "apiKey",
-        "catalog": "https://reloop.sh/.well-known/api-catalog",
-        "authDocs": "https://reloop.sh/auth.md"
-      },
-      "representativeQueries": [
-        "what endpoint sends an email",
-        "how do I list contacts via the API"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:nlweb:ask",
-      "displayName": "Reloop NLWeb ask",
-      "description": "NLWeb v0.55 natural-language search over the Reloop site and documentation, with SSE streaming.",
-      "mediaType": "application/json",
-      "type": "application/json",
-      "url": "https://reloop.sh/ask",
-      "metadata": {
-        "resourceType": "nlweb",
-        "method": "POST",
-        "version": "0.55",
-        "authentication": "none"
-      },
-      "representativeQueries": [
-        "does Reloop support inbound email",
-        "Reloop vs Postmark"
-      ]
-    },
-    {
-      "@context": "https://agenticresourcediscovery.org/context/v1",
-      "identifier": "urn:air:reloop.sh:docs:auth-md",
-      "displayName": "Reloop auth.md",
-      "description": "How agents obtain credentials for the Reloop MCP server and REST API.",
-      "mediaType": "text/markdown",
-      "type": "text/markdown",
-      "url": "https://reloop.sh/auth.md",
-      "metadata": {
-        "resourceType": "documentation"
-      },
-      "representativeQueries": [
-        "how does an agent authenticate with Reloop"
-      ]
-    }
-  ]
+	"specVersion": "0.91",
+	"host": {
+		"name": "Reloop",
+		"domain": "reloop.sh",
+		"url": "https://reloop.sh"
+	},
+	"entries": [
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:mcp:product",
+			"displayName": "Reloop MCP Server",
+			"description": "Act on a Reloop account: send email, manage domains, contacts, templates, automations and agent inboxes.",
+			"mediaType": "application/json",
+			"type": "application/json",
+			"url": "https://reloop.sh/.well-known/mcp-server-cards/reloop.json",
+			"metadata": {
+				"resourceType": "mcp-server",
+				"endpoint": "https://reloop.sh/mcp",
+				"transport": "streamable-http",
+				"authentication": "oauth2",
+				"protectedResourceMetadata": "https://reloop.sh/.well-known/oauth-protected-resource/mcp",
+				"authDocs": "https://reloop.sh/auth.md"
+			},
+			"representativeQueries": [
+				"send a test email from my Reloop domain",
+				"list my Reloop domains and their DNS status"
+			]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:mcp:docs",
+			"displayName": "Reloop Docs MCP Server",
+			"description": "Search and retrieve Reloop documentation as markdown.",
+			"mediaType": "application/json",
+			"type": "application/json",
+			"url": "https://reloop.sh/.well-known/mcp-server-cards/docs.json",
+			"metadata": {
+				"resourceType": "mcp-server",
+				"endpoint": "https://reloop.sh/docs/mcp",
+				"transport": "streamable-http",
+				"authentication": "none"
+			},
+			"representativeQueries": [
+				"how do I send an email with the Reloop API",
+				"how do I verify a domain with SPF and DKIM on Reloop"
+			]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:skill:reloop",
+			"displayName": "Reloop Agent Skill",
+			"description": "Use Reloop email infrastructure: API keys, send mail, domains, contacts, webhooks, and templates.",
+			"mediaType": "text/markdown",
+			"type": "text/markdown",
+			"url": "https://reloop.sh/skill.md",
+			"metadata": {
+				"resourceType": "agent-skill",
+				"index": "https://reloop.sh/.well-known/agent-skills/index.json"
+			},
+			"representativeQueries": [
+				"send a transactional email with Reloop",
+				"set up a sending domain on Reloop"
+			]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:docs:llms-txt",
+			"displayName": "Reloop llms.txt",
+			"description": "Machine-readable overview of Reloop with links to markdown docs, pricing, and comparisons.",
+			"mediaType": "text/plain",
+			"type": "text/plain",
+			"url": "https://reloop.sh/llms.txt",
+			"metadata": {
+				"resourceType": "documentation"
+			},
+			"representativeQueries": ["what is Reloop", "is Reloop open source"]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:api:rest",
+			"displayName": "Reloop REST API",
+			"description": "OpenAPI 3 description of the public Reloop API: email, domains, contacts, templates, webhooks, automations, inboxes.",
+			"mediaType": "application/json",
+			"type": "application/json",
+			"url": "https://reloop.sh/openapi.json",
+			"metadata": {
+				"resourceType": "openapi",
+				"baseUrl": "https://reloop.sh",
+				"authentication": "apiKey",
+				"catalog": "https://reloop.sh/.well-known/api-catalog",
+				"authDocs": "https://reloop.sh/auth.md"
+			},
+			"representativeQueries": [
+				"what endpoint sends an email",
+				"how do I list contacts via the API"
+			]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:nlweb:ask",
+			"displayName": "Reloop NLWeb ask",
+			"description": "NLWeb v0.55 natural-language search over the Reloop site and documentation, with SSE streaming.",
+			"mediaType": "application/json",
+			"type": "application/json",
+			"url": "https://reloop.sh/ask",
+			"metadata": {
+				"resourceType": "nlweb",
+				"method": "POST",
+				"version": "0.55",
+				"authentication": "none"
+			},
+			"representativeQueries": [
+				"does Reloop support inbound email",
+				"Reloop vs Postmark"
+			]
+		},
+		{
+			"@context": "https://agenticresourcediscovery.org/context/v1",
+			"identifier": "urn:air:reloop.sh:docs:auth-md",
+			"displayName": "Reloop auth.md",
+			"description": "How agents obtain credentials for the Reloop MCP server and REST API.",
+			"mediaType": "text/markdown",
+			"type": "text/markdown",
+			"url": "https://reloop.sh/auth.md",
+			"metadata": {
+				"resourceType": "documentation"
+			},
+			"representativeQueries": ["how does an agent authenticate with Reloop"]
+		}
+	]
 }

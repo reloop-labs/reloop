@@ -54,7 +54,7 @@ function setupDevWatcher() {
 
 	let timeout: ReturnType<typeof setTimeout> | null = null;
 	try {
-		fs.watch(docsDir, { recursive: true }, (eventType, filename) => {
+		fs.watch(docsDir, { recursive: true }, (_eventType, filename) => {
 			if (
 				filename &&
 				(filename.endsWith(".mdx") || filename.endsWith(".json"))
@@ -202,7 +202,7 @@ function buildTree(dir: string, base = ""): PageTreeItem[] {
 								folderIcon = <Icon name={childMeta.icon} className="h-4 w-4" />;
 							}
 						}
-					} catch (e) {}
+					} catch (_e) {}
 				} else {
 					// Prettify folder name
 					if (folderName.toLowerCase() === "nodejs") folderName = "Node.js";

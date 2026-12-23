@@ -17,7 +17,10 @@ import { useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { toast } from "sonner";
 import { useInvalidateContacts } from "#/features/contacts/hooks/use-contacts-query";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 /** Light keycap so it reads on the destructive FancyButton fill. */
 const actionKbdOnDestructiveClassName = actionKbdOnSolidClassName;
@@ -187,7 +190,7 @@ export const DeleteChannelModal = ({
 			const timer = setTimeout(resetLocalState, 300);
 			return () => clearTimeout(timer);
 		}
-	}, [isOpen]);
+	}, [isOpen, resetLocalState]);
 
 	return (
 		<Modal.Root open={isOpen} onOpenChange={(o) => !o && handleClose()}>

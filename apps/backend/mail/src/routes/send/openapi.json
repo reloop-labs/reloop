@@ -6,11 +6,7 @@
 				"application/json": {
 					"schema": {
 						"type": "object",
-						"required": [
-							"from",
-							"to",
-							"subject"
-						],
+						"required": ["from", "to", "subject"],
 						"properties": {
 							"from": {
 								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -25,10 +21,7 @@
 								"description": "Recipient email address(es) (max 50)",
 								"examples": [
 									"recipient@example.com",
-									[
-										"user1@example.com",
-										"user2@example.com"
-									]
+									["user1@example.com", "user2@example.com"]
 								],
 								"anyOf": [
 									{
@@ -47,16 +40,12 @@
 								"minLength": 1,
 								"maxLength": 255,
 								"description": "Email subject",
-								"examples": [
-									"Test Email"
-								],
+								"examples": ["Test Email"],
 								"type": "string"
 							},
 							"cc": {
 								"description": "CC email address(es) (max 50)",
-								"examples": [
-									"cc@example.com"
-								],
+								"examples": ["cc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -72,9 +61,7 @@
 							},
 							"bcc": {
 								"description": "BCC email address(es) (max 50)",
-								"examples": [
-									"bcc@example.com"
-								],
+								"examples": ["bcc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -90,9 +77,7 @@
 							},
 							"text": {
 								"description": "Plain text content",
-								"examples": [
-									"This is a test email"
-								],
+								"examples": ["This is a test email"],
 								"type": "string"
 							},
 							"html": {
@@ -105,9 +90,7 @@
 							},
 							"reply_to": {
 								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-								"examples": [
-									"noreply@example.com"
-								],
+								"examples": ["noreply@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -123,9 +106,7 @@
 							"scheduled_at": {
 								"format": "date-time",
 								"description": "Schedule email to be sent later (ISO 8601)",
-								"examples": [
-									"2026-08-05T11:52:01.858Z"
-								],
+								"examples": ["2026-08-05T11:52:01.858Z"],
 								"type": "string"
 							},
 							"headers": {
@@ -176,10 +157,7 @@
 								"type": "array",
 								"items": {
 									"type": "object",
-									"required": [
-										"name",
-										"value"
-									],
+									"required": ["name", "value"],
 									"properties": {
 										"name": {
 											"pattern": "^[a-zA-Z0-9_-]+$",
@@ -237,17 +215,13 @@
 							},
 							"thread_id": {
 								"description": "Thread ID to link this email to an existing conversation thread",
-								"examples": [
-									"thr_abc123xyz"
-								],
+								"examples": ["thr_abc123xyz"],
 								"type": "string"
 							},
 							"idempotency_key": {
 								"maxLength": 500,
 								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-								"examples": [
-									"order-123-confirmation"
-								],
+								"examples": ["order-123-confirmation"],
 								"type": "string"
 							}
 						}
@@ -256,11 +230,7 @@
 				"application/x-www-form-urlencoded": {
 					"schema": {
 						"type": "object",
-						"required": [
-							"from",
-							"to",
-							"subject"
-						],
+						"required": ["from", "to", "subject"],
 						"properties": {
 							"from": {
 								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -275,10 +245,7 @@
 								"description": "Recipient email address(es) (max 50)",
 								"examples": [
 									"recipient@example.com",
-									[
-										"user1@example.com",
-										"user2@example.com"
-									]
+									["user1@example.com", "user2@example.com"]
 								],
 								"anyOf": [
 									{
@@ -297,16 +264,12 @@
 								"minLength": 1,
 								"maxLength": 255,
 								"description": "Email subject",
-								"examples": [
-									"Test Email"
-								],
+								"examples": ["Test Email"],
 								"type": "string"
 							},
 							"cc": {
 								"description": "CC email address(es) (max 50)",
-								"examples": [
-									"cc@example.com"
-								],
+								"examples": ["cc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -322,9 +285,7 @@
 							},
 							"bcc": {
 								"description": "BCC email address(es) (max 50)",
-								"examples": [
-									"bcc@example.com"
-								],
+								"examples": ["bcc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -340,9 +301,7 @@
 							},
 							"text": {
 								"description": "Plain text content",
-								"examples": [
-									"This is a test email"
-								],
+								"examples": ["This is a test email"],
 								"type": "string"
 							},
 							"html": {
@@ -355,9 +314,7 @@
 							},
 							"reply_to": {
 								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-								"examples": [
-									"noreply@example.com"
-								],
+								"examples": ["noreply@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -373,9 +330,7 @@
 							"scheduled_at": {
 								"format": "date-time",
 								"description": "Schedule email to be sent later (ISO 8601)",
-								"examples": [
-									"2026-08-05T11:52:01.858Z"
-								],
+								"examples": ["2026-08-05T11:52:01.858Z"],
 								"type": "string"
 							},
 							"headers": {
@@ -426,10 +381,7 @@
 								"type": "array",
 								"items": {
 									"type": "object",
-									"required": [
-										"name",
-										"value"
-									],
+									"required": ["name", "value"],
 									"properties": {
 										"name": {
 											"pattern": "^[a-zA-Z0-9_-]+$",
@@ -487,17 +439,13 @@
 							},
 							"thread_id": {
 								"description": "Thread ID to link this email to an existing conversation thread",
-								"examples": [
-									"thr_abc123xyz"
-								],
+								"examples": ["thr_abc123xyz"],
 								"type": "string"
 							},
 							"idempotency_key": {
 								"maxLength": 500,
 								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-								"examples": [
-									"order-123-confirmation"
-								],
+								"examples": ["order-123-confirmation"],
 								"type": "string"
 							}
 						}
@@ -506,11 +454,7 @@
 				"multipart/form-data": {
 					"schema": {
 						"type": "object",
-						"required": [
-							"from",
-							"to",
-							"subject"
-						],
+						"required": ["from", "to", "subject"],
 						"properties": {
 							"from": {
 								"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -525,10 +469,7 @@
 								"description": "Recipient email address(es) (max 50)",
 								"examples": [
 									"recipient@example.com",
-									[
-										"user1@example.com",
-										"user2@example.com"
-									]
+									["user1@example.com", "user2@example.com"]
 								],
 								"anyOf": [
 									{
@@ -547,16 +488,12 @@
 								"minLength": 1,
 								"maxLength": 255,
 								"description": "Email subject",
-								"examples": [
-									"Test Email"
-								],
+								"examples": ["Test Email"],
 								"type": "string"
 							},
 							"cc": {
 								"description": "CC email address(es) (max 50)",
-								"examples": [
-									"cc@example.com"
-								],
+								"examples": ["cc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -572,9 +509,7 @@
 							},
 							"bcc": {
 								"description": "BCC email address(es) (max 50)",
-								"examples": [
-									"bcc@example.com"
-								],
+								"examples": ["bcc@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -590,9 +525,7 @@
 							},
 							"text": {
 								"description": "Plain text content",
-								"examples": [
-									"This is a test email"
-								],
+								"examples": ["This is a test email"],
 								"type": "string"
 							},
 							"html": {
@@ -605,9 +538,7 @@
 							},
 							"reply_to": {
 								"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-								"examples": [
-									"noreply@example.com"
-								],
+								"examples": ["noreply@example.com"],
 								"anyOf": [
 									{
 										"type": "string"
@@ -623,9 +554,7 @@
 							"scheduled_at": {
 								"format": "date-time",
 								"description": "Schedule email to be sent later (ISO 8601)",
-								"examples": [
-									"2026-08-05T11:52:01.858Z"
-								],
+								"examples": ["2026-08-05T11:52:01.858Z"],
 								"type": "string"
 							},
 							"headers": {
@@ -676,10 +605,7 @@
 								"type": "array",
 								"items": {
 									"type": "object",
-									"required": [
-										"name",
-										"value"
-									],
+									"required": ["name", "value"],
 									"properties": {
 										"name": {
 											"pattern": "^[a-zA-Z0-9_-]+$",
@@ -737,17 +663,13 @@
 							},
 							"thread_id": {
 								"description": "Thread ID to link this email to an existing conversation thread",
-								"examples": [
-									"thr_abc123xyz"
-								],
+								"examples": ["thr_abc123xyz"],
 								"type": "string"
 							},
 							"idempotency_key": {
 								"maxLength": 500,
 								"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-								"examples": [
-									"order-123-confirmation"
-								],
+								"examples": ["order-123-confirmation"],
 								"type": "string"
 							}
 						}
@@ -762,13 +684,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"success",
-								"messageId",
-								"status",
-								"timestamp",
-								"id"
-							],
+							"required": ["success", "messageId", "status", "timestamp", "id"],
 							"properties": {
 								"success": {
 									"description": "Whether the email was sent successfully",
@@ -801,9 +717,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -828,9 +742,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "Authentication required",
@@ -847,9 +759,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Email quota exceeded",
@@ -874,9 +784,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "User is not a member of an organization",
@@ -893,9 +801,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -920,9 +826,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Rate limit exceeded",
@@ -947,9 +851,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -966,9 +868,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -998,10 +898,7 @@
 				"description": "`strict` (default): reject the whole batch if any email is invalid. `permissive`: send the valid emails and report the rest in `errors`.",
 				"schema": {
 					"type": "string",
-					"enum": [
-						"strict",
-						"permissive"
-					]
+					"enum": ["strict", "permissive"]
 				}
 			},
 			{
@@ -1027,11 +924,7 @@
 						"type": "array",
 						"items": {
 							"type": "object",
-							"required": [
-								"from",
-								"to",
-								"subject"
-							],
+							"required": ["from", "to", "subject"],
 							"properties": {
 								"from": {
 									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -1046,10 +939,7 @@
 									"description": "Recipient email address(es) (max 50)",
 									"examples": [
 										"recipient@example.com",
-										[
-											"user1@example.com",
-											"user2@example.com"
-										]
+										["user1@example.com", "user2@example.com"]
 									],
 									"anyOf": [
 										{
@@ -1068,16 +958,12 @@
 									"minLength": 1,
 									"maxLength": 255,
 									"description": "Email subject",
-									"examples": [
-										"Test Email"
-									],
+									"examples": ["Test Email"],
 									"type": "string"
 								},
 								"cc": {
 									"description": "CC email address(es) (max 50)",
-									"examples": [
-										"cc@example.com"
-									],
+									"examples": ["cc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1093,9 +979,7 @@
 								},
 								"bcc": {
 									"description": "BCC email address(es) (max 50)",
-									"examples": [
-										"bcc@example.com"
-									],
+									"examples": ["bcc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1111,9 +995,7 @@
 								},
 								"text": {
 									"description": "Plain text content",
-									"examples": [
-										"This is a test email"
-									],
+									"examples": ["This is a test email"],
 									"type": "string"
 								},
 								"html": {
@@ -1126,9 +1008,7 @@
 								},
 								"reply_to": {
 									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-									"examples": [
-										"noreply@example.com"
-									],
+									"examples": ["noreply@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1144,9 +1024,7 @@
 								"scheduled_at": {
 									"format": "date-time",
 									"description": "Schedule email to be sent later (ISO 8601)",
-									"examples": [
-										"2026-08-05T11:52:01.858Z"
-									],
+									"examples": ["2026-08-05T11:52:01.858Z"],
 									"type": "string"
 								},
 								"headers": {
@@ -1197,10 +1075,7 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": [
-											"name",
-											"value"
-										],
+										"required": ["name", "value"],
 										"properties": {
 											"name": {
 												"pattern": "^[a-zA-Z0-9_-]+$",
@@ -1258,17 +1133,13 @@
 								},
 								"thread_id": {
 									"description": "Thread ID to link this email to an existing conversation thread",
-									"examples": [
-										"thr_abc123xyz"
-									],
+									"examples": ["thr_abc123xyz"],
 									"type": "string"
 								},
 								"idempotency_key": {
 									"maxLength": 500,
 									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-									"examples": [
-										"order-123-confirmation"
-									],
+									"examples": ["order-123-confirmation"],
 									"type": "string"
 								}
 							}
@@ -1283,11 +1154,7 @@
 						"type": "array",
 						"items": {
 							"type": "object",
-							"required": [
-								"from",
-								"to",
-								"subject"
-							],
+							"required": ["from", "to", "subject"],
 							"properties": {
 								"from": {
 									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -1302,10 +1169,7 @@
 									"description": "Recipient email address(es) (max 50)",
 									"examples": [
 										"recipient@example.com",
-										[
-											"user1@example.com",
-											"user2@example.com"
-										]
+										["user1@example.com", "user2@example.com"]
 									],
 									"anyOf": [
 										{
@@ -1324,16 +1188,12 @@
 									"minLength": 1,
 									"maxLength": 255,
 									"description": "Email subject",
-									"examples": [
-										"Test Email"
-									],
+									"examples": ["Test Email"],
 									"type": "string"
 								},
 								"cc": {
 									"description": "CC email address(es) (max 50)",
-									"examples": [
-										"cc@example.com"
-									],
+									"examples": ["cc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1349,9 +1209,7 @@
 								},
 								"bcc": {
 									"description": "BCC email address(es) (max 50)",
-									"examples": [
-										"bcc@example.com"
-									],
+									"examples": ["bcc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1367,9 +1225,7 @@
 								},
 								"text": {
 									"description": "Plain text content",
-									"examples": [
-										"This is a test email"
-									],
+									"examples": ["This is a test email"],
 									"type": "string"
 								},
 								"html": {
@@ -1382,9 +1238,7 @@
 								},
 								"reply_to": {
 									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-									"examples": [
-										"noreply@example.com"
-									],
+									"examples": ["noreply@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1400,9 +1254,7 @@
 								"scheduled_at": {
 									"format": "date-time",
 									"description": "Schedule email to be sent later (ISO 8601)",
-									"examples": [
-										"2026-08-05T11:52:01.858Z"
-									],
+									"examples": ["2026-08-05T11:52:01.858Z"],
 									"type": "string"
 								},
 								"headers": {
@@ -1453,10 +1305,7 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": [
-											"name",
-											"value"
-										],
+										"required": ["name", "value"],
 										"properties": {
 											"name": {
 												"pattern": "^[a-zA-Z0-9_-]+$",
@@ -1514,17 +1363,13 @@
 								},
 								"thread_id": {
 									"description": "Thread ID to link this email to an existing conversation thread",
-									"examples": [
-										"thr_abc123xyz"
-									],
+									"examples": ["thr_abc123xyz"],
 									"type": "string"
 								},
 								"idempotency_key": {
 									"maxLength": 500,
 									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-									"examples": [
-										"order-123-confirmation"
-									],
+									"examples": ["order-123-confirmation"],
 									"type": "string"
 								}
 							}
@@ -1539,11 +1384,7 @@
 						"type": "array",
 						"items": {
 							"type": "object",
-							"required": [
-								"from",
-								"to",
-								"subject"
-							],
+							"required": ["from", "to", "subject"],
 							"properties": {
 								"from": {
 									"pattern": "^(?:[^<>]*<[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]+>|[^\\s@]+@[^\\s@]+\\.[^\\s@]+)$",
@@ -1558,10 +1399,7 @@
 									"description": "Recipient email address(es) (max 50)",
 									"examples": [
 										"recipient@example.com",
-										[
-											"user1@example.com",
-											"user2@example.com"
-										]
+										["user1@example.com", "user2@example.com"]
 									],
 									"anyOf": [
 										{
@@ -1580,16 +1418,12 @@
 									"minLength": 1,
 									"maxLength": 255,
 									"description": "Email subject",
-									"examples": [
-										"Test Email"
-									],
+									"examples": ["Test Email"],
 									"type": "string"
 								},
 								"cc": {
 									"description": "CC email address(es) (max 50)",
-									"examples": [
-										"cc@example.com"
-									],
+									"examples": ["cc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1605,9 +1439,7 @@
 								},
 								"bcc": {
 									"description": "BCC email address(es) (max 50)",
-									"examples": [
-										"bcc@example.com"
-									],
+									"examples": ["bcc@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1623,9 +1455,7 @@
 								},
 								"text": {
 									"description": "Plain text content",
-									"examples": [
-										"This is a test email"
-									],
+									"examples": ["This is a test email"],
 									"type": "string"
 								},
 								"html": {
@@ -1638,9 +1468,7 @@
 								},
 								"reply_to": {
 									"description": "Reply-to email address(es). Must be on the same domain as `from` or a subdomain of it (from `hi@send.example.com` can use `support@example.com`).",
-									"examples": [
-										"noreply@example.com"
-									],
+									"examples": ["noreply@example.com"],
 									"anyOf": [
 										{
 											"type": "string"
@@ -1656,9 +1484,7 @@
 								"scheduled_at": {
 									"format": "date-time",
 									"description": "Schedule email to be sent later (ISO 8601)",
-									"examples": [
-										"2026-08-05T11:52:01.858Z"
-									],
+									"examples": ["2026-08-05T11:52:01.858Z"],
 									"type": "string"
 								},
 								"headers": {
@@ -1709,10 +1535,7 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": [
-											"name",
-											"value"
-										],
+										"required": ["name", "value"],
 										"properties": {
 											"name": {
 												"pattern": "^[a-zA-Z0-9_-]+$",
@@ -1770,17 +1593,13 @@
 								},
 								"thread_id": {
 									"description": "Thread ID to link this email to an existing conversation thread",
-									"examples": [
-										"thr_abc123xyz"
-									],
+									"examples": ["thr_abc123xyz"],
 									"type": "string"
 								},
 								"idempotency_key": {
 									"maxLength": 500,
 									"description": "Client idempotency key — retries with the same key return the original send without duplicate delivery. Header Idempotency-Key takes precedence.",
-									"examples": [
-										"order-123-confirmation"
-									],
+									"examples": ["order-123-confirmation"],
 									"type": "string"
 								}
 							}
@@ -1796,22 +1615,14 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"data",
-								"errors"
-							],
+							"required": ["data", "errors"],
 							"properties": {
 								"data": {
 									"description": "Emails that were accepted, in request order",
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": [
-											"index",
-											"id",
-											"messageId",
-											"status"
-										],
+										"required": ["index", "id", "messageId", "status"],
 										"properties": {
 											"index": {
 												"description": "0-based position of the email in the request array",
@@ -1837,10 +1648,7 @@
 									"type": "array",
 									"items": {
 										"type": "object",
-										"required": [
-											"index",
-											"message"
-										],
+										"required": ["index", "message"],
 										"properties": {
 											"index": {
 												"description": "0-based position of the email in the request array",
@@ -1874,9 +1682,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -1901,9 +1707,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "Authentication required",
@@ -1920,9 +1724,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Email quota exceeded",
@@ -1947,9 +1749,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "User is not a member of an organization",
@@ -1966,9 +1766,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -1993,9 +1791,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Rate limit exceeded",
@@ -2020,9 +1816,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -2039,9 +1833,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -2082,13 +1874,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"success",
-								"messageId",
-								"status",
-								"timestamp",
-								"id"
-							],
+							"required": ["success", "messageId", "status", "timestamp", "id"],
 							"properties": {
 								"success": {
 									"description": "Whether the email was sent successfully",
@@ -2121,9 +1907,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -2148,9 +1932,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "Authentication required",
@@ -2167,9 +1949,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Email quota exceeded",
@@ -2194,9 +1974,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"const": "User is not a member of an organization",
@@ -2213,9 +1991,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"type": "string"
@@ -2237,9 +2013,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Rate limit exceeded",
@@ -2264,9 +2038,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",
@@ -2283,9 +2055,7 @@
 					"application/json": {
 						"schema": {
 							"type": "object",
-							"required": [
-								"message"
-							],
+							"required": ["message"],
 							"properties": {
 								"message": {
 									"description": "Error message",

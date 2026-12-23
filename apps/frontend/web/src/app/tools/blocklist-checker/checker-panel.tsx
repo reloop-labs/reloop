@@ -86,7 +86,7 @@ function formatIpSource(source: string): string {
 	return "";
 }
 
-function statusLabel(item: DnsblCheckItemResult): string {
+function _statusLabel(item: DnsblCheckItemResult): string {
 	if (item.status === "listed") return "Listed";
 	if (item.status === "error") return "Couldn't query";
 	if (item.status === "skipped") return "Skipped";

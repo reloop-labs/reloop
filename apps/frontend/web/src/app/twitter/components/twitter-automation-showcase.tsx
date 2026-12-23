@@ -370,7 +370,7 @@ function PublishSlideDemo() {
 		return () => {
 			cancelled = true;
 		};
-	}, []);
+	}, [handlePublish, x]);
 
 	return (
 		<div

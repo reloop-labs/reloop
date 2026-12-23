@@ -3,7 +3,7 @@
 import { SimpleIcon } from "@reloop/fe-docs/components/mdx/SimpleIcon";
 import { cn } from "@reloop/fe-docs/lib/cn";
 import { Check, Copy } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 
 interface PromptActionsProps {
 	prompt: string;

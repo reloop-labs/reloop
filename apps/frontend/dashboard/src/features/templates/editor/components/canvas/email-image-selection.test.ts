@@ -127,7 +127,7 @@ describe("Email Image Selection & Attributes", () => {
 		expect(images[1]?.src).toBe("https://example.com/big-hero.png");
 
 		// Select the second (big) image
-		const bigImgPos = images[1]!.pos;
+		const bigImgPos = images[1]?.pos;
 		const nodeSel = NodeSelection.create(editor.state.doc, bigImgPos);
 		editor.view.dispatch(editor.state.tr.setSelection(nodeSel));
 

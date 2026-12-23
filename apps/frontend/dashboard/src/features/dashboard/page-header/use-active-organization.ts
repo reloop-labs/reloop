@@ -123,7 +123,7 @@ function useActiveOrganizationState(): Omit<
 	useEffect(() => {
 		setHasInitialized(false);
 		setConfirmedSessionOrgId(null);
-	}, [userId]);
+	}, []);
 
 	useEffect(() => {
 		const syncActiveOrganization = async () => {

@@ -131,7 +131,7 @@ export function loadDocSlugIndex(docsDir: string): Map<string, string> {
 		);
 		if (!jsonMatch) continue;
 		const routePath = jsonMatch[1]!;
-		const method = jsonMatch[2]!.toLowerCase();
+		const method = jsonMatch[2]?.toLowerCase();
 		const slug = entry.name.replace(/\.mdx$/, "");
 		index.set(`${method}:${routePath}`, slug);
 		const normalized = routePath.replace(/\{[^}]+\}/g, ":id");

@@ -937,7 +937,7 @@ function ComparisonTable({
 								)}
 							/>
 						))}
-						{section.rows.map((row, rowIndex) => (
+						{section.rows.map((row, _rowIndex) => (
 							<div
 								key={row.key}
 								className="group/row col-span-full grid grid-cols-subgrid"

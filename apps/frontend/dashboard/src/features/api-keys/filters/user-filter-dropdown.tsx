@@ -28,7 +28,7 @@ function UserAvatar({
 	const [imgError, setImgError] = React.useState(false);
 	React.useEffect(() => {
 		setImgError(false);
-	}, [image]);
+	}, []);
 	const showImage = hasImage && !imgError;
 
 	return (

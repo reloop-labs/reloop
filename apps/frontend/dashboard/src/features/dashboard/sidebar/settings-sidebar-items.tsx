@@ -145,7 +145,7 @@ export function SettingsSidebarItems({
 				<span className="flex min-w-0 items-center gap-2.5">
 					<Icon
 						name="arrow-left"
-						className="h-4 w-4 shrink-0 text-text-sub-600 opacity-70 transition-all duration-200 group-hover:-translate-x-0.5 group-hover:text-text-strong-950 group-hover:opacity-100"
+						className="group-hover:-translate-x-0.5 h-4 w-4 shrink-0 text-text-sub-600 opacity-70 transition-all duration-200 group-hover:text-text-strong-950 group-hover:opacity-100"
 					/>
 					<span
 						aria-hidden={isCollapsed || undefined}

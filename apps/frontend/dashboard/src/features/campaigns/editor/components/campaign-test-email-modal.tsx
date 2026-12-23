@@ -6,7 +6,6 @@ import { cn } from "@reloop/ui/cn";
 import { EnterIcon } from "@reloop/ui/enter-icon";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { FieldError, useFieldError } from "@reloop/ui/field-error";
-import { Icon } from "@reloop/ui/icon";
 import * as Input from "@reloop/ui/input";
 import * as Label from "@reloop/ui/label";
 import * as Modal from "@reloop/ui/modal";
@@ -128,7 +127,9 @@ export function CampaignTestEmailModal({
 	const [email, setEmail] = useState("");
 	const [status, setStatus] = useState<"idle" | "sending" | "success">("idle");
 	const [sentRecipientsSummary, setSentRecipientsSummary] = useState("");
-	const [modalHeight, setModalHeight] = useState<number | undefined>(undefined);
+	const [_modalHeight, setModalHeight] = useState<number | undefined>(
+		undefined,
+	);
 	const [variableValues, setVariableValues] = useState<Record<string, string>>(
 		{},
 	);

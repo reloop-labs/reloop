@@ -147,7 +147,7 @@ function ModalStyleOne({ onClose }: { onClose?: () => void }) {
 		};
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [onClose]);
+	}, [handleClose]);
 
 	const handleFormSubmit = handleSubmit(async () => {
 		setIsSubmitting(true);
@@ -228,7 +228,6 @@ function ModalStyleOne({ onClose }: { onClose?: () => void }) {
 												disabled={isSubmitting}
 												autoComplete="off"
 												spellCheck={false}
-												autoFocus
 												placeholder={isNameFocused ? "" : "variable_name"}
 												{...variableNameRegister}
 												onFocus={() => setIsNameFocused(true)}
@@ -544,7 +543,7 @@ function ModalStyleTwo({ onClose }: { onClose?: () => void }) {
 		};
 		window.addEventListener("keydown", handleKeyDown);
 		return () => window.removeEventListener("keydown", handleKeyDown);
-	}, [status]);
+	}, [status, handleClose]);
 
 	return (
 		<motion.div
@@ -626,7 +625,6 @@ function ModalStyleTwo({ onClose }: { onClose?: () => void }) {
 													disabled={status !== "idle"}
 													autoComplete="off"
 													spellCheck={false}
-													autoFocus
 													className="absolute inset-0 h-full w-full bg-transparent p-0 font-mono text-text-strong-950 text-xs outline-none placeholder:text-text-soft-400 dark:text-white"
 												/>
 											</div>

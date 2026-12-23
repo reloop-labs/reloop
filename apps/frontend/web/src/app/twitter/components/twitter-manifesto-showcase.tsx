@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@reloop/ui/cn";
-import { Check, Copy, Eye } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
 /**

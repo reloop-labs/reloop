@@ -1,398 +1,398 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1784122959695,
-      "tag": "0000_workable_norman_osborn",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1784390000000,
-      "tag": "0001_compose_draft_kind",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1784700000000,
-      "tag": "0002_webhook_redesign",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1785300000000,
-      "tag": "0003_activity_log",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1785400000000,
-      "tag": "0004_drop_domain_unique_org_domain",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1785400000001,
-      "tag": "0005_drop_domain_dns_record_unique",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1785400000002,
-      "tag": "0006_email_log_raw_message",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1785600000000,
-      "tag": "0007_automation_workflows",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1785700000000,
-      "tag": "0008_custom_events",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1785800000000,
-      "tag": "0009_activity_log_resource_idx",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1785800000001,
-      "tag": "0010_email_log_attachments",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1785900000000,
-      "tag": "0011_campaigns",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1786000000000,
-      "tag": "0012_automation_enrollment_context",
-      "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "7",
-      "when": 1786200000000,
-      "tag": "0013_campaign_editor_content",
-      "breakpoints": true
-    },
-    {
-      "idx": 14,
-      "version": "7",
-      "when": 1786300000000,
-      "tag": "0014_apikey_soft_delete",
-      "breakpoints": true
-    },
-    {
-      "idx": 15,
-      "version": "7",
-      "when": 1786400000000,
-      "tag": "0015_org_billing",
-      "breakpoints": true
-    },
-    {
-      "idx": 16,
-      "version": "7",
-      "when": 1786500000000,
-      "tag": "0016_email_log_source",
-      "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "7",
-      "when": 1786600000000,
-      "tag": "0017_daily_email_usage",
-      "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "7",
-      "when": 1786700000000,
-      "tag": "0018_free_daily_email_limit_100",
-      "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "7",
-      "when": 1786800000000,
-      "tag": "0019_domain_registration_age",
-      "breakpoints": true
-    },
-    {
-      "idx": 20,
-      "version": "7",
-      "when": 1786900000000,
-      "tag": "0020_sending_ip",
-      "breakpoints": true
-    },
-    {
-      "idx": 21,
-      "version": "7",
-      "when": 1787000000000,
-      "tag": "0021_drop_domain_registration_age",
-      "breakpoints": true
-    },
-    {
-      "idx": 22,
-      "version": "7",
-      "when": 1787100000000,
-      "tag": "0022_suppression_mailbox_full",
-      "breakpoints": true
-    },
-    {
-      "idx": 23,
-      "version": "7",
-      "when": 1787200000000,
-      "tag": "0023_free_max_custom_domains_3",
-      "breakpoints": true
-    },
-    {
-      "idx": 24,
-      "version": "7",
-      "when": 1787300000000,
-      "tag": "0024_email_log_rfc_message_id",
-      "breakpoints": true
-    },
-    {
-      "idx": 25,
-      "version": "7",
-      "when": 1787400000000,
-      "tag": "0025_email_log_idempotency_key",
-      "breakpoints": true
-    },
-    {
-      "idx": 26,
-      "version": "7",
-      "when": 1787500000000,
-      "tag": "0026_domain_registered_at",
-      "breakpoints": true
-    },
-    {
-      "idx": 27,
-      "version": "7",
-      "when": 1787600000000,
-      "tag": "0027_suspect_status",
-      "breakpoints": true
-    },
-    {
-      "idx": 28,
-      "version": "7",
-      "when": 1787700000000,
-      "tag": "0028_sending_reputation_block",
-      "breakpoints": true
-    },
-    {
-      "idx": 29,
-      "version": "7",
-      "when": 1787800000000,
-      "tag": "0029_inbox_mailbox_selection",
-      "breakpoints": true
-    },
-    {
-      "idx": 30,
-      "version": "7",
-      "when": 1787900000000,
-      "tag": "0030_domain_daily_cap_override",
-      "breakpoints": true
-    },
-    {
-      "idx": 31,
-      "version": "7",
-      "when": 1791543374746,
-      "tag": "0031_startup_application",
-      "breakpoints": true
-    },
-    {
-      "idx": 32,
-      "version": "7",
-      "when": 1791601701464,
-      "tag": "0032_mcp_oauth_provider",
-      "breakpoints": true
-    },
-    {
-      "idx": 33,
-      "version": "7",
-      "when": 1791603693000,
-      "tag": "0033_device_authorization",
-      "breakpoints": true
-    },
-    {
-      "idx": 34,
-      "version": "7",
-      "when": 1791700000000,
-      "tag": "0034_byo_smtp_provider",
-      "breakpoints": true
-    },
-    {
-      "idx": 35,
-      "version": "7",
-      "when": 1791900000000,
-      "tag": "0035_email_received_ledger",
-      "breakpoints": true
-    },
-    {
-      "idx": 36,
-      "version": "7",
-      "when": 1791909077201,
-      "tag": "0036_billing_audit_fixes",
-      "breakpoints": true
-    },
-    {
-      "idx": 37,
-      "version": "7",
-      "when": 1792100000000,
-      "tag": "0037_template_slug",
-      "breakpoints": true
-    },
-    {
-      "idx": 38,
-      "version": "7",
-      "when": 1792200000000,
-      "tag": "0038_domain_sending_block",
-      "breakpoints": true
-    },
-    {
-      "idx": 39,
-      "version": "7",
-      "when": 1792300000000,
-      "tag": "0039_domain_sending_block_source",
-      "breakpoints": true
-    },
-    {
-      "idx": 40,
-      "version": "7",
-      "when": 1792400000000,
-      "tag": "0040_automation_reentry",
-      "breakpoints": true
-    },
-    {
-      "idx": 41,
-      "version": "7",
-      "when": 1792500000000,
-      "tag": "0041_reputation_notice",
-      "breakpoints": true
-    },
-    {
-      "idx": 42,
-      "version": "7",
-      "when": 1792600000000,
-      "tag": "0042_contact_unsuppressed_at",
-      "breakpoints": true
-    },
-    {
-      "idx": 43,
-      "version": "7",
-      "when": 1792700000000,
-      "tag": "0043_contact_suppression_note",
-      "breakpoints": true
-    },
-    {
-      "idx": 44,
-      "version": "7",
-      "when": 1792800000000,
-      "tag": "0044_prepaid_credits",
-      "breakpoints": true
-    },
-    {
-      "idx": 45,
-      "version": "7",
-      "when": 1792900000000,
-      "tag": "0045_imap_mail_store",
-      "breakpoints": true
-    },
-    {
-      "idx": 46,
-      "version": "7",
-      "when": 1793000000000,
-      "tag": "0046_api_key_scope",
-      "breakpoints": true
-    },
-    {
-      "idx": 47,
-      "version": "7",
-      "when": 1793100000000,
-      "tag": "0047_domain_ownership",
-      "breakpoints": true
-    },
-    {
-      "idx": 48,
-      "version": "7",
-      "when": 1793200000000,
-      "tag": "0048_free_plan_limits",
-      "breakpoints": true
-    },
-    {
-      "idx": 49,
-      "version": "7",
-      "when": 1793300000000,
-      "tag": "0049_email_event_raw_request",
-      "breakpoints": true
-    },
-    {
-      "idx": 50,
-      "version": "7",
-      "when": 1793400000000,
-      "tag": "0050_domain_reputation",
-      "breakpoints": true
-    },
-    {
-      "idx": 51,
-      "version": "7",
-      "when": 1793500000000,
-      "tag": "0051_paid_plan_daily_limit",
-      "breakpoints": true
-    },
-    {
-      "idx": 52,
-      "version": "7",
-      "when": 1793600000000,
-      "tag": "0052_upload_organization",
-      "breakpoints": true
-    },
-    {
-      "idx": 53,
-      "version": "7",
-      "when": 1793700000000,
-      "tag": "0053_thread_note_dovecot_threads",
-      "breakpoints": true
-    },
-    {
-      "idx": 54,
-      "version": "7",
-      "when": 1793800000000,
-      "tag": "0054_drop_legacy_mail_tables",
-      "breakpoints": true
-    },
-    {
-      "idx": 55,
-      "version": "7",
-      "when": 1793900000000,
-      "tag": "0055_abuse_event_and_restriction",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "postgresql",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "7",
+			"when": 1784122959695,
+			"tag": "0000_workable_norman_osborn",
+			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1784390000000,
+			"tag": "0001_compose_draft_kind",
+			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1784700000000,
+			"tag": "0002_webhook_redesign",
+			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "7",
+			"when": 1785300000000,
+			"tag": "0003_activity_log",
+			"breakpoints": true
+		},
+		{
+			"idx": 4,
+			"version": "7",
+			"when": 1785400000000,
+			"tag": "0004_drop_domain_unique_org_domain",
+			"breakpoints": true
+		},
+		{
+			"idx": 5,
+			"version": "7",
+			"when": 1785400000001,
+			"tag": "0005_drop_domain_dns_record_unique",
+			"breakpoints": true
+		},
+		{
+			"idx": 6,
+			"version": "7",
+			"when": 1785400000002,
+			"tag": "0006_email_log_raw_message",
+			"breakpoints": true
+		},
+		{
+			"idx": 7,
+			"version": "7",
+			"when": 1785600000000,
+			"tag": "0007_automation_workflows",
+			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "7",
+			"when": 1785700000000,
+			"tag": "0008_custom_events",
+			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1785800000000,
+			"tag": "0009_activity_log_resource_idx",
+			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1785800000001,
+			"tag": "0010_email_log_attachments",
+			"breakpoints": true
+		},
+		{
+			"idx": 11,
+			"version": "7",
+			"when": 1785900000000,
+			"tag": "0011_campaigns",
+			"breakpoints": true
+		},
+		{
+			"idx": 12,
+			"version": "7",
+			"when": 1786000000000,
+			"tag": "0012_automation_enrollment_context",
+			"breakpoints": true
+		},
+		{
+			"idx": 13,
+			"version": "7",
+			"when": 1786200000000,
+			"tag": "0013_campaign_editor_content",
+			"breakpoints": true
+		},
+		{
+			"idx": 14,
+			"version": "7",
+			"when": 1786300000000,
+			"tag": "0014_apikey_soft_delete",
+			"breakpoints": true
+		},
+		{
+			"idx": 15,
+			"version": "7",
+			"when": 1786400000000,
+			"tag": "0015_org_billing",
+			"breakpoints": true
+		},
+		{
+			"idx": 16,
+			"version": "7",
+			"when": 1786500000000,
+			"tag": "0016_email_log_source",
+			"breakpoints": true
+		},
+		{
+			"idx": 17,
+			"version": "7",
+			"when": 1786600000000,
+			"tag": "0017_daily_email_usage",
+			"breakpoints": true
+		},
+		{
+			"idx": 18,
+			"version": "7",
+			"when": 1786700000000,
+			"tag": "0018_free_daily_email_limit_100",
+			"breakpoints": true
+		},
+		{
+			"idx": 19,
+			"version": "7",
+			"when": 1786800000000,
+			"tag": "0019_domain_registration_age",
+			"breakpoints": true
+		},
+		{
+			"idx": 20,
+			"version": "7",
+			"when": 1786900000000,
+			"tag": "0020_sending_ip",
+			"breakpoints": true
+		},
+		{
+			"idx": 21,
+			"version": "7",
+			"when": 1787000000000,
+			"tag": "0021_drop_domain_registration_age",
+			"breakpoints": true
+		},
+		{
+			"idx": 22,
+			"version": "7",
+			"when": 1787100000000,
+			"tag": "0022_suppression_mailbox_full",
+			"breakpoints": true
+		},
+		{
+			"idx": 23,
+			"version": "7",
+			"when": 1787200000000,
+			"tag": "0023_free_max_custom_domains_3",
+			"breakpoints": true
+		},
+		{
+			"idx": 24,
+			"version": "7",
+			"when": 1787300000000,
+			"tag": "0024_email_log_rfc_message_id",
+			"breakpoints": true
+		},
+		{
+			"idx": 25,
+			"version": "7",
+			"when": 1787400000000,
+			"tag": "0025_email_log_idempotency_key",
+			"breakpoints": true
+		},
+		{
+			"idx": 26,
+			"version": "7",
+			"when": 1787500000000,
+			"tag": "0026_domain_registered_at",
+			"breakpoints": true
+		},
+		{
+			"idx": 27,
+			"version": "7",
+			"when": 1787600000000,
+			"tag": "0027_suspect_status",
+			"breakpoints": true
+		},
+		{
+			"idx": 28,
+			"version": "7",
+			"when": 1787700000000,
+			"tag": "0028_sending_reputation_block",
+			"breakpoints": true
+		},
+		{
+			"idx": 29,
+			"version": "7",
+			"when": 1787800000000,
+			"tag": "0029_inbox_mailbox_selection",
+			"breakpoints": true
+		},
+		{
+			"idx": 30,
+			"version": "7",
+			"when": 1787900000000,
+			"tag": "0030_domain_daily_cap_override",
+			"breakpoints": true
+		},
+		{
+			"idx": 31,
+			"version": "7",
+			"when": 1791543374746,
+			"tag": "0031_startup_application",
+			"breakpoints": true
+		},
+		{
+			"idx": 32,
+			"version": "7",
+			"when": 1791601701464,
+			"tag": "0032_mcp_oauth_provider",
+			"breakpoints": true
+		},
+		{
+			"idx": 33,
+			"version": "7",
+			"when": 1791603693000,
+			"tag": "0033_device_authorization",
+			"breakpoints": true
+		},
+		{
+			"idx": 34,
+			"version": "7",
+			"when": 1791700000000,
+			"tag": "0034_byo_smtp_provider",
+			"breakpoints": true
+		},
+		{
+			"idx": 35,
+			"version": "7",
+			"when": 1791900000000,
+			"tag": "0035_email_received_ledger",
+			"breakpoints": true
+		},
+		{
+			"idx": 36,
+			"version": "7",
+			"when": 1791909077201,
+			"tag": "0036_billing_audit_fixes",
+			"breakpoints": true
+		},
+		{
+			"idx": 37,
+			"version": "7",
+			"when": 1792100000000,
+			"tag": "0037_template_slug",
+			"breakpoints": true
+		},
+		{
+			"idx": 38,
+			"version": "7",
+			"when": 1792200000000,
+			"tag": "0038_domain_sending_block",
+			"breakpoints": true
+		},
+		{
+			"idx": 39,
+			"version": "7",
+			"when": 1792300000000,
+			"tag": "0039_domain_sending_block_source",
+			"breakpoints": true
+		},
+		{
+			"idx": 40,
+			"version": "7",
+			"when": 1792400000000,
+			"tag": "0040_automation_reentry",
+			"breakpoints": true
+		},
+		{
+			"idx": 41,
+			"version": "7",
+			"when": 1792500000000,
+			"tag": "0041_reputation_notice",
+			"breakpoints": true
+		},
+		{
+			"idx": 42,
+			"version": "7",
+			"when": 1792600000000,
+			"tag": "0042_contact_unsuppressed_at",
+			"breakpoints": true
+		},
+		{
+			"idx": 43,
+			"version": "7",
+			"when": 1792700000000,
+			"tag": "0043_contact_suppression_note",
+			"breakpoints": true
+		},
+		{
+			"idx": 44,
+			"version": "7",
+			"when": 1792800000000,
+			"tag": "0044_prepaid_credits",
+			"breakpoints": true
+		},
+		{
+			"idx": 45,
+			"version": "7",
+			"when": 1792900000000,
+			"tag": "0045_imap_mail_store",
+			"breakpoints": true
+		},
+		{
+			"idx": 46,
+			"version": "7",
+			"when": 1793000000000,
+			"tag": "0046_api_key_scope",
+			"breakpoints": true
+		},
+		{
+			"idx": 47,
+			"version": "7",
+			"when": 1793100000000,
+			"tag": "0047_domain_ownership",
+			"breakpoints": true
+		},
+		{
+			"idx": 48,
+			"version": "7",
+			"when": 1793200000000,
+			"tag": "0048_free_plan_limits",
+			"breakpoints": true
+		},
+		{
+			"idx": 49,
+			"version": "7",
+			"when": 1793300000000,
+			"tag": "0049_email_event_raw_request",
+			"breakpoints": true
+		},
+		{
+			"idx": 50,
+			"version": "7",
+			"when": 1793400000000,
+			"tag": "0050_domain_reputation",
+			"breakpoints": true
+		},
+		{
+			"idx": 51,
+			"version": "7",
+			"when": 1793500000000,
+			"tag": "0051_paid_plan_daily_limit",
+			"breakpoints": true
+		},
+		{
+			"idx": 52,
+			"version": "7",
+			"when": 1793600000000,
+			"tag": "0052_upload_organization",
+			"breakpoints": true
+		},
+		{
+			"idx": 53,
+			"version": "7",
+			"when": 1793700000000,
+			"tag": "0053_thread_note_dovecot_threads",
+			"breakpoints": true
+		},
+		{
+			"idx": 54,
+			"version": "7",
+			"when": 1793800000000,
+			"tag": "0054_drop_legacy_mail_tables",
+			"breakpoints": true
+		},
+		{
+			"idx": 55,
+			"version": "7",
+			"when": 1793900000000,
+			"tag": "0055_abuse_event_and_restriction",
+			"breakpoints": true
+		}
+	]
 }

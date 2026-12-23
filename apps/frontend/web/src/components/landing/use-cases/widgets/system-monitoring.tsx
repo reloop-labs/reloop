@@ -132,6 +132,7 @@ export default function SystemMonitoringWidget() {
 					<div className="flex gap-2">
 						{isSpiking ? (
 							<button
+								type="button"
 								onClick={resetIncident}
 								className="cursor-pointer rounded-lg bg-stroke-soft-200 px-3.5 py-1.5 font-medium text-text-strong-950 text-xs transition-colors hover:bg-stroke-sub-300 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
 							>
@@ -139,6 +140,7 @@ export default function SystemMonitoringWidget() {
 							</button>
 						) : (
 							<button
+								type="button"
 								onClick={triggerIncident}
 								className="cursor-pointer rounded-lg bg-red-600 px-3.5 py-1.5 font-medium text-white text-xs shadow-lg shadow-red-600/20 transition-all hover:bg-red-500 active:scale-95"
 							>

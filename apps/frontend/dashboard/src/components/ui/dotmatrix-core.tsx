@@ -230,7 +230,7 @@ export function DotMatrixBase({
 
 	return (
 		<div
-			role="status"
+			role="img"
 			aria-live="polite"
 			aria-label={ariaLabel}
 			className={cx(

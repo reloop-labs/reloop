@@ -203,7 +203,7 @@ const SPOTLIGHT_DATA: Record<string, ProviderSnapshot> = {
 	},
 };
 
-const defaultSnapshot = SPOTLIGHT_DATA["Resend"]!;
+const defaultSnapshot = SPOTLIGHT_DATA.Resend!;
 
 export function CompareInteractiveSpotlight() {
 	const [selectedBrand, setSelectedBrand] = useState<string>("Resend");

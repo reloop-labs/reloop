@@ -1,7 +1,6 @@
 import * as Badge from "@reloop/ui/badge";
 import * as Button from "@reloop/ui/button";
 import { Icon } from "@reloop/ui/icon";
-import * as Input from "@reloop/ui/input";
 import { useEditorStore } from "@reloop/web/lib/email-html-editor/hooks/use-editor-store";
 import { useCurrentEditor } from "@tiptap/react";
 import { useState } from "react";

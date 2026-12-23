@@ -3,12 +3,8 @@
 	"version": "2.0.0",
 	"description": "Service for sending platform email (sign-in codes, invites, security, domain and billing notices) for the Reloop platform.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": [
-		"application/json"
-	],
-	"defaultOutputModes": [
-		"application/json"
-	],
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
 	"supportsStreaming": false,
 	"skills": [
 		{
@@ -17,9 +13,7 @@
 			"description": "Check the health of the email service: subscribed to every bus subject and connected to NATS.",
 			"method": "GET",
 			"path": "/api/email/health",
-			"tags": [
-				"monitoring"
-			],
+			"tags": ["monitoring"],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {

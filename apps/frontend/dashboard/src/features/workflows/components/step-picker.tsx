@@ -147,7 +147,7 @@ export const StepPicker = ({
 				// Plain gray line (no arrowhead) from the "×" down to the box.
 				<span
 					aria-hidden
-					className="pointer-events-none absolute left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-stroke-sub-300"
+					className="-translate-x-1/2 pointer-events-none absolute left-1/2 w-[2px] rounded-full bg-stroke-sub-300"
 					style={{
 						top: -GAP_BELOW_BUTTON,
 						height: GAP_BELOW_BUTTON + TAB_HEIGHT,
@@ -156,7 +156,7 @@ export const StepPicker = ({
 			) : null}
 			<p
 				ref={tabRef}
-				className="relative z-10 -mb-px ml-4 flex h-9 w-fit items-center rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3.5 font-medium text-[14px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]"
+				className="-mb-px relative z-10 ml-4 flex h-9 w-fit items-center rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3.5 font-medium text-[14px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]"
 			>
 				<StepIcon name="plus" className="mr-2 h-3.5 w-3.5" />
 				Add a step

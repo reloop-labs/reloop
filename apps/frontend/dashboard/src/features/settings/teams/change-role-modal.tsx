@@ -8,7 +8,10 @@ import Spinner from "@reloop/ui/spinner";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 import { PixelAvatarTile } from "#/features/dashboard/page-header/pixel-avatar";
 
 const actionKbdOnNeutralClassName = actionKbdOnSolidClassName;
@@ -66,7 +69,7 @@ const getRoleCardStyles = (role: AssignableRole) => {
 interface ChangeRoleModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	onConfirm: (role: AssignableRole) => Promise<boolean | void> | void;
+	onConfirm: (role: AssignableRole) => Promise<boolean | undefined> | undefined;
 	isUpdating: boolean;
 	memberName: string;
 	memberEmail: string;

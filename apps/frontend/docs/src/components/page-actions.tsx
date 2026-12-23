@@ -7,7 +7,6 @@ import {
 	Code,
 	Copy,
 	ExternalLinkIcon,
-	FileText,
 	Terminal,
 } from "lucide-react";
 import { useRef, useState } from "react";

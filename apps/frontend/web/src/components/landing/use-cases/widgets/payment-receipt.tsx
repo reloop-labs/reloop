@@ -44,6 +44,7 @@ export default function PaymentReceiptWidget() {
 
 					<div className="flex flex-col gap-2.5">
 						<button
+							type="button"
 							onClick={() => fireStripeWebhook("invoice.payment_succeeded")}
 							disabled={status === "listening"}
 							className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-left text-xs transition-all ${
@@ -62,6 +63,7 @@ export default function PaymentReceiptWidget() {
 						</button>
 
 						<button
+							type="button"
 							onClick={() => fireStripeWebhook("customer.subscription.created")}
 							disabled={status === "listening"}
 							className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-left text-xs transition-all ${

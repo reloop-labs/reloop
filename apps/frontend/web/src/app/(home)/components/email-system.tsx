@@ -3,13 +3,7 @@
 import { cn } from "@reloop/ui/cn";
 import { Icon, type IconName } from "@reloop/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SceneGlyph } from "./_shared/scene-header";
 import { EmailAnalyticsSection } from "./email-analytics";
 import type { AnalyticsTabId } from "./email-analytics/preview-scenes";
@@ -130,9 +124,9 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 /** Matches `scroll-mt-24` so spy and click land on the same item. */
-const SCROLL_MARKER = 96;
-const INDICATOR_INSET = 4;
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+const _SCROLL_MARKER = 96;
+const _INDICATOR_INSET = 4;
+const _EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 export default function EmailSystem() {
 	const [active, setActive] = useState<SectionId>(SECTIONS[0].id);

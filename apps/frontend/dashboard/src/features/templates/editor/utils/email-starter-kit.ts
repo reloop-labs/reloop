@@ -1,6 +1,6 @@
 import { EmailMark, EmailNode } from "@react-email/editor/core";
 import { StarterKit, TableHeader } from "@react-email/editor/extensions";
-import { Extension, Mark, mergeAttributes, Node } from "@tiptap/core";
+import { Extension, mergeAttributes, Node } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import {
 	type EditorState,

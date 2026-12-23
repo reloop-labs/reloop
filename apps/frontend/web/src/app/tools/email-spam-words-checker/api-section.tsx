@@ -5,7 +5,6 @@ import { Icon } from "@reloop/ui/icon";
 import { AnimatePresence, motion } from "framer-motion";
 import type React from "react";
 import { useEffect, useState } from "react";
-import type { SimpleIcon } from "simple-icons";
 import { siCurl, siGo, siNodedotjs, siPython } from "simple-icons";
 import { runSpamCheck } from "./check-api";
 import { WindowDots } from "./grid";
@@ -206,7 +205,7 @@ export function ApiSection() {
 
 	useEffect(() => {
 		executeCheck();
-	}, []);
+	}, [executeCheck]);
 
 	return (
 		<section id="api-section" className="w-full">

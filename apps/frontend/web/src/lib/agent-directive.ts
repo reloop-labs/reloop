@@ -13,7 +13,7 @@ function firstH1(body: string): { title: string; index: number } | null {
 	const match = body.match(/^# (.+)$/m);
 	return match?.index === undefined
 		? null
-		: { title: match[1]!.trim(), index: match.index };
+		: { title: match[1]?.trim(), index: match.index };
 }
 
 /** First `> ...` line directly under the H1, used as the frontmatter description. */

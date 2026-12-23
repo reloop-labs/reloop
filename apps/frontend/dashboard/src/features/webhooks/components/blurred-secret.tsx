@@ -42,10 +42,11 @@ export function StripeSecret({
 				!revealed && "select-none",
 				className,
 			)}
-			aria-label={
-				revealed ? "Webhook signing secret" : `Secret starting with ${prefix}`
-			}
 		>
+			{/* Screen readers get a description; aria-label is not allowed on <code>. */}
+			<span className="sr-only">
+				{revealed ? "Webhook signing secret" : `Secret starting with ${prefix}`}
+			</span>
 			{revealed ? safe : masked}
 		</code>
 	);

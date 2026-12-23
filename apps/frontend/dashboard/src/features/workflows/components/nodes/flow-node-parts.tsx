@@ -387,14 +387,14 @@ export const DanglingStub = ({
 				</div>
 				{caption ? (
 					<div
-						className="absolute -translate-x-1/2 -translate-y-1/2"
+						className="-translate-x-1/2 -translate-y-1/2 absolute"
 						style={{ left: sign * w, top: (drop + FORK_DEPTH) / 2 + 4 }}
 					>
 						<BranchLabel>{caption}</BranchLabel>
 					</div>
 				) : null}
 				<div
-					className="absolute -translate-x-1/2"
+					className="-translate-x-1/2 absolute"
 					style={{ left: sign * w, top: FORK_DEPTH }}
 				>
 					<AddStepButton target={target} />
@@ -404,7 +404,7 @@ export const DanglingStub = ({
 	}
 
 	return (
-		<div className="pointer-events-none absolute top-full left-1/2 flex -translate-x-1/2 flex-col items-center pt-1">
+		<div className="-translate-x-1/2 pointer-events-none absolute top-full left-1/2 flex flex-col items-center pt-1">
 			<MarchingDash width={2} height={48} d="M 1 0 V 48" active={active} />
 			<AddStepButton target={target} />
 			{caption ? (

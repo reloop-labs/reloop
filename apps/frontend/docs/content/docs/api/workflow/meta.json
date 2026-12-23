@@ -1,7 +1,4 @@
 {
 	"title": "Workflows",
-	"pages": [
-		"events",
-		"automations"
-	]
+	"pages": ["events", "automations"]
 }

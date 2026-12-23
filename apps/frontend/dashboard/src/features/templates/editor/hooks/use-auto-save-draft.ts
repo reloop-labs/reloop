@@ -104,10 +104,10 @@ export function useAutoSaveDraft(): void {
 		};
 	}, [editor, schedule]);
 
-	const subject = useEditorStore((s) => s.subject);
-	const fromEmail = useEditorStore((s) => s.fromEmail);
-	const replyTo = useEditorStore((s) => s.replyTo);
-	const previewText = useEditorStore((s) => s.previewText);
+	const _subject = useEditorStore((s) => s.subject);
+	const _fromEmail = useEditorStore((s) => s.fromEmail);
+	const _replyTo = useEditorStore((s) => s.replyTo);
+	const _previewText = useEditorStore((s) => s.previewText);
 
 	useEffect(() => {
 		if (skipNextMetaRef.current) {
@@ -118,7 +118,7 @@ export function useAutoSaveDraft(): void {
 		const store = useEditorStore.getState();
 		if (!store.hasUnsavedChanges) store.setHasUnsavedChanges(true);
 		schedule();
-	}, [subject, fromEmail, replyTo, previewText, schedule]);
+	}, [schedule]);
 
 	// Replay a save skipped during publish/generation once it ends. Always
 	// replay: a failed publish leaves the edits unsaved, and a successful one

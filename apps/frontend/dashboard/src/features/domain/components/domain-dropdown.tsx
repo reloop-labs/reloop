@@ -96,7 +96,7 @@ function useDomainActionsMenu(domain: Domain, handlers: DomainActionsHandlers) {
 			if (!next) setHoverIdx(undefined);
 			handlers.onOpenChange(next, domain.id);
 		},
-		[domain.id, handlers.onOpenChange],
+		[domain.id, handlers.onOpenChange, handlers],
 	);
 
 	const dismissMenu = useCallback(() => {

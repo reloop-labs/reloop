@@ -375,7 +375,7 @@ async function main() {
 
 	const TOTAL_CONTACTS = 15000;
 	const UNSUBSCRIBED_COUNT = 3000;
-	const SUBSCRIBED_COUNT = TOTAL_CONTACTS - UNSUBSCRIBED_COUNT; // 12,000
+	const _SUBSCRIBED_COUNT = TOTAL_CONTACTS - UNSUBSCRIBED_COUNT; // 12,000
 
 	for (const targetOrg of matchingOrgs) {
 		console.log(

@@ -169,7 +169,7 @@ function convertCallArgs(callExpr: string): string {
 	const match = callExpr.match(/^(reloop(?:\.\w+)+)\(([\s\S]*)\)$/);
 	if (!match) return callExpr;
 	const callee = jsCalleeToPhp(match[1]!);
-	const argsRaw = match[2]!.trim();
+	const argsRaw = match[2]?.trim();
 	if (!argsRaw) return `${callee}()`;
 
 	const args = splitTopLevel(argsRaw, ",");
@@ -213,7 +213,7 @@ function nodeToPhp(nodeSource: string): string {
 		/const\s*\{\s*([^}]+)\s*\}\s*=\s*/g,
 		(_full, names: string) => {
 			for (const part of names.split(",")) {
-				const name = part.trim().split(":")[0]!.trim();
+				const name = part.trim().split(":")[0]?.trim();
 				if (name && !/Error$/.test(name)) {
 					successNames.push(name);
 				}

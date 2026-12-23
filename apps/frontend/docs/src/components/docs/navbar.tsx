@@ -13,7 +13,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { normalizeDocsPathname } from "../../lib/is-active";
 
-function ActionKbd({
+function _ActionKbd({
 	children,
 	className,
 }: {

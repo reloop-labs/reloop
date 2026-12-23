@@ -59,7 +59,7 @@ export function EmailSlashCommand() {
 
 	useEffect(() => {
 		setSelectedIndex(0);
-	}, [state.query, state.active]);
+	}, []);
 
 	const onKeyDown = useCallback(({ event }: { event: KeyboardEvent }) => {
 		if (event.key === "Escape") {

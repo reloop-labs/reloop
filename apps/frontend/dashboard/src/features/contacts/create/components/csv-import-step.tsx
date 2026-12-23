@@ -130,7 +130,7 @@ export function CsvImportStep({ onBack, initialFile }: CsvImportStepProps) {
 		if (initialFile && !file) {
 			processFile(initialFile);
 		}
-	}, [initialFile]);
+	}, [initialFile, file, processFile]);
 
 	// Auto-suggest custom property mappings once org properties are available
 	useEffect(() => {

@@ -11,7 +11,7 @@ import type { HoverBox } from "./animated-hover-background";
 export function useSidebarHoverBox(
 	currentEl: HTMLElement | undefined,
 	containerEl: HTMLElement | null,
-	layoutKey?: string | number | boolean,
+	_layoutKey?: string | number | boolean,
 ): HoverBox | null {
 	const [box, setBox] = useState<HoverBox | null>(null);
 
@@ -59,7 +59,7 @@ export function useSidebarHoverBox(
 			ro.disconnect();
 			containerEl.removeEventListener("scroll", onScroll);
 		};
-	}, [currentEl, containerEl, layoutKey]);
+	}, [currentEl, containerEl]);
 
 	return box;
 }

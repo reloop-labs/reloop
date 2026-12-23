@@ -3,12 +3,8 @@
 	"version": "1.0.0",
 	"description": "Service for composing and sending transactional and marketing emails with support for templates and attachments.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": [
-		"application/json"
-	],
-	"defaultOutputModes": [
-		"application/json"
-	],
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
 	"supportsStreaming": false,
 	"skills": [
 		{
@@ -17,9 +13,7 @@
 			"description": "Verify the health of the mail service and its dependencies.",
 			"method": "GET",
 			"path": "/api/mail/health",
-			"tags": [
-				"monitoring"
-			],
+			"tags": ["monitoring"],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {
@@ -38,9 +32,7 @@
 			"description": "Send an email to one or more recipients. Supports HTML, Plain Text, and Templates.",
 			"method": "POST",
 			"path": "/api/mail/v1/send",
-			"tags": [
-				"mail"
-			],
+			"tags": ["mail"],
 			"inputSchema": {
 				"from": {
 					"type": "string",
@@ -95,10 +87,7 @@
 	],
 	"usage_guidelines": "1. Senders must use a verified domain.\n2. Attachments should be uploaded via the upload service first.\n3. Rate limits apply based on organization tier.",
 	"authentication": {
-		"schemes": [
-			"bearer",
-			"apiKey"
-		],
+		"schemes": ["bearer", "apiKey"],
 		"headerName": "Authorization",
 		"notes": "Bearer token or session cookie required."
 	},

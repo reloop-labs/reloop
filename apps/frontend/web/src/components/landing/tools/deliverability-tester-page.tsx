@@ -5,7 +5,7 @@ import {
 	ToolUpsell,
 } from "@reloop/web/components/landing/tools/tool-chrome";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 const SPAM_TRIGGERS = [
 	"free",
@@ -23,6 +23,8 @@ const SPAM_TRIGGERS = [
 export function DeliverabilityTesterPageView() {
 	const [content, setContent] = useState("");
 	const [subject, setSubject] = useState("");
+	const subjectId = useId();
+	const contentId = useId();
 
 	const analysis = useMemo(() => {
 		const body = content.toLowerCase();
@@ -90,17 +92,21 @@ export function DeliverabilityTesterPageView() {
 
 			<div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_320px]">
 				<div className="space-y-4">
-					<label className="block font-medium text-[14px]">Subject line</label>
+					<label htmlFor={subjectId} className="block font-medium text-[14px]">
+						Subject line
+					</label>
 					<input
+						id={subjectId}
 						value={subject}
 						onChange={(e) => setSubject(e.target.value)}
 						placeholder="Your email subject…"
 						className="h-11 w-full rounded-lg border border-stroke-soft-200 px-4 text-[15px] dark:border-white/10 dark:bg-black"
 					/>
-					<label className="block font-medium text-[14px]">
+					<label htmlFor={contentId} className="block font-medium text-[14px]">
 						Email body (HTML or text)
 					</label>
 					<textarea
+						id={contentId}
 						value={content}
 						onChange={(e) => setContent(e.target.value)}
 						rows={14}

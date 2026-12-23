@@ -89,7 +89,7 @@ body.dark,
 .dark .dark\:bg-black,
 .dark.dark\:bg-black,
 :is(.dark, .dark *) .dark\:bg-black {
-	background-color: #000 !important;
+	background-color: #000;
 }
 
 /* Ensure all dark-mode borders and dividers use a subtle, reduced opacity */
@@ -101,7 +101,7 @@ body.dark,
 :is(.dark, .dark *) [class*="border-stroke-soft"],
 .dark [class*="divide-stroke-soft"],
 :is(.dark, .dark *) [class*="divide-stroke-soft"] {
-	border-color: rgba(255, 255, 255, 0.07) !important;
+	border-color: rgba(255, 255, 255, 0.07);
 }
 
 .text-body-default {
@@ -251,12 +251,12 @@ body.dark,
 
 .blog-prose h2 + .my-6,
 .blog-prose h3 + .my-6 {
-	margin-top: 0 !important;
+	margin-top: 0;
 }
 
 .blog-prose .my-6 {
-	margin-top: 0.75rem !important;
-	margin-bottom: 0.75rem !important;
+	margin-top: 0.75rem;
+	margin-bottom: 0.75rem;
 }
 
 /* Components rendered inside an article (e.g. the MDX <Cta>) style themselves
@@ -390,6 +390,6 @@ body.dark,
 	.t-acc-panel-inner,
 	.t-acc-chevron,
 	.t-acc-plus {
-		transition: none !important;
+		transition: none;
 	}
 }

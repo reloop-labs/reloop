@@ -2,6 +2,7 @@ import { FaqSection } from "@reloop/web/components/faq-section";
 import { JsonLd } from "@reloop/web/components/json-ld";
 import { createPageMetadata } from "@reloop/web/lib/metadata";
 import { getSiteUrl } from "@reloop/web/lib/site";
+import { SimilarTools } from "../components/similar-tools";
 import { BestFeatures } from "./components/best-features";
 import { EmailHtmlEditorCta } from "./components/email-html-editor-cta";
 import { EmailHtmlEditorHero } from "./components/email-html-editor-hero";
@@ -17,7 +18,6 @@ import {
 	toolPath,
 	toolTitle,
 } from "./content";
-import { SimilarTools } from "../components/similar-tools";
 
 export const instant = false;
 

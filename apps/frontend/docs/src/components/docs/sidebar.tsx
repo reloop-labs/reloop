@@ -236,7 +236,7 @@ export function Sidebar({
 
 		const timeoutId = setTimeout(handleScrollToHash, 100);
 		return () => clearTimeout(timeoutId);
-	}, [pathname]);
+	}, []);
 
 	const prevTabUrl = useRef(activeTab?.url);
 
@@ -304,7 +304,7 @@ export function Sidebar({
 		// Snap instantly when the active item changes so there's no slide-from-old-position glitch.
 		setSkipTransition(true);
 		setActiveEl(el ?? null);
-	}, [pathname]);
+	}, []);
 
 	// Re-enable the transition on the next frame after a snap so hover animations still work.
 	useEffect(() => {

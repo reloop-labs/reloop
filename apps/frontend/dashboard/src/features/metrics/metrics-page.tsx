@@ -237,10 +237,10 @@ export function MetricsPage() {
 		});
 
 		const totalBouncedSum = totalPermanent + totalTransient + totalUndetermined;
-		const totalSentSum = totalSent;
-		const totalDelivered = data.delivered.reduce((a, b) => a + b, 0);
-		const totalOpened = (data.opened ?? []).reduce((a, b) => a + b, 0);
-		const totalUnsubscribed = (data.unsubscribed ?? []).reduce(
+		const _totalSentSum = totalSent;
+		const _totalDelivered = data.delivered.reduce((a, b) => a + b, 0);
+		const _totalOpened = (data.opened ?? []).reduce((a, b) => a + b, 0);
+		const _totalUnsubscribed = (data.unsubscribed ?? []).reduce(
 			(a, b) => a + b,
 			0,
 		);

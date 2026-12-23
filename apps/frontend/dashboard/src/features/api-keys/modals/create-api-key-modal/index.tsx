@@ -215,7 +215,7 @@ export function CreateApiKeyModal({
 										exit={{ opacity: 0, filter: "blur(4px)" }}
 										transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
 									>
-										<SuccessStep secret={createdApiKey!.key} />
+										<SuccessStep secret={createdApiKey?.key} />
 									</motion.div>
 								)}
 							</AnimatePresence>

@@ -10,7 +10,7 @@ import { isChromelessPath } from "@reloop/web/lib/chromeless-paths";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** CSS `ease`: mega open/close (scaleIn/Out) and directional content slides */
@@ -215,7 +215,7 @@ function LicenseDocIcon({ className }: { className?: string }) {
 	);
 }
 
-const PRODUCT_CARD_ACCENTS: Record<
+const _PRODUCT_CARD_ACCENTS: Record<
 	ProductCardAccent,
 	{
 		wash: string;

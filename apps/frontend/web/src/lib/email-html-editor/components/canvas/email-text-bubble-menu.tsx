@@ -9,7 +9,7 @@ import {
 } from "@react-email/editor/ui";
 import { PluginKey } from "@tiptap/pm/state";
 import { useEditorState } from "@tiptap/react";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
 	EMAIL_BUBBLE_HIDE_NODES,
 	emailTextBubbleTrigger,

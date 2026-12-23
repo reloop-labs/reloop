@@ -60,7 +60,7 @@ export function OnboardingShell({
 		const ro = new ResizeObserver(measure);
 		ro.observe(el);
 		return () => ro.disconnect();
-	}, [step]);
+	}, []);
 
 	return (
 		<div className="relative flex min-h-screen w-full flex-col items-center overflow-x-clip">

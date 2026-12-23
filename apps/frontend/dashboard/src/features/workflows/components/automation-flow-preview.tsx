@@ -28,7 +28,7 @@ function FlowStepCard({
 }: FlowStepCardProps) {
 	return (
 		<div className="flex w-full flex-col">
-			<p className="relative z-10 -mb-px ml-4 flex h-8 w-fit items-center gap-1.5 rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3 font-medium text-[13px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]">
+			<p className="-mb-px relative z-10 ml-4 flex h-8 w-fit items-center gap-1.5 rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3 font-medium text-[13px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]">
 				<Icon name={icon} className="h-3.5 w-3.5 shrink-0" />
 				{badge}
 			</p>
