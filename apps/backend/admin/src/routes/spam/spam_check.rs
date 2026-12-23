@@ -145,6 +145,11 @@ const SMS_GATEWAY_DOMAINS: &[&str] = &[
 	"sms.myboostmobile.com",
 ];
 
+/// Real inboxes whose usernames are account or phone numbers (QQ Mail,
+/// China Mobile/Telecom mail): a numeric local part there is not a phone.
+const NUMERIC_MAILBOX_DOMAINS: &[&str] =
+	&["qq.com", "vip.qq.com", "foxmail.com", "139.com", "189.cn"];
+
 /// JS `\b` is ASCII-only, hence `(?-u:\b)`.
 static PHISHING_TOKENS: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 	[
@@ -184,12 +189,19 @@ fn recipient_domain(raw: &str) -> Option<String> {
 
 /// `isSmsGatewayAddress`.
 pub fn is_sms_gateway_address(raw: &str) -> bool {
-	let domain = recipient_domain(raw);
+	// `Name <user@host>`: drop the closing bracket before matching the host.
+	let domain = recipient_domain(raw.trim_end().trim_end_matches('>'));
 	if domain
 		.as_deref()
 		.is_some_and(|d| SMS_GATEWAY_DOMAINS.contains(&d))
 	{
 		return true;
+	}
+	if domain
+		.as_deref()
+		.is_some_and(|d| NUMERIC_MAILBOX_DOMAINS.contains(&d))
+	{
+		return false;
 	}
 	let first = raw.split('@').next().unwrap_or_default();
 	let local = first.rfind('<').map_or(first, |i| &first[i + 1..]).trim();
@@ -542,6 +554,16 @@ mod tests {
 		assert!(is_sms_gateway_address("someone@tmomail.net"));
 		assert!(!is_sms_gateway_address("bob@example.com"));
 		assert!(!is_sms_gateway_address("5551234567"));
+		assert!(!is_sms_gateway_address("1234567890@qq.com"));
+		assert!(!is_sms_gateway_address("Li <13800138000@139.com>"));
+		assert!(is_sms_gateway_address("Bob <x@tmomail.net>"));
+		assert!(is_sms_gateway_address("1234567890@qq.com.evil.io"));
+		let qq = score_outbound_abuse(&body(json!({
+			"from": "noreply@mail.daziworks.com", "to": ["1234567890@qq.com"],
+			"subject": "Yinjian device verification code",
+			"text": "Enter this code in the Yinjian app: 258111"
+		})));
+		assert_eq!(qq.severity, Severity::None);
 		let score = score_outbound_abuse(&body(json!({
 			"from": "a@acme.com", "to": ["5551234567@vtext.com"], "subject": "hi"
 		})));

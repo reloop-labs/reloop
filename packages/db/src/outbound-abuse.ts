@@ -34,6 +34,15 @@ const SMS_GATEWAY_DOMAINS = new Set([
 	"sms.myboostmobile.com",
 ]);
 
+/** Real inboxes whose usernames are account or phone numbers (QQ Mail, China Mobile/Telecom mail). */
+const NUMERIC_MAILBOX_DOMAINS = new Set([
+	"qq.com",
+	"vip.qq.com",
+	"foxmail.com",
+	"139.com",
+	"189.cn",
+]);
+
 const PHISHING_TOKEN_RES: Array<{ re: RegExp; id: string }> = [
 	{ re: /\bcve-\d/i, id: "cve" },
 	{ re: /\bcrypto\b/i, id: "crypto" },
@@ -54,8 +63,10 @@ function asRecipients(to: string | string[] | undefined): string[] {
 }
 
 export function isSmsGatewayAddress(raw: string): boolean {
-	const domain = recipientDomain(raw);
+	// `Name <user@host>`: drop the closing bracket before matching the host.
+	const domain = recipientDomain(raw.trimEnd().replace(/>+$/, ""));
 	if (domain && SMS_GATEWAY_DOMAINS.has(domain)) return true;
+	if (domain && NUMERIC_MAILBOX_DOMAINS.has(domain)) return false;
 	const local = raw.split("@")[0]?.replace(/^.*</, "").trim() ?? "";
 	return PHONE_LOCAL_PART_RE.test(local) && Boolean(domain);
 }

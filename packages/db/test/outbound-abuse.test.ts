@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { scoreOutboundAbuse } from "../src/outbound-abuse";
+import { isSmsGatewayAddress, scoreOutboundAbuse } from "../src/outbound-abuse";
 
 describe("scoreOutboundAbuse", () => {
 	test("a normal transactional send is not abuse", () => {
@@ -53,5 +53,43 @@ describe("scoreOutboundAbuse", () => {
 		});
 		expect(score.severity).toBe("medium");
 		expect(score.reasons).toContain("bulk_recipients");
+	});
+
+	test("a verification code to a numeric QQ Mail inbox is not an SMS gateway", () => {
+		const score = scoreOutboundAbuse({
+			from: "noreply@mail.daziworks.com",
+			to: "1234567890@qq.com",
+			subject: "Yinjian device verification code",
+			text: "Enter this code in the Yinjian app to verify your email address: 258111. This code expires in 5 minutes.",
+		});
+		expect(score.severity).toBe("none");
+		expect(score.reasons).not.toContain("sms_gateway");
+	});
+});
+
+describe("isSmsGatewayAddress", () => {
+	test("carrier gateways stay blocked, with or without a display name", () => {
+		expect(isSmsGatewayAddress("5551234567@vtext.com")).toBe(true);
+		expect(isSmsGatewayAddress("someone@tmomail.net")).toBe(true);
+		expect(isSmsGatewayAddress("Bob <x@tmomail.net>")).toBe(true);
+		expect(isSmsGatewayAddress("Bob <5551234567@example.com>")).toBe(true);
+	});
+
+	test("numeric usernames at QQ and Chinese carrier mail are real inboxes", () => {
+		expect(isSmsGatewayAddress("1234567890@qq.com")).toBe(false);
+		expect(isSmsGatewayAddress("123456789012@vip.qq.com")).toBe(false);
+		expect(isSmsGatewayAddress("1234567890@foxmail.com")).toBe(false);
+		expect(isSmsGatewayAddress("Li <13800138000@139.com>")).toBe(false);
+		expect(isSmsGatewayAddress("13300000000@189.cn")).toBe(false);
+	});
+
+	test("the exemption matches the exact host, not look-alikes", () => {
+		expect(isSmsGatewayAddress("1234567890@qq.com.evil.io")).toBe(true);
+		expect(isSmsGatewayAddress("1234567890@notqq.com")).toBe(true);
+	});
+
+	test("plain addresses are not gateways", () => {
+		expect(isSmsGatewayAddress("bob@example.com")).toBe(false);
+		expect(isSmsGatewayAddress("5551234567")).toBe(false);
 	});
 });

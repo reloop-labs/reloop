@@ -120,6 +120,11 @@ const SMS_GATEWAY_DOMAINS: &[&str] = &[
 	"sms.myboostmobile.com",
 ];
 
+/// Real inboxes whose usernames are account or phone numbers (QQ Mail,
+/// China Mobile/Telecom mail): a numeric local part there is not a phone.
+const NUMERIC_MAILBOX_DOMAINS: &[&str] =
+	&["qq.com", "vip.qq.com", "foxmail.com", "139.com", "189.cn"];
+
 /// `PHISHING_TOKEN_RES`, in order.
 static PHISHING_TOKEN_RES: LazyLock<Vec<(Regex, &'static str)>> = LazyLock::new(|| {
 	[
@@ -154,11 +159,17 @@ fn as_recipients<'a>(list: &[&'a str]) -> Vec<&'a str> {
 
 /// `isSmsGatewayAddress`.
 pub fn is_sms_gateway_address(raw: &str) -> bool {
-	let domain = recipient_domain(raw);
+	// `Name <user@host>`: drop the closing bracket before matching the host.
+	let domain = recipient_domain(raw.trim_end().trim_end_matches('>'));
 	if let Some(domain) = &domain
 		&& SMS_GATEWAY_DOMAINS.contains(&domain.as_str())
 	{
 		return true;
+	}
+	if let Some(domain) = &domain
+		&& NUMERIC_MAILBOX_DOMAINS.contains(&domain.as_str())
+	{
+		return false;
 	}
 	let first = raw.split('@').next().unwrap_or("");
 	let local = ANGLE_PREFIX_RE.replace(first, "");
@@ -338,10 +349,31 @@ mod tests {
 		assert!(is_sms_gateway_address("Bob <4317342009@example.com>"));
 		assert!(!is_sms_gateway_address("4317342009@localhost"));
 		assert!(!is_sms_gateway_address("bob@example.com"));
+		assert!(!is_sms_gateway_address("1234567890@qq.com"));
+		assert!(!is_sms_gateway_address("Li <13800138000@139.com>"));
+		assert!(!is_sms_gateway_address("1234567890@foxmail.com"));
+		assert!(is_sms_gateway_address("Bob <x@tmomail.net>"));
+		assert!(is_sms_gateway_address("1234567890@qq.com.evil.io"));
+		assert!(is_sms_gateway_address("1234567890@notqq.com"));
 		assert_eq!(
 			count_phishing_tokens("seed phrase, private key").1,
 			vec!["seed_phrase", "private_key"]
 		);
+	}
+
+	#[test]
+	fn verification_code_to_numeric_qq_inbox_is_not_abuse() {
+		let score = score_outbound_abuse(&AbuseInput {
+			from: Some("noreply@mail.daziworks.com"),
+			to: vec!["1234567890@qq.com"],
+			subject: Some("Yinjian device verification code"),
+			text: Some(
+				"Enter this code in the Yinjian app to verify your email address: 258111. This code expires in 5 minutes.",
+			),
+			..Default::default()
+		});
+		assert_eq!(score.severity, OutboundAbuseSeverity::None);
+		assert!(score.reasons.is_empty());
 	}
 
 	#[test]
