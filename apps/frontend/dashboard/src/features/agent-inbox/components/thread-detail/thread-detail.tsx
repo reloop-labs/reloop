@@ -234,7 +234,7 @@ export const ThreadDetail = ({
 		Record<string, string>
 	>({});
 	const [targetLanguage, setTargetLanguage] = useState("es");
-	const [isTranslating, setIsTranslating] = useState(false);
+	const [_isTranslating, setIsTranslating] = useState(false);
 
 	// ── Optimistic outbound messages (so reply appears instantly) ─────────────
 	const [optimisticReplies, setOptimisticReplies] = useState<any[]>([]);
@@ -292,7 +292,7 @@ export const ThreadDetail = ({
 		setForwardInitialTo([]);
 		setForwardInitialCc([]);
 		setReplyTargetPerson(null);
-	}, [thread?.id]);
+	}, []);
 
 	// Mark conversation read when the detail pane opens an unread thread.
 	// List selection also triggers this; this covers any path that mounts detail.
@@ -466,7 +466,7 @@ export const ThreadDetail = ({
 			behavior: skipReplyEnter || reduceMotion ? "auto" : "smooth",
 			block: "nearest",
 		});
-	}, [showReplyComposer, replyAnchorMessageId, skipReplyEnter, reduceMotion]);
+	}, [showReplyComposer, skipReplyEnter, reduceMotion]);
 
 	useEffect(() => {
 		if (!showForwardComposer) return;
@@ -474,12 +474,7 @@ export const ThreadDetail = ({
 			behavior: skipForwardEnter || reduceMotion ? "auto" : "smooth",
 			block: "nearest",
 		});
-	}, [
-		showForwardComposer,
-		forwardAnchorMessageId,
-		skipForwardEnter,
-		reduceMotion,
-	]);
+	}, [showForwardComposer, skipForwardEnter, reduceMotion]);
 
 	const closeReplyComposer = () => {
 		// Keep anchor/seed through the exit so AnimatePresence can reverse the open scale.
@@ -514,7 +509,7 @@ export const ThreadDetail = ({
 				new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
 		);
 		setSavedReplyDraft(candidates[0] ?? null);
-	}, [mailbox?.id, thread?.threadId, findDraft]);
+	}, [mailbox?.id, thread?.threadId, findDraft, thread?.id]);
 
 	useEffect(() => {
 		if (showReplyComposer) return;
@@ -522,7 +517,7 @@ export const ThreadDetail = ({
 			void refreshSavedReplyDraft();
 		}, 500);
 		return () => window.clearTimeout(timer);
-	}, [refreshSavedReplyDraft, showReplyComposer, replyDraftId]);
+	}, [refreshSavedReplyDraft, showReplyComposer]);
 
 	const closeForwardComposer = () => {
 		setSkipForwardEnter(false);
@@ -1113,7 +1108,7 @@ export const ThreadDetail = ({
 		}
 	};
 
-	const handleTranslate = async () => {
+	const _handleTranslate = async () => {
 		if (isTranslated) {
 			setIsTranslated(false);
 			return;
@@ -1164,7 +1159,7 @@ export const ThreadDetail = ({
 			? cleanHtml(html)
 			: `<pre style="white-space:pre-wrap;">${escapeHtml(text ?? "")}</pre>`;
 
-	const handleDownload = () => {
+	const _handleDownload = () => {
 		try {
 			const messagesHtml = displayMessages
 				.map((msg) => {

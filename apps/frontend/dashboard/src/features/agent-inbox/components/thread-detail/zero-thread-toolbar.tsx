@@ -127,25 +127,28 @@ export const ZeroThreadToolbar = ({
 		}
 	};
 
-	const showTip = useCallback((label: string, el: HTMLElement) => {
-		clearHideTimer();
-		const rect = el.getBoundingClientRect();
-		setTip({
-			label,
-			x: rect.left + rect.width / 2,
-			y: rect.bottom + 6,
-		});
-	}, []);
+	const showTip = useCallback(
+		(label: string, el: HTMLElement) => {
+			clearHideTimer();
+			const rect = el.getBoundingClientRect();
+			setTip({
+				label,
+				x: rect.left + rect.width / 2,
+				y: rect.bottom + 6,
+			});
+		},
+		[clearHideTimer],
+	);
 
 	const hideTip = useCallback(() => {
 		clearHideTimer();
 		// Tiny delay so moving between adjacent icons doesn't flash
 		hideTimer.current = setTimeout(() => setTip(null), 40);
-	}, []);
+	}, [clearHideTimer]);
 
 	useEffect(() => {
 		return () => clearHideTimer();
-	}, []);
+	}, [clearHideTimer]);
 
 	return (
 		<div className="flex h-11 shrink-0 items-center gap-1 px-3">

@@ -2,7 +2,10 @@ import * as Button from "@reloop/ui/button";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
 import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 interface GroupsEmptyStateProps {
 	onAddGroup?: () => void;
@@ -70,9 +73,7 @@ export function GroupsEmptyState({
 				>
 					<Icon name="plus" className="h-4 w-4" />
 					Create group
-					<ActionKbd className={actionKbdOnSolidClassName}>
-						C
-					</ActionKbd>
+					<ActionKbd className={actionKbdOnSolidClassName}>C</ActionKbd>
 				</FancyButton.Root>
 			)}
 		</div>

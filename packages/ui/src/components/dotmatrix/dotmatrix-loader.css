@@ -78,9 +78,9 @@
 }
 
 .dmx-dot.dmx-inactive {
-	opacity: 0 !important;
+	opacity: 0;
 	--dmx-bloom-level: 0;
-	animation: none !important;
+	animation: none;
 	visibility: hidden;
 	pointer-events: none;
 	will-change: auto;
@@ -250,7 +250,7 @@
 	.dmx-diagonal-alt-sweep,
 	.dmx-ripple-echo,
 	.dmx-center-origin-ripple {
-		animation: none !important;
-		transition: none !important;
+		animation: none;
+		transition: none;
 	}
 }

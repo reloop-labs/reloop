@@ -67,7 +67,7 @@ const getAppropriateSenderName = (
 	userEmail?: string | null,
 	explicitName?: string,
 ) => {
-	if (explicitName && explicitName.trim()) {
+	if (explicitName?.trim()) {
 		return explicitName.trim();
 	}
 
@@ -568,7 +568,7 @@ export const CampaignFromField = () => {
 									<div className="max-h-56 overflow-y-auto">
 										{suggestions.map((item, idx) => {
 											const isSelected = idx === highlightIndex;
-											const isExactMatch =
+											const _isExactMatch =
 												fromEmail.toLowerCase() === item.email.toLowerCase();
 
 											return (

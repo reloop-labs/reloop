@@ -31,7 +31,7 @@ function getSavedLanguage(availableIds: string[], defaultId: string): string {
 		let group: string[] = [saved];
 		for (const key in LANGUAGE_ALIASES) {
 			const groupList = LANGUAGE_ALIASES[key];
-			if (groupList && groupList.includes(saved)) {
+			if (groupList?.includes(saved)) {
 				group = groupList;
 				break;
 			}
@@ -52,7 +52,7 @@ export function useApiLanguage<T extends string>(
 ): [T, (lang: T) => void] {
 	const [selectedLanguage, setSelectedLanguage] = useState<T>(defaultId);
 
-	const availableIdsStr = availableIds.join(",");
+	const _availableIdsStr = availableIds.join(",");
 
 	useEffect(() => {
 		const syncLang = () => {
@@ -66,7 +66,7 @@ export function useApiLanguage<T extends string>(
 		return () => {
 			window.removeEventListener("reloop-lang-change", syncLang);
 		};
-	}, [availableIdsStr, defaultId]);
+	}, [defaultId, availableIds]);
 
 	const handleLanguageChange = useCallback((lang: T) => {
 		setSelectedLanguage(lang);

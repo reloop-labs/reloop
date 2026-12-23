@@ -342,7 +342,7 @@ export const TemplateGrid = ({
 							<TemplateSkeleton key={`skeleton-${i}`} />
 						))
 					: templates.map((template) => {
-							const isCardActive = activeDropdownId === template.id;
+							const _isCardActive = activeDropdownId === template.id;
 							const slug = template.slug;
 
 							return (

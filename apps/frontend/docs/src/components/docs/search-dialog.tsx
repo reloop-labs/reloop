@@ -74,7 +74,7 @@ export function SearchDialog({ open, onOpenChange, tree }: SearchDialogProps) {
 			onOpenChange(false);
 			setQuery("");
 		},
-		[router, onOpenChange, setQuery],
+		[router, onOpenChange],
 	);
 
 	// Keyboard navigation

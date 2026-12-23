@@ -9,7 +9,10 @@ import {
 	parseAsString,
 	useQueryState,
 } from "nuqs";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 export function CampaignEmptyState() {
 	const [, setModal] = useQueryState("modal");
@@ -75,9 +78,7 @@ export function CampaignEmptyState() {
 				>
 					<Icon name="plus" className="h-4 w-4" />
 					Create campaign
-					<ActionKbd className={actionKbdOnSolidClassName}>
-						C
-					</ActionKbd>
+					<ActionKbd className={actionKbdOnSolidClassName}>C</ActionKbd>
 				</FancyButton.Root>
 			)}
 		</div>

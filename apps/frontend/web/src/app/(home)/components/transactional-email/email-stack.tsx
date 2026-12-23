@@ -329,7 +329,7 @@ function InviteEmailBody() {
 	);
 }
 
-function DigestEmailBody() {
+function _DigestEmailBody() {
 	return (
 		<EmailShell>
 			<MonoLabel>Weekly Digest</MonoLabel>

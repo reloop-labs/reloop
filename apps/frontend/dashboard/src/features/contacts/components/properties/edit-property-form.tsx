@@ -78,7 +78,7 @@ export function EditPropertyForm({
 			? "Must be a valid number"
 			: "";
 
-	const canSubmit =
+	const _canSubmit =
 		!fallbackValueError &&
 		status === "idle" &&
 		fallbackValue !== (property.defaultValue || "");

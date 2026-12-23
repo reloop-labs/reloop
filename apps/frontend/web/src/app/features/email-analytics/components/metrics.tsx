@@ -1,7 +1,5 @@
 "use client";
 
-import { Icon } from "@reloop/ui/icon";
-
 const STATS = [
 	{
 		label: "Delivery Success Rate",

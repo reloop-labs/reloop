@@ -17,8 +17,10 @@ const operationIds: Record<string, string> = {
 	deleteAutomationXCodeSamples: "deleteApiWorkflowV1AutomationsByAutomation_id",
 	activateAutomationXCodeSamples:
 		"postApiWorkflowV1AutomationsByAutomation_idActivate",
-	pauseAutomationXCodeSamples: "postApiWorkflowV1AutomationsByAutomation_idPause",
-	enrollContactXCodeSamples: "postApiWorkflowV1AutomationsByAutomation_idEnroll",
+	pauseAutomationXCodeSamples:
+		"postApiWorkflowV1AutomationsByAutomation_idPause",
+	enrollContactXCodeSamples:
+		"postApiWorkflowV1AutomationsByAutomation_idEnroll",
 	listEnrollmentsXCodeSamples:
 		"getApiWorkflowV1AutomationsByAutomation_idEnrollments",
 	getEnrollmentXCodeSamples:

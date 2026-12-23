@@ -1,6 +1,5 @@
 "use client";
 
-import * as Alert from "@reloop/ui/alert";
 import { cn } from "@reloop/ui/cn";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { FieldError, useFieldError } from "@reloop/ui/field-error";
@@ -719,7 +718,7 @@ export function CheckerPanel({
 	const [result, setResult] = useState<DomainAgeReport | null>(null);
 	const [copied, setCopied] = useState(false);
 	const [copiedLink, setCopiedLink] = useState(false);
-	const [showRawRdap, setShowRawRdap] = useState(false);
+	const [_showRawRdap, _setShowRawRdap] = useState(false);
 	const field = useFieldError();
 	const shouldReduceMotion = useReducedMotion();
 	const hasFieldError = field.hasError;
@@ -774,7 +773,7 @@ export function CheckerPanel({
 		}, 0);
 		return () => clearTimeout(t);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [executeCheck]);
 
 	const handleSubmit = (e: FormEvent) => {
 		e.preventDefault();

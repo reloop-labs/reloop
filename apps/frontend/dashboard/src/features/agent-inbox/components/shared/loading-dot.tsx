@@ -31,8 +31,7 @@ export function LoadingDot({
 	}, []);
 
 	return (
-		<span
-			role="status"
+		<output
 			aria-label={label}
 			className={cn(
 				"inline-flex shrink-0 items-center justify-center text-current",
@@ -41,6 +40,6 @@ export function LoadingDot({
 			style={style}
 		>
 			<SelectedLoader size={size} dotSize={dotSize} speed={1.35} />
-		</span>
+		</output>
 	);
 }

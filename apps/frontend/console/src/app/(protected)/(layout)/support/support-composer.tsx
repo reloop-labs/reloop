@@ -79,7 +79,7 @@ export function SupportComposer({
 		if (mode === "write") {
 			adjustHeight();
 		}
-	}, [draft, mode, adjustHeight]);
+	}, [mode, adjustHeight]);
 
 	// Reset history stack when message is sent (draft cleared)
 	useEffect(() => {

@@ -7,7 +7,10 @@ import {
 	parseAsString,
 	useQueryState,
 } from "nuqs";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 interface PropertiesEmptyStateProps {
 	onAddProperty?: () => void;
@@ -84,9 +87,7 @@ export function PropertiesEmptyState({
 				>
 					<Icon name="plus" className="h-4 w-4" />
 					Create property
-					<ActionKbd className={actionKbdOnSolidClassName}>
-						C
-					</ActionKbd>
+					<ActionKbd className={actionKbdOnSolidClassName}>C</ActionKbd>
 				</FancyButton.Root>
 			)}
 		</div>

@@ -28,7 +28,7 @@ const CodeEntry = ({ eventKey }: { eventKey?: string }) => (
 	// The drawer is portalled but still bubbles through React; keep its clicks
 	// and keys from selecting the node underneath.
 	<div
-		className="nodrag nopan absolute left-1/2 flex -translate-x-1/2 flex-col items-center"
+		className="nodrag nopan -translate-x-1/2 absolute left-1/2 flex flex-col items-center"
 		style={{ bottom: `calc(100% - ${FRAME_TOP}px)` }}
 		onClick={(e) => e.stopPropagation()}
 		onPointerDown={(e) => e.stopPropagation()}

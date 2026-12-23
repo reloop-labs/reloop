@@ -5,7 +5,6 @@ import { cn } from "@reloop/ui/cn";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import * as React from "react";
 import { useRef } from "react";
 import { isActive as checkIsActive } from "../../lib/is-active";
 import { useSidebarContext } from "./sidebar";

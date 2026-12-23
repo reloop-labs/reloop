@@ -3,10 +3,9 @@
 import { CodePortal } from "@reloop/fe-docs/components/docs/code-column-context";
 import { useApiLanguage } from "@reloop/fe-docs/lib/use-api-language";
 import { cn } from "@reloop/ui/cn";
-import { CodeBlock } from "@reloop/ui/code-block";
 import { CopyCodeBlock } from "@reloop/ui/copy-code-block";
 import { JAVA_ICON } from "@reloop/ui/icons/java";
-import { Check, ChevronDown, Copy } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	siDotnet,
@@ -159,7 +158,7 @@ interface APIPageProps {
 /* ─── Helpers ───────────────────────────────────────────── */
 
 /** Shorten the internal API path to a clean public-style route. */
-function shortenPath(fullPath: string): string {
+function _shortenPath(fullPath: string): string {
 	// /api/domain/v1/create → /domain/v1/create
 	// /api/domain/v1/{domain_id} → /domain/v1/:domain_id
 	const clean = fullPath.replace(/\{([^}]+)\}/g, ":$1");
@@ -235,7 +234,7 @@ export function APIPage(props: APIPageProps) {
 			ro.disconnect();
 			window.removeEventListener("resize", updateUrlScrollEdges);
 		};
-	}, [updateUrlScrollEdges, displayPath]);
+	}, [updateUrlScrollEdges]);
 
 	const handleCopyEndpoint = async () => {
 		try {

@@ -149,7 +149,7 @@ const SERVICES: ServiceConfig[] = [
 ];
 
 function sanitizeOperationId(
-	method: string,
+	_method: string,
 	routePath: string,
 	prefix: string,
 	operation: any,
@@ -778,13 +778,13 @@ async function generateForService(
 	console.log(`\n📡 Fetching spec from ${service.specUrl}...`);
 
 	try {
-		let response;
+		let response: Response;
 		try {
 			response = await fetch(service.specUrl);
 			if (!response.ok) {
 				throw new Error(`Local status ${response.status}`);
 			}
-		} catch (err) {
+		} catch (_err) {
 			console.log(
 				`⚠️  Failed to fetch from local specUrl (${service.specUrl}). Falling back to prodUrl (${service.prodUrl})...`,
 			);
@@ -927,14 +927,14 @@ function generateMetaJson(allGenerated: Record<string, GeneratedPage[]>) {
 				fs.mkdirSync(folderDir, { recursive: true });
 				fs.writeFileSync(
 					path.join(folderDir, "meta.json"),
-					JSON.stringify(
+					`${JSON.stringify(
 						{
 							title: folderMeta.title,
 							pages: folderMeta.pages,
 						},
 						null,
 						"\t",
-					) + "\n",
+					)}\n`,
 				);
 			}
 		}
@@ -945,7 +945,7 @@ function generateMetaJson(allGenerated: Record<string, GeneratedPage[]>) {
 		};
 		fs.writeFileSync(
 			serviceMetaPath,
-			JSON.stringify(serviceMeta, null, "\t") + "\n",
+			`${JSON.stringify(serviceMeta, null, "\t")}\n`,
 		);
 		console.log(
 			`  📂 ${service}/meta.json (${structure.useFolders ? `${structure.folders.size} folders` : `${structure.pages.length} pages`})`,
@@ -992,7 +992,7 @@ function generateMetaJson(allGenerated: Record<string, GeneratedPage[]>) {
 		pages,
 	};
 
-	fs.writeFileSync(metaPath, JSON.stringify(meta, null, "\t") + "\n");
+	fs.writeFileSync(metaPath, `${JSON.stringify(meta, null, "\t")}\n`);
 	console.log("\n📝 Updated meta.json");
 }
 

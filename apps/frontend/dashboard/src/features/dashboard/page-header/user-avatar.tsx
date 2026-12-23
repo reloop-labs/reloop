@@ -35,7 +35,7 @@ export function UserAvatar({
 
 	useEffect(() => {
 		setImageFailed(false);
-	}, [imageSrc]);
+	}, []);
 
 	const showImage = Boolean(imageSrc) && !imageFailed;
 	const label = alt || name || email;

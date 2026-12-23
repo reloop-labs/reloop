@@ -93,7 +93,7 @@ export const DeleteTemplateVariableModal = ({
 					confirmField.clear();
 				}, 300);
 			}, 450);
-		} catch (error) {
+		} catch (_error) {
 			setDeleteState("idle");
 		}
 	};
@@ -130,7 +130,7 @@ export const DeleteTemplateVariableModal = ({
 			}, 300);
 			return () => clearTimeout(timer);
 		}
-	}, [isOpen]);
+	}, [isOpen, confirmField]);
 
 	const handleCancel = () => {
 		if (deleteState !== "idle" || isSubmitting) return;

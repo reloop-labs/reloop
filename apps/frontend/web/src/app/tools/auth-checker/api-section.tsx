@@ -15,7 +15,7 @@ import {
 } from "@reloop/web/app/sdk/components/node-install-block";
 import { SdkCodeBlock } from "@reloop/web/app/sdk/components/sdk-code-block";
 import { useSidebarHoverBox } from "@reloop/web/app/sdk/components/use-sidebar-hover-box";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import type React from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SimpleIcon } from "simple-icons";
@@ -409,7 +409,7 @@ export function ApiSection() {
 		hoveredTabIdx !== undefined && hoveredTabIdx !== activeTabIndex;
 	const hoverBrandColor =
 		isHoveringOther && hoveredTabIdx !== undefined
-			? `#${TOOL_LANGUAGES[hoveredTabIdx]!.icon.hex}`
+			? `#${TOOL_LANGUAGES[hoveredTabIdx]?.icon.hex}`
 			: undefined;
 
 	const active =
@@ -433,7 +433,7 @@ export function ApiSection() {
 	useEffect(() => {
 		setSelectedFrameworkSlug(null);
 		setHoveredFwEl(undefined);
-	}, [activeSlug]);
+	}, []);
 
 	const activeFramework = selectedFrameworkSlug
 		? (active.frameworks.find((fw) => fw.slug === selectedFrameworkSlug) ??
@@ -451,7 +451,7 @@ export function ApiSection() {
 			'[role="tab"][aria-selected="true"]',
 		);
 		setActiveFwEl(selected ?? undefined);
-	}, [fwContainerEl, selectedFrameworkSlug, activeSlug]);
+	}, [fwContainerEl]);
 
 	const isHoveringOtherFw = Boolean(
 		hoveredFwEl && activeFwEl && hoveredFwEl !== activeFwEl,
@@ -505,7 +505,7 @@ export function ApiSection() {
 			observer?.disconnect();
 			window.removeEventListener("resize", updatePosition);
 		};
-	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted, activeSlug]);
+	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted]);
 
 	return (
 		<div className="w-full">

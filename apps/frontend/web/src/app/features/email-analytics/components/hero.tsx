@@ -3,8 +3,8 @@
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
 import { hostedSignupHref } from "@reloop/web/lib/site";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import { SceneGlyph } from "../../../(home)/components/_shared/scene-header";
 import { HeroAnalyticsPreview } from "../../../(home)/components/hero-analytics-preview";
 import { HeroWindowChrome } from "../../../(home)/components/hero-chrome";

@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatedHoverBackground } from "#/features/onboarding/animated-hover-background";
 import { useBillingUsage } from "#/features/settings/billing/use-billing-usage";
-import { ensureAbsoluteUrl } from "#/utils/absolute-url";
-import { getAvatarInitial } from "#/utils/avatar";
 import { OrgAvatar } from "./org-avatar";
 import { OrgMembersFlyout } from "./org-members-flyout";
 import { PlanBadge } from "./plan-badge";

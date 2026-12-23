@@ -4,7 +4,7 @@ import { cn } from "@reloop/ui/cn";
 import { CodeBlock } from "@reloop/ui/code-block";
 import { Icon } from "@reloop/ui/icon";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react"; // (Not used here but keeping the import format clean)
+import { useEffect, useRef, useState } from "react"; // (Not used here but keeping the import format clean)
 
 export type CopyCodeBlockIcon = {
 	path: string;
@@ -319,7 +319,7 @@ export function CopyCodeBlock({
 					>
 						{tabs.map((tab, index) => {
 							const isActive = tab.id === activeTab;
-							const brandColor = `#${tab.si.hex}`;
+							const _brandColor = `#${tab.si.hex}`;
 							return (
 								<button
 									key={tab.id}

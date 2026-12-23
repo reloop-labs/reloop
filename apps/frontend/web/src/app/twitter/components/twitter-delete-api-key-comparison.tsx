@@ -219,7 +219,7 @@ function DeleteApiKeyNew() {
 	);
 }
 
-function Annotation({
+function _Annotation({
 	side,
 	top,
 	label,

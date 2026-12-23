@@ -132,7 +132,7 @@ function buildFile(ops: OpMeta[]): string {
 
 	const byLang: Record<string, Record<string, string>> = {};
 	for (const sampleId of langKeysUsed) {
-		byLang[LANG_MAP[sampleId]!.langKey] = {};
+		byLang[LANG_MAP[sampleId]?.langKey] = {};
 	}
 
 	for (const op of ops) {
@@ -184,7 +184,7 @@ function buildFile(ops: OpMeta[]): string {
 		const { langKey } = LANG_MAP[sampleId]!;
 		lines.push(`\t${langKey}: {`);
 		for (const op of ops) {
-			const source = byLang[langKey]![op.id]!;
+			const source = byLang[langKey]?.[op.id]!;
 			lines.push(`\t\t${op.id}: \`${escapeTemplateLiteral(source)}\`,`);
 		}
 		lines.push("\t},");

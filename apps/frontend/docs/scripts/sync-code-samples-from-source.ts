@@ -120,8 +120,8 @@ function extractSamples(filePath: string): SampleSource | null {
 			lang: match[2]!,
 			label: match[3]!,
 			// Decode JS template escapes so PHP `use Reloop\Reloop` stays correct
-			source: match[4]!
-				.replace(/\\`/g, "`")
+			source: match[4]
+				?.replace(/\\`/g, "`")
 				.replace(/\\\$\{/g, "${")
 				.replace(/\\\\/g, "\\"),
 		});
@@ -177,8 +177,8 @@ function getOperation(
 	const yamlMethodMatch = content.match(/^\s*method:\s*(.+)$/m);
 	if (yamlPathMatch && yamlMethodMatch) {
 		return {
-			path: yamlPathMatch[1]!.trim().replace(/^['"]|['"]$/g, ""),
-			method: yamlMethodMatch[1]!.trim().toLowerCase(),
+			path: yamlPathMatch[1]?.trim().replace(/^['"]|['"]$/g, ""),
+			method: yamlMethodMatch[1]?.trim().toLowerCase(),
 		};
 	}
 
@@ -188,7 +188,7 @@ function getOperation(
 	if (jsonMatch) {
 		return {
 			path: jsonMatch[1]!,
-			method: jsonMatch[2]!.toLowerCase(),
+			method: jsonMatch[2]?.toLowerCase(),
 		};
 	}
 

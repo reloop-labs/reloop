@@ -50,7 +50,7 @@ export function CompareFeatureSlide({
 	// Reset slider when switching feature tabs
 	useEffect(() => {
 		setPosition(50);
-	}, [activeId]);
+	}, []);
 
 	const setFromClientX = useCallback((clientX: number) => {
 		const el = frameRef.current;

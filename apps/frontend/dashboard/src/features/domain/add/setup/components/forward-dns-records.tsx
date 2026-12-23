@@ -95,7 +95,7 @@ export const ForwardDNSRecordsButton = ({
 			setIsSending(false);
 			setIsSent(false);
 		}
-	}, [isOpen]);
+	}, [isOpen, cancelHold]);
 
 	const handleEmailChange = (val: string) => {
 		setEmail(val);

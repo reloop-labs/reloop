@@ -307,7 +307,7 @@ export const NodeFrame = ({
 				exit={{ opacity: 0, y: 6, transition: { duration: 0.12 } }}
 				transition={{ duration: 0.16, ease: SNAPPY_EASE }}
 				className={cn(
-					"relative z-10 -mb-px ml-4 flex h-9 w-fit items-center rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3.5 font-medium text-[14px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]",
+					"-mb-px relative z-10 ml-4 flex h-9 w-fit items-center rounded-t-xl border border-stroke-soft-200 border-b-0 bg-bg-weak-50 px-3.5 font-medium text-[14px] text-text-sub-600 dark:border-stroke-soft-100/50 dark:bg-[#101014]",
 					!showTitle && "pointer-events-none",
 				)}
 			>
@@ -321,7 +321,7 @@ export const NodeFrame = ({
 							e.stopPropagation();
 							onBack(e.currentTarget);
 						}}
-						className="mr-1.5 -ml-1.5 flex h-6 w-6 items-center justify-center rounded-md text-text-soft-400 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 dark:hover:bg-white/10"
+						className="-ml-1.5 mr-1.5 flex h-6 w-6 items-center justify-center rounded-md text-text-soft-400 transition-colors hover:bg-bg-white-0 hover:text-text-strong-950 dark:hover:bg-white/10"
 					>
 						<Icon name="arrow-left" className="h-3.5 w-3.5" />
 					</button>

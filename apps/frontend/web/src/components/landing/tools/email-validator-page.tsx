@@ -395,10 +395,7 @@ export function EmailValidatorPageView() {
 		if (filterVerdict !== "all" && row.verdict !== filterVerdict) return false;
 		if (searchQuery.trim()) {
 			const q = searchQuery.toLowerCase();
-			return (
-				row.email.toLowerCase().includes(q) ||
-				(row.domain && row.domain.includes(q))
-			);
+			return row.email.toLowerCase().includes(q) || row.domain?.includes(q);
 		}
 		return true;
 	});

@@ -1,7 +1,7 @@
+import { ALL_TOOLS } from "@reloop/web/app/tools/components/tools-grid";
 import { JsonLd } from "@reloop/web/components/json-ld";
 import { BlogCta } from "@reloop/web/components/landing/blog/blog-cta";
 import type { FeatureCtaBand } from "@reloop/web/components/landing/types";
-import { ALL_TOOLS } from "@reloop/web/app/tools/components/tools-grid";
 import { relatedToolPath } from "@reloop/web/lib/landing/glossary/related-tools";
 import { buildGlossaryTermJsonLd } from "@reloop/web/lib/landing/glossary/seo";
 import type { GlossaryTermDefinition } from "@reloop/web/lib/landing/types";

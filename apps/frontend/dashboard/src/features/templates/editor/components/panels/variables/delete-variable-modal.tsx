@@ -13,7 +13,10 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
+import {
+	ActionKbd,
+	actionKbdOnSolidClassName,
+} from "#/features/dashboard/keyboard-shortcuts-reveal";
 
 const actionKbdOnDestructiveClassName = actionKbdOnSolidClassName;
 
@@ -92,7 +95,7 @@ export const DeleteTemplateVariableModal = ({
 					confirmField.clear();
 				}, 300);
 			}, 450);
-		} catch (error) {
+		} catch (_error) {
 			setDeleteState("idle");
 		}
 	};
@@ -129,7 +132,7 @@ export const DeleteTemplateVariableModal = ({
 			}, 300);
 			return () => clearTimeout(timer);
 		}
-	}, [isOpen]);
+	}, [isOpen, confirmField]);
 
 	const handleCancel = () => {
 		if (deleteState !== "idle" || isSubmitting) return;

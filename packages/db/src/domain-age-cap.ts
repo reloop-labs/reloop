@@ -1,6 +1,6 @@
 import net from "node:net";
 import { and, count, eq, gte } from "drizzle-orm";
-import { getDomain, getPublicSuffix } from "tldts";
+import { getDomain } from "tldts";
 import { db } from "./client";
 import { rdapEndpointsForDomain } from "./rdap-registry";
 import { utcDayStart } from "./reserve-send-credits";
@@ -99,7 +99,7 @@ function cleanDomainInput(input: string): string {
 	);
 }
 
-function toRegistrableDomain(input: string): string {
+function _toRegistrableDomain(input: string): string {
 	const cleaned = cleanDomainInput(input);
 	if (!cleaned || net.isIP(cleaned)) throw new Error("Invalid domain");
 	return getDomain(cleaned) || cleaned;

@@ -3,12 +3,8 @@
 	"version": "1.0.0",
 	"description": "Service for managing contacts, properties, channels, and groups. Supports automated segmentation and personalized contact tracking.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": [
-		"application/json"
-	],
-	"defaultOutputModes": [
-		"application/json"
-	],
+	"defaultInputModes": ["application/json"],
+	"defaultOutputModes": ["application/json"],
 	"supportsStreaming": false,
 	"skills": [
 		{
@@ -17,9 +13,7 @@
 			"description": "Check if the contacts service and its dependencies (Postgres, Redis) are healthy.",
 			"method": "GET",
 			"path": "/api/contacts/health",
-			"tags": [
-				"monitoring"
-			],
+			"tags": ["monitoring"],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {
@@ -40,9 +34,7 @@
 			"description": "Create a new contact in the organization. Call this when you need to add a new person to the contact database.",
 			"method": "POST",
 			"path": "/api/contacts/create",
-			"tags": [
-				"contact"
-			],
+			"tags": ["contact"],
 			"inputSchema": {
 				"email": {
 					"type": "string",
@@ -94,9 +86,7 @@
 			"description": "Fetch a single contact's details by their ID. Use this when you have a contact ID and need their full profile.",
 			"method": "GET",
 			"path": "/api/contacts/retrieve/:contact_id",
-			"tags": [
-				"contact"
-			],
+			"tags": ["contact"],
 			"inputSchema": {
 				"contact_id": {
 					"type": "string",
@@ -128,9 +118,7 @@
 			"description": "Retrieve a paginated list of contacts with optional filtering and search. Use this for browsing or searching the contact database.",
 			"method": "GET",
 			"path": "/api/contacts/list",
-			"tags": [
-				"contact"
-			],
+			"tags": ["contact"],
 			"inputSchema": {
 				"page": {
 					"type": "number",
@@ -168,9 +156,7 @@
 			"description": "Update an existing contact's information. Use this to change contact details or properties.",
 			"method": "PATCH",
 			"path": "/api/contacts/:contact_id",
-			"tags": [
-				"contact"
-			],
+			"tags": ["contact"],
 			"inputSchema": {
 				"contact_id": {
 					"type": "string",
@@ -214,9 +200,7 @@
 			"description": "Permanently remove a contact from the organization. Use this when a contact requests data removal or is no longer needed.",
 			"method": "DELETE",
 			"path": "/api/contacts/:contact_id",
-			"tags": [
-				"contact"
-			],
+			"tags": ["contact"],
 			"inputSchema": {
 				"contact_id": {
 					"type": "string",
@@ -241,10 +225,7 @@
 	],
 	"usage_guidelines": "1. Use the x-api-key header for API authentication or provide a session cookie.\n2. All contact operations are scoped to an organizationId.\n3. Valid contact statuses are subscribed, unsubscribed, and blocked.\n4. Properties must have keys matching the pattern ^[a-z0-9_]+$.\n5. Channels use opt_in and opt_out for subscription status.\n6. Pagination for /list uses page and limit query parameters.",
 	"authentication": {
-		"schemes": [
-			"apiKey",
-			"bearer"
-		],
+		"schemes": ["apiKey", "bearer"],
 		"headerName": "x-api-key",
 		"notes": "The Contacts service typically uses x-api-key for programmatic requests."
 	},

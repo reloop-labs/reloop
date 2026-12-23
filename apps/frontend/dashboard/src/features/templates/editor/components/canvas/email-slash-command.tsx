@@ -65,7 +65,7 @@ export function EmailSlashCommand() {
 
 	useEffect(() => {
 		setSelectedIndex(0);
-	}, [state.query, state.active]);
+	}, []);
 
 	// Keep the highlighted item visible while moving with the arrow keys.
 	useEffect(() => {
@@ -78,7 +78,7 @@ export function EmailSlashCommand() {
 		container
 			.querySelector<HTMLElement>("[data-re-slash-command-item][data-selected]")
 			?.scrollIntoView({ block: "nearest" });
-	}, [selectedIndex, state.active, state.items]);
+	}, [selectedIndex, state.active]);
 
 	const onKeyDown = useCallback(({ event }: { event: KeyboardEvent }) => {
 		if (event.key === "Escape") {

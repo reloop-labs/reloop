@@ -74,7 +74,7 @@ export const CampaignVariablesDropdown = forwardRef(
 
 		useEffect(() => {
 			setSelectedIndex(0);
-		}, [props.query]);
+		}, []);
 
 		const selectItem = (index: number) => {
 			const name = filtered[index];

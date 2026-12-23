@@ -128,7 +128,7 @@ export function TesterPanel() {
 			if (checkingIntervalRef.current)
 				clearInterval(checkingIntervalRef.current);
 		};
-	}, []);
+	}, [initSession]);
 
 	// 2. Countdown timer for session expiration
 	useEffect(() => {

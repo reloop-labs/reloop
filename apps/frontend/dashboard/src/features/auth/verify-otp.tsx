@@ -206,7 +206,7 @@ export function VerifyOTP({
 		return () => registerVerify?.(null);
 		// otpValue must be current when parent clicks the shared button.
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- register stable wrapper
-	}, [otpValue, registerVerify, status, isSuccess]);
+	}, [otpValue, registerVerify, handleVerify]);
 
 	const resendLine = isSuccess ? null : isResending ? (
 		"Sending a new code…"
@@ -238,7 +238,7 @@ export function VerifyOTP({
 		if (!onResendFooterChange || resendLine == null) return;
 		onResendFooterChange(resendLine);
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- intentional
-	}, [onResendFooterChange, isSuccess, isResending, canResend, secondsLeft]);
+	}, [onResendFooterChange, resendLine]);
 
 	return (
 		<div className="flex flex-col gap-5">

@@ -334,7 +334,7 @@ export function sanitizeEmailHtml(rawHtml: string): string {
 				// If containerTable itself has other rows outside contentCell's row,
 				// preserve them so multi-row container tables don't lose rows.
 				const contentRow = isMultiCellColumn ? null : contentCell.closest("tr");
-				if (contentRow && contentRow.parentElement) {
+				if (contentRow?.parentElement) {
 					const rowKids = Array.from(contentRow.parentElement.children);
 					const rowIdx = rowKids.indexOf(contentRow);
 					if (rowIdx >= 0) {

@@ -238,7 +238,15 @@ export function ApiKeyDetailPage({ apiKeyId }: { apiKeyId: string }) {
 				onSelect: () => void setDeleteId(data.id),
 			},
 		];
-	}, [data, setEditId, setRotateId, setDeleteId, invalidate]);
+	}, [
+		data,
+		setEditId,
+		setRotateId,
+		setDeleteId,
+		handleCopy,
+		handleToggleEnabled,
+		router,
+	]);
 
 	useRegisterCommandActions(`api-key-detail-${apiKeyId}`, "API Key", actions);
 

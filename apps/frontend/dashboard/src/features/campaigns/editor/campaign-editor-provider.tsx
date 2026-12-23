@@ -172,30 +172,20 @@ export function CampaignEditorProvider({
 	}, [editor, scheduleSave]);
 
 	// Listen to store meta field updates
-	const name = useCampaignEditorStore((s) => s.name);
-	const subject = useCampaignEditorStore((s) => s.subject);
-	const previewText = useCampaignEditorStore((s) => s.previewText);
-	const fromName = useCampaignEditorStore((s) => s.fromName);
-	const fromEmail = useCampaignEditorStore((s) => s.fromEmail);
-	const replyTo = useCampaignEditorStore((s) => s.replyTo);
-	const audienceType = useCampaignEditorStore((s) => s.audienceType);
-	const audienceTargetId = useCampaignEditorStore((s) => s.audienceTargetId);
+	const _name = useCampaignEditorStore((s) => s.name);
+	const _subject = useCampaignEditorStore((s) => s.subject);
+	const _previewText = useCampaignEditorStore((s) => s.previewText);
+	const _fromName = useCampaignEditorStore((s) => s.fromName);
+	const _fromEmail = useCampaignEditorStore((s) => s.fromEmail);
+	const _replyTo = useCampaignEditorStore((s) => s.replyTo);
+	const _audienceType = useCampaignEditorStore((s) => s.audienceType);
+	const _audienceTargetId = useCampaignEditorStore((s) => s.audienceTargetId);
 
 	useEffect(() => {
 		if (isInitialHydrateRef.current || Date.now() < skipUntilRef.current)
 			return;
 		scheduleSave();
-	}, [
-		name,
-		subject,
-		previewText,
-		fromName,
-		fromEmail,
-		replyTo,
-		audienceType,
-		audienceTargetId,
-		scheduleSave,
-	]);
+	}, [scheduleSave]);
 
 	// Periodic autosave every 15s if there are unsaved changes
 	useEffect(() => {

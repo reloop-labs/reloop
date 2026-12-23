@@ -150,7 +150,7 @@ function HelpLink({ unreadCount = 0 }: { unreadCount?: number }) {
 				{hasUnread ? (
 					<span
 						aria-hidden
-						className="absolute -top-0.5 -right-0.5 flex h-2 w-2"
+						className="-top-0.5 -right-0.5 absolute flex h-2 w-2"
 					>
 						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-error-base opacity-75" />
 						<span className="relative inline-flex h-2 w-2 rounded-full bg-error-base ring-2 ring-bg-white-0 dark:ring-black" />

@@ -117,7 +117,7 @@ function useApiKeyActionsMenu(
 			}
 			handlers.onOpenChange(next, apiKey.id);
 		},
-		[apiKey.id, handlers.onOpenChange],
+		[apiKey.id, handlers.onOpenChange, handlers],
 	);
 
 	const dismissMenu = useCallback(() => {

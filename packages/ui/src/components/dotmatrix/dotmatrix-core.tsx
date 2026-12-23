@@ -183,8 +183,7 @@ export function DotMatrixBase({
 	} as CSSProperties;
 
 	return (
-		<span
-			role="status"
+		<output
 			aria-label={ariaLabel}
 			className={cx(
 				"dmx-root",
@@ -239,6 +238,6 @@ export function DotMatrixBase({
 					);
 				})}
 			</span>
-		</span>
+		</output>
 	);
 }

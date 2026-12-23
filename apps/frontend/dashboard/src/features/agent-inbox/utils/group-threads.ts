@@ -82,7 +82,6 @@ export function applyInboxViewFilter(
 			return threads.filter((t) => t.isStarred);
 		case "needs_approval":
 			return threads.filter((t) => t.status === "needs_approval");
-		case "all":
 		default:
 			return threads;
 	}

@@ -141,7 +141,7 @@ export const DeleteContactModal = ({
 			}, 300);
 			return () => clearTimeout(timer);
 		}
-	}, [open]);
+	}, [open, cancelHold]);
 
 	const handleCancel = () => {
 		cancelHold();

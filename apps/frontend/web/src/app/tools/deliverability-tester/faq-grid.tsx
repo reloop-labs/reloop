@@ -2,7 +2,7 @@
 
 import { cn } from "@reloop/ui/cn";
 import type { FaqItem } from "@reloop/web/components/faq-section";
-import React, { useState } from "react";
+import { useState } from "react";
 
 export function FaqGrid({
 	groups,

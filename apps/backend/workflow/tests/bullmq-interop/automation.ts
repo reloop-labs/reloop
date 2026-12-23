@@ -12,7 +12,8 @@
 import { type Job, Queue, Worker } from "bullmq";
 
 const [mode, url, prefix, ...rest] = process.argv.slice(2);
-if (!mode || !url || !prefix) throw new Error("usage: automation.ts <mode> <url> <prefix> ...");
+if (!mode || !url || !prefix)
+	throw new Error("usage: automation.ts <mode> <url> <prefix> ...");
 const connection = { url };
 const AUTOMATION_QUEUE = "automation-queue";
 
@@ -39,7 +40,10 @@ if (mode === "produce") {
 	const want = Number(rest[0]);
 	let done = 0;
 	await new Promise<void>((resolve, reject) => {
-		const timer = setTimeout(() => reject(new Error(`timeout after ${done} jobs`)), 20_000);
+		const timer = setTimeout(
+			() => reject(new Error(`timeout after ${done} jobs`)),
+			20_000,
+		);
 		const worker = new Worker(
 			AUTOMATION_QUEUE,
 			async (job: Job) => {

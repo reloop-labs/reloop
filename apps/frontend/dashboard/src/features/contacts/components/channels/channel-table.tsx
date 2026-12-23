@@ -92,7 +92,7 @@ export const ChannelTable = ({
 }: ChannelTableProps) => {
 	const [activeDropdownId, setActiveDropdownId] = useState<string | null>(null);
 
-	const handleRowClick = (channelId: string) => {
+	const handleRowClick = (_channelId: string) => {
 		// detail not ported
 		// was: /contacts/channels/${channelId}
 	};

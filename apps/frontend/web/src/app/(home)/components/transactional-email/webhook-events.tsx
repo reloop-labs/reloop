@@ -5,7 +5,6 @@ import { emailStatusTone } from "@reloop/ui/email-status";
 import { Icon } from "@reloop/ui/icon";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { PAGE_EASE } from "../domain/_shared/page-motion";
 import { getAvatarGradient, getAvatarInitial } from "../emails/_shared/data";
 
 type WebhookKind = "delivered" | "opened" | "clicked" | "bounced" | "sent";

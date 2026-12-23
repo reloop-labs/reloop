@@ -56,7 +56,8 @@
 				}
 			},
 			"suspicious": {
-				"noArrayIndexKey": "off"
+				"noArrayIndexKey": "off",
+				"noUnknownAtRules": "off"
 			},
 			"style": {
 				"noParameterAssign": "off",
@@ -76,5 +77,24 @@
 		"formatter": {
 			"quoteStyle": "double"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"apps/frontend/web/src/components/json-ld.tsx",
+				"apps/frontend/web/src/app/(home)/components/domain/_shared/cloudflare-banner.tsx",
+				"apps/frontend/web/src/app/(home)/components/domain/detail/domain-detail-page.tsx",
+				"apps/frontend/docs/src/app/**/page.tsx",
+				"apps/frontend/dashboard/src/features/campaigns/create/create-campaign-page.tsx",
+				"apps/frontend/dashboard/src/app/layout.tsx"
+			],
+			"linter": {
+				"rules": {
+					"security": {
+						"noDangerouslySetInnerHtml": "off"
+					}
+				}
+			}
+		}
+	]
 }

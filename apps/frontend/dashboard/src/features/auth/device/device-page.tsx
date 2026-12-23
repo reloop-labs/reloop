@@ -148,7 +148,7 @@ export function DevicePage() {
 			void verify(linkedCode);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [linkedCode, sessionUser, step.name]);
+	}, [linkedCode, sessionUser, step.name, checking, verify]);
 
 	if (sessionPending) return <AuthSessionLoader />;
 

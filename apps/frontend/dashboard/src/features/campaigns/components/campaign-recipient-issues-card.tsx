@@ -97,8 +97,8 @@ function getCategoryBadge(category?: DeliverabilityCategory | string) {
 }
 
 function getInitial(email: string, name?: string): string {
-	if (name && name.trim()) return name.trim().charAt(0).toUpperCase();
-	if (email && email.trim()) return email.trim().charAt(0).toUpperCase();
+	if (name?.trim()) return name.trim().charAt(0).toUpperCase();
+	if (email?.trim()) return email.trim().charAt(0).toUpperCase();
 	return "?";
 }
 

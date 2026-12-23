@@ -164,7 +164,7 @@ for (const langId of CODE_SAMPLE_LANGUAGE_ORDER) {
 		sections.push("");
 		sections.push(`\`${op.method} ${op.path}\``);
 		sections.push("");
-		sections.push("```" + fence);
+		sections.push(`\`\`\`${fence}`);
 		sections.push(sample.source.trimEnd());
 		sections.push("```");
 		sections.push("");

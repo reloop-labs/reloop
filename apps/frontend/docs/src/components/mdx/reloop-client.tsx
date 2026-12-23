@@ -4,15 +4,8 @@ import { cn } from "@reloop/ui/cn";
 import { CopyCodeBlock } from "@reloop/ui/copy-code-block";
 import { Icon as ReloopIcon } from "@reloop/ui/icon";
 import { JAVA_ICON } from "@reloop/ui/icons/java";
-import {
-	AlertTriangle,
-	Check,
-	Info as InfoIcon,
-	Lightbulb,
-	Sparkles,
-} from "lucide-react";
+import { AlertTriangle, Info as InfoIcon, Lightbulb } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import React from "react";
 import {
 	siDotnet,

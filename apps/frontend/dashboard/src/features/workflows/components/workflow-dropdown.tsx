@@ -88,7 +88,7 @@ function useWorkflowActionsMenu(
 			if (!next) setHoverIdx(undefined);
 			handlers.onOpenChange(next, workflow.id);
 		},
-		[workflow.id, handlers.onOpenChange],
+		[workflow.id, handlers.onOpenChange, handlers],
 	);
 
 	const handleItemSelect = useCallback(

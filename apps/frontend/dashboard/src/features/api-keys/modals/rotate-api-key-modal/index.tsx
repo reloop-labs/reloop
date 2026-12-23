@@ -221,7 +221,7 @@ export function RotateApiKeyModal({
 										exit={{ opacity: 0, filter: "blur(4px)" }}
 										transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
 									>
-										<SuccessStep secret={rotatedApiKey!.key} />
+										<SuccessStep secret={rotatedApiKey?.key} />
 									</motion.div>
 								)}
 							</AnimatePresence>

@@ -246,7 +246,7 @@ export class AsciiWordmarkRenderer {
 		this.composer.addPass(this.asciiPass);
 
 		// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-		(this.pointsMat.uniforms["uResolution"]!.value as THREE.Vector2).set(
+		(this.pointsMat.uniforms.uResolution?.value as THREE.Vector2).set(
 			w * dpr,
 			h * dpr,
 		);
@@ -330,14 +330,14 @@ export class AsciiWordmarkRenderer {
 
 		const bw = Math.max(2, Math.round(w * RENDER_SCALE));
 		const bh = Math.max(2, Math.round(h * RENDER_SCALE));
-		(this.asciiPass.uniforms["uResolution"]!.value as THREE.Vector2).set(
+		(this.asciiPass.uniforms.uResolution?.value as THREE.Vector2).set(
 			bw * dpr,
 			bh * dpr,
 		);
-		this.asciiPass.uniforms["uAsciiPixelSize"]!.value =
+		this.asciiPass.uniforms.uAsciiPixelSize!.value =
 			(bw * dpr) / ASCII_CELL_DIVISOR;
-		this.asciiPass.uniforms["uAspect"]!.value = w / h;
-		(this.pointsMat.uniforms["uResolution"]!.value as THREE.Vector2).set(
+		this.asciiPass.uniforms.uAspect!.value = w / h;
+		(this.pointsMat.uniforms.uResolution?.value as THREE.Vector2).set(
 			w * dpr,
 			h * dpr,
 		);
@@ -383,7 +383,7 @@ export class AsciiWordmarkRenderer {
 			this.trailAge[0] = 0;
 		}
 
-		this.asciiPass.uniforms["uTrailAge"]!.value = this.trailAge;
+		this.asciiPass.uniforms.uTrailAge!.value = this.trailAge;
 	}
 
 	private loop = () => {
@@ -396,23 +396,23 @@ export class AsciiWordmarkRenderer {
 		this.prevMouse.copy(this.mouse);
 
 		const cu = this.posVar.material.uniforms;
-		cu["uTime"]!.value = t;
-		cu["uDeltaTime"]!.value = dt;
-		(cu["uMouse"]!.value as THREE.Vector3).copy(this.mouse);
-		cu["uMouseSpeed"]!.value = this.mouseSpeed * MOUSE_SPEED_GAIN;
+		cu.uTime!.value = t;
+		cu.uDeltaTime!.value = dt;
+		(cu.uMouse?.value as THREE.Vector3).copy(this.mouse);
+		cu.uMouseSpeed!.value = this.mouseSpeed * MOUSE_SPEED_GAIN;
 		this.gpgpu.compute();
 
-		this.pointsMat.uniforms["uParticlesTexture"]!.value =
+		this.pointsMat.uniforms.uParticlesTexture!.value =
 			this.gpgpu.getCurrentRenderTarget(this.posVar).texture;
 
 		this.visibility = Math.min(1, this.visibility + dt * 0.9);
-		this.pointsMat.uniforms["uVisibility"]!.value = this.visibility;
+		this.pointsMat.uniforms.uVisibility!.value = this.visibility;
 
 		this.advanceTrail(dt);
 
 		this.trailOn +=
 			((this.onCard ? 1 : 0) - this.trailOn) * Math.min(1, dt * 6);
-		this.asciiPass.uniforms["uTrailOn"]!.value = this.trailOn;
+		this.asciiPass.uniforms.uTrailOn!.value = this.trailOn;
 
 		this.composer.render();
 		this.raf = requestAnimationFrame(this.loop);
@@ -421,12 +421,14 @@ export class AsciiWordmarkRenderer {
 	dispose() {
 		this.disposed = true;
 		this.stop();
-		this.cleanupFns.forEach((fn) => fn());
+		this.cleanupFns.forEach((fn) => {
+			fn();
+		});
 		this.io?.disconnect();
 		this.ro?.disconnect();
 		this.points?.geometry.dispose();
 		this.pointsMat?.dispose();
-		this.asciiPass?.uniforms["uAsciiTexture"]?.value?.dispose?.();
+		this.asciiPass?.uniforms.uAsciiTexture?.value?.dispose?.();
 		this.gpgpu?.dispose?.();
 		this.composer?.dispose();
 		this.renderer?.dispose();

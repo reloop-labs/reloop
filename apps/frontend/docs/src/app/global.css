@@ -85,26 +85,26 @@ body {
 
 /* Logo sizing fallback */
 .reloop-logo {
-	width: 80px !important;
-	height: auto !important;
+	width: 80px;
+	height: auto;
 	display: block;
 }
 
 /* Remove double-gap: h2 bottom + table-wrapper top = ~48px gap */
 .prose h2 + .my-6,
 .prose h3 + .my-6 {
-	margin-top: 0 !important;
+	margin-top: 0;
 }
 
 /* Tighten general table wrapper margins */
 .prose .my-6 {
-	margin-top: 0.75rem !important;
-	margin-bottom: 0.75rem !important;
+	margin-top: 0.75rem;
+	margin-bottom: 0.75rem;
 }
 
 /* Figures and Media */
 figure {
-	background-color: transparent !important;
+	background-color: transparent;
 }
 
 /* Scrollbar hiding for tab lists */
@@ -139,10 +139,10 @@ figure {
 /* API reference: code panel styling */
 .api-code-panel .code-group {
 	border-radius: 0.75rem;
-	border: 1px solid var(--color-stroke-soft-200) !important;
+	border: 1px solid var(--color-stroke-soft-200);
 	overflow: hidden;
 }
 
 .dark .api-code-panel .code-group {
-	border-color: rgb(255 255 255 / 0.08) !important;
+	border-color: rgb(255 255 255 / 0.08);
 }
