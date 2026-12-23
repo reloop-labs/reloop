@@ -1,6 +1,6 @@
 {
 	"name": "be-admin",
-	"version": "2.3.0",
+	"version": "2.3.1",
 	"private": true,
 	"scripts": {
 		"dev": "cargo run -p be-admin",

@@ -12,7 +12,7 @@
     },
     "apps/backend/admin": {
       "name": "be-admin",
-      "version": "2.3.0",
+      "version": "2.3.1",
       "dependencies": {
         "@reloop/auth": "workspace:*",
         "@reloop/db": "workspace:*",
@@ -117,7 +117,7 @@
     },
     "apps/backend/mail": {
       "name": "be-mail",
-      "version": "2.1.0",
+      "version": "2.1.1",
     },
     "apps/backend/mcp": {
       "name": "reloop-mcp",
