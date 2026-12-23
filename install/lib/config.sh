@@ -52,12 +52,13 @@ load_existing_values() {
 		RELOOP_HTTPS RELOOP_EXTERNAL_PROXY RELOOP_PROXY_PORT \
 		POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD REDIS_PASSWORD \
 		BETTER_AUTH_SECRET RELOOP_INTERNAL_SECRET TRACKING_SECRET PREFERENCES_SECRET \
+		DOVEADM_API_KEY \
 		WEBHOOK_ENCRYPTION_KEY WORKBENCH_USER WORKBENCH_PASS S3_ENDPOINT S3_ACCESS_KEY S3_SECRET_KEY \
 		S3_BUCKET S3_REGION SETUP_MODE DEFAULT_OTP DNS_RESOLVERS \
 		AUTH_INTERNAL_BASE_URL DISABLE_SIGNUP DISABLE_ORG_CREATION \
 		RELOOP_API_KEY RELOOP_SENDER_DOMAIN \
 		SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_SECURE \
-		APP_NAME; do
+		MAIL_QUOTA APP_NAME; do
 		local value
 		value="$(env_get "$key" "$ENV_FILE" || true)"
 		if [ -n "$value" ]; then
@@ -193,8 +194,9 @@ collect_configuration() {
 	RELOOP_EXTERNAL_PROXY="${RELOOP_EXTERNAL_PROXY:-no}"
 	if [ "$RELOOP_EXTERNAL_PROXY" = "yes" ]; then
 		RELOOP_PROXY_PORT="${RELOOP_PROXY_PORT:-8080}"
-		REQUIRED_PORTS=("$RELOOP_PROXY_PORT" 25 465 587)
+		REQUIRED_PORTS=("$RELOOP_PROXY_PORT" 25 465 587 993)
 		PORT_PURPOSE[$RELOOP_PROXY_PORT]="HTTP upstream for your reverse proxy"
+		PORT_PURPOSE[993]="IMAPS: mail apps reading the Reloop inbox"
 	fi
 
 	if [ "$RELOOP_HTTPS" = "yes" ]; then
@@ -215,6 +217,8 @@ collect_configuration() {
 	preserved_or_new REDIS_PASSWORD gen_secret 32
 	preserved_or_new BETTER_AUTH_SECRET gen_secret 48
 	preserved_or_new RELOOP_INTERNAL_SECRET gen_secret 48
+	# Shared by the Dovecot mail store with the inbox and mail services.
+	preserved_or_new DOVEADM_API_KEY gen_secret 48
 	preserved_or_new TRACKING_SECRET gen_secret 48
 	preserved_or_new PREFERENCES_SECRET gen_secret 48
 	preserved_or_new WEBHOOK_ENCRYPTION_KEY gen_hex 32
@@ -304,6 +308,11 @@ REDIS_URL=redis://:$REDIS_PASSWORD@redis:6379
 NATS_URL=nats://nats:4222
 
 COMPOSE_PROFILES=$COMPOSE_PROFILES
+
+# Per-mailbox storage cap for the Dovecot mail store. Empty keeps the
+# template's default (5G).
+MAIL_QUOTA=$MAIL_QUOTA
+
 S3_ENDPOINT=$S3_ENDPOINT
 S3_ACCESS_KEY=$S3_ACCESS_KEY
 S3_SECRET_KEY=$S3_SECRET_KEY
@@ -313,6 +322,11 @@ S3_FORCE_PATH_STYLE=true
 
 BETTER_AUTH_SECRET=$BETTER_AUTH_SECRET
 RELOOP_INTERNAL_SECRET=$RELOOP_INTERNAL_SECRET
+
+# Key the inbox and mail services use against the Dovecot mail store's
+# doveadm API and internal IMAP listener. Must stay 32+ characters.
+DOVEADM_API_KEY=$DOVEADM_API_KEY
+
 TRACKING_SECRET=$TRACKING_SECRET
 PREFERENCES_SECRET=$PREFERENCES_SECRET
 WEBHOOK_ENCRYPTION_KEY=$WEBHOOK_ENCRYPTION_KEY
