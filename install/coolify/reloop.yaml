@@ -55,6 +55,9 @@ x-backend-env: &backend-env
   DOVEADM_URL: http://dovecot:8080
   DOVEADM_API_KEY: ${SERVICE_PASSWORD_64_DOVEADM}
   MAILSTORE_LMTP_ADDR: dovecot:24
+  # The IMAPS client must verify Dovecot's certificate for the same
+  # hostname Dovecot was configured with.
+  MAILSTORE_IMAP_SERVERNAME: ${SERVICE_FQDN_PROXY}
 
 x-backend-depends: &backend-depends
   postgres:
@@ -402,9 +405,14 @@ services:
       RELOOP_INTERNAL_SECRET: ${SERVICE_PASSWORD_64_INTERNAL}
       PG_URL: postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/${POSTGRES_DB:-reloop}
       MAIL_QUOTA: ${MAIL_QUOTA:-5G}
+    ports:
+      - "993:993"
     volumes:
       - vmail:/srv/vmail
       - dovecot-state:/var/lib/dovecot
+      # Coolify's proxy certificate store: the entrypoint loads the
+      # trusted certificate for the IMAPS hostname from here.
+      - /data/coolify/proxy:/data/coolify/proxy:ro
     depends_on:
       postgres:
         condition: service_healthy

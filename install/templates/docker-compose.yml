@@ -171,9 +171,12 @@ services:
     environment:
       PORT: 8015
       KUMOMTA_HTTP_URL: http://smtp:8000
-      # Sent copies and imports go to the Dovecot mail store.
+      # Sent copies and imports go to the Dovecot mail store. The IMAPS
+      # client must verify Dovecot's certificate for the same hostname
+      # Dovecot was configured with.
       DOVEADM_URL: http://dovecot:8080
       DOVEADM_API_KEY: ${DOVEADM_API_KEY}
+      MAILSTORE_IMAP_SERVERNAME: ${RELOOP_DOMAIN}
 
   logs:
     <<: *backend
@@ -218,9 +221,12 @@ services:
     container_name: reloop-inbox
     environment:
       PORT: 8028
-      # Mailbox reads go through the Dovecot mail store.
+      # Mailbox reads go through the Dovecot mail store. The IMAPS
+      # client must verify Dovecot's certificate for the same hostname
+      # Dovecot was configured with.
       DOVEADM_URL: http://dovecot:8080
       DOVEADM_API_KEY: ${DOVEADM_API_KEY}
+      MAILSTORE_IMAP_SERVERNAME: ${RELOOP_DOMAIN}
 
   email:
     <<: *backend
@@ -332,6 +338,9 @@ services:
     volumes:
       - vmail:/srv/vmail
       - dovecot-state:/var/lib/dovecot
+      # Caddy's certificate store: the proxy already holds a trusted
+      # certificate for $RELOOP_DOMAIN; the entrypoint loads it for IMAPS.
+      - caddy-data:/data:ro
     depends_on:
       postgres:
         condition: service_healthy

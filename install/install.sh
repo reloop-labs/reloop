@@ -44,13 +44,14 @@ EXISTING_ACTION="${RELOOP_EXISTING:-}"
 HEALTH_TIMEOUT="${RELOOP_HEALTH_TIMEOUT:-240}"
 HEALTH_TIMEOUT_FOLLOWUP="${RELOOP_HEALTH_TIMEOUT_FOLLOWUP:-60}"
 
-REQUIRED_PORTS=(80 443 25 465 587)
+REQUIRED_PORTS=(80 443 25 465 587 993)
 declare -A PORT_PURPOSE=(
 	[80]="HTTP: ACME challenges and the redirect to HTTPS"
 	[443]="HTTPS: the Reloop dashboard and API"
 	[25]="SMTP: inbound mail delivered to your domains"
 	[465]="SMTPS: outbound submission"
 	[587]="Submission: outbound submission with STARTTLS"
+	[993]="IMAPS: mail apps reading the Reloop inbox"
 )
 
 ASSET_DIR=""

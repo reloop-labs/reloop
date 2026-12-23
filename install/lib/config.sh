@@ -58,7 +58,7 @@ load_existing_values() {
 		AUTH_INTERNAL_BASE_URL DISABLE_SIGNUP DISABLE_ORG_CREATION \
 		RELOOP_API_KEY RELOOP_SENDER_DOMAIN \
 		SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASSWORD SMTP_SECURE \
-		APP_NAME; do
+		MAIL_QUOTA APP_NAME; do
 		local value
 		value="$(env_get "$key" "$ENV_FILE" || true)"
 		if [ -n "$value" ]; then
@@ -194,8 +194,9 @@ collect_configuration() {
 	RELOOP_EXTERNAL_PROXY="${RELOOP_EXTERNAL_PROXY:-no}"
 	if [ "$RELOOP_EXTERNAL_PROXY" = "yes" ]; then
 		RELOOP_PROXY_PORT="${RELOOP_PROXY_PORT:-8080}"
-		REQUIRED_PORTS=("$RELOOP_PROXY_PORT" 25 465 587)
+		REQUIRED_PORTS=("$RELOOP_PROXY_PORT" 25 465 587 993)
 		PORT_PURPOSE[$RELOOP_PROXY_PORT]="HTTP upstream for your reverse proxy"
+		PORT_PURPOSE[993]="IMAPS: mail apps reading the Reloop inbox"
 	fi
 
 	if [ "$RELOOP_HTTPS" = "yes" ]; then
@@ -307,6 +308,11 @@ REDIS_URL=redis://:$REDIS_PASSWORD@redis:6379
 NATS_URL=nats://nats:4222
 
 COMPOSE_PROFILES=$COMPOSE_PROFILES
+
+# Per-mailbox storage cap for the Dovecot mail store. Empty keeps the
+# template's default (5G).
+MAIL_QUOTA=$MAIL_QUOTA
+
 S3_ENDPOINT=$S3_ENDPOINT
 S3_ACCESS_KEY=$S3_ACCESS_KEY
 S3_SECRET_KEY=$S3_SECRET_KEY
