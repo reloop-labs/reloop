@@ -171,6 +171,9 @@ services:
     environment:
       PORT: 8015
       KUMOMTA_HTTP_URL: http://smtp:8000
+      # Sent copies and imports go to the Dovecot mail store.
+      DOVEADM_URL: http://dovecot:8080
+      DOVEADM_API_KEY: ${DOVEADM_API_KEY}
 
   logs:
     <<: *backend
@@ -215,6 +218,9 @@ services:
     container_name: reloop-inbox
     environment:
       PORT: 8028
+      # Mailbox reads go through the Dovecot mail store.
+      DOVEADM_URL: http://dovecot:8080
+      DOVEADM_API_KEY: ${DOVEADM_API_KEY}
 
   email:
     <<: *backend
@@ -288,6 +294,8 @@ services:
       INBOUND_HOSTNAME: ${RELOOP_INBOUND_HOST}
       KUMOMTA_MIN_FREE_SPACE: ${KUMOMTA_MIN_FREE_SPACE:-5%}
       KUMOMTA_MIN_FREE_INODES: ${KUMOMTA_MIN_FREE_INODES:-0}
+      # Accepted mail is delivered to the Dovecot mail store over LMTP.
+      MAILSTORE_LMTP_ADDR: dovecot:24
     ports:
       - "25:25"
     volumes:
@@ -298,6 +306,35 @@ services:
         condition: service_healthy
       spam:
         condition: service_started
+      dovecot:
+        condition: service_started
+    networks:
+      - reloop
+    <<: *logging
+
+  # Mail store (Dovecot): IMAPS for mail apps, LMTP delivery from `inbound`,
+  # doveadm HTTP API for the inbox and mail services.
+  # Logins are API keys checked by the domain service.
+  dovecot:
+    image: reloopsh/be-dovecot:${RELOOP_VERSION}
+    container_name: reloop-dovecot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      IMAP_HOSTNAME: ${RELOOP_DOMAIN}
+      RELOOP_AUTH_URL: http://domain:8011/api/domain
+      RELOOP_EVENTS_URL: http://inbox:8028/api/inbox/internal/mail-events
+      DOVEADM_API_KEY: ${DOVEADM_API_KEY}
+      MAIL_QUOTA: ${MAIL_QUOTA:-5G}
+    ports:
+      - "993:993"
+    volumes:
+      - vmail:/srv/vmail
+      - dovecot-state:/var/lib/dovecot
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - reloop
     <<: *logging
@@ -351,3 +388,5 @@ volumes:
   smtp-meta:
   inbound-data:
   inbound-meta:
+  vmail:
+  dovecot-state:

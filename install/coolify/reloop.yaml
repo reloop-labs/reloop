@@ -50,6 +50,11 @@ x-backend-env: &backend-env
   KUMOMTA_RSPAMD_URL: http://spam:11333/checkv2
   KUMOMTA_MIN_FREE_SPACE: ${KUMOMTA_MIN_FREE_SPACE:-5%}
   KUMOMTA_MIN_FREE_INODES: ${KUMOMTA_MIN_FREE_INODES:-0}
+  # Dovecot mail store: doveadm API for the inbox and mail services,
+  # LMTP for the inbound service.
+  DOVEADM_URL: http://dovecot:8080
+  DOVEADM_API_KEY: ${SERVICE_PASSWORD_64_DOVEADM}
+  MAILSTORE_LMTP_ADDR: dovecot:24
 
 x-backend-depends: &backend-depends
   postgres:
@@ -382,6 +387,27 @@ services:
         condition: service_healthy
       spam:
         condition: service_started
+      dovecot:
+        condition: service_started
+
+  # Mail store (Dovecot): IMAPS for mail apps, LMTP delivery from `inbound`,
+  # doveadm HTTP API for the inbox and mail services.
+  dovecot:
+    image: reloopsh/be-dovecot:${RELOOP_VERSION:-latest}
+    environment:
+      IMAP_HOSTNAME: ${SERVICE_FQDN_PROXY}
+      RELOOP_AUTH_URL: http://domain:8011/api/domain
+      RELOOP_EVENTS_URL: http://inbox:8028/api/inbox/internal/mail-events
+      DOVEADM_API_KEY: ${SERVICE_PASSWORD_64_DOVEADM}
+      RELOOP_INTERNAL_SECRET: ${SERVICE_PASSWORD_64_INTERNAL}
+      PG_URL: postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/${POSTGRES_DB:-reloop}
+      MAIL_QUOTA: ${MAIL_QUOTA:-5G}
+    volumes:
+      - vmail:/srv/vmail
+      - dovecot-state:/var/lib/dovecot
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres-data:
@@ -393,3 +419,5 @@ volumes:
   smtp-meta:
   inbound-data:
   inbound-meta:
+  vmail:
+  dovecot-state:
