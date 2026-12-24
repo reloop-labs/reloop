@@ -1,6 +1,6 @@
 [package]
 name = "be-inbox"
-version = "2.0.0"
+version = "2.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop inbox service: agent mailboxes over the Dovecot mail store (threads, messages, labels, notes, drafts), sends and replies through the mail service, scheduled sends, AI compose and live WebSocket updates."

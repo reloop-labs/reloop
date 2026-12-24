@@ -109,7 +109,7 @@
     },
     "apps/backend/inbox": {
       "name": "be-inbox",
-      "version": "2.0.0",
+      "version": "2.0.1",
     },
     "apps/backend/logs": {
       "name": "be-logs",

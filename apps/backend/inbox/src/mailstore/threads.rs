@@ -172,7 +172,7 @@ fn status_of(messages: &[IndexedMessage]) -> ThreadStatus {
 }
 
 /// `summarize`. `messages` is never empty.
-fn summarize(
+pub(crate) fn summarize(
 	mailbox_id: &str,
 	mailbox_email: &str,
 	root: &str,

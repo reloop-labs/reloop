@@ -40,6 +40,9 @@ import {
 	parseComposeDraftsList,
 } from "../utils/parse-compose-drafts";
 
+/** `POST /v1/threads/batch` accepts 1 to 100 ids. */
+const BATCH_THREADS_LIMIT = 100;
+
 const parseEmailAddress = (emailStr: string) =>
 	extractBareEmail(emailStr).toLowerCase();
 
@@ -509,6 +512,12 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 		await Promise.all([mutateMessages(), mutateSentMessages()]);
 	}, [mutateMessages, mutateSentMessages]);
 
+	// While a bulk action runs, the server sends `mailbox_changed` as it moves
+	// each thread; refetching then would bring back rows the bulk action has
+	// hidden but not yet moved. Defer those refreshes until the batch settles.
+	const batchesInFlight = useRef(0);
+	const refreshDeferred = useRef(false);
+
 	const handleInboxEvent = useCallback(
 		(event: InboxServerEvent) => {
 			if (event.type === "inbound_email_received") {
@@ -566,6 +575,10 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 					predicate: (query) => query.queryKey[0] === "agent-inbox",
 				});
 			} else if (event.type === "mailbox_changed") {
+				if (batchesInFlight.current > 0) {
+					refreshDeferred.current = true;
+					return;
+				}
 				void Promise.all([mutateMessages(), mutateThreads()]);
 				queryClient.invalidateQueries({
 					predicate: (query) => query.queryKey[0] === "agent-inbox",
@@ -1306,15 +1319,22 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 				updateThreadStatusOptimistic(ids, "trash");
 			}
 
+			batchesInFlight.current += 1;
 			try {
-				const res = await apiFetch("/api/inbox/v1/threads/batch", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ ids, action }),
-				});
+				// The endpoint takes at most 100 ids per call.
+				for (let i = 0; i < ids.length; i += BATCH_THREADS_LIMIT) {
+					const res = await apiFetch("/api/inbox/v1/threads/batch", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							ids: ids.slice(i, i + BATCH_THREADS_LIMIT),
+							action,
+						}),
+					});
 
-				if (!res.ok) {
-					throw await responseError(res, "Failed to batch update threads");
+					if (!res.ok) {
+						throw await responseError(res, "Failed to batch update threads");
+					}
 				}
 
 				await Promise.all([
@@ -1325,12 +1345,23 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 			} catch (err) {
 				await mutateThreads();
 				throw err;
+			} finally {
+				batchesInFlight.current -= 1;
+				if (batchesInFlight.current === 0 && refreshDeferred.current) {
+					// The refetch above already has the final state; refresh the
+					// other inbox queries the skipped events would have.
+					refreshDeferred.current = false;
+					queryClient.invalidateQueries({
+						predicate: (query) => query.queryKey[0] === "agent-inbox",
+					});
+				}
 			}
 		},
 		[
 			mutateMessages,
 			mutateThreads,
 			mutateSentMessages,
+			queryClient,
 			updateThreadStatusOptimistic,
 		],
 	);

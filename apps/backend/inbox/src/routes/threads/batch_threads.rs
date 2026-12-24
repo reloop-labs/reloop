@@ -6,7 +6,7 @@ use reloop_service::{ApiResult, auth::Auth};
 use super::models::{BatchThreadsBody, BatchThreadsResponse};
 use crate::{
 	extract::JsonBody,
-	mailstore::{service::thread_action, threads::ThreadAction},
+	mailstore::{service::batch_thread_action, threads::ThreadAction},
 	scope::{UNRESTRICTED, assert_threads_allowed, resolve_mailbox_scope},
 	state::AppState,
 };
@@ -41,15 +41,8 @@ pub async fn batch_threads(
 	assert_threads_allowed(&state.db, &scope, &organization_id, &body.ids).await?;
 
 	let action = ThreadAction::from(body.action);
-	let mut found_ids = Vec::new();
-	for id in body.ids {
-		match thread_action(&state, &organization_id, &UNRESTRICTED, &id, action).await {
-			Ok(()) => found_ids.push(id),
-			// Unknown threads are skipped, as before; anything else is a real failure.
-			Err(error) if error.status == 404 => {}
-			Err(error) => return Err(error),
-		}
-	}
+	let found_ids =
+		batch_thread_action(&state, &organization_id, &UNRESTRICTED, &body.ids, action).await?;
 	Ok(Json(BatchThreadsResponse {
 		success: true,
 		ids: found_ids,
