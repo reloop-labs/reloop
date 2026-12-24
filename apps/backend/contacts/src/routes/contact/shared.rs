@@ -515,6 +515,21 @@ impl<T> Audited<T> {
 	}
 }
 
+impl<T: Serialize> Audited<T> {
+	fn metadata(&self) -> Value {
+		let mut metadata = serde_json::to_value(&self.body).unwrap_or(Value::Null);
+		if let Value::Object(map) = &mut metadata
+			&& !self.changes.is_empty()
+		{
+			map.insert(
+				"changes".into(),
+				serde_json::to_value(&self.changes).unwrap_or(Value::Null),
+			);
+		}
+		metadata
+	}
+}
+
 /// One request: its caller, the limit headers to send and what the audit
 /// entry needs.
 pub struct Call<'a> {
@@ -607,16 +622,9 @@ impl<'a> Call<'a> {
 		result: ApiResult<Audited<T>>,
 	) -> Response {
 		let response = match result {
-			Ok(Audited { body, changes }) => {
-				let mut metadata = serde_json::to_value(&body).unwrap_or(Value::Null);
-				if let Value::Object(map) = &mut metadata
-					&& !changes.is_empty()
-				{
-					map.insert(
-						"changes".into(),
-						serde_json::to_value(&changes).unwrap_or(Value::Null),
-					);
-				}
+			Ok(audited) => {
+				let metadata = audited.metadata();
+				let body = audited.body;
 				self.audit(audit, 200, Outcome::Success(metadata));
 				(StatusCode::OK, Json(body)).into_response()
 			}
@@ -636,6 +644,13 @@ impl<'a> Call<'a> {
 			}
 		}
 		response
+	}
+
+	/// An audit entry for one change of a request that makes many, with its
+	/// part of the body.
+	pub fn audit_one<T: Serialize>(&mut self, audit: Audit, body: &Value, audited: Audited<T>) {
+		self.body = Some(body.clone());
+		self.audit(audit, 200, Outcome::Success(audited.metadata()));
 	}
 
 	fn audit(&self, audit: Audit, status: u16, outcome: Outcome) {
