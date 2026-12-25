@@ -20,6 +20,7 @@ import {
 } from "../hooks/use-inbox-socket";
 import { extractBareEmail, extractDisplayName } from "../lib/email-address";
 import { parseInboxQuery } from "../lib/inbox-search-query";
+import { playNewMailSound } from "../lib/notification-sound";
 import type {
 	AgentMailbox,
 	BackendMessage,
@@ -555,6 +556,7 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 						id: `inbox-email-${email.id}`,
 						duration: 4000,
 					});
+					playNewMailSound(email.id);
 				}
 			} else if (event.type === "message_updated") {
 				const { id, isRead, isStarred, isSpam } = event.data;

@@ -2,11 +2,15 @@
 
 import { cn } from "@reloop/ui/cn";
 import { Skeleton } from "@reloop/ui/skeleton";
-import { Plus, X } from "lucide-react";
+import { Bell, BellOff, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAgentInbox } from "#/features/agent-inbox/components/agent-inbox-provider";
+import {
+	isInboxSoundEnabled,
+	setInboxSoundEnabled,
+} from "#/features/agent-inbox/lib/notification-sound";
 import type { AgentMailbox } from "#/features/agent-inbox/types";
 import { useSessionQuery } from "#/features/auth/session-query";
 import { AnimatedHoverBackground } from "#/features/onboarding/animated-hover-background";
@@ -34,6 +38,17 @@ export const InboxNavUser = ({
 	const switcherRef = useRef<HTMLDivElement>(null);
 	const [hoverIdx, setHoverIdx] = useState<number | undefined>(undefined);
 	const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+	const [soundEnabled, setSoundEnabled] = useState(true);
+
+	useEffect(() => {
+		if (switcherOpen) setSoundEnabled(isInboxSoundEnabled());
+	}, [switcherOpen]);
+
+	const toggleSound = () => {
+		const next = !soundEnabled;
+		setInboxSoundEnabled(next);
+		setSoundEnabled(next);
+	};
 
 	useEffect(() => {
 		if (!switcherOpen) return;
@@ -195,6 +210,20 @@ export const InboxNavUser = ({
 						<p className="text-center font-semibold text-[18px] text-mail-foreground tracking-tight">
 							Hi, {firstName}!
 						</p>
+						<button
+							type="button"
+							role="switch"
+							aria-checked={soundEnabled}
+							onClick={toggleSound}
+							className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium text-[12px] text-mail-muted transition-colors hover:bg-[var(--inbox-control)] hover:text-mail-foreground"
+						>
+							{soundEnabled ? (
+								<Bell className="size-3.5" strokeWidth={2.25} />
+							) : (
+								<BellOff className="size-3.5" strokeWidth={2.25} />
+							)}
+							New mail sound {soundEnabled ? "on" : "off"}
+						</button>
 					</div>
 
 					{/* List with sliding hover (org-switcher style) */}
