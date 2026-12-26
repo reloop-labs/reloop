@@ -1,6 +1,6 @@
 [package]
 name = "be-workflow"
-version = "2.0.0"
+version = "2.0.1"
 edition.workspace = true
 publish.workspace = true
 description = "Reloop workflow service: automations (custom-event triggered drips), their enrollments and metrics, custom events, platform webhook dispatch and delivery, and background domain DNS verification."

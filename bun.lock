@@ -79,7 +79,7 @@
     },
     "apps/backend/domain": {
       "name": "be-domain",
-      "version": "2.1.0",
+      "version": "2.1.1",
     },
     "apps/backend/dovecot": {
       "name": "be-dovecot",
@@ -117,7 +117,7 @@
     },
     "apps/backend/mail": {
       "name": "be-mail",
-      "version": "2.1.1",
+      "version": "2.1.2",
     },
     "apps/backend/mcp": {
       "name": "reloop-mcp",
@@ -168,7 +168,7 @@
     },
     "apps/backend/workflow": {
       "name": "be-workflow",
-      "version": "2.0.0",
+      "version": "2.0.1",
     },
     "apps/frontend/console": {
       "name": "fe-console",

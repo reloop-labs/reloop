@@ -1,6 +1,6 @@
 {
 	"name": "be-domain",
-	"version": "2.1.0",
+	"version": "2.1.1",
 	"private": true,
 	"scripts": {
 		"dev": "cargo run -p be-domain",
