@@ -1,4 +1,8 @@
-import { getContactsApiBaseUrl } from "@reloop/links/lib/contacts-api";
+import {
+	forwardedFor,
+	getContactsApiBaseUrl,
+} from "@reloop/links/lib/contacts-api";
+import { headers } from "next/headers";
 
 export interface ChannelData {
 	id: string;
@@ -24,9 +28,10 @@ export interface PreferencesData {
 export async function fetchPreferencesData(
 	token: string,
 ): Promise<PreferencesData | null> {
+	const visitor = forwardedFor(await headers());
 	try {
 		const url = `${getContactsApiBaseUrl()}/v1/preferences/data?token=${encodeURIComponent(token)}`;
-		const res = await fetch(url, { cache: "no-store" });
+		const res = await fetch(url, { cache: "no-store", headers: visitor });
 		if (!res.ok) return null;
 		return res.json();
 	} catch {

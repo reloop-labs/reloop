@@ -282,6 +282,76 @@ pub async fn thread_action(
 	apply_thread_action(&state.mailstore, &mailbox.email, &thread, action).await
 }
 
+/// `threadAction` on many threads at once; returns the ids that were found
+/// (unknown ids are skipped). Every thread is resolved before anything
+/// changes, so the mailbox index is built once instead of once per id, and
+/// each mailbox gets one set of doveadm calls instead of one per thread: a
+/// batch no longer emits a `mailbox_changed` burst per thread.
+pub async fn batch_thread_action(
+	state: &AppState,
+	organization_id: &str,
+	scope: &MailboxScope,
+	ids: &[String],
+	action: ThreadAction,
+) -> ApiResult<Vec<String>> {
+	let mut found_ids = Vec::new();
+	let mut resolved = Vec::new();
+	for id in ids {
+		match load_thread(state, organization_id, scope, id).await {
+			Ok(found) => {
+				found_ids.push(id.clone());
+				resolved.push(found);
+			}
+			Err(error) if error.status == 404 => {}
+			Err(error) => return Err(error),
+		}
+	}
+	for (mailbox, threads) in batch_groups(resolved, action) {
+		for thread in &threads {
+			apply_thread_action(&state.mailstore, &mailbox.email, thread, action).await?;
+		}
+	}
+	Ok(found_ids)
+}
+
+/// Groups resolved threads by mailbox (first-seen order), drops repeats of
+/// the same conversation, and merges each mailbox's threads into one so a
+/// single set of doveadm calls covers them. Star flags each conversation's
+/// latest message, so its threads stay separate.
+fn batch_groups(
+	resolved: Vec<(MailboxRow, ThreadSummary)>,
+	action: ThreadAction,
+) -> Vec<(MailboxRow, Vec<ThreadSummary>)> {
+	let mut groups: Vec<(MailboxRow, Vec<ThreadSummary>)> = Vec::new();
+	for (mailbox, thread) in resolved {
+		let at = match groups.iter().position(|(m, _)| m.id == mailbox.id) {
+			Some(at) => at,
+			None => {
+				groups.push((mailbox, Vec::new()));
+				groups.len() - 1
+			}
+		};
+		let threads = &mut groups[at].1;
+		if !threads.iter().any(|t| t.id == thread.id) {
+			threads.push(thread);
+		}
+	}
+	if action == ThreadAction::Star {
+		return groups;
+	}
+	groups
+		.into_iter()
+		.map(|(mailbox, threads)| {
+			let mut iter = threads.into_iter();
+			let mut merged = iter.next().expect("a group holds at least one thread");
+			for thread in iter {
+				merged.messages.extend(thread.messages);
+			}
+			(mailbox, vec![merged])
+		})
+		.collect()
+}
+
 /// `removeThread`.
 pub async fn remove_thread(
 	state: &AppState,
@@ -1067,6 +1137,89 @@ pub async fn sent_thread_links(
 mod tests {
 	use super::*;
 	use crate::mailstore::mime::ParsedAttachment;
+
+	fn batch_thread(mailbox: &str, root: &str, guids: &[&str]) -> (MailboxRow, ThreadSummary) {
+		use super::super::{
+			message_index::{MessageHeaders, folder},
+			threads::summarize,
+		};
+		let messages = guids
+			.iter()
+			.map(|guid| IndexedMessage {
+				headers: MessageHeaders {
+					message_id: None,
+					in_reply_to: None,
+					references: vec![],
+					subject: None,
+					from: None,
+					to: vec![],
+					cc: vec![],
+					date: None,
+					snippet: String::new(),
+				},
+				guid: (*guid).into(),
+				folder: folder::INBOX.into(),
+				uid: 1,
+				flags: vec![],
+				received_at: DateTime::<Utc>::default(),
+				size: 1,
+				root: root.into(),
+			})
+			.collect();
+		let row = MailboxRow {
+			id: mailbox.into(),
+			email: format!("{mailbox}@x.com"),
+			organization_id: "org".into(),
+			display_name: None,
+			status: "active".into(),
+		};
+		let thread = summarize(mailbox, &row.email, root, messages);
+		(row, thread)
+	}
+
+	fn guids(thread: &ThreadSummary) -> Vec<&str> {
+		thread.messages.iter().map(|m| m.guid.as_str()).collect()
+	}
+
+	#[test]
+	fn batch_merges_each_mailbox_into_one_change() {
+		let groups = batch_groups(
+			vec![
+				batch_thread("mbx_a", "<1@x>", &["a1", "a2"]),
+				batch_thread("mbx_b", "<2@x>", &["b1"]),
+				batch_thread("mbx_a", "<3@x>", &["a3"]),
+				// The same conversation picked twice (thread id and message id).
+				batch_thread("mbx_a", "<1@x>", &["a1", "a2"]),
+			],
+			ThreadAction::Trash,
+		);
+		assert_eq!(groups.len(), 2);
+		assert_eq!(groups[0].0.id, "mbx_a");
+		assert_eq!(groups[0].1.len(), 1);
+		assert_eq!(guids(&groups[0].1[0]), vec!["a1", "a2", "a3"]);
+		assert_eq!(groups[1].0.id, "mbx_b");
+		assert_eq!(guids(&groups[1].1[0]), vec!["b1"]);
+	}
+
+	#[test]
+	fn batch_star_keeps_conversations_separate() {
+		let groups = batch_groups(
+			vec![
+				batch_thread("mbx_a", "<1@x>", &["a1", "a2"]),
+				batch_thread("mbx_a", "<3@x>", &["a3"]),
+			],
+			ThreadAction::Star,
+		);
+		assert_eq!(groups.len(), 1);
+		assert_eq!(groups[0].1.len(), 2);
+		assert_eq!(guids(&groups[0].1[0]), vec!["a1", "a2"]);
+		assert_eq!(guids(&groups[0].1[1]), vec!["a3"]);
+	}
+
+	#[test]
+	fn batch_with_nothing_found_changes_nothing() {
+		assert!(batch_groups(Vec::new(), ThreadAction::Trash).is_empty());
+	}
 
 	#[test]
 	fn js_slice_follows_array_slice() {

@@ -33,8 +33,24 @@ export function getMailTrackOpenUrl(token: string): string {
 	return `${getMailApiBaseUrl()}/v1/track/open/${encodeURIComponent(token)}`;
 }
 
+/**
+ * Who the visitor is. The mail service records it, tells people from scanners
+ * by it, and limits requests per address. `x-forwarded-for` is passed on as
+ * our proxy wrote it, because this app adds no address of its own.
+ */
+export function visitorHeaders(request: Request): Record<string, string> {
+	const forwardedFor = request.headers.get("x-forwarded-for");
+	return {
+		// The mail service rejects requests without one. Browsers always send it.
+		"User-Agent":
+			request.headers.get("user-agent")?.trim() || "ReloopLinks/1.0 (bot)",
+		...(forwardedFor && { "X-Forwarded-For": forwardedFor }),
+	};
+}
+
 export async function resolveClickDestination(
 	token: string,
+	request: Request,
 ): Promise<string | null> {
 	let destination: string | null = null;
 
@@ -44,7 +60,7 @@ export async function resolveClickDestination(
 			redirect: "manual",
 			cache: "no-store",
 			headers: {
-				"User-Agent": "ReloopLinks/1.0",
+				...visitorHeaders(request),
 				Accept: "text/html,application/xhtml+xml,*/*",
 			},
 		});

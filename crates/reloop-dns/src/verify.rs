@@ -97,11 +97,15 @@ fn collapse_whitespace(s: &str) -> String {
 }
 
 /// `spfRecordMatches`: exactly one `v=spf1` record (RFC 7208 §3.1), which
-/// contains every `include:` of the expected value.
-pub fn spf_record_matches(flattened: &[String], expected: &str) -> bool {
+/// contains every `include:` of the expected value. An `include:` of `name`
+/// itself is skipped: the host domain's own record is what that include
+/// resolves to, so it publishes its IPs directly and a self-include would loop.
+pub fn spf_record_matches(flattened: &[String], expected: &str, name: &str) -> bool {
+	let own = format!("include:{}", name.trim_end_matches('.'));
 	let required: Vec<&str> = expected
 		.split_whitespace()
 		.filter(|part| part.starts_with("include:"))
+		.filter(|part| !part.trim_end_matches('.').eq_ignore_ascii_case(&own))
 		.collect();
 	let spf: Vec<&String> = flattened.iter().filter(|r| is_spf(r)).collect();
 	if spf.len() != 1 {
@@ -327,8 +331,10 @@ impl DnsVerifier {
 		if self.is_local(name) {
 			return Outcome::Match;
 		}
-		self.txt_check(name, |records| spf_record_matches(&records.concat(), value))
-			.await
+		self.txt_check(name, |records| {
+			spf_record_matches(&records.concat(), value, name)
+		})
+		.await
 	}
 
 	pub async fn check_dkim(&self, name: &str, value: &str) -> Outcome {
@@ -527,25 +533,50 @@ mod tests {
 		let expected = "v=spf1 include:_spf.reloop.sh ~all";
 		assert!(spf_record_matches(
 			&s(&["v=spf1   include:_spf.reloop.sh include:x.com ~all"]),
-			expected
+			expected,
+			"example.com"
 		));
 		assert!(!spf_record_matches(
 			&s(&["v=spf1 include:x.com ~all"]),
-			expected
+			expected,
+			"example.com"
 		));
 		assert!(!spf_record_matches(
 			&s(&[
 				"v=spf1 include:_spf.reloop.sh ~all",
 				"V=SPF1 include:other ~all"
 			]),
-			expected
+			expected,
+			"example.com"
 		));
 		assert!(!spf_record_matches(
 			&s(&["google-site-verification=x"]),
-			expected
+			expected,
+			"example.com"
 		));
 		assert_eq!(count_spf_records(&s(&[" v=spf1 a", "V=spf1 b", "txt"])), 2);
 		assert!(duplicate_spf_reason(2).starts_with("Your domain publishes 2 SPF records"));
+	}
+
+	#[test]
+	fn spf_skips_a_self_include_on_the_host_domain() {
+		let expected = "v=spf1 include:reloop.sh -all";
+		let own = s(&["v=spf1 ip4:46.62.131.111 ip4:65.109.252.254 ~all"]);
+		assert!(spf_record_matches(&own, expected, "reloop.sh"));
+		assert!(spf_record_matches(&own, expected, "Reloop.sh."));
+		// Customer domains still have to include the host domain.
+		assert!(!spf_record_matches(&own, expected, "example.com"));
+		assert!(spf_record_matches(
+			&s(&["v=spf1 include:reloop.sh -all"]),
+			expected,
+			"example.com"
+		));
+		// The single-record rule still applies to the host domain.
+		assert!(!spf_record_matches(
+			&s(&["v=spf1 ip4:1.2.3.4 ~all", "v=spf1 a ~all"]),
+			expected,
+			"reloop.sh"
+		));
 	}
 
 	#[test]

@@ -31,3 +31,15 @@ export function getContactsOneClickUrl(token: string): string {
 export function getContactsPreferencesUrl(path: string): string {
 	return `${getContactsApiBaseUrl()}/v1/preferences/${path.replace(/^\/+/, "")}`;
 }
+
+/**
+ * The visitor's address, as our proxy wrote it. The contacts service limits
+ * requests per address; without this, all visitors would share one limit and
+ * unsubscribes would be refused when many people opt out at once.
+ */
+export function forwardedFor(
+	headers: Pick<Headers, "get">,
+): Record<string, string> {
+	const value = headers.get("x-forwarded-for");
+	return value ? { "X-Forwarded-For": value } : {};
+}

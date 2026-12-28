@@ -3,7 +3,7 @@ import { redirectToPath } from "@reloop/links/lib/site";
 import { NextResponse } from "next/server";
 
 export async function GET(
-	_request: Request,
+	request: Request,
 	context: { params: Promise<{ token: string }> },
 ) {
 	const { token } = await context.params;
@@ -12,7 +12,7 @@ export async function GET(
 		return redirectToPath("/");
 	}
 
-	const destination = await resolveClickDestination(token);
+	const destination = await resolveClickDestination(token, request);
 
 	if (
 		!destination ||

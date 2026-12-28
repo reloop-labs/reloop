@@ -14,6 +14,21 @@ import {
 } from "@reloop/dns/verify-records";
 
 describe("spfRecordMatches", () => {
+	test("skips a self-include on the host domain only", () => {
+		const own = ["v=spf1 ip4:46.62.131.111 ip4:65.109.252.254 ~all"];
+		const expected = "v=spf1 include:reloop.sh -all";
+		expect(spfRecordMatches(own, expected, "reloop.sh")).toBe(true);
+		expect(spfRecordMatches(own, expected, "Reloop.sh.")).toBe(true);
+		expect(spfRecordMatches(own, expected, "example.com")).toBe(false);
+		expect(
+			spfRecordMatches(
+				["v=spf1 ip4:1.2.3.4 ~all", "v=spf1 a ~all"],
+				expected,
+				"reloop.sh",
+			),
+		).toBe(false);
+	});
+
 	test("accepts an SPF record that still includes the required host", () => {
 		expect(
 			spfRecordMatches(

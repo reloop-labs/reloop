@@ -1,4 +1,7 @@
-import { getMailTrackClickUrl } from "@reloop/links/lib/mail-api";
+import {
+	getMailTrackClickUrl,
+	visitorHeaders,
+} from "@reloop/links/lib/mail-api";
 import { redirectToPath } from "@reloop/links/lib/site";
 import { NextResponse } from "next/server";
 
@@ -10,7 +13,7 @@ import { NextResponse } from "next/server";
  * so the click is recorded, then return the same 302 Location.
  */
 export async function GET(
-	_request: Request,
+	request: Request,
 	context: { params: Promise<{ token: string }> },
 ) {
 	const { token } = await context.params;
@@ -27,7 +30,7 @@ export async function GET(
 			redirect: "manual",
 			cache: "no-store",
 			headers: {
-				"User-Agent": "ReloopLinks/1.0",
+				...visitorHeaders(request),
 				Accept: "text/html,application/xhtml+xml,*/*",
 			},
 		});

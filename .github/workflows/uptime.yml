@@ -1,0 +1,155 @@
+name: Uptime
+
+# Probes production from GitHub's runners, outside our own servers, so an
+# outage of the whole host is still reported. Alerts go to Slack once when a
+# check starts failing, again every hour while it stays down, and once when it
+# recovers.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *' # Every 5 minutes (GitHub may start runs a few minutes late)
+  workflow_dispatch:
+    inputs:
+      test_slack:
+        description: Also post a test message to Slack
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write # save the previous run's state in the Actions cache
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+env:
+  BASE_URL: https://reloop.sh
+  REMIND_AFTER_SECONDS: 3600
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Restore previous state
+        uses: actions/cache/restore@v4
+        with:
+          path: .uptime-state
+          key: uptime-state-${{ github.run_id }}
+          restore-keys: uptime-state-
+
+      - name: Probe endpoints
+        id: probe
+        run: |
+          set -u
+          # name|path|check. "json" needs HTTP 200 and "success":true in the
+          # body (some /health routes answer 200 with "DISCONNECTED");
+          # "http" needs HTTP 200. get-session runs a real session lookup,
+          # which is what failed when login broke.
+          targets=(
+            "Website|/|http"
+            "Dashboard login page|/dashboard/login|http"
+            "Docs|/docs|http"
+            "Login (get-session)|/api/auth/v1/get-session|http"
+          )
+          for svc in auth mail email inbox domain contacts template workflow webhook campaigns logs api-key credits upload tools admin; do
+            targets+=("be-$svc|/api/$svc/health|json")
+          done
+
+          probe() {
+            local path=$1 check=$2 body code
+            body=$(mktemp)
+            code=$(curl -s -o "$body" -w '%{http_code}' -m 15 \
+              -A 'ReloopUptime/1.0 (+github-actions)' "$BASE_URL$path") || code=000
+            if [ "$code" != 200 ]; then
+              echo "HTTP $code"
+            elif [ "$check" = json ] && ! grep -q '"success":true' "$body"; then
+              echo "HTTP 200 but $(head -c 120 "$body" | tr -d '\n')"
+            fi
+            rm -f "$body"
+          }
+
+          : > failing.txt
+          for target in "${targets[@]}"; do
+            IFS='|' read -r name path check <<< "$target"
+            # Three tries, so one slow response doesn't page anyone.
+            for attempt in 1 2 3; do
+              reason=$(probe "$path" "$check")
+              [ -z "$reason" ] && break
+              [ "$attempt" -lt 3 ] && sleep 10
+            done
+            if [ -n "$reason" ]; then
+              echo "$name|$path|$reason" >> failing.txt
+              echo "::error::$name ($path): $reason"
+            else
+              echo "ok  $name"
+            fi
+          done
+
+      - name: Alert Slack on change
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_ALERTS_WEBHOOK_URL }}
+          TEST_SLACK: ${{ inputs.test_slack || false }}
+        run: |
+          set -u
+          mkdir -p .uptime-state
+          now=$(date +%s)
+          prev=.uptime-state/failing.txt
+          touch "$prev" .uptime-state/last_alert
+          last_alert=$(cat .uptime-state/last_alert)
+          last_alert=${last_alert:-0}
+
+          names() { cut -d'|' -f1 "$1" | sort; }
+          went_down=$(comm -13 <(names "$prev") <(names failing.txt))
+          recovered=$(comm -23 <(names "$prev") <(names failing.txt))
+
+          lines() { # bullet list of failing.txt rows whose name is in $1
+            while IFS='|' read -r name path reason; do
+              grep -qxF "$name" <<< "$1" && echo "• *$name* \`$path\`: $reason"
+            done < failing.txt
+          }
+
+          message=""
+          down_alert=false
+          if [ -n "$went_down" ]; then
+            message=":red_circle: *Reloop is down*"$'\n'"$(lines "$went_down")"
+            down_alert=true
+          elif [ -s failing.txt ] && [ $((now - last_alert)) -ge "$REMIND_AFTER_SECONDS" ]; then
+            message=":red_circle: *Still down*"$'\n'"$(lines "$(names failing.txt)")"
+            down_alert=true
+          fi
+          if [ "$TEST_SLACK" = true ]; then
+            [ -n "$message" ] && message+=$'\n\n'
+            message+=":white_check_mark: Uptime monitor test: alerts reach this channel. $(wc -l < failing.txt | tr -d ' ') check(s) failing right now."
+          fi
+          if [ -n "$recovered" ]; then
+            [ -n "$message" ] && message+=$'\n\n'
+            message+=":large_green_circle: *Recovered:* $(paste -sd',' - <<< "$recovered" | sed 's/,/, /g')"
+          fi
+
+          if [ -z "$message" ]; then
+            cp failing.txt "$prev"
+            echo "No change."
+            exit 0
+          fi
+
+          message+=$'\n'"<$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID|Run details>"
+          echo "$message"
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "::error::SLACK_ALERTS_WEBHOOK_URL secret is not set; alert not sent."
+            exit 1
+          fi
+          jq -n --arg text "$message" '{text: $text}' \
+            | curl -sf -m 15 -X POST -H 'Content-Type: application/json' --data @- "$SLACK_WEBHOOK_URL"
+          # Only remember this state once Slack has it, so a failed post is
+          # retried on the next run.
+          cp failing.txt "$prev"
+          if [ "$down_alert" = true ]; then echo "$now" > .uptime-state/last_alert; fi
+
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .uptime-state
+          key: uptime-state-${{ github.run_id }}

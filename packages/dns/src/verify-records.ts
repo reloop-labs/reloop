@@ -136,14 +136,24 @@ export function duplicateSpfReason(count: number): string {
 	);
 }
 
+/**
+ * An `include:` of `name` itself is skipped: the host domain's own record is
+ * what that include resolves to, so it publishes its IPs directly and a
+ * self-include would loop.
+ */
 export function spfRecordMatches(
 	flattenedRecords: string[],
 	expectedValue: string,
+	name?: string,
 ): boolean {
+	const ownInclude = name
+		? `include:${name.replace(/\.$/, "").toLowerCase()}`
+		: undefined;
 	const requiredIncludes = expectedValue
 		.trim()
 		.split(/\s+/)
-		.filter((part) => part.startsWith("include:"));
+		.filter((part) => part.startsWith("include:"))
+		.filter((part) => part.replace(/\.$/, "").toLowerCase() !== ownInclude);
 
 	// RFC 7208 §3.1: a domain MUST NOT publish more than one v=spf1 record.
 	// Receivers (e.g. Orange OFR003_398) return PermError on duplicates,
@@ -225,7 +235,9 @@ export async function checkSpfRecord(
 		txtSources(resolveTxt).map(async (lookup) => {
 			try {
 				const records = await lookup(name);
-				return spfRecordMatches(records.flat(), value) ? "match" : "mismatch";
+				return spfRecordMatches(records.flat(), value, name)
+					? "match"
+					: "mismatch";
 			} catch (error) {
 				console.error(`Error verifying SPF record for ${name}:`, error);
 				return classifyDnsError(error);
