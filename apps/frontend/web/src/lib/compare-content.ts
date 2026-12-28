@@ -460,7 +460,10 @@ function featuresTableMarkdown(
 	competitor: string,
 	features: ComparisonFeatureRow[],
 ): string[] {
-	const lines = [`| Feature | Reloop | ${competitor} |`, "| --- | --- | --- |"];
+	const lines = [
+		"| Feature | Reloop | " + competitor + " |",
+		"| --- | --- | --- |",
+	];
 	for (const row of features) {
 		lines.push(
 			`| ${row.label} | ${comparisonCellText(row.reloop)} | ${comparisonCellText(row.competitor)} |`,

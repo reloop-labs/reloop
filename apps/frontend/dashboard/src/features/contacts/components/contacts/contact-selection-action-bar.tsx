@@ -14,10 +14,7 @@ import {
 	ActionBarSelection,
 	ActionBarSeparator,
 } from "#/components/data-table/action-bar";
-import {
-	ActionKbd,
-	actionKbdOnSolidClassName,
-} from "#/features/dashboard/keyboard-shortcuts-reveal";
+import { ActionKbd, actionKbdOnSolidClassName } from "#/features/dashboard/keyboard-shortcuts-reveal";
 import type { AudienceStatus } from "../../audience";
 import {
 	type Contact,

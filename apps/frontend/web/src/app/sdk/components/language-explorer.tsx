@@ -110,7 +110,7 @@ export default function LanguageExplorer({
 	showHelp?: boolean;
 	id?: string;
 }) {
-	const [activeSlug, setActiveSlug] = useState(languages[0]?.slug);
+	const [activeSlug, setActiveSlug] = useState(languages[0]!.slug);
 	const [pkgManager, setPkgManager] = useState<PackageManager>("npm");
 	const [hoveredTabIdx, setHoveredTabIdx] = useState<number | undefined>(
 		undefined,
@@ -130,7 +130,7 @@ export default function LanguageExplorer({
 		hoveredTabIdx !== undefined && hoveredTabIdx !== activeTabIndex;
 	const hoverBrandColor =
 		isHoveringOther && hoveredTabIdx !== undefined
-			? `#${languages[hoveredTabIdx]?.icon.hex}`
+			? `#${languages[hoveredTabIdx]!.icon.hex}`
 			: undefined;
 
 	const active = languages.find((l) => l.slug === activeSlug) ?? languages[0]!;
@@ -155,7 +155,7 @@ export default function LanguageExplorer({
 	useEffect(() => {
 		setSelectedFrameworkSlug(null);
 		setHoveredFwEl(undefined);
-	}, []);
+	}, [activeSlug]);
 
 	const activeFramework = selectedFrameworkSlug
 		? (relatedFrameworks.find((fw) => fw.slug === selectedFrameworkSlug) ??
@@ -178,7 +178,12 @@ export default function LanguageExplorer({
 			'[role="tab"][aria-selected="true"]',
 		);
 		setActiveFwEl(selected ?? undefined);
-	}, [fwContainerEl]);
+	}, [
+		fwContainerEl,
+		selectedFrameworkSlug,
+		activeSlug,
+		relatedFrameworks.length,
+	]);
 
 	const isHoveringOtherFw = Boolean(
 		hoveredFwEl && activeFwEl && hoveredFwEl !== activeFwEl,
@@ -240,7 +245,7 @@ export default function LanguageExplorer({
 			observer?.disconnect();
 			window.removeEventListener("resize", updatePosition);
 		};
-	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted]);
+	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted, activeSlug]);
 
 	return (
 		<SectionFrame id={id} framed={framed} showTopRule={showTopRule}>

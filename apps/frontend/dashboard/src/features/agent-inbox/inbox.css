@@ -21,7 +21,7 @@
 .ai-body-thinking .ProseMirror h2,
 .ai-body-thinking .ProseMirror h3,
 .ai-body-thinking .ProseMirror h4 {
-	color: transparent;
+	color: transparent !important;
 	-webkit-text-fill-color: transparent;
 	background-image: linear-gradient(
 		110deg,
@@ -41,9 +41,9 @@
 .ai-body-thinking .ProseMirror em,
 .ai-body-thinking .ProseMirror a,
 .ai-body-thinking .ProseMirror span {
-	color: inherit;
+	color: inherit !important;
 	-webkit-text-fill-color: inherit;
-	background: none;
+	background: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -55,7 +55,7 @@
 	.ai-body-thinking .ProseMirror h3,
 	.ai-body-thinking .ProseMirror h4 {
 		animation: none;
-		color: var(--text-sub-600);
+		color: var(--text-sub-600) !important;
 		-webkit-text-fill-color: var(--text-sub-600);
 		background-image: none;
 	}

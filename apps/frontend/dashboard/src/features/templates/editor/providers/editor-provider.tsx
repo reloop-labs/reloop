@@ -447,6 +447,7 @@ export const EditorProvider = ({ children, roomId }: EditorProviderProps) => {
 			ydoc,
 			isSynced,
 			setCodeHtml,
+			setImportedEmailCss,
 			setSubject,
 			setFromEmail,
 			setReplyTo,
@@ -455,7 +456,6 @@ export const EditorProvider = ({ children, roomId }: EditorProviderProps) => {
 			resolveFromEmail,
 			resolveReplyTo,
 			resolvePreviewText,
-			setHtmlLocked,
 		],
 	);
 

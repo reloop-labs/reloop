@@ -13,6 +13,7 @@ import {
 	pythonKwargsToJsonMacro,
 	REPO_ROOT,
 	SERVICE_DIRS,
+	snakeToPascal,
 	splitTopLevel,
 	upsertSample,
 } from "./lib/python-sample-utils";
@@ -47,7 +48,7 @@ function convertPythonToRust(python: string): string {
 	const apiKeysMatch = call.match(/^reloop\.api_keys\.(\w+)\(([\s\S]*)\)$/);
 	if (apiKeysMatch) {
 		const [, method, argsRaw] = apiKeysMatch;
-		const args = argsRaw?.trim();
+		const args = argsRaw!.trim();
 
 		if (method === "create") {
 			const fields = parseKwargs(args)

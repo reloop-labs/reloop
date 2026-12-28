@@ -45,7 +45,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		setMobileNavOpen(false);
-	}, [setMobileNavOpen]);
+	}, [pathname, setMobileNavOpen]);
 
 	if (isTemplateEditor) {
 		return (

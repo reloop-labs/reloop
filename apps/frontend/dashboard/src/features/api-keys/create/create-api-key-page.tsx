@@ -261,6 +261,7 @@ async fn main() -> Result<(), Box<dyn std.error::Error>> {
     ).await?;
     Ok(())
 }`;
+			case "curl":
 			default:
 				return `curl -X POST https://api.reloop.sh/v1/emails \\
   -H "Authorization: Bearer ${activeKeyValue}" \\

@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "../packages/db/src/client.js";
 import { emailSend } from "../packages/db/src/schema/billing.js";
 import { emailLog } from "../packages/db/src/schema/email.js";
@@ -474,8 +474,8 @@ async function main() {
 	const emailLogBatch: Array<typeof emailLog.$inferInsert> = [];
 	const emailSendBatch: Array<typeof emailSend.$inferInsert> = [];
 
-	let _totalInboundGenerated = 0;
-	let _totalOutboundGenerated = 0;
+	let totalInboundGenerated = 0;
+	let totalOutboundGenerated = 0;
 
 	for (const p of plans) {
 		const subject = p.topic.subject;
@@ -557,7 +557,7 @@ async function main() {
 			date: t0,
 			createdAt: t0,
 		});
-		_totalInboundGenerated++;
+		totalInboundGenerated++;
 
 		threadMessageBatch.push({
 			id: `tmsg_${createId()}`,
@@ -629,7 +629,7 @@ async function main() {
 				messageAt: t1,
 				createdAt: t1,
 			});
-			_totalOutboundGenerated++;
+			totalOutboundGenerated++;
 		}
 
 		// 5. Message 3 (optional): Inbound customer follow-up / resolution
@@ -656,7 +656,7 @@ async function main() {
 				date: t2,
 				createdAt: t2,
 			});
-			_totalInboundGenerated++;
+			totalInboundGenerated++;
 
 			threadMessageBatch.push({
 				id: `tmsg_${createId()}`,
@@ -687,7 +687,7 @@ async function main() {
 	async function insertInChunks<T extends Record<string, any>>(
 		table: any,
 		items: T[],
-		chunkSize,
+		chunkSize = 250,
 		label: string,
 	) {
 		console.log(`⏳ Inserting ${items.length} records into ${label}...`);

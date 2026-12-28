@@ -591,10 +591,10 @@ function TextSection({
 			)
 		: linkColor;
 
-	const _filledLinkBackground = cssPaintedBackgroundValue(linkCss);
-	const _showLinkFill = isLinkActive && cssHasPaintedBackground(linkCss);
+	const filledLinkBackground = cssPaintedBackgroundValue(linkCss);
+	const showLinkFill = isLinkActive && cssHasPaintedBackground(linkCss);
 
-	const _setLinkBackground = (color: string) => {
+	const setLinkBackground = (color: string) => {
 		if (!editor) return;
 		const next = setInlineCssDeclaration(linkCss, "backgroundColor", color);
 		editor

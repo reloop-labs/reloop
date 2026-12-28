@@ -16,7 +16,7 @@ export function useSidebarHoverBox(
 	currentEl: HTMLElement | undefined,
 	containerEl: HTMLElement | null,
 	/** Extra deps that change layout (e.g. isCollapsed). */
-	_layoutKey?: string | number | boolean,
+	layoutKey?: string | number | boolean,
 ): HoverBox | null {
 	const [box, setBox] = useState<HoverBox | null>(null);
 
@@ -73,7 +73,7 @@ export function useSidebarHoverBox(
 			containerEl.removeEventListener("scroll", onScroll);
 			scrollParent?.removeEventListener("scroll", onScroll);
 		};
-	}, [currentEl, containerEl]);
+	}, [currentEl, containerEl, layoutKey]);
 
 	return box;
 }

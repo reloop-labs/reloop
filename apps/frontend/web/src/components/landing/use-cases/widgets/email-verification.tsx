@@ -79,7 +79,6 @@ export default function EmailVerificationWidget() {
 									</p>
 								)}
 								<button
-									type="button"
 									onClick={sendCode}
 									className="w-full cursor-pointer rounded-lg bg-violet-600 py-1.5 font-semibold text-white text-xs transition-colors hover:bg-violet-500"
 								>
@@ -118,7 +117,6 @@ export default function EmailVerificationWidget() {
 									</p>
 								)}
 								<button
-									type="button"
 									onClick={() => setStep("request")}
 									className="cursor-pointer font-mono text-[9px] text-text-sub-600 transition-colors hover:text-text-sub-600 dark:text-white/40 dark:hover:text-white/60"
 								>
@@ -142,7 +140,6 @@ export default function EmailVerificationWidget() {
 								</p>
 							</div>
 							<button
-								type="button"
 								onClick={() => {
 									setStep("request");
 									setOtp("");

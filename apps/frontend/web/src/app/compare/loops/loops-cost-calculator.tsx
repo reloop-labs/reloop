@@ -44,10 +44,9 @@ export function LoopsCostCalculator() {
 					</div>
 
 					<div className="space-y-3 rounded-2xl border border-stroke-soft-200/80 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/[0.03]">
-						{/* Caption for the tier selector: not a form label, so no <label> element. */}
-						<span className="block font-medium text-[14px] text-text-strong-950 dark:text-white">
+						<label className="block font-medium text-[14px] text-text-strong-950 dark:text-white">
 							Select your contact list size
-						</span>
+						</label>
 						<div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
 							{CONTACT_TIERS.map((tier, idx) => (
 								<button

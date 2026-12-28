@@ -3,7 +3,6 @@ import { JsonLd } from "@reloop/web/components/json-ld";
 import { BlogCta } from "@reloop/web/components/landing/blog/blog-cta";
 import { createPageMetadata } from "@reloop/web/lib/metadata";
 import { getSiteUrl } from "@reloop/web/lib/site";
-import { SimilarTools } from "../components/similar-tools";
 import { ApiSection } from "./api-section";
 import { CheckerPanel } from "./checker-panel";
 import {
@@ -21,6 +20,7 @@ import {
 } from "./content";
 import { FaqGrid } from "./faq-grid";
 import { Band, SectionIntro } from "./grid";
+import { SimilarTools } from "../components/similar-tools";
 
 export const instant = false;
 

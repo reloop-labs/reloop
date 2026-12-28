@@ -12,6 +12,7 @@ import {
 	useTransform,
 } from "framer-motion";
 import { Check, ChevronsRight, X } from "lucide-react";
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 

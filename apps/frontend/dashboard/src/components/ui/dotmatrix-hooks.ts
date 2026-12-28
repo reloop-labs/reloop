@@ -63,7 +63,7 @@ export function useDotMatrixPhases({
 		hoverGen.current += 1;
 		clearTimers();
 		return clearTimers;
-	}, [clearTimers]);
+	}, [autoRun, hoverAnimated, clearTimers]);
 
 	const onMouseEnter = useCallback(() => {
 		if (!hoverAnimated || autoRun) {

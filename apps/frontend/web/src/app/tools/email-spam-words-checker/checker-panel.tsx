@@ -14,6 +14,7 @@ import {
 	motion,
 	useReducedMotion,
 } from "framer-motion";
+import Link from "next/link";
 import type React from "react";
 import {
 	type FormEvent,
@@ -23,7 +24,9 @@ import {
 	useState,
 } from "react";
 import {
+	CATEGORY_META,
 	type DetectedTrigger,
+	INITIAL_EMPTY_RESPONSE,
 	runSpamCheck,
 	type SpamCheckResponse,
 	type TriggerCategory,
@@ -103,7 +106,7 @@ function getSafeSuggestion(word: string, category: TriggerCategory): string {
 	}
 }
 
-function _MorphSlot({
+function MorphSlot({
 	activeKey,
 	reduceMotion,
 	children,
@@ -258,7 +261,7 @@ export function CheckerPanel() {
 		if (!textarea) return;
 		textarea.style.height = "auto";
 		textarea.style.height = `${Math.max(88, textarea.scrollHeight)}px`;
-	}, []);
+	}, [body, analysis]);
 
 	const handleScan = async (e?: FormEvent) => {
 		if (e) e.preventDefault();

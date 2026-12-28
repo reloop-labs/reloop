@@ -213,7 +213,7 @@ export const ReplyComposer = forwardRef<HTMLDivElement, ReplyComposerProps>(
 			}
 			// Only re-seed when the reply target / mode changes from the parent.
 			// eslint-disable-next-line react-hooks/exhaustive-deps -- intentional seed
-		}, [mode, defaultReplyAllCc, defaultTo]);
+		}, [bareTo, mode, replyAllCc.join("|")]);
 
 		const applyMode = (next: ReplyMode) => {
 			onModeChange?.(next);

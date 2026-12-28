@@ -3,8 +3,12 @@
 	"version": "1.0.0",
 	"description": "Service for managing subscriptions, usage credits, and invoicing for the Reloop platform.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": ["application/json"],
-	"defaultOutputModes": ["application/json"],
+	"defaultInputModes": [
+		"application/json"
+	],
+	"defaultOutputModes": [
+		"application/json"
+	],
 	"supportsStreaming": true,
 	"skills": [
 		{
@@ -13,7 +17,9 @@
 			"description": "Check the health of the credits service.",
 			"method": "GET",
 			"path": "/api/credits/health",
-			"tags": ["monitoring"],
+			"tags": [
+				"monitoring"
+			],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {
@@ -32,7 +38,9 @@
 			"description": "Get real-time usage statistics and credit status.",
 			"method": "GET",
 			"path": "/api/credits/v1/usage",
-			"tags": ["usage"],
+			"tags": [
+				"usage"
+			],
 			"inputSchema": {},
 			"outputSchema": {
 				"plan": {
@@ -51,7 +59,9 @@
 	],
 	"usage_guidelines": "1. Usage data is updated in near real-time via NATS events.\n2. Credits are deducted based on email recipients sent.\n3. Subscriptions default to a Free plan upon organization creation.",
 	"authentication": {
-		"schemes": ["cookie"],
+		"schemes": [
+			"cookie"
+		],
 		"headerName": "Cookie",
 		"notes": "Requires an active session via better-auth."
 	},

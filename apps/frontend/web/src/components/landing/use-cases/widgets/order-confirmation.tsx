@@ -84,7 +84,6 @@ export default function OrderConfirmationWidget() {
 										</div>
 										<div className="flex items-center gap-2">
 											<button
-												type="button"
 												onClick={() => updateQty(item.id, -1)}
 												className="flex h-5 w-5 cursor-pointer items-center justify-center rounded bg-stroke-soft-200 font-bold text-text-strong-950 text-xs hover:bg-stroke-sub-300 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
 											>
@@ -94,7 +93,6 @@ export default function OrderConfirmationWidget() {
 												{item.quantity}
 											</span>
 											<button
-												type="button"
 												onClick={() => updateQty(item.id, 1)}
 												className="flex h-5 w-5 cursor-pointer items-center justify-center rounded bg-stroke-soft-200 font-bold text-text-strong-950 text-xs hover:bg-stroke-sub-300 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
 											>
@@ -128,7 +126,6 @@ export default function OrderConfirmationWidget() {
 						</div>
 
 						<button
-							type="button"
 							onClick={() => setCheckoutDone(true)}
 							disabled={subtotal === 0}
 							className={`w-full cursor-pointer rounded-lg py-2 font-semibold text-xs transition-all ${

@@ -3,6 +3,7 @@
 import { cn } from "@reloop/ui/cn";
 import { Icon } from "@reloop/ui/icon";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SdkCodeBlock } from "../../../sdk/components/sdk-code-block";
 
@@ -69,7 +70,7 @@ export function DomainPreviewSection() {
 		return () => clearInterval(interval);
 	}, []);
 
-	const _activeRecord = RECORD_CYCLES[recordIndex];
+	const activeRecord = RECORD_CYCLES[recordIndex];
 
 	return (
 		<section className="w-full border-stroke-soft-200 border-t bg-bg-white-0 dark:border-white/10 dark:bg-black">
@@ -173,10 +174,16 @@ export function DomainPreviewSection() {
 							{RECORD_CYCLES.map((record, index) => {
 								const isActive = index === recordIndex;
 								return (
-									<button
-										type="button"
+									<div
 										key={record.type}
 										onClick={() => setRecordIndex(index)}
+										onKeyDown={(e) => {
+											if (e.key === "Enter" || e.key === " ") {
+												setRecordIndex(index);
+											}
+										}}
+										tabIndex={0}
+										role="button"
 										className={cn(
 											"cursor-pointer rounded-xl border p-4 text-left transition-all duration-200",
 											isActive
@@ -207,7 +214,7 @@ export function DomainPreviewSection() {
 										<p className="mt-2 text-[12.5px] text-text-sub-600 dark:text-white/60">
 											{record.description}
 										</p>
-									</button>
+									</div>
 								);
 							})}
 						</div>

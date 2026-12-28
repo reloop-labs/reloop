@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { parseAsInteger, useQueryState } from "nuqs";
 import {
 	type ReactNode,
 	useCallback,
@@ -181,7 +182,7 @@ function useReceivedActionsMenu(
 			}
 			handlers.onOpenChange(next, log.id);
 		},
-		[log.id, handlers.onOpenChange, handlers],
+		[log.id, handlers.onOpenChange],
 	);
 
 	const dismissMenu = useCallback(() => {

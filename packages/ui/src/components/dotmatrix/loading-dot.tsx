@@ -33,7 +33,8 @@ export function LoadingDot({
 	}, []);
 
 	return (
-		<output
+		<span
+			role="status"
 			aria-label={label}
 			className={cn(
 				"inline-flex shrink-0 items-center justify-center text-current",
@@ -47,7 +48,7 @@ export function LoadingDot({
 				speed={1.35}
 				color={color}
 			/>
-		</output>
+		</span>
 	);
 }
 

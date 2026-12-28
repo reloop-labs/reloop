@@ -67,7 +67,7 @@ const getAppropriateSenderName = (
 	userEmail?: string | null,
 	explicitName?: string,
 ) => {
-	if (explicitName?.trim()) {
+	if (explicitName && explicitName.trim()) {
 		return explicitName.trim();
 	}
 

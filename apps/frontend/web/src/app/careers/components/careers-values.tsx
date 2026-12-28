@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 function renderDiagram01() {
 	return (
 		<div className="flex shrink-0 items-center justify-center">

@@ -4,6 +4,7 @@ import { cn } from "@reloop/ui/cn";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
 import { Logo } from "@reloop/ui/logo";
+import * as Switch from "@reloop/ui/switch";
 import { SdkCodeBlock } from "@reloop/web/app/sdk/components/sdk-code-block";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -474,7 +475,7 @@ function AiPromptBar({
 		if (!el) return;
 		el.style.height = "auto";
 		el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
-	}, [inputRef]);
+	}, [value, inputRef]);
 
 	return (
 		<div className="flex items-end gap-2 rounded-xl border border-stroke-soft-200 bg-bg-white-0 p-1.5 pl-3 dark:border-white/10 dark:bg-black">
@@ -1288,7 +1289,7 @@ function VersionHistoryView() {
 			cancelled = true;
 			for (const timer of timers) window.clearTimeout(timer);
 		};
-	}, [shouldReduceMotion, isUserInteracting, restore]);
+	}, [shouldReduceMotion, isUserInteracting]);
 
 	return (
 		<div

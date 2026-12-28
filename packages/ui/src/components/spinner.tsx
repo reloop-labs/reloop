@@ -1,3 +1,4 @@
+import React from "react";
 import { LoadingDot } from "./dotmatrix/loading-dot";
 
 const Spinner = ({

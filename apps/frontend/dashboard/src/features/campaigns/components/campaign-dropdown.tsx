@@ -97,7 +97,7 @@ function useCampaignActionsMenu(
 			if (!next) setHoverIdx(undefined);
 			handlers.onOpenChange(next, campaign.id);
 		},
-		[campaign.id, handlers.onOpenChange, handlers],
+		[campaign.id, handlers.onOpenChange],
 	);
 
 	const dismissMenu = useCallback(() => {

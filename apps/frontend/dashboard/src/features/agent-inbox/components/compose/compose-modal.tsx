@@ -61,6 +61,7 @@ import {
 } from "./compose-body-editor";
 import { showEmailSentToast } from "./email-sent-toast";
 import { ScheduleSendPicker } from "./schedule-send-picker";
+import { showUndoSendToast } from "./undo-send-toast";
 
 const actionKbdOnNeutralClassName = cn(
 	actionKbdOnSolidClassName,

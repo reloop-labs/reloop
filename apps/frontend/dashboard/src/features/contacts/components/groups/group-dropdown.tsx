@@ -87,7 +87,7 @@ function useGroupActionsMenu(group: Group, handlers: GroupActionsHandlers) {
 			}
 			handlers.onOpenChange?.(next);
 		},
-		[handlers.onOpenChange, handlers],
+		[handlers.onOpenChange],
 	);
 
 	const dismissMenu = useCallback(() => {

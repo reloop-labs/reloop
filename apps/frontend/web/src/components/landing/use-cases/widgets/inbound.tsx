@@ -1,12 +1,9 @@
 "use client";
 
 import { Icon } from "@reloop/ui/icon";
-import { useId, useState } from "react";
+import { useState } from "react";
 
 export default function InboundWidget() {
-	const senderFieldId = useId();
-	const subjectFieldId = useId();
-	const bodyFieldId = useId();
 	const [sender, setSender] = useState("john.doe@company.com");
 	const [subject, setSubject] = useState("Bug report: checkout page crashing");
 	const [body, setBody] = useState(
@@ -78,14 +75,10 @@ export default function InboundWidget() {
 
 					<div className="flex flex-col gap-2.5">
 						<div>
-							<label
-								htmlFor={senderFieldId}
-								className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40"
-							>
+							<label className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
 								FROM SENDER
 							</label>
 							<input
-								id={senderFieldId}
 								type="text"
 								value={sender}
 								onChange={(e) => setSender(e.target.value)}
@@ -94,14 +87,10 @@ export default function InboundWidget() {
 						</div>
 
 						<div>
-							<label
-								htmlFor={subjectFieldId}
-								className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40"
-							>
+							<label className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
 								SUBJECT LINE
 							</label>
 							<input
-								id={subjectFieldId}
 								type="text"
 								value={subject}
 								onChange={(e) => setSubject(e.target.value)}
@@ -110,14 +99,10 @@ export default function InboundWidget() {
 						</div>
 
 						<div>
-							<label
-								htmlFor={bodyFieldId}
-								className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40"
-							>
+							<label className="mb-1 block font-mono text-[10px] text-text-sub-600 dark:text-white/40">
 								MESSAGE BODY
 							</label>
 							<textarea
-								id={bodyFieldId}
 								value={body}
 								onChange={(e) => setBody(e.target.value)}
 								rows={3}
@@ -127,7 +112,6 @@ export default function InboundWidget() {
 
 						{/* Attachment simulator */}
 						<button
-							type="button"
 							onClick={() => setHasAttachment(!hasAttachment)}
 							className={`flex cursor-pointer items-center justify-between rounded-lg border p-2 text-left transition-all ${
 								hasAttachment

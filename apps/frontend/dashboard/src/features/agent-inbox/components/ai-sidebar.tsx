@@ -2,7 +2,7 @@
 
 import { cn } from "@reloop/ui/cn";
 import { Icon } from "@reloop/ui/icon";
-import { Plus, Send, Sparkles } from "lucide-react";
+import { ChevronDown, Paperclip, Plus, Send, Sparkles } from "lucide-react";
 import {
 	type FormEvent,
 	useCallback,

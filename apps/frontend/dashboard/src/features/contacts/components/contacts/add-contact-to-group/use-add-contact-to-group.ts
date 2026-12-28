@@ -98,7 +98,6 @@ export const useAddContactToGroup = (
 		groupQuery.isFetchingNextPage,
 		groupQuery.isPending,
 		groupQuery.fetchNextPage,
-		groupQuery,
 	]);
 
 	const fetchedContacts = useMemo(() => {
@@ -240,7 +239,6 @@ export const useAddContactToGroup = (
 		contactsQuery.hasNextPage,
 		contactsQuery.isFetchingNextPage,
 		contactsQuery.fetchNextPage,
-		contactsQuery,
 	]);
 
 	return {

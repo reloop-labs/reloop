@@ -26,9 +26,16 @@
 					"ip6:2001:db8::/32",
 					"-all"
 				],
-				"includes": ["_spf.google.com", "sendgrid.net"],
-				"ip4": ["192.0.2.0/24"],
-				"ip6": ["2001:db8::/32"],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
 				"warnings": []
 			},
 			"dkim": {
@@ -62,8 +69,13 @@
 				"policy": "reject",
 				"subdomainPolicy": "none",
 				"percentage": 100,
-				"rua": ["mailto:a@strong.example", "mailto:b@strong.example"],
-				"ruf": ["mailto:f@strong.example"],
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
 				"dkimAlignment": "strict (s)",
 				"spfAlignment": "relaxed (r)",
 				"warnings": []
@@ -179,9 +191,16 @@
 					"ip6:2001:db8::/32",
 					"-all"
 				],
-				"includes": ["_spf.google.com", "sendgrid.net"],
-				"ip4": ["192.0.2.0/24"],
-				"ip6": ["2001:db8::/32"],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
 				"warnings": []
 			},
 			"dkim": {
@@ -215,8 +234,13 @@
 				"policy": "reject",
 				"subdomainPolicy": "none",
 				"percentage": 100,
-				"rua": ["mailto:a@strong.example", "mailto:b@strong.example"],
-				"ruf": ["mailto:f@strong.example"],
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
 				"dkimAlignment": "strict (s)",
 				"spfAlignment": "relaxed (r)",
 				"warnings": []
@@ -325,7 +349,13 @@
 				"rawRecord": "v=spf1 a mx ptr all +all",
 				"qualifier": "+all",
 				"lookupCount": 4,
-				"mechanisms": ["a", "mx", "ptr", "all", "+all"],
+				"mechanisms": [
+					"a",
+					"mx",
+					"ptr",
+					"all",
+					"+all"
+				],
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
@@ -381,7 +411,9 @@
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "pass",
@@ -586,7 +618,9 @@
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
-				"warnings": ["Failed to query root domain TXT records."]
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
 			},
 			"dkim": {
 				"status": "info",
@@ -625,14 +659,18 @@
 				"ruf": [],
 				"dkimAlignment": null,
 				"spfAlignment": null,
-				"warnings": ["No DMARC record found at _dmarc.timeout.example"]
+				"warnings": [
+					"No DMARC record found at _dmarc.timeout.example"
+				]
 			},
 			"mx": {
 				"status": "fail",
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -713,7 +751,9 @@
 					"spf.nested.example",
 					"spf.protection.outlook.com"
 				],
-				"ip4": ["203.0.113.10"],
+				"ip4": [
+					"203.0.113.10"
+				],
 				"ip6": [],
 				"warnings": []
 			},
@@ -750,11 +790,15 @@
 				"policy": "quarantine",
 				"subdomainPolicy": null,
 				"percentage": 50,
-				"rua": ["mailto:d@nested.example"],
+				"rua": [
+					"mailto:d@nested.example"
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
-				"warnings": ["DMARC policy applies to only 50% of outbound messages."]
+				"warnings": [
+					"DMARC policy applies to only 50% of outbound messages."
+				]
 			},
 			"mx": {
 				"status": "pass",
@@ -894,7 +938,9 @@
 					"postmark",
 					"ses"
 				],
-				"warnings": ["DKIM record is missing the public key ('p=') tag."]
+				"warnings": [
+					"DKIM record is missing the public key ('p=') tag."
+				]
 			},
 			"dmarc": {
 				"status": "pass",
@@ -992,8 +1038,13 @@
 				"rawRecord": "v=spf1 include:reloop.sh ~all",
 				"qualifier": "~all",
 				"lookupCount": 1,
-				"mechanisms": ["include:reloop.sh", "~all"],
-				"includes": ["reloop.sh"],
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
 				"ip4": [],
 				"ip6": [],
 				"warnings": []
@@ -1031,11 +1082,15 @@
 				"policy": "",
 				"subdomainPolicy": null,
 				"percentage": 100,
-				"rua": [""],
+				"rua": [
+					""
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
-				"warnings": ["DMARC record is missing mandatory policy tag ('p=')."]
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
 			},
 			"mx": {
 				"status": "pass",
@@ -1123,8 +1178,13 @@
 				"rawRecord": "v=spf1 include:reloop.sh ~all",
 				"qualifier": "~all",
 				"lookupCount": 1,
-				"mechanisms": ["include:reloop.sh", "~all"],
-				"includes": ["reloop.sh"],
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
 				"ip4": [],
 				"ip6": [],
 				"warnings": []
@@ -1137,7 +1197,9 @@
 				"publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0YAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
 				"keyLength": 2048,
 				"algorithm": "rsa",
-				"testedSelectors": ["custom"],
+				"testedSelectors": [
+					"custom"
+				],
 				"warnings": []
 			},
 			"dmarc": {
@@ -1147,11 +1209,15 @@
 				"policy": "",
 				"subdomainPolicy": null,
 				"percentage": 100,
-				"rua": [""],
+				"rua": [
+					""
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
-				"warnings": ["DMARC record is missing mandatory policy tag ('p=')."]
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
 			},
 			"mx": {
 				"status": "pass",
@@ -1239,8 +1305,13 @@
 				"rawRecord": "v=spf1 include:reloop.sh ~all",
 				"qualifier": "~all",
 				"lookupCount": 1,
-				"mechanisms": ["include:reloop.sh", "~all"],
-				"includes": ["reloop.sh"],
+				"mechanisms": [
+					"include:reloop.sh",
+					"~all"
+				],
+				"includes": [
+					"reloop.sh"
+				],
 				"ip4": [],
 				"ip6": [],
 				"warnings": []
@@ -1253,7 +1324,9 @@
 				"publicKey": null,
 				"keyLength": null,
 				"algorithm": null,
-				"testedSelectors": ["missing"],
+				"testedSelectors": [
+					"missing"
+				],
 				"warnings": [
 					"No DKIM public key found for selector 'missing' at missing._domainkey.odd.example"
 				]
@@ -1265,11 +1338,15 @@
 				"policy": "",
 				"subdomainPolicy": null,
 				"percentage": 100,
-				"rua": [""],
+				"rua": [
+					""
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
-				"warnings": ["DMARC record is missing mandatory policy tag ('p=')."]
+				"warnings": [
+					"DMARC record is missing mandatory policy tag ('p=')."
+				]
 			},
 			"mx": {
 				"status": "pass",
@@ -1359,7 +1436,9 @@
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
-				"warnings": ["No SPF TXT record published for this domain."]
+				"warnings": [
+					"No SPF TXT record published for this domain."
+				]
 			},
 			"dkim": {
 				"status": "pass",
@@ -1406,7 +1485,9 @@
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -1475,8 +1556,13 @@
 				"rawRecord": "v=spf1 include:amazonses.com ~all",
 				"qualifier": "~all",
 				"lookupCount": 1,
-				"mechanisms": ["include:amazonses.com", "~all"],
-				"includes": ["amazonses.com"],
+				"mechanisms": [
+					"include:amazonses.com",
+					"~all"
+				],
+				"includes": [
+					"amazonses.com"
+				],
 				"ip4": [],
 				"ip6": [],
 				"warnings": []
@@ -1512,7 +1598,9 @@
 				"policy": "reject",
 				"subdomainPolicy": null,
 				"percentage": 100,
-				"rua": ["mailto:x@sendonly.example"],
+				"rua": [
+					"mailto:x@sendonly.example"
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
@@ -1523,7 +1611,9 @@
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -1600,8 +1690,13 @@
 					"-all"
 				],
 				"includes": [],
-				"ip4": ["203.0.113.10", "203.0.113.11"],
-				"ip6": ["2001:db8::1"],
+				"ip4": [
+					"203.0.113.10",
+					"203.0.113.11"
+				],
+				"ip6": [
+					"2001:db8::1"
+				],
 				"warnings": []
 			},
 			"dkim": {
@@ -1637,7 +1732,9 @@
 				"policy": "reject",
 				"subdomainPolicy": "reject",
 				"percentage": 100,
-				"rua": ["mailto:r@ips.example"],
+				"rua": [
+					"mailto:r@ips.example"
+				],
 				"ruf": [],
 				"dkimAlignment": "relaxed (r)",
 				"spfAlignment": "relaxed (r)",
@@ -1753,7 +1850,9 @@
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
-				"warnings": ["Failed to query root domain TXT records."]
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
 			},
 			"dkim": {
 				"status": "info",
@@ -1792,14 +1891,18 @@
 				"ruf": [],
 				"dkimAlignment": null,
 				"spfAlignment": null,
-				"warnings": ["No DMARC record found at _dmarc.user@strong.example"]
+				"warnings": [
+					"No DMARC record found at _dmarc.user@strong.example"
+				]
 			},
 			"mx": {
 				"status": "fail",
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -1870,7 +1973,9 @@
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
-				"warnings": ["Failed to query root domain TXT records."]
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
 			},
 			"dkim": {
 				"status": "info",
@@ -1909,14 +2014,18 @@
 				"ruf": [],
 				"dkimAlignment": null,
 				"spfAlignment": null,
-				"warnings": ["No DMARC record found at _dmarc.0x7f.1"]
+				"warnings": [
+					"No DMARC record found at _dmarc.0x7f.1"
+				]
 			},
 			"mx": {
 				"status": "fail",
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -1991,9 +2100,16 @@
 					"ip6:2001:db8::/32",
 					"-all"
 				],
-				"includes": ["_spf.google.com", "sendgrid.net"],
-				"ip4": ["192.0.2.0/24"],
-				"ip6": ["2001:db8::/32"],
+				"includes": [
+					"_spf.google.com",
+					"sendgrid.net"
+				],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
 				"warnings": []
 			},
 			"dkim": {
@@ -2027,8 +2143,13 @@
 				"policy": "reject",
 				"subdomainPolicy": "none",
 				"percentage": 100,
-				"rua": ["mailto:a@strong.example", "mailto:b@strong.example"],
-				"ruf": ["mailto:f@strong.example"],
+				"rua": [
+					"mailto:a@strong.example",
+					"mailto:b@strong.example"
+				],
+				"ruf": [
+					"mailto:f@strong.example"
+				],
 				"dkimAlignment": "strict (s)",
 				"spfAlignment": "relaxed (r)",
 				"warnings": []
@@ -2141,7 +2262,9 @@
 				"includes": [],
 				"ip4": [],
 				"ip6": [],
-				"warnings": ["Failed to query root domain TXT records."]
+				"warnings": [
+					"Failed to query root domain TXT records."
+				]
 			},
 			"dkim": {
 				"status": "info",
@@ -2180,14 +2303,18 @@
 				"ruf": [],
 				"dkimAlignment": null,
 				"spfAlignment": null,
-				"warnings": ["No DMARC record found at _dmarc.strong.example."]
+				"warnings": [
+					"No DMARC record found at _dmarc.strong.example."
+				]
 			},
 			"mx": {
 				"status": "fail",
 				"published": false,
 				"provider": null,
 				"records": [],
-				"warnings": ["MX lookup returned no records or timed out."]
+				"warnings": [
+					"MX lookup returned no records or timed out."
+				]
 			},
 			"bimi": {
 				"status": "info",
@@ -3143,8 +3270,12 @@
 				}
 			],
 			"unnamed": {
-				"ip4": ["192.0.2.0/24"],
-				"ip6": ["2001:db8::/32"],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
 				"includes": []
 			},
 			"spf": {
@@ -3291,7 +3422,9 @@
 			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
 			"inbox": {
 				"provider": "Microsoft 365 / Outlook",
-				"exchanges": ["nested-example.mail.protection.outlook.com"]
+				"exchanges": [
+					"nested-example.mail.protection.outlook.com"
+				]
 			},
 			"senders": [
 				{
@@ -3356,9 +3489,13 @@
 				}
 			],
 			"unnamed": {
-				"ip4": ["203.0.113.10"],
+				"ip4": [
+					"203.0.113.10"
+				],
 				"ip6": [],
-				"includes": ["unknown.vendor.example"]
+				"includes": [
+					"unknown.vendor.example"
+				]
 			},
 			"spf": {
 				"published": true,
@@ -3390,7 +3527,9 @@
 			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
 			"inbox": {
 				"provider": "Zoho Mail",
-				"exchanges": ["mx.zoho.eu"]
+				"exchanges": [
+					"mx.zoho.eu"
+				]
 			},
 			"senders": [
 				{
@@ -3573,7 +3712,10 @@
 			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
 			"inbox": {
 				"provider": "Reloop Inbound",
-				"exchanges": ["mx1.reloop.sh", "MX2.Reloop.SH"]
+				"exchanges": [
+					"mx1.reloop.sh",
+					"MX2.Reloop.SH"
+				]
 			},
 			"senders": [
 				{
@@ -3734,12 +3876,19 @@
 			"disclaimer": "This is who DNS authorizes, not who sent mail last week. DNS is a permission list, not a volume log.",
 			"inbox": {
 				"provider": null,
-				"exchanges": ["mail.ips.example"]
+				"exchanges": [
+					"mail.ips.example"
+				]
 			},
 			"senders": [],
 			"unnamed": {
-				"ip4": ["203.0.113.10", "203.0.113.11"],
-				"ip6": ["2001:db8::1"],
+				"ip4": [
+					"203.0.113.10",
+					"203.0.113.11"
+				],
+				"ip6": [
+					"2001:db8::1"
+				],
 				"includes": []
 			},
 			"spf": {
@@ -3848,8 +3997,12 @@
 				}
 			],
 			"unnamed": {
-				"ip4": ["192.0.2.0/24"],
-				"ip6": ["2001:db8::/32"],
+				"ip4": [
+					"192.0.2.0/24"
+				],
+				"ip6": [
+					"2001:db8::/32"
+				],
 				"includes": []
 			},
 			"spf": {

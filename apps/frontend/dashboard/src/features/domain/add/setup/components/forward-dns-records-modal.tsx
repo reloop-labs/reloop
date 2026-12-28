@@ -62,7 +62,7 @@ export const ForwardDNSRecordsModal = ({
 			setIsSending(false);
 			setIsSent(false);
 		}
-	}, [open, cancelHold]);
+	}, [open]);
 
 	const handleEmailChange = (val: string) => {
 		setEmail(val);

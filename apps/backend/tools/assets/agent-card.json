@@ -3,8 +3,12 @@
 	"version": "0.0.0",
 	"description": "Checks email addresses for disposable domains, role addresses and free consumer providers. Public, unauthenticated and stateless.",
 	"url": "https://reloop.sh",
-	"defaultInputModes": ["application/json"],
-	"defaultOutputModes": ["application/json"],
+	"defaultInputModes": [
+		"application/json"
+	],
+	"defaultOutputModes": [
+		"application/json"
+	],
 	"supportsStreaming": false,
 	"skills": [
 		{
@@ -13,7 +17,9 @@
 			"description": "Check the health of the tools service.",
 			"method": "GET",
 			"path": "/api/tools/health",
-			"tags": ["monitoring"],
+			"tags": [
+				"monitoring"
+			],
 			"inputSchema": {},
 			"outputSchema": {
 				"status": {
@@ -32,7 +38,9 @@
 			"description": "Report whether an email address or bare domain is disposable, a role address, or from a free consumer provider.",
 			"method": "POST",
 			"path": "/api/tools/v1/temp-email-checker",
-			"tags": ["tools"],
+			"tags": [
+				"tools"
+			],
 			"inputSchema": {
 				"email": {
 					"type": "string",
@@ -67,7 +75,10 @@
 					"type": "array"
 				}
 			},
-			"errorCodes": [400, 429],
+			"errorCodes": [
+				400,
+				429
+			],
 			"examples": [
 				{
 					"input": {
@@ -78,10 +89,16 @@
 						"domain": "temp-mail.org",
 						"verdict": "disposable",
 						"isDisposable": true,
-						"mxRecords": ["mx1.temp-mail.org", "mx2.temp-mail.org"],
+						"mxRecords": [
+							"mx1.temp-mail.org",
+							"mx2.temp-mail.org"
+						],
 						"confidence": 0.98,
 						"riskScore": 0.94,
-						"flags": ["DISPOSABLE_DOMAIN", "PUBLIC_INBOX_DETECTED"]
+						"flags": [
+							"DISPOSABLE_DOMAIN",
+							"PUBLIC_INBOX_DETECTED"
+						]
 					}
 				}
 			]
@@ -92,7 +109,9 @@
 			"description": "Look up default._bimi for a domain, validate the BIMI record and logo URL, and confirm DMARC is at enforcement.",
 			"method": "POST",
 			"path": "/api/tools/v1/bimi-check",
-			"tags": ["tools"],
+			"tags": [
+				"tools"
+			],
 			"inputSchema": {
 				"domain": {
 					"type": "string",
@@ -113,7 +132,10 @@
 					"type": "boolean"
 				}
 			},
-			"errorCodes": [400, 429],
+			"errorCodes": [
+				400,
+				429
+			],
 			"examples": [
 				{
 					"input": {

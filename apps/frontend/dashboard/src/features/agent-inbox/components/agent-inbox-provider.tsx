@@ -1536,7 +1536,7 @@ export const AgentInboxProvider = ({ children }: { children: ReactNode }) => {
 
 			return data;
 		},
-		[mailboxes, mutateMessages, mutateSentMessages],
+		[mailboxes, mutateMessages, mutateSentMessages, removeOptimisticOutbound],
 	);
 
 	const saveDraft = useCallback(

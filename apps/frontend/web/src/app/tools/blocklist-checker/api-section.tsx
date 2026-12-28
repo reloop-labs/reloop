@@ -398,7 +398,7 @@ export function ApiSection() {
 		hoveredTabIdx !== undefined && hoveredTabIdx !== activeTabIndex;
 	const hoverBrandColor =
 		isHoveringOther && hoveredTabIdx !== undefined
-			? `#${TOOL_LANGUAGES[hoveredTabIdx]?.icon.hex}`
+			? `#${TOOL_LANGUAGES[hoveredTabIdx]!.icon.hex}`
 			: undefined;
 
 	const active =
@@ -422,7 +422,7 @@ export function ApiSection() {
 	useEffect(() => {
 		setSelectedFrameworkSlug(null);
 		setHoveredFwEl(undefined);
-	}, []);
+	}, [activeSlug]);
 
 	const activeFramework = selectedFrameworkSlug
 		? (active.frameworks.find((fw) => fw.slug === selectedFrameworkSlug) ??
@@ -440,7 +440,7 @@ export function ApiSection() {
 			'[role="tab"][aria-selected="true"]',
 		);
 		setActiveFwEl(selected ?? undefined);
-	}, [fwContainerEl]);
+	}, [fwContainerEl, selectedFrameworkSlug, activeSlug]);
 
 	const isHoveringOtherFw = Boolean(
 		hoveredFwEl && activeFwEl && hoveredFwEl !== activeFwEl,
@@ -494,7 +494,7 @@ export function ApiSection() {
 			observer?.disconnect();
 			window.removeEventListener("resize", updatePosition);
 		};
-	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted]);
+	}, [activeTabIndex, hoveredTabIdx, isHoveringOther, mounted, activeSlug]);
 
 	return (
 		<div className="w-full">

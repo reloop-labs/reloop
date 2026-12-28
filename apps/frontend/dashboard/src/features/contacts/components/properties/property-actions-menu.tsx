@@ -86,7 +86,7 @@ function usePropertyActionsMenu(
 			if (!next) setHoverIdx(undefined);
 			handlers.onOpenChange?.(next);
 		},
-		[handlers.onOpenChange, handlers],
+		[handlers.onOpenChange],
 	);
 
 	const dismissMenu = useCallback(() => {

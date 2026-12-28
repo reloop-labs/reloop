@@ -76,7 +76,7 @@ export function SidebarItems({
 
 			return changed ? next : prev;
 		});
-	}, [pathWithoutSlug, navigation]);
+	}, [pathWithoutSlug]);
 
 	const { activeMainIndex, activeSubInfo } = getActiveMainNav(
 		pathWithoutSlug,

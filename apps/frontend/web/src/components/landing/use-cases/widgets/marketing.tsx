@@ -41,7 +41,6 @@ export default function MarketingWidget() {
 						{/* Toggles */}
 						<div className="flex flex-col gap-2">
 							<button
-								type="button"
 								onClick={() => setHasHero(!hasHero)}
 								className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-left transition-all ${
 									hasHero
@@ -63,7 +62,6 @@ export default function MarketingWidget() {
 							</button>
 
 							<button
-								type="button"
 								onClick={() => setHasPromo(!hasPromo)}
 								className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-left transition-all ${
 									hasPromo
@@ -87,7 +85,6 @@ export default function MarketingWidget() {
 							</button>
 
 							<button
-								type="button"
 								onClick={() => setHasCTA(!hasCTA)}
 								className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-left transition-all ${
 									hasCTA

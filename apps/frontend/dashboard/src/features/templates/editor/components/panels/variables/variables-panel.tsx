@@ -1,10 +1,11 @@
 import * as Badge from "@reloop/ui/badge";
 import * as Button from "@reloop/ui/button";
 import { Icon } from "@reloop/ui/icon";
+import * as Input from "@reloop/ui/input";
 import Spinner from "@reloop/ui/spinner";
 import { useCurrentEditor } from "@tiptap/react";
 import { useQueryState } from "nuqs";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAddVariableModal } from "#/features/templates/editor/hooks/use-add-variable-modal";
 import { useSWR } from "#/features/templates/editor/hooks/use-swr-compat";
@@ -31,7 +32,7 @@ interface MappedVariable {
 }
 
 /** Template editor panel listing detected variables, with edit and delete for each. */
-export function VariablesPanel(_props: PanelProps = {}) {
+export function VariablesPanel({}: PanelProps = {}) {
 	const templateId = useTemplateId();
 
 	/* fetch template so we can read the auto-extracted variables */
