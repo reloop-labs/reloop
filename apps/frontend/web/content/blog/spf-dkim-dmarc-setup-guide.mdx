@@ -81,6 +81,7 @@ dig TXT yourdomain.com +short | grep spf
 ```
 
 Alternatively, use the [MXToolbox SPF Lookup](https://mxtoolbox.com/spf.aspx) web tool. You should see a single TXT entry returned with your authorized `include:` directives.
+If you want to validate a draft SPF record locally before publishing (or inspect live `include`, `redirect`, and `all` rules), you can also use [QuorumProof SPF Record Checker](https://quorumproof.com/tools/spf-checker/).
 
 ## Step 2: DKIM (DomainKeys Identified Mail)
 
