@@ -1,7 +1,10 @@
 "use client";
 
 import { PreferenceShell } from "@reloop/links/components/preference-shell";
-import type { ChannelData } from "@reloop/links/lib/preferences-data";
+import type {
+	ChannelData,
+	PreferencesData,
+} from "@reloop/links/lib/preferences-data";
 import { cn } from "@reloop/ui/cn";
 import * as FancyButton from "@reloop/ui/fancy-button";
 import { Icon } from "@reloop/ui/icon";
@@ -15,9 +18,7 @@ interface Props {
 		firstName: string | null;
 		lastName: string | null;
 	};
-	organization: {
-		name: string;
-	};
+	organization: PreferencesData["organization"];
 	channels: ChannelData[];
 }
 
@@ -181,7 +182,7 @@ export function PreferencesContent({
 	}, [token, unsubscribeAllState, channels]);
 
 	return (
-		<PreferenceShell email={contact.email}>
+		<PreferenceShell email={contact.email} organization={organization}>
 			<div className="mb-8 text-center">
 				<h1 className="font-bold text-2xl text-white leading-tight tracking-tight">
 					Manage your preferences

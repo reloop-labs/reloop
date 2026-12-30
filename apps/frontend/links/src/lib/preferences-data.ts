@@ -21,6 +21,7 @@ export interface PreferencesData {
 	};
 	organization: {
 		name: string;
+		logo?: string | null;
 	};
 	channels: ChannelData[];
 }

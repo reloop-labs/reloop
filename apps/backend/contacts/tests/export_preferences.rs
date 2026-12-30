@@ -304,9 +304,24 @@ async fn preference_center_reads_and_updates() {
 		let data = json_body(&body);
 		assert_eq!(data["contact"]["email"], "b@example.test");
 		assert_eq!(data["organization"]["name"], "Rust export test");
+		assert_eq!(data["organization"]["logo"], Value::Null);
 		assert_eq!(data["channels"][0]["id"], f.channel.as_str());
 		assert_eq!(data["channels"][0]["status"], "none");
 		assert_eq!(data["channels"][0]["defaultSubscription"], "opt_in");
+
+		// The page shows the organization's own logo once it has one.
+		let logo = "https://cdn.example.test/uploads/logo.png";
+		f.exec(
+			"UPDATE organization SET logo = $2 WHERE id = $1",
+			&[&f.org, logo],
+		)
+		.await;
+		let request = f
+			.request("GET", &format!("/v1/preferences/data?token={token}"))
+			.body(Body::empty())
+			.unwrap();
+		let (_, _, body) = f.send(request).await;
+		assert_eq!(json_body(&body)["organization"]["logo"], logo);
 
 		// Expired tokens cannot read preferences.
 		let expired = f.preference_token(&f.contacts[1], 1);

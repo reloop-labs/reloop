@@ -37,14 +37,9 @@ pub struct ContactView {
 }
 
 #[derive(Debug, Serialize)]
-pub struct OrganizationView {
-	pub name: String,
-}
-
-#[derive(Debug, Serialize)]
 pub struct PreferencesData {
 	pub contact: ContactView,
-	pub organization: OrganizationView,
+	pub organization: db::OrganizationView,
 	pub channels: Vec<db::ChannelPreference>,
 }
 
@@ -81,8 +76,8 @@ async fn data(state: &AppState, token: &str) -> Result<PreferencesData, ApiError
 		.await
 		.map_err(database)?
 		.ok_or_else(contact_not_found)?;
-	let (name, channels) = tokio::try_join!(
-		db::organization_name(&state.db, org),
+	let (organization, channels) = tokio::try_join!(
+		db::organization(&state.db, org),
 		db::public_channels(&state.db, org, contact)
 	)
 	.map_err(database)?;
@@ -93,9 +88,10 @@ async fn data(state: &AppState, token: &str) -> Result<PreferencesData, ApiError
 			last_name: contact_row.last_name,
 			status: contact_row.status,
 		},
-		organization: OrganizationView {
-			name: name.unwrap_or_else(|| "Reloop".to_string()),
-		},
+		organization: organization.unwrap_or_else(|| db::OrganizationView {
+			name: "Reloop".to_string(),
+			logo: None,
+		}),
 		channels,
 	})
 }
