@@ -24,7 +24,12 @@ import {
 	type CommandAction,
 	useRegisterCommandActions,
 } from "@fe/console/components/shell/command-menu-context";
-import { adminGet } from "@fe/console/lib/admin-api";
+import {
+	adminDelete,
+	adminErrorMessage,
+	adminGet,
+	adminPut,
+} from "@fe/console/lib/admin-api";
 import { getAvatarGradient, getAvatarInitial } from "@fe/console/lib/avatar";
 import {
 	formatBytes,
@@ -74,60 +79,11 @@ type EmailItem = {
 type EmailsResponse = { items: EmailItem[]; total: number };
 
 /** An organization shown in its own tab and left out of "All emails". */
-type SplitOrg = { id: string; name: string };
+type EmailTab = { organizationId: string; organizationName: string };
+type EmailTabsResponse = { items: EmailTab[] };
 
 const ALL_TAB = "all";
-const SPLIT_ORGS_KEY = "reloop-console:emails:split-orgs";
-/** Matches the API's `excludeOrganizationId` limit. */
-const MAX_SPLIT_ORGS = 20;
-
-function readSplitOrgs(): SplitOrg[] {
-	try {
-		const parsed: unknown = JSON.parse(
-			localStorage.getItem(SPLIT_ORGS_KEY) ?? "[]",
-		);
-		if (!Array.isArray(parsed)) return [];
-		return parsed
-			.filter(
-				(o): o is SplitOrg =>
-					typeof o?.id === "string" && typeof o?.name === "string",
-			)
-			.slice(0, MAX_SPLIT_ORGS);
-	} catch {
-		return [];
-	}
-}
-
-function writeSplitOrgs(orgs: SplitOrg[]): void {
-	try {
-		localStorage.setItem(SPLIT_ORGS_KEY, JSON.stringify(orgs));
-	} catch {
-		// Storage blocked: the split lasts until reload.
-	}
-}
-
-/**
- * High-volume senders moved to their own tab, per browser. Read after mount
- * so SSR markup matches; `loaded` gates the first fetch so "All emails"
- * never flashes the hidden orgs' rows.
- */
-function useSplitOrgs(): {
-	orgs: SplitOrg[];
-	loaded: boolean;
-	setOrgs: (orgs: SplitOrg[]) => void;
-} {
-	const [orgs, setState] = useState<SplitOrg[]>([]);
-	const [loaded, setLoaded] = useState(false);
-	useEffect(() => {
-		setState(readSplitOrgs());
-		setLoaded(true);
-	}, []);
-	const setOrgs = useCallback((next: SplitOrg[]) => {
-		setState(next);
-		writeSplitOrgs(next);
-	}, []);
-	return { orgs, loaded, setOrgs };
-}
+const TABS_KEY = "/emails/tabs";
 
 const DEFAULT_LIMIT = 50;
 const PAGE_SIZES = [20, 50, 100];
@@ -369,22 +325,32 @@ export default function EmailsPage(): ReactElement {
 		"tab",
 		parseAsString.withDefault(ALL_TAB),
 	);
-	const splitOrgs = useSplitOrgs();
-	const activeOrg = splitOrgs.orgs.find((o) => o.id === tab) ?? null;
-	// An org tab shows only that org; "All emails" leaves the split orgs out
+	// Shared by every admin; the list waits for it so "All emails" never
+	// flashes the tabbed orgs' rows.
+	const {
+		data: tabsData,
+		error: tabsError,
+		mutate: mutateTabs,
+	} = useSWR<EmailTabsResponse>(TABS_KEY, () =>
+		adminGet<EmailTabsResponse>(TABS_KEY),
+	);
+	const emailTabs = tabsData?.items ?? [];
+	const tabsReady = Boolean(tabsData || tabsError);
+	const activeOrg = emailTabs.find((t) => t.organizationId === tab) ?? null;
+	// An org tab shows only that org; "All emails" leaves the tabbed orgs out
 	// unless the URL scopes it to one org.
-	const scopedOrgId = activeOrg ? activeOrg.id : organizationId;
+	const scopedOrgId = activeOrg ? activeOrg.organizationId : organizationId;
 	const excludeOrgIds =
 		activeOrg || organizationId
 			? ""
-			: splitOrgs.orgs.map((o) => o.id).join(",");
+			: emailTabs.map((t) => t.organizationId).join(",");
 
 	const safeLimit = limit > 0 ? limit : DEFAULT_LIMIT;
 	const offset = Math.max(0, (page - 1) * safeLimit);
 
 	const { data, error, isLoading, isValidating, mutate } =
 		useSWR<EmailsResponse>(
-			splitOrgs.loaded
+			tabsReady
 				? [
 						"/emails",
 						q,
@@ -466,29 +432,43 @@ export default function EmailsPage(): ReactElement {
 	);
 
 	const splitOrg = useCallback(
-		(email: EmailItem) => {
-			const { orgs, setOrgs } = splitOrgs;
-			if (orgs.some((o) => o.id === email.organizationId)) return;
-			if (orgs.length >= MAX_SPLIT_ORGS) {
-				toast.error(`At most ${MAX_SPLIT_ORGS} organizations can have a tab`);
+		async (email: EmailItem) => {
+			const name = email.organizationName || email.organizationId;
+			try {
+				await mutateTabs(
+					adminPut<EmailTabsResponse>(
+						`${TABS_KEY}/${encodeURIComponent(email.organizationId)}`,
+					),
+					{ revalidate: false },
+				);
+			} catch (err) {
+				toast.error(adminErrorMessage(err));
 				return;
 			}
-			const name = email.organizationName || email.organizationId;
-			setOrgs([...orgs, { id: email.organizationId, name }]);
 			if (organizationId === email.organizationId) void setOrganizationId(null);
 			void setPage(null);
-			toast.success(`${name} moved to its own tab`);
+			toast.success(`${name} moved to its own tab for all admins`);
 		},
-		[organizationId, setOrganizationId, setPage, splitOrgs],
+		[mutateTabs, organizationId, setOrganizationId, setPage],
 	);
 
 	const mergeOrg = useCallback(
-		(org: SplitOrg) => {
-			splitOrgs.setOrgs(splitOrgs.orgs.filter((o) => o.id !== org.id));
+		async (org: EmailTab) => {
+			try {
+				await mutateTabs(
+					adminDelete<EmailTabsResponse>(
+						`${TABS_KEY}/${encodeURIComponent(org.organizationId)}`,
+					),
+					{ revalidate: false },
+				);
+			} catch (err) {
+				toast.error(adminErrorMessage(err));
+				return;
+			}
 			selectTab(ALL_TAB);
-			toast.success(`${org.name} is back in All emails`);
+			toast.success(`${org.organizationName} is back in All emails`);
 		},
-		[selectTab, splitOrgs],
+		[mutateTabs, selectTab],
 	);
 
 	const filterBy = useCallback(
@@ -551,7 +531,7 @@ export default function EmailsPage(): ReactElement {
 				label: "Move org to its own tab",
 				icon: "layers",
 				disabled: activeOrg !== null,
-				onSelect: () => splitOrg(email),
+				onSelect: () => void splitOrg(email),
 			},
 		],
 		[activeOrg, filterBy, organizationId, router, setOrganizationId, splitOrg],
@@ -603,9 +583,9 @@ export default function EmailsPage(): ReactElement {
 				description="Every email sent across the platform. Received inbound mail is under Received."
 			/>
 
-			{splitOrgs.orgs.length > 0 ? (
+			{emailTabs.length > 0 ? (
 				<TabMenuHorizontal.Root
-					value={activeOrg ? activeOrg.id : ALL_TAB}
+					value={activeOrg ? activeOrg.organizationId : ALL_TAB}
 					onValueChange={selectTab}
 				>
 					<TabMenuHorizontal.List className="h-11 gap-5">
@@ -615,13 +595,13 @@ export default function EmailsPage(): ReactElement {
 						>
 							All emails
 						</TabMenuHorizontal.Trigger>
-						{splitOrgs.orgs.map((org) => (
+						{emailTabs.map((org) => (
 							<TabMenuHorizontal.Trigger
-								key={org.id}
-								value={org.id}
+								key={org.organizationId}
+								value={org.organizationId}
 								className="font-medium text-sm"
 							>
-								{org.name}
+								{org.organizationName}
 							</TabMenuHorizontal.Trigger>
 						))}
 					</TabMenuHorizontal.List>
@@ -637,14 +617,14 @@ export default function EmailsPage(): ReactElement {
 								variant="neutral"
 								mode="stroke"
 								size="xsmall"
-								onClick={() => mergeOrg(activeOrg)}
+								onClick={() => void mergeOrg(activeOrg)}
 							>
 								<Icon name="undo" className="size-3.5" />
 								Back to All emails
 							</Button.Root>
 						) : null}
 						<RefreshButton
-							onRefresh={() => mutate()}
+							onRefresh={() => Promise.all([mutate(), mutateTabs()])}
 							description="Reload emails from the server."
 						/>
 					</>
@@ -711,7 +691,7 @@ export default function EmailsPage(): ReactElement {
 					data={data?.items ?? []}
 					columns={columns}
 					getRowId={(email) => email.id}
-					isLoading={isLoading || !splitOrgs.loaded}
+					isLoading={isLoading || !tabsReady}
 					loadingRows={6}
 					getRowHref={(email) => `/emails/${email.id}`}
 					renderRowActions={(email) => (

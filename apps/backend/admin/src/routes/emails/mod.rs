@@ -15,12 +15,14 @@
 //!
 //! Additions: `since` / `until` on the list (`window.rs`), and the
 //! per-organization rollup `GET /v1/emails/by-organization`
-//! (`by_organization.rs`).
+//! (`by_organization.rs`), and the shared organization tabs of the
+//! console's Emails page (`tabs.rs`).
 
 mod by_organization;
 mod db;
 mod errors;
 mod models;
+mod tabs;
 mod window;
 
 use axum::{
@@ -29,7 +31,7 @@ use axum::{
 	extract::{Path, State},
 	http::{HeaderValue, header},
 	response::{IntoResponse, Response},
-	routing::get,
+	routing::{get, put},
 };
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use reloop_service::{ApiError, ApiResult, auth::AuthAdmin};
@@ -44,6 +46,7 @@ use self::{
 		EmailItem, EmailListFilter, EmailsResponse, ListEmailsQuery, OrganizationEmailRow,
 		SortOrder, indexed_attachments, stored_attachments, with_real_sizes,
 	},
+	tabs::{add_email_tab, list_email_tabs, remove_email_tab},
 	window::parse_window,
 };
 use crate::{
@@ -63,7 +66,10 @@ use crate::{
 		list_emails,
 		by_organization::get_emails_by_organization,
 		get_email,
-		download_attachment
+		download_attachment,
+		tabs::list_email_tabs,
+		tabs::add_email_tab,
+		tabs::remove_email_tab
 	),
 	components(schemas(
 		EmailsResponse,
@@ -75,7 +81,9 @@ use crate::{
 		ByOrganizationTotals,
 		DomainSent,
 		ByOrganizationSort,
-		SortOrder
+		SortOrder,
+		models::EmailTab,
+		models::EmailTabsResponse
 	))
 )]
 pub struct Doc;
@@ -88,11 +96,31 @@ pub fn router() -> Router<AppState> {
 			"/v1/emails/by-organization",
 			get(get_emails_by_organization),
 		)
+		.route("/v1/emails/tabs", get(list_email_tabs))
+		.route(
+			"/v1/emails/tabs/{organizationId}",
+			put(add_email_tab).delete(remove_email_tab),
+		)
 		.route("/v1/emails/{emailId}", get(get_email))
 		.route(
 			"/v1/emails/{emailId}/attachments/{attachmentId}/download",
 			get(download_attachment),
 		)
+}
+
+/// `packages/db/migrations/0056_admin_email_tab.sql`, applied at startup
+/// too so the tabs work before the `migrate` step has run. Idempotent.
+const EMAIL_TAB_MIGRATION: &str =
+	include_str!("../../../../../../packages/db/migrations/0056_admin_email_tab.sql");
+
+pub async fn ensure_schema(db: &PgPool) -> sqlx::Result<()> {
+	for statement in EMAIL_TAB_MIGRATION.split("--> statement-breakpoint") {
+		let statement = statement.trim();
+		if !statement.is_empty() {
+			sqlx::raw_sql(statement).execute(db).await?;
+		}
+	}
+	Ok(())
 }
 
 /// Longest `since`..`until` window of the list, in days.

@@ -41,3 +41,11 @@ pub fn too_many_excluded_organizations(max: usize) -> ApiError {
 			"Pass at most {max} comma-separated organization IDs"
 		))
 }
+
+pub fn too_many_email_tabs(max: i64) -> ApiError {
+	ApiError::new(409, "Too many email tabs")
+		.why(format!(
+			"The Emails page already has {max} organization tabs"
+		))
+		.fix("Move an organization back to All emails first")
+}

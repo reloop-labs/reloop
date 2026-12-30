@@ -32,6 +32,20 @@ export const adminAuditLog = pgTable(
 	],
 );
 
+/**
+ * Organizations the console shows in their own tab on the Emails page (and
+ * leaves out of "All emails"), shared by every platform admin.
+ */
+export const adminEmailTab = pgTable("admin_email_tab", {
+	organizationId: text("organization_id")
+		.primaryKey()
+		.references(() => organization.id, { onDelete: "cascade" }),
+	createdBy: text("created_by").references(() => user.id, {
+		onDelete: "set null",
+	}),
+	createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const adminAuditLogRelations = relations(adminAuditLog, ({ one }) => ({
 	actor: one(user, {
 		fields: [adminAuditLog.actorUserId],

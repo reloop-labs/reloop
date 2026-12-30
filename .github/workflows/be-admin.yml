@@ -11,6 +11,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'packages/email-validation/data/**'
+      - 'packages/db/migrations/0056_admin_email_tab.sql'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-admin.yml'
   pull_request:
@@ -22,6 +23,7 @@ on:
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
       - 'packages/email-validation/data/**'
+      - 'packages/db/migrations/0056_admin_email_tab.sql'
       - 'docker-compose.setup.yml'
       - '.github/workflows/be-admin.yml'
   workflow_dispatch:
@@ -87,7 +89,7 @@ jobs:
             # another service needed), there is nothing to ship: skip the
             # build and deploy instead of failing.
             if [ -n "$revision" ] && git fetch -q --depth=1 origin "$revision" \
-              && git diff --quiet "$revision" "$GITHUB_SHA" -- ':(glob)apps/backend/admin/**' ':(glob)packages/email-validation/data/**'; then
+              && git diff --quiet "$revision" "$GITHUB_SHA" -- ':(glob)apps/backend/admin/**' ':(glob)packages/email-validation/data/**' ':(glob)packages/db/migrations/0056_admin_email_tab.sql'; then
               echo "::notice::be-admin $VERSION is already published from $revision and its files are unchanged; nothing to deploy."
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0

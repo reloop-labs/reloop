@@ -29,6 +29,19 @@ export async function adminPost<T>(
 	return data;
 }
 
+export async function adminPut<T>(
+	path: string,
+	body?: Record<string, unknown>,
+) {
+	const { data } = await adminApi.put<T>(path, body);
+	return data;
+}
+
+export async function adminDelete<T>(path: string) {
+	const { data } = await adminApi.delete<T>(path);
+	return data;
+}
+
 export function adminErrorMessage(error: unknown): string {
 	if (axios.isAxiosError(error)) {
 		const payload = error.response?.data as { message?: string } | undefined;

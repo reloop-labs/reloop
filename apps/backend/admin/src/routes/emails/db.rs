@@ -3,7 +3,7 @@
 use chrono::{DateTime, NaiveDateTime, Utc};
 use serde::Deserialize;
 use serde_json::Value;
-use sqlx::{PgPool, Postgres, QueryBuilder, types::Json};
+use sqlx::{PgExecutor, PgPool, Postgres, QueryBuilder, types::Json};
 
 use super::models::{
 	ByOrganizationParams, ByOrganizationSort, ByOrganizationTotals, DomainSent, EmailEventRow,
@@ -114,6 +114,71 @@ pub async fn list_emails(
 		.build_query_as()
 		.fetch_all(db)
 		.await
+}
+
+/// An organization with its own tab on the console's Emails page.
+#[derive(Debug, sqlx::FromRow)]
+pub struct EmailTabRow {
+	pub organization_id: String,
+	pub organization_name: String,
+	pub created_at: NaiveDateTime,
+}
+
+/// The tabs, oldest first (the order admins added them).
+pub async fn list_email_tabs(db: impl PgExecutor<'_>) -> sqlx::Result<Vec<EmailTabRow>> {
+	sqlx::query_as(
+		r#"SELECT t.organization_id, o.name AS organization_name, t.created_at
+		FROM admin_email_tab t
+		JOIN organization o ON o.id = t.organization_id
+		ORDER BY t.created_at, t.organization_id"#,
+	)
+	.fetch_all(db)
+	.await
+}
+
+pub async fn count_email_tabs(db: impl PgExecutor<'_>) -> sqlx::Result<i64> {
+	sqlx::query_scalar("SELECT count(*) FROM admin_email_tab")
+		.fetch_one(db)
+		.await
+}
+
+pub async fn organization_exists(
+	db: impl PgExecutor<'_>,
+	organization_id: &str,
+) -> sqlx::Result<bool> {
+	sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM organization WHERE id = $1)")
+		.bind(organization_id)
+		.fetch_one(db)
+		.await
+}
+
+/// `true` when the tab is new (an existing one is left as it is).
+pub async fn insert_email_tab(
+	db: impl PgExecutor<'_>,
+	organization_id: &str,
+	created_by: &str,
+) -> sqlx::Result<bool> {
+	let result = sqlx::query(
+		"INSERT INTO admin_email_tab (organization_id, created_by) VALUES ($1, $2) \
+		 ON CONFLICT (organization_id) DO NOTHING",
+	)
+	.bind(organization_id)
+	.bind(created_by)
+	.execute(db)
+	.await?;
+	Ok(result.rows_affected() == 1)
+}
+
+/// `true` when there was a tab to remove.
+pub async fn delete_email_tab(
+	db: impl PgExecutor<'_>,
+	organization_id: &str,
+) -> sqlx::Result<bool> {
+	let result = sqlx::query("DELETE FROM admin_email_tab WHERE organization_id = $1")
+		.bind(organization_id)
+		.execute(db)
+		.await?;
+	Ok(result.rows_affected() == 1)
 }
 
 /// An `email_log` row with its organization and domain names.

@@ -442,3 +442,20 @@ mod tests {
 		);
 	}
 }
+
+/// An organization with its own tab on the console's Emails page.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct EmailTab {
+	pub organization_id: String,
+	pub organization_name: String,
+	#[serde(serialize_with = "ts")]
+	#[schema(value_type = String, format = DateTime)]
+	pub created_at: NaiveDateTime,
+}
+
+/// `GET /v1/emails/tabs`, and the list after adding or removing one.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct EmailTabsResponse {
+	pub items: Vec<EmailTab>,
+}

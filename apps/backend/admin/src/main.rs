@@ -126,6 +126,7 @@ async fn startup_checks(state: AppState) {
 		tracing::info!("Redis connected");
 		reloop_service::db::ping(&state.db).await?;
 		tracing::info!("Postgres connected");
+		routes::emails::ensure_schema(&state.db).await?;
 		state.bus.ping().await?;
 		tracing::info!("NATS connected");
 		anyhow::Ok(())

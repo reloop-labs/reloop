@@ -22,6 +22,7 @@ COPY apps/backend ./apps/backend
 # The disposable-domain catalogue crates/email-validation embeds, shared
 # with the TypeScript @reloop/email-validation package.
 COPY packages/email-validation/data ./packages/email-validation/data
+COPY packages/db/migrations/0056_admin_email_tab.sql ./packages/db/migrations/0056_admin_email_tab.sql
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	--mount=type=cache,target=/app/target,id=cargo-target-$TARGETPLATFORM \
