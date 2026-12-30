@@ -362,6 +362,8 @@ services:
             S3_SECRET_KEY: $$cap_s3_secret_key
             S3_BUCKET: $$cap_s3_bucket
             S3_REGION: $$cap_s3_region
+            S3_PUBLIC_URL: $$cap_s3_public_url
+            S3_PRIVATE_BUCKET: $$cap_s3_private_bucket
             S3_FORCE_PATH_STYLE: 'true'
             KUMOMTA_HTTP_URL: http://srv-captain--$$cap_appname-smtp:8000
             KUMOMTA_WEBHOOK_URL: http://srv-captain--$$cap_appname-domain:8011/api/domain
@@ -558,6 +560,7 @@ services:
             S3_SECRET_KEY: $$cap_s3_secret_key
             S3_BUCKET: $$cap_s3_bucket
             S3_REGION: $$cap_s3_region
+            S3_PUBLIC_URL: $$cap_s3_public_url
             S3_FORCE_PATH_STYLE: 'true'
             KUMOMTA_HTTP_URL: http://srv-captain--$$cap_appname-smtp:8000
             KUMOMTA_WEBHOOK_URL: http://srv-captain--$$cap_appname-domain:8011/api/domain
@@ -607,6 +610,7 @@ services:
             S3_SECRET_KEY: $$cap_s3_secret_key
             S3_BUCKET: $$cap_s3_bucket
             S3_REGION: $$cap_s3_region
+            S3_PUBLIC_URL: $$cap_s3_public_url
             S3_FORCE_PATH_STYLE: 'true'
             KUMOMTA_HTTP_URL: http://srv-captain--$$cap_appname-smtp:8000
             KUMOMTA_WEBHOOK_URL: http://srv-captain--$$cap_appname-domain:8011/api/domain
@@ -949,7 +953,7 @@ caproverOneClickApp:
           validRegex: /^(true|false)$/
         - id: $$cap_s3_endpoint
           label: S3 Endpoint
-          description: Optional. S3-compatible storage for template images and attachments. The bucket must serve objects publicly.
+          description: Optional. S3-compatible storage for template images and attachments. The bucket must serve objects publicly, at this endpoint or at the S3 Public URL.
         - id: $$cap_s3_access_key
           label: S3 Access Key
         - id: $$cap_s3_secret_key
@@ -960,6 +964,12 @@ caproverOneClickApp:
         - id: $$cap_s3_region
           label: S3 Region
           defaultValue: us-east-1
+        - id: $$cap_s3_public_url
+          label: S3 Public URL
+          description: Optional. Public base URL of the bucket, e.g. https://files.example.com. Leave empty if the endpoint serves files publicly; required for Cloudflare R2.
+        - id: $$cap_s3_private_bucket
+          label: S3 Private Bucket
+          description: Optional. Second bucket without public access, for emailed contact exports. Leave empty to keep them in the S3 Bucket; needed for Cloudflare R2, where that whole bucket is public.
         - id: $$cap_postgres_password
           label: Postgres Password
           defaultValue: $$cap_gen_random_hex(32)

@@ -5132,6 +5132,10 @@ Either way, Reloop signs the request and sends it **from its own servers**, exac
 
 Test events are not stored. They don't show up in delivery logs, and they don't count toward retries or auto-disable.
 
+Every test event's body includes `"test": true`, and the request carries a `Reloop-Test: true` header, so your handler can tell tests apart from real events.
+
+Only organization owners and admins can send test events, because a test is signed exactly like a real delivery. Members can open the Test page but can't send. With the API, use an API key without address restrictions; other callers get `403`.
+
 ## Send a test event to your webhook URL
 
 <Steps>
@@ -5142,7 +5146,7 @@ Go to [Webhooks](https://reloop.sh/dashboard/webhooks), open your webhook, and c
 Under **Send to**, keep **Webhook URL** selected. Pick one of the webhook's subscribed events. The right-hand panel shows the exact envelope that will be sent.
 </Step>
 <Step title="Send">
-Click **Send test event** (or press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The result shows the HTTP status, how long the request took, your endpoint's response body, and the signed headers that were sent.
+Click **Send test event** (or press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd>). The result shows the HTTP status, how long the request took, a short reason if the request failed, and the signed headers that were sent. Reloop doesn't return your endpoint's response body; check your server's logs for it.
 </Step>
 </Steps>
 
@@ -5248,6 +5252,14 @@ Markdown: https://reloop.sh/docs/webhooks/verify-webhooks-requests.md
 
 To ensure that webhook requests are authentic and coming from Reloop, verify the signature included in the request headers. This prevents unauthorized requests from reaching your application logic.
 
+## Get your signing secret
+
+Each webhook has its own signing secret (`whsec_…`).
+
+- **When you create a webhook**, the response (and the dashboard) shows the secret in full once. Save it then.
+- **Later**, the API returns it masked (`whsec_••••••••`) from get, list and update. Organization owners and admins can reveal it in the dashboard (**Signing secret** → show or copy), or call `GET /api/webhook/v1/{id}/secret` with an API key that has no address restrictions. Members and restricted keys get `403`.
+- **To rotate it**, choose **Rotate secret** in the dashboard, or call `POST /api/webhook/v1/{id}/rotate-secret`. Reloop generates a new secret and returns it once. The old secret stops working immediately, so update your server right away. Rotation has the same owner and admin restriction.
+
 ## Headers
 
 Every delivery includes:
@@ -5257,6 +5269,7 @@ Every delivery includes:
 | `Reloop-Id` | Event id (`whev_…`), same as body `id` |
 | `Reloop-Timestamp` | Unix timestamp (seconds) used in the signature |
 | `Reloop-Signature` | `t=<timestamp>,v1=<hex hmac>` |
+| `Reloop-Test` | `true` on [test events](/docs/webhooks/testing-webhooks) only (the body also has `"test": true`) |
 
 ## Signature algorithm
 
@@ -16012,9 +16025,11 @@ CapRover restarts the app.
 | `DISABLE_SIGNUP` | `true` | Blocks public registration. Invited addresses can still join. If setup leaves public sign-ups off, it also saves that in `/run/reloop/.env` on the `reloop-auth` volume, which keeps registration closed even when this is `false` |
 | `DISABLE_ORG_CREATION` | `false` | Stops users creating further organizations |
 | `APP_NAME` | `Reloop` | Instance name in system email, shown as `Self-hosted Reloop × <name>` |
-| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` unless `S3_PUBLIC_URL` is set |
 | `S3_BUCKET` | `reloop-uploads` | Bucket name |
 | `S3_REGION` | `us-east-1` | Bucket region |
+| `S3_PUBLIC_URL` | empty | Public base URL of the bucket, for providers whose S3 endpoint can't serve public files. File URLs become `{S3_PUBLIC_URL}/{path}`. Required for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
+| `S3_PRIVATE_BUCKET` | empty | Second bucket, without public access, for emailed contact exports. Empty keeps them in `S3_BUCKET`. Needed for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
 | `DNS_RESOLVERS` | `8.8.8.8,8.8.4.4` | Resolvers used to verify SPF, DKIM, DMARC and MX records |
 | `DKIM_SELECTOR` | `reloop` | Selector for the DKIM keys Reloop generates |
 
@@ -16213,9 +16228,11 @@ Variables** with its default.
 | `DISABLE_SIGNUP` | `true` | Blocks public registration. Invited addresses can still join. If setup leaves public sign-ups off, it also saves that in `/run/reloop/.env` on the `auth` service's volume, which keeps registration closed even when this is `false`. To open it later, set this to `false`, remove the `DISABLE_SIGNUP` line from that file in the `auth` container, and restart |
 | `DISABLE_ORG_CREATION` | `false` | Stops users creating further organizations |
 | `APP_NAME` | `Reloop` | Instance name in system email, shown as `Self-hosted Reloop × <name>` |
-| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` unless `S3_PUBLIC_URL` is set |
 | `S3_BUCKET` | `reloop-uploads` | Bucket name |
 | `S3_REGION` | `us-east-1` | Bucket region |
+| `S3_PUBLIC_URL` | empty | Public base URL of the bucket, for providers whose S3 endpoint can't serve public files. File URLs become `{S3_PUBLIC_URL}/{path}`. Required for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
+| `S3_PRIVATE_BUCKET` | empty | Second bucket, without public access, for emailed contact exports. Empty keeps them in `S3_BUCKET`. Needed for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
 | `DNS_RESOLVERS` | `8.8.8.8,8.8.4.4` | Resolvers used to verify SPF, DKIM, DMARC and MX records |
 | `DKIM_SELECTOR` | `reloop` | Selector for the DKIM keys Reloop generates |
 | `RELOOP_VERSION` | `latest` | Image tag for every Reloop service |
@@ -16416,9 +16433,11 @@ Everything below is optional and listed under **Environment** with its default.
 | `DISABLE_SIGNUP` | `true` | Blocks public registration. Invited addresses can still join. If setup leaves public sign-ups off, it also saves that in `/run/reloop/.env` on the `auth` service's volume, which keeps registration closed even when this is `false`. To open it later, set this to `false`, remove the `DISABLE_SIGNUP` line from that file in the `auth` container, and redeploy |
 | `DISABLE_ORG_CREATION` | `false` | Stops users creating further organizations |
 | `APP_NAME` | `Reloop` | Instance name in system email, shown as `Self-hosted Reloop × <name>` |
-| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` |
+| `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` | empty | S3-compatible storage for template images and attachments. The bucket must serve objects publicly, because Reloop hands out URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}` unless `S3_PUBLIC_URL` is set |
 | `S3_BUCKET` | `reloop-uploads` | Bucket name |
 | `S3_REGION` | `us-east-1` | Bucket region |
+| `S3_PUBLIC_URL` | empty | Public base URL of the bucket, for providers whose S3 endpoint can't serve public files. File URLs become `{S3_PUBLIC_URL}/{path}`. Required for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
+| `S3_PRIVATE_BUCKET` | empty | Second bucket, without public access, for emailed contact exports. Empty keeps them in `S3_BUCKET`. Needed for [Cloudflare R2](/docs/self-host/vps#cloudflare-r2) |
 | `RELOOP_VERSION` | `latest` | Image tag for every Reloop service |
 
 The queue dashboard at `https://reloop.example.com/api/workflow/jobs` uses
@@ -16798,7 +16817,29 @@ Answer yes to the storage prompt and supply the endpoint, access key, secret key
 Answer no and file uploads stay off. To turn them on later, set the `S3_*` values and `COMPOSE_PROFILES=storage` in `/opt/reloop/.env`, then run `reloop restart`.
 
 > [!NOTE]
-> The bucket must serve objects publicly over HTTP. Reloop hands out file URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}`, so anything the dashboard uploads has to be readable at that address.
+> The bucket must serve objects publicly over HTTP. Reloop hands out file URLs as `{S3_ENDPOINT}/{S3_BUCKET}/{path}`, so anything the dashboard uploads has to be readable at that address. If your provider serves public files from a different address, set `S3_PUBLIC_URL` and the URLs become `{S3_PUBLIC_URL}/{path}`, without the bucket name.
+
+### Cloudflare R2
+
+R2 differs from other S3 providers in two ways. Its S3 endpoint only accepts signed requests, so public files need their own address. And public access applies to a whole bucket, so private files need a second bucket.
+
+1. Create two buckets, for example `reloop-uploads` and `reloop-private`.
+2. Connect a custom domain to `reloop-uploads`. Leave public access off on `reloop-private`. The `r2.dev` URL also works, but Cloudflare rate-limits it and means it for testing only.
+3. Create an R2 API token with **Object Read & Write** access to both buckets.
+4. Set the storage values:
+
+```bash
+S3_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+S3_REGION=auto
+S3_BUCKET=reloop-uploads
+S3_PUBLIC_URL=https://files.example.com   # custom domain of reloop-uploads
+S3_PRIVATE_BUCKET=reloop-private          # emailed contact exports
+```
+
+> [!WARNING]
+> Without `S3_PRIVATE_BUCKET`, emailed contact exports are stored in the public bucket, where anyone with the exact URL can read them.
+
+You can set `S3_PRIVATE_BUCKET` on a running installation. Exports already in `S3_BUCKET` can still be downloaded and are deleted when they expire.
 
 ---
 
@@ -17161,6 +17202,8 @@ curl -fsSL https://reloop.sh/install.sh | sudo \
 | `RELOOP_S3` | `yes` to configure object storage, `no` to disable file uploads |
 | `RELOOP_S3_ENDPOINT` / `RELOOP_S3_ACCESS_KEY` / `RELOOP_S3_SECRET_KEY` | Object storage credentials |
 | `RELOOP_S3_BUCKET` / `RELOOP_S3_REGION` | Bucket and region |
+| `RELOOP_S3_PUBLIC_URL` | Public base URL for files when the endpoint can't serve them, e.g. Cloudflare R2 (optional) |
+| `RELOOP_S3_PRIVATE_BUCKET` | Second, non-public bucket for emailed contact exports (optional) |
 | `RELOOP_PUBLIC_IP` | Skip public address detection |
 | `RELOOP_VERSION` | Image tag to deploy (default `latest`) |
 | `RELOOP_EXISTING` | `abort`, `reconfigure` or `continue` for a re-run |
@@ -17545,6 +17588,7 @@ NODE_ENV=development
 | `BASE_URL` | **YES** | `https://local.reloop.sh` |
 | `NATS_URL` | **YES** | `nats://localhost:4222` |
 | `PREFERENCES_SECRET` | Prod only | Dev default in `.env.dev` |
+| `S3_PRIVATE_BUCKET` | No | (none): emailed exports go to `S3_BUCKET` |
 
 ## Commands
 
@@ -18663,6 +18707,7 @@ Every variable has a default, so a missing `.env` still starts the service again
 | `S3_ACCESS_KEY` / `S3_SECRET_KEY` | `reloop` / `reloop123` | S3 credentials |
 | `S3_BUCKET` | `reloop-uploads` | Bucket |
 | `S3_REGION` | `us-east-1` | Region |
+| `S3_PUBLIC_URL` | (none) | Public base URL of the bucket. When set, file links are `{S3_PUBLIC_URL}/{key}` instead of `{S3_ENDPOINT}/{S3_BUCKET}/{key}` |
 | `S3_FORCE_PATH_STYLE` | `true` | Path-style URLs (MinIO) |
 | `RELOOP_INTERNAL_SECRET` | `reloop_internal_secret_default_123` | Internal calls from other services |
 | `NODE_ENV` | `development` | `production`: JSON logs and HSTS. `development`: local self-signed TLS accepted |

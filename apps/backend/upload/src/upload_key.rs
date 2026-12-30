@@ -60,6 +60,11 @@ mod tests {
 				.as_deref(),
 			Some(key)
 		);
+		// `S3_PUBLIC_URL` style: no bucket in the path.
+		assert_eq!(
+			parse_upload_object_key(&format!("https://files.example.com/{key}")).as_deref(),
+			Some(key)
+		);
 		assert_eq!(
 			parse_upload_object_key(&format!("/app/{key}")).as_deref(),
 			Some(key)

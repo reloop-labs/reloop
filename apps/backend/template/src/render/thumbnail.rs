@@ -47,10 +47,10 @@ pub fn thumbnail_key(organization_id: &str, template_id: &str) -> String {
 	format!("templates/{organization_id}/{template_id}/thumbnail.png")
 }
 
-/// `publicObjectUrl`: `${S3_ENDPOINT}/${bucket}/${key}` (https when the
-/// endpoint has no scheme).
+/// `publicObjectUrl`: `${S3_PUBLIC_URL}/${key}` when set, otherwise
+/// `${S3_ENDPOINT}/${bucket}/${key}` (https when the URL has no scheme).
 pub fn public_object_url(config: &S3Config, key: &str) -> String {
-	format!("{}/{}/{key}", config.absolute_endpoint(), config.bucket)
+	config.public_object_url(key)
 }
 
 type Job = Shared<BoxFuture<'static, Result<ThumbnailResult, ApiError>>>;
@@ -372,6 +372,7 @@ mod tests {
 			bucket: "reloop-uploads".into(),
 			region: "us-east-1".into(),
 			force_path_style: true,
+			public_url: None,
 		};
 		assert_eq!(
 			public_object_url(&s3, "templates/o/t/thumbnail.png"),
@@ -381,6 +382,11 @@ mod tests {
 		assert_eq!(
 			public_object_url(&s3, "k"),
 			"https://s3.reloop.sh/reloop-uploads/k"
+		);
+		s3.public_url = Some("https://files.example.com/".into());
+		assert_eq!(
+			public_object_url(&s3, "templates/o/t/thumbnail.png"),
+			"https://files.example.com/templates/o/t/thumbnail.png"
 		);
 	}
 

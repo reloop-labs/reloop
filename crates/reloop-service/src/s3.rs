@@ -19,7 +19,7 @@ use axum::body::Bytes;
 use chrono::{DateTime, Utc};
 use futures_util::Stream;
 
-use crate::config::env_or;
+use crate::config::{env_opt, env_or};
 
 /// S3's minimum size for every multipart part except the last.
 pub const MIN_PART_BYTES: usize = 5 * 1024 * 1024;
@@ -35,6 +35,9 @@ pub struct S3Config {
 	pub bucket: String,
 	pub region: String,
 	pub force_path_style: bool,
+	/// Base URL of public links (`S3_PUBLIC_URL`) when the endpoint cannot
+	/// serve them, e.g. a custom domain on Cloudflare R2.
+	pub public_url: Option<String>,
 }
 
 impl std::fmt::Debug for S3Config {
@@ -44,6 +47,7 @@ impl std::fmt::Debug for S3Config {
 			.field("bucket", &self.bucket)
 			.field("region", &self.region)
 			.field("force_path_style", &self.force_path_style)
+			.field("public_url", &self.public_url)
 			.finish_non_exhaustive()
 	}
 }
@@ -57,18 +61,34 @@ impl S3Config {
 			bucket: env_or("S3_BUCKET", "reloop-uploads"),
 			region: env_or("S3_REGION", "us-east-1"),
 			force_path_style: env_or("S3_FORCE_PATH_STYLE", "true") == "true",
+			public_url: env_opt("S3_PUBLIC_URL"),
 		}
 	}
 
 	/// The endpoint as an absolute URL (a scheme-less `S3_ENDPOINT` such as
 	/// `s3.reloop.sh` means https).
 	pub fn absolute_endpoint(&self) -> String {
-		let endpoint = self.endpoint.trim_end_matches('/');
-		if endpoint.starts_with("http://") || endpoint.starts_with("https://") {
-			endpoint.to_string()
-		} else {
-			format!("https://{endpoint}")
+		absolute_url(&self.endpoint)
+	}
+
+	/// The link to an object under a public prefix: `S3_PUBLIC_URL/<key>`
+	/// when set (that URL already points at the bucket), otherwise
+	/// `S3_ENDPOINT/<bucket>/<key>`.
+	pub fn public_object_url(&self, key: &str) -> String {
+		match self.public_url.as_deref() {
+			Some(url) if !url.is_empty() => format!("{}/{key}", absolute_url(url)),
+			_ => format!("{}/{}/{key}", self.absolute_endpoint(), self.bucket),
 		}
+	}
+}
+
+/// `url` without trailing slashes, as https when it has no scheme.
+fn absolute_url(url: &str) -> String {
+	let url = url.trim_end_matches('/');
+	if url.starts_with("http://") || url.starts_with("https://") {
+		url.to_string()
+	} else {
+		format!("https://{url}")
 	}
 }
 
@@ -411,7 +431,16 @@ mod tests {
 			bucket: "b".into(),
 			region: "us-east-1".into(),
 			force_path_style: true,
+			public_url: None,
 		}
+	}
+
+	fn public_url(public_url: Option<&str>) -> String {
+		S3Config {
+			public_url: public_url.map(Into::into),
+			..config("https://s3.example.com")
+		}
+		.public_object_url("k")
 	}
 
 	#[test]
@@ -424,6 +453,46 @@ mod tests {
 			config("http://localhost:9010/").absolute_endpoint(),
 			"http://localhost:9010"
 		);
+	}
+
+	#[test]
+	fn public_urls_default_to_the_endpoint_and_bucket() {
+		assert_eq!(public_url(None), "https://s3.example.com/b/k");
+		assert_eq!(public_url(Some("")), "https://s3.example.com/b/k");
+	}
+
+	#[test]
+	fn public_urls_use_s3_public_url_without_the_bucket() {
+		for base in [
+			"https://files.example.com",
+			"https://files.example.com/",
+			"files.example.com",
+		] {
+			assert_eq!(public_url(Some(base)), "https://files.example.com/k");
+		}
+		assert_eq!(
+			public_url(Some("http://localhost:9010/files/")),
+			"http://localhost:9010/files/k"
+		);
+	}
+
+	#[tokio::test]
+	async fn the_client_ignores_s3_public_url() {
+		use aws_sdk_s3::presigning::PresigningConfig;
+
+		let config = S3Config {
+			public_url: Some("https://files.example.com".into()),
+			..config("https://s3.example.com")
+		};
+		let request = S3Storage::new(&config)
+			.client()
+			.get_object()
+			.bucket("b")
+			.key("k")
+			.presigned(PresigningConfig::expires_in(std::time::Duration::from_secs(60)).unwrap())
+			.await
+			.unwrap();
+		assert!(request.uri().starts_with("https://s3.example.com/b/k?"));
 	}
 
 	#[test]

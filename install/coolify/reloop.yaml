@@ -43,6 +43,8 @@ x-backend-env: &backend-env
   S3_SECRET_KEY: ${S3_SECRET_KEY}
   S3_BUCKET: ${S3_BUCKET:-reloop-uploads}
   S3_REGION: ${S3_REGION:-us-east-1}
+  S3_PUBLIC_URL: ${S3_PUBLIC_URL}
+  S3_PRIVATE_BUCKET: ${S3_PRIVATE_BUCKET}
   S3_FORCE_PATH_STYLE: "true"
   KUMOMTA_HTTP_URL: http://smtp:8000
   KUMOMTA_WEBHOOK_URL: http://domain:8011/api/domain
