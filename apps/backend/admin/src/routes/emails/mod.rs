@@ -98,6 +98,9 @@ pub fn router() -> Router<AppState> {
 /// Longest `since`..`until` window of the list, in days.
 const LIST_MAX_WINDOW_DAYS: i64 = 90;
 
+/// Most organizations `excludeOrganizationId` may list.
+const LIST_MAX_EXCLUDED_ORGS: usize = 20;
+
 /// Validates the list query into filters.
 fn list_filter(
 	query: &ListEmailsQuery,
@@ -118,6 +121,22 @@ fn list_filter(
 		}
 		None => None,
 	};
+	let mut exclude_organization_ids: Vec<String> = query
+		.exclude_organization_id
+		.as_deref()
+		.unwrap_or_default()
+		.split(',')
+		.map(str::trim)
+		.filter(|id| !id.is_empty())
+		.map(str::to_string)
+		.collect();
+	exclude_organization_ids.sort_unstable();
+	exclude_organization_ids.dedup();
+	if exclude_organization_ids.len() > LIST_MAX_EXCLUDED_ORGS {
+		return Err(errors::too_many_excluded_organizations(
+			LIST_MAX_EXCLUDED_ORGS,
+		));
+	}
 	let status = non_empty(&query.status);
 	if let Some(status) = &status
 		&& !db::EMAIL_STATUSES.contains(&status.as_str())
@@ -127,6 +146,7 @@ fn list_filter(
 	}
 	Ok(Some(EmailListFilter {
 		organization_id: non_empty(&query.organization_id),
+		exclude_organization_ids,
 		user_id: non_empty(&query.user_id),
 		status,
 		pattern,
@@ -140,8 +160,10 @@ fn list_filter(
 /// Platform admin only. Newest first; filter by organization, user, status,
 /// a case-insensitive match on sender, subject and recipients, or a
 /// creation window: `since` (ISO 8601, at most 90 days ago) and `until`
-/// (exclusive, after `since`, at most 90 days after it). `count=false`
-/// skips counting the matches and returns `total` as null.
+/// (exclusive, after `since`, at most 90 days after it).
+/// `excludeOrganizationId` (comma-separated, at most 20) leaves those
+/// organizations out. `count=false` skips counting the matches and returns
+/// `total` as null.
 #[utoipa::path(
 	get,
 	path = "/v1/emails",
@@ -460,6 +482,24 @@ mod tests {
 			..Default::default()
 		};
 		assert_eq!(list_filter(&unknown, now()).unwrap(), None);
+
+		let excluded = ListEmailsQuery {
+			exclude_organization_id: Some(" org_b,org_a,,org_b ".into()),
+			..Default::default()
+		};
+		let filter = list_filter(&excluded, now()).unwrap().unwrap();
+		assert_eq!(filter.exclude_organization_ids, ["org_a", "org_b"]);
+
+		let too_many = ListEmailsQuery {
+			exclude_organization_id: Some(
+				(0..=LIST_MAX_EXCLUDED_ORGS)
+					.map(|i| format!("org_{i}"))
+					.collect::<Vec<_>>()
+					.join(","),
+			),
+			..Default::default()
+		};
+		assert_eq!(list_filter(&too_many, now()).unwrap_err().status, 400);
 
 		let long = ListEmailsQuery {
 			q: Some("x".repeat(crate::extract::MAX_QUERY_LENGTH + 1)),

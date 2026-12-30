@@ -45,6 +45,12 @@ fn push_filters(builder: &mut QueryBuilder<'_, Postgres>, filter: &EmailListFilt
 			.push(" AND organization_id = ")
 			.push_bind(organization_id.clone());
 	}
+	if !filter.exclude_organization_ids.is_empty() {
+		builder
+			.push(" AND organization_id <> ALL(")
+			.push_bind(filter.exclude_organization_ids.clone())
+			.push(")");
+	}
 	if let Some(user_id) = &filter.user_id {
 		builder.push(" AND user_id = ").push_bind(user_id.clone());
 	}
@@ -391,6 +397,18 @@ mod tests {
 			sql.contains("AND created_at >= $1 AND created_at < $2"),
 			"{sql}"
 		);
+	}
+
+	#[test]
+	fn list_excludes_organizations() {
+		let filter = EmailListFilter {
+			exclude_organization_ids: vec!["org_a".into(), "org_b".into()],
+			..Default::default()
+		};
+		let sql = list_query(&filter, 50, 0).into_sql();
+		assert!(sql.contains("AND organization_id <> ALL($1)"), "{sql}");
+		let sql = list_query(&EmailListFilter::default(), 50, 0).into_sql();
+		assert!(!sql.contains("<> ALL"), "{sql}");
 	}
 
 	#[test]

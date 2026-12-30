@@ -31,3 +31,13 @@ pub fn attachment_not_in_mime(email_id: &str, filename: &str) -> ApiError {
 		))
 		.fix("The stored message may be truncated; check the Raw tab")
 }
+
+pub fn too_many_excluded_organizations(max: usize) -> ApiError {
+	ApiError::new(400, "Too many excluded organizations")
+		.why(format!(
+			"excludeOrganizationId lists more than {max} organizations"
+		))
+		.fix(format!(
+			"Pass at most {max} comma-separated organization IDs"
+		))
+}

@@ -25,6 +25,9 @@ pub struct ListEmailsQuery {
 	/// An `email_status`; any other value matches nothing.
 	pub status: Option<String>,
 	pub organization_id: Option<String>,
+	/// Comma-separated organization IDs whose emails are left out (at most
+	/// 20); the console shows a high-volume sender in its own tab.
+	pub exclude_organization_id: Option<String>,
 	pub user_id: Option<String>,
 	/// ISO 8601 instant: only emails created at or after it. At most 90 days
 	/// ago.
@@ -41,6 +44,8 @@ pub struct ListEmailsQuery {
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct EmailListFilter {
 	pub organization_id: Option<String>,
+	/// `organization_id <> ALL(..)`; empty means no exclusion.
+	pub exclude_organization_ids: Vec<String>,
 	pub user_id: Option<String>,
 	pub status: Option<String>,
 	/// `%q%`, escaped for `ILIKE .. ESCAPE '\'`.
