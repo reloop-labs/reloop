@@ -145,6 +145,21 @@ fn connector(insecure: bool) -> Result<TlsConnector, ImapAppendError> {
 	} else {
 		let mut roots = RootCertStore::empty();
 		roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+		// Self-hosted deployments may use a persistent, installation-local
+		// CA when the reverse proxy has no public certificate yet. Keep
+		// normal chain and hostname verification enabled. Read the root on
+		// every new connection so certificate renewal requires no restart.
+		if let Some(path) = std::env::var_os("MAILSTORE_IMAP_CA_FILE") {
+			match std::fs::read(path) {
+				Ok(der) => roots.add(CertificateDer::from(der)).map_err(|e| {
+					err(format!("Invalid mail-store CA certificate: {e}"))
+				})?,
+				// A public certificate can be installed before the local CA
+				// is ever needed; public roots are sufficient in that case.
+				Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+				Err(e) => return Err(err(format!("Could not read mail-store CA: {e}"))),
+			}
+		}
 		builder.with_root_certificates(roots).with_no_client_auth()
 	};
 	Ok(TlsConnector::from(Arc::new(config)))

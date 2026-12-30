@@ -46,7 +46,10 @@ The Postgres password stays in the environment (libpq reads it); it is never wri
 2. `/certs/fullchain.pem` + `/certs/privkey.pem`, or `/etc/letsencrypt/live/<IMAP_HOSTNAME>/`
 3. Traefik `acme.json`: `IMAP_TLS_ACME_JSON`, then `/data/coolify/proxy/acme.json`, `/traefik/acme.json` and the usual variants. Exact or wildcard name match; the latest-expiring certificate wins.
 4. Caddy's certificate store: `/data/coolify/proxy/caddy/data/caddy/certificates/*/<IMAP_HOSTNAME>/`.
-5. Otherwise a self-signed certificate, with a warning in the log.
+5. On self-host templates with `IMAP_TLS_TRUST_DIR` set, a certificate signed by a per-installation CA. Only its public CA certificate is written to the shared trust volume; the CA key stays in Dovecot state. The Rust mail and inbox services read `MAILSTORE_IMAP_CA_FILE` and continue validating the certificate chain and hostname.
+6. Otherwise a self-signed certificate, with a warning in the log.
+
+If the local CA is used, internal Sent copies and imports can still use verified TLS. External IMAP clients still require a public trusted certificate (or an explicitly trusted local CA); do not disable verification. The self-host templates automatically pick up public proxy certificates when issued. Run `bash test/selfhost-tls.sh` from this directory to test local CA creation, hostname verification, persistence and trust-volume permissions without Docker.
 
 **On Coolify:** attach `imap.reloop.sh` as a domain on this service so the proxy (Caddy or Traefik) issues and renews its certificate, and mount `/data/coolify/proxy:/data/coolify/proxy:ro`.
 

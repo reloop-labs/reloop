@@ -131,6 +131,48 @@ from_acme_json() {
 	[ "$best_end" -gt 0 ]
 }
 
+# On self-host installations without a proxy certificate, use a per-install
+# CA. Its signing key stays in Dovecot state; only the public DER certificate
+# is exported to the read-only trust volume used by mail and inbox.
+local_ca_cert() (
+	set -e
+	umask 077
+	local state="$STATE_DIR/selfhost-tls" trust="$IMAP_TLS_TRUST_DIR"
+	mkdir -p "$state" "$trust" || return 1
+	chmod 700 "$state" || return 1
+	chmod 755 "$trust" || return 1
+
+	if ! pair_ok "$state/ca.pem" "$state/ca.key" ||
+		! openssl x509 -in "$state/ca.pem" -checkend 2592000 -noout >/dev/null; then
+		openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 3650 \
+			-subj "/CN=Reloop self-host mail store CA" \
+			-addext "basicConstraints=critical,CA:TRUE" \
+			-addext "keyUsage=critical,keyCertSign,cRLSign" \
+			-keyout "$state/ca.key" -out "$state/ca.pem" 2>/dev/null || return 1
+		rm -f "$state/cert.pem" "$state/key.pem" || return 1
+	fi
+	if ! pair_ok "$state/cert.pem" "$state/key.pem" ||
+		! openssl x509 -in "$state/cert.pem" -checkend 604800 -noout >/dev/null ||
+		! openssl verify -CAfile "$state/ca.pem" -verify_hostname "$IMAP_HOSTNAME" "$state/cert.pem" >/dev/null 2>&1; then
+		openssl req -new -newkey rsa:2048 -nodes -sha256 \
+			-subj "/CN=$IMAP_HOSTNAME" -keyout "$state/key.pem" -out "$state/leaf.csr" 2>/dev/null || return 1
+		printf '%s\n' "subjectAltName=DNS:$IMAP_HOSTNAME" "basicConstraints=critical,CA:FALSE" \
+			"keyUsage=critical,digitalSignature,keyEncipherment" "extendedKeyUsage=serverAuth" >"$state/leaf.ext" || return 1
+		openssl x509 -req -sha256 -days 825 -in "$state/leaf.csr" \
+			-CA "$state/ca.pem" -CAkey "$state/ca.key" -set_serial "0x$(openssl rand -hex 16)" \
+			-extfile "$state/leaf.ext" -out "$state/cert.pem" 2>/dev/null || return 1
+		rm -f "$state/leaf.csr" "$state/leaf.ext" || return 1
+	fi
+
+	# Publish only the CA certificate, atomically, with permissions allowing
+	# the unprivileged service users to read it.
+	openssl x509 -in "$state/ca.pem" -outform DER -out "$state/ca.der" || return 1
+	install -m 644 "$state/ca.der" "$trust/.ca.der.new" || return 1
+	mv -f "$trust/.ca.der.new" "$trust/ca.der" || return 1
+	cp "$state/cert.pem" "$1/cert.pem" || return 1
+	cp "$state/key.pem" "$1/key.pem"
+)
+
 # Finds a certificate in priority order and copies it to $TLS_DIR.
 # Returns 0 when the installed certificate changed.
 resolve_cert() {
@@ -173,8 +215,10 @@ install_cert() {
 		done
 	fi
 	if [ -z "$source" ]; then
-		# Caddy (Coolify's Caddy proxy) keeps <host>/<host>.crt and .key.
-		for root in /data/coolify/proxy/caddy/data/caddy/certificates \
+		# Caddy keeps <host>/<host>.crt and .key: a plain Caddy deployment
+		# (caddy-data mounted at /data) and Coolify's Caddy proxy.
+		for root in /data/caddy/certificates \
+			/data/coolify/proxy/caddy/data/caddy/certificates \
 			/data/coolify/proxy/caddy/certificates /traefik/caddy/certificates; do
 			for dir in "$root"/*/"$IMAP_HOSTNAME"; do
 				if pair_ok "$dir/$IMAP_HOSTNAME.crt" "$dir/$IMAP_HOSTNAME.key"; then
@@ -185,6 +229,10 @@ install_cert() {
 				fi
 			done
 		done
+	fi
+	if [ -z "$source" ] && [ -n "${IMAP_TLS_TRUST_DIR:-}" ]; then
+		local_ca_cert "$work" || { log "Could not generate the local mail-store CA"; return 1; }
+		source="local-ca"
 	fi
 	if [ -z "$source" ]; then
 		local self="$STATE_DIR/selfsigned"
@@ -206,6 +254,8 @@ install_cert() {
 	install -m 600 "$work/key.pem" "$TLS_DIR/privkey.pem"
 	if [ "$source" = "self-signed" ]; then
 		log "WARNING: no certificate found for $IMAP_HOSTNAME, using a self-signed one (mail apps will warn)"
+	elif [ "$source" = "local-ca" ]; then
+		log "WARNING: using the local mail-store CA for $IMAP_HOSTNAME (external mail apps need a trusted public certificate)"
 	else
 		log "TLS certificate for $IMAP_HOSTNAME loaded from $source"
 	fi
