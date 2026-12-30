@@ -66,21 +66,30 @@ pub async fn update_contact(
 		call.require_full_access().await?;
 		let requested_status = input.status;
 		let updated = update(&state, call.org(), &contact_id, input).await?;
-		publish(&state, bus_events::CONTACT_UPDATED, &updated.lifecycle).await;
-		if let Some(status) = requested_status
-			&& status != updated.previous_status
-		{
-			let subject = match status {
-				"subscribed" => bus_events::CONTACT_SUBSCRIBED,
-				"unsubscribed" => bus_events::CONTACT_UNSUBSCRIBED,
-				_ => bus_events::CONTACT_BLOCKED,
-			};
-			publish(&state, subject, &updated.lifecycle).await;
-		}
+		publish_update(&state, requested_status, &updated).await;
 		Ok(Audited::with_changes(updated.response, updated.changes))
 	}
 	.await;
 	call.respond_audited(AUDIT, result)
+}
+
+/// `contact.updated`, and the event of a new status if the request set one.
+pub async fn publish_update(
+	state: &AppState,
+	requested_status: Option<&'static str>,
+	updated: &Updated,
+) {
+	publish(state, bus_events::CONTACT_UPDATED, &updated.lifecycle).await;
+	if let Some(status) = requested_status
+		&& status != updated.previous_status
+	{
+		let subject = match status {
+			"subscribed" => bus_events::CONTACT_SUBSCRIBED,
+			"unsubscribed" => bus_events::CONTACT_UNSUBSCRIBED,
+			_ => bus_events::CONTACT_BLOCKED,
+		};
+		publish(state, subject, &updated.lifecycle).await;
+	}
 }
 
 /// The column changes of `buildContactUpdate`.

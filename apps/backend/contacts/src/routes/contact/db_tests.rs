@@ -581,6 +581,108 @@ async fn memberships_are_idempotent_and_org_scoped() {
 	.await;
 }
 
+/// `POST /import` with an unrestricted key: one bad row does not stop the
+/// others, and an address that exists is only ever made more restrictive.
+#[tokio::test]
+async fn import_creates_updates_and_skips() {
+	use axum::{body::Body, http::Request};
+	use tower::ServiceExt;
+
+	with_fixture(|f| async move {
+		let group = f.group(&f.org).await;
+		let mut ids = Vec::new();
+		for (email, status) in [
+			("known@example.com", "subscribed"),
+			("leaves@example.com", "subscribed"),
+			("left@example.com", "unsubscribed"),
+			("blocked@example.com", "blocked"),
+		] {
+			let created = f
+				.create(&f.org, json!({"email": email, "status": status}))
+				.await
+				.unwrap();
+			ids.push(created.response.id);
+		}
+		let key = insert_api_key(&f, "dom_unused", false).await;
+		let app = crate::routes::router().with_state(f.state.clone());
+		let import = |body: serde_json::Value| {
+			let request = Request::post("/v1/import")
+				.header("x-api-key", key.clone())
+				.header("content-type", "application/json")
+				.body(Body::from(body.to_string()))
+				.unwrap();
+			let app = app.clone();
+			async move {
+				let response = app.oneshot(request).await.unwrap();
+				let status = response.status().as_u16();
+				let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
+					.await
+					.unwrap();
+				let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+				(status, body)
+			}
+		};
+
+		let (status, body) = import(json!({"contacts": [
+			{"email": "New@Example.com", "firstName": "Ada", "groupIds": [group], "properties": {"plan": "pro"}},
+			{"email": "known@example.com", "status": "subscribed"},
+			{"email": "not-an-email"},
+			{"email": "Leaves@example.com", "status": "unsubscribed"},
+			{"email": "left@example.com", "status": "subscribed"},
+			{"email": "blocked@example.com", "status": "unsubscribed"},
+			{"email": "new@example.com"},
+			{"email": "new2@example.com", "status": "unsubscribed"},
+		]}))
+		.await;
+		assert_eq!(status, 200, "{body}");
+		assert_eq!(body["created"], 2, "{body}");
+		assert_eq!(body["updated"], 1, "{body}");
+		assert_eq!(body["skipped"], 4, "{body}");
+		assert_eq!(body["failed"], 1, "{body}");
+		assert_eq!(body["errors"][0]["index"], 2, "{body}");
+		assert_eq!(
+			body["errors"][0]["message"],
+			"/email must be an email address"
+		);
+
+		let statuses: Vec<String> = {
+			let mut out = Vec::new();
+			for id in &ids {
+				out.push(f.row(id).await.unwrap().0);
+			}
+			out
+		};
+		assert_eq!(
+			statuses,
+			["subscribed", "unsubscribed", "unsubscribed", "blocked"]
+		);
+		let members: i64 = sqlx::query_scalar(
+			"SELECT count(*) FROM contact_group cg JOIN contact c ON c.id = cg.contact_id
+			 WHERE cg.group_id = $1 AND c.email = 'new@example.com'",
+		)
+		.bind(&group)
+		.fetch_one(&f.state.db)
+		.await
+		.unwrap();
+		assert_eq!(members, 1);
+
+		let too_many: Vec<_> = (0..=validate::MAX_CONTACTS_PER_IMPORT)
+			.map(|i| json!({"email": format!("m{i}@example.com")}))
+			.collect();
+		for bad in [
+			json!({}),
+			json!({"contacts": []}),
+			json!({"contacts": "x"}),
+			json!({"contacts": too_many}),
+		] {
+			let (status, body) = import(bad).await;
+			assert_eq!(status, 422);
+			assert_eq!(body["errors"][0]["path"], "/contacts");
+		}
+	})
+	.await;
+}
+
 /// Every CRUD path answers 401 (it exists and checks auth first) at the
 /// mounts the TS service used, and the documented operations carry the TS
 /// operation ids.
@@ -597,6 +699,7 @@ async fn routes_exist_at_both_mounts_and_require_auth() {
 	for prefix in ["", "/v1"] {
 		for (method, path) in [
 			("POST", "/create"),
+			("POST", "/import"),
 			("GET", "/retrieve/con_1"),
 			("GET", "/list"),
 			("GET", "/stats/subscription-activity"),
@@ -751,6 +854,7 @@ async fn restricted_api_keys_cannot_touch_the_audience() {
 		let by_id = json!({"contact_id": c});
 		let refused: Vec<(&str, String, serde_json::Value)> = vec![
 			("POST", "/create".into(), json!({"email": "new@example.com"})),
+			("POST", "/v1/import".into(), json!({"contacts": [{"email": "new@example.com"}]})),
 			("GET", format!("/retrieve/{c}"), json!({})),
 			("GET", "/v1/list".into(), json!({})),
 			("GET", "/stats/subscription-activity".into(), json!({})),

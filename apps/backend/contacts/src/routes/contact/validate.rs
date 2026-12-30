@@ -19,6 +19,7 @@ use super::{
 pub const MAX_PROPERTIES_PER_CONTACT: usize = 100;
 pub const MAX_PROPERTY_VALUE_LENGTH: usize = 4096;
 pub const MAX_IDS_PER_REQUEST: usize = 100;
+pub const MAX_CONTACTS_PER_IMPORT: usize = 200;
 pub const NAME_MAX_LENGTH: usize = 255;
 pub const EMAIL_MAX_LENGTH: usize = 255;
 /// Ids in bodies (`groupIds`, `channels[].channelId`, `contact_id`).
@@ -211,6 +212,24 @@ pub fn create_body(body: Option<&Value>) -> ApiResult<CreateContact> {
 		channels,
 	};
 	problems.finish("body", input)
+}
+
+/// `POST /import`. The contacts are checked one by one with [`create_body`],
+/// so that one bad contact does not refuse the rest.
+pub fn import_body(body: Option<&Value>) -> ApiResult<&[Value]> {
+	let map = body_object(body)?;
+	let contacts = match map.get("contacts") {
+		Some(Value::Array(items)) => items.as_slice(),
+		_ => &[],
+	};
+	let mut problems = Problems::default();
+	if contacts.is_empty() || contacts.len() > MAX_CONTACTS_PER_IMPORT {
+		problems.add(
+			"/contacts",
+			format!("must be an array of 1 to {MAX_CONTACTS_PER_IMPORT} contacts"),
+		);
+	}
+	problems.finish("body", contacts)
 }
 
 /// `PATCH /{contact_id}`.
