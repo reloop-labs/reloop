@@ -57,6 +57,7 @@ The request was invalid. This usually means a required parameter is missing, a v
 
 **Common causes:**
 - Missing required fields in the request body.
+- No `User-Agent` header. Every request must send one, e.g. `MyApp/1.0`. Some runtimes, such as Cloudflare Workers, send none by default.
 - A DNS health check failed because records are not configured correctly.
 - An email body was missing both `html` and `text` content, and the referenced template had no rendered HTML.
 
