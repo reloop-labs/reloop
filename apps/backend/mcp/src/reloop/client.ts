@@ -185,7 +185,7 @@ export class ReloopClient {
 			"user-agent": USER_AGENT,
 		};
 		if (isOAuthBearer(this.#apiKey)) {
-			headers["authorization"] = `Bearer ${this.#apiKey}`;
+			headers.authorization = `Bearer ${this.#apiKey}`;
 		} else {
 			headers["x-api-key"] = this.#apiKey;
 		}

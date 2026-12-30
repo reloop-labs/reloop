@@ -71,7 +71,7 @@ describe("ReloopClient", () => {
 			idempotent: true,
 		});
 		const call = mock.calls[0];
-		expect(call?.headers["authorization"]).toBe(`Bearer ${jwt}`);
+		expect(call?.headers.authorization).toBe(`Bearer ${jwt}`);
 		expect(call?.headers["x-api-key"]).toBeUndefined();
 	});
 

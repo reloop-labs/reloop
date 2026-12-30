@@ -337,7 +337,7 @@ describe("mcp server over streamable http", () => {
 			arguments: {},
 		});
 		expect(result.isError).toBeUndefined();
-		expect(mock.calls[0]?.headers["authorization"]).toBe(`Bearer ${jwt}`);
+		expect(mock.calls[0]?.headers.authorization).toBe(`Bearer ${jwt}`);
 		expect(mock.calls[0]?.headers["x-api-key"]).toBeUndefined();
 		await close();
 		await handler.close();
