@@ -197,6 +197,7 @@ jetemail.net
 juno.com
 justemail.net
 laposte.net
+latinservice.net
 lendscape.com
 letterboxes.org
 libero.it
@@ -420,6 +421,7 @@ windowslive.com
 windstream.net
 workmail.co.za
 writeme.com
+xmail.com
 xmail.ru
 xoxy.net
 xsmail.com
